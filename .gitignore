@@ -2,7 +2,5 @@
 __pycache__/
 *.pyc
 *.pyo
-database/betting_auditor.db
-database/the_odds_api_cache.json
 .vscode/
 .idea/
