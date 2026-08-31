@@ -206,6 +206,7 @@
                                 <th class="p-3.5">ID</th>
                                 <th class="p-3.5">Eseménykód</th>
                                 <th class="p-3.5">Mérkőzés</th>
+                                <th class="p-3.5">Végeredmény</th>
                                 <th class="p-3.5">Piac / Tipp</th>
                                 <th class="p-3.5">Szerencsejáték Odds</th>
                                 <th class="p-3.5">Saját Esély</th>
@@ -216,7 +217,7 @@
                             </tr>
                         </thead>
                         <tbody id="betsTableBody" class="divide-y divide-slate-800/60 text-slate-300">
-                            <tr><td colspan="10" class="text-center py-8 text-slate-500">Nincsenek még rögzített fogadások.</td></tr>
+                            <tr><td colspan="11" class="text-center py-8 text-slate-500">Nincsenek még rögzített fogadások.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -482,11 +483,18 @@
 
                     const evCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
 
+                    let scoreBadge = '<span class="text-slate-500 font-mono text-[11px] italic">Folyamatban</span>';
+                    if (b.final_score) {
+                        const sportEmoji = (b.sport === 'tennis') ? '🎾' : ((b.sport === 'basketball') ? '🏀' : '⚽');
+                        scoreBadge = `<span class="px-2 py-0.5 rounded font-mono font-extrabold text-amber-300 bg-slate-900 border border-slate-700 text-xs shadow-sm">${sportEmoji} ${b.final_score}</span>`;
+                    }
+
                     return `
                         <tr class="hover:bg-slate-800/40 transition">
                             <td class="p-3.5 font-mono text-slate-500">#${b.id}</td>
                             <td class="p-3.5 font-mono font-bold text-amber-300">#${evCode}</td>
                             <td class="p-3.5 font-medium text-white">${b.match_desc} <span class="block text-[10px] text-slate-500">${b.league}</span></td>
+                            <td class="p-3.5">${scoreBadge}</td>
                             <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-medium">${b.selection}</span> <span class="text-[10px] text-slate-400 block mt-0.5">${b.bet_market}</span></td>
                             <td class="p-3.5 font-bold text-amber-400">${b.odds_taken.toFixed(2)}</td>
                             <td class="p-3.5">${(b.model_probability * 100).toFixed(1)}%</td>

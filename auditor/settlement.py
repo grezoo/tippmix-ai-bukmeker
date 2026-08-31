@@ -1,4 +1,4 @@
-﻿"""
+"""
 Bet Settlement Engine & Result Resolver
 """
 import random
@@ -97,13 +97,14 @@ class SettlementEngine:
             else: # VOID
                 pnl = 0.0
 
-            db.settle_bet(bet["id"], status, pnl)
+            score_str = f"{score_h}:{score_a}"
+            db.settle_bet(bet["id"], status, pnl, final_score=score_str)
             
             settled_reports.append({
                 "bet_id": bet["id"],
                 "match_desc": bet["match_desc"],
                 "selection": bet["selection"],
-                "score": f"{score_h} - {score_a}",
+                "score": score_str,
                 "status": status,
                 "stake_huf": stake,
                 "profit_loss_huf": pnl,

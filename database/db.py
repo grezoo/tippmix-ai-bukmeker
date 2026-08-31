@@ -22,7 +22,9 @@ class DatabaseManager:
                 columns = [row[1] for row in cursor.fetchall()]
                 if "event_code" not in columns:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN event_code TEXT")
-                    conn.commit()
+                if "final_score" not in columns:
+                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN final_score TEXT")
+                conn.commit()
         except Exception:
             pass
 
@@ -214,20 +216,30 @@ class DatabaseManager:
             """)
             return [dict(row) for row in cursor.fetchall()]
 
-    def settle_bet(self, bet_id: int, status: str, profit_loss_huf: float):
+    def settle_bet(self, bet_id: int, status: str, profit_loss_huf: float, final_score: Optional[str] = None):
         with self.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("""
                 UPDATE virtual_bets
-                SET status = ?, profit_loss_huf = ?, settled_at = CURRENT_TIMESTAMP
+                SET status = ?, profit_loss_huf = ?, final_score = ?, settled_at = CURRENT_TIMESTAMP
                 WHERE id = ?
-            """, (status, profit_loss_huf, bet_id))
+            """, (status, profit_loss_huf, final_score, bet_id))
             conn.commit()
 
     def get_all_bets(self, limit: int = 200) -> List[Dict[str, Any]]:
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT * FROM virtual_bets ORDER BY id DESC LIMIT ?", (limit,))
+            cursor.execute("""
+                SELECT v.*, 
+                       COALESCE(
+                           v.final_score,
+                           CASE WHEN m.score_home IS NOT NULL THEN (m.score_home || ':' || m.score_away) ELSE NULL END
+                       ) AS final_score
+                FROM virtual_bets v
+                LEFT JOIN matches m ON v.match_id = m.id
+                ORDER BY v.id DESC
+                LIMIT ?
+            """, (limit,))
             return [dict(row) for row in cursor.fetchall()]
 
     # --- Auditor Findings ---
