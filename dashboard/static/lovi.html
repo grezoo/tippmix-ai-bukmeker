@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="hu" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lovi & Kincsem+ AI Központ • Szerencsejáték.hu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            amber: '#f59e0b',
+                            gold: '#fbbf24',
+                            emerald: '#10b981',
+                            dark: '#090d16',
+                            card: '#0f172a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gold-border {
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">🏇</span>
+                <div>
+                    <h1 class="font-black text-lg text-white tracking-wide flex items-center gap-2">
+                        <span>LOVI & KINCSEM+ AI</span>
+                        <span class="text-[10px] bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-500/40">PRO</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400">Lóverseny Elemző, Hivatalos Befutók & Kincsem+ SPOT</p>
+                </div>
+            </div>
+
+            <!-- Links to other pages -->
+            <div class="flex items-center gap-2">
+                <a href="/player" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 font-semibold transition flex items-center gap-1">
+                    <span>📱 Szelvényem</span>
+                </a>
+                <a href="/" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1 shadow-lg shadow-emerald-950">
+                    <span>🏠 Irányítópult</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-5 space-y-5">
+
+        <!-- 3-Tab View Switcher -->
+        <div class="grid grid-cols-3 p-1 bg-slate-950 border border-slate-800 rounded-2xl text-xs font-bold text-center gap-1 shadow-inner">
+            <button onclick="switchTab('tabToday')" id="btnTabToday" class="py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 text-white shadow-md transition flex flex-col items-center justify-center">
+                <span>🏇 Mai Kincsem+</span>
+                <span class="text-[10px] opacity-80 font-normal">AI 5-ös Ajánlat</span>
+            </button>
+            <button onclick="switchTab('tabResults')" id="btnTabResults" class="py-2.5 rounded-xl text-slate-400 hover:text-slate-200 transition flex flex-col items-center justify-center">
+                <span>🏆 Befutók & Osztalék</span>
+                <span class="text-[10px] opacity-80 font-normal">Hivatalos Eredmények</span>
+            </button>
+            <button onclick="switchTab('tabModel')" id="btnTabModel" class="py-2.5 rounded-xl text-slate-400 hover:text-slate-200 transition flex flex-col items-center justify-center">
+                <span>🧠 AI Modell & Tanulás</span>
+                <span class="text-[10px] opacity-80 font-normal">Hogyan működik?</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: MAI KINCSEM+ FUTAM & AI AJÁNLAT -->
+        <div id="tabToday" class="space-y-4">
+
+            <!-- Featured Race Header Banner -->
+            <div class="glass-card p-5 rounded-2xl gold-border relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold">
+                            🇫🇷 NEMZETKÖZI KIEMELT FUTAM
+                        </span>
+                        <span id="raceDate" class="text-xs text-slate-400 font-mono">2026.08.31</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-400">Start:</span>
+                        <span id="racePostTime" class="text-sm font-bold text-amber-400 font-mono">13:50</span>
+                    </div>
+                </div>
+
+                <div class="py-3">
+                    <h2 id="raceTitle" class="text-xl sm:text-2xl font-black text-white tracking-tight">Prix de Paris-Vincennes (Kincsem+ Futam)</h2>
+                    <div class="flex flex-wrap gap-4 text-xs text-slate-300 mt-2 font-medium">
+                        <span class="flex items-center gap-1">📍 <b id="raceTrack" class="text-white">Paris-Vincennes</b></span>
+                        <span class="flex items-center gap-1">📏 Táv: <b id="raceDistance" class="text-white">2 700 m</b></span>
+                        <span class="flex items-center gap-1">🚜 Pálya: <b id="raceSurface" class="text-white">Fekete salak</b></span>
+                        <span class="flex items-center gap-1">💰 Összdíj: <b id="racePurse" class="text-amber-400 font-bold">90 000 €</b></span>
+                    </div>
+                </div>
+
+                <!-- Cashier Terminal Box (A Lottózós Pultnak) -->
+                <div class="mt-2 p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] text-amber-400 font-bold uppercase tracking-wider">🔢 Mit üss be a gépbe / mit kérj a pénztárostól:</span>
+                        <div id="cashierScript" class="text-base sm:text-lg font-black text-white mt-0.5">
+                            Kincsem+ 5-ös Befutó: 7 - 12 - 3 - 1 - 14 (Alaptét: 600 Ft)
+                        </div>
+                    </div>
+                    <button onclick="copyCashierScript()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-amber-950 shrink-0">
+                        <span>📋 Másolás</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Top 5 Recommended Horses Grid -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span>👑 AI Által Választott 5 Legjobb Ló (Kvantitatív Értékmodell)</span>
+                    </h3>
+                    <span class="text-xs text-emerald-400 font-semibold">+EV Súlyozás</span>
+                </div>
+
+                <div id="aiHorsesList" class="space-y-2.5">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- AI Qualitative Analysis Reasoning Card -->
+            <div class="glass-card p-4 rounded-xl border border-slate-800">
+                <span class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <span>🤖 AI Szakmai Elemzés & Értékelés</span>
+                </span>
+                <p id="aiRationale" class="text-xs text-slate-300 mt-2 leading-relaxed italic">
+                    Betöltés...
+                </p>
+            </div>
+
+            <!-- Full Starters Table Accordion -->
+            <div class="glass-card rounded-2xl border border-slate-800 overflow-hidden">
+                <button onclick="toggleStarters()" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-800/40 transition">
+                    <span class="text-xs font-bold text-white flex items-center gap-2">
+                        <span>📋 Teljes Indulólista (Minden ló & reggeli oddsok)</span>
+                    </span>
+                    <span id="startersToggleIcon" class="text-slate-400 text-sm font-bold">▼</span>
+                </button>
+                <div id="startersTableContainer" class="hidden p-4 border-t border-slate-800 overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-slate-800 pb-2">
+                                <th class="pb-2">#</th>
+                                <th class="pb-2">Ló Neve</th>
+                                <th class="pb-2">Hajtó / Zsoké</th>
+                                <th class="pb-2">Tréner</th>
+                                <th class="pb-2">Kor/Nem</th>
+                                <th class="pb-2">Forma</th>
+                                <th class="pb-2 text-right">Reggeli Odds</th>
+                            </tr>
+                        </thead>
+                        <tbody id="startersTableBody" class="divide-y divide-slate-800/60 font-mono">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: HIVATALOS BEFUTÓK & OSZTALÉKOK -->
+        <div id="tabResults" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-white">🏆 Hivatalos Befutási Eredmények & Nyeremények</h2>
+                    <p class="text-xs text-slate-400">A legfrissebb Kincsem+ és Kincsem Park futamok hivatalos kifizetési osztalékai</p>
+                </div>
+                <button onclick="loadLoviData()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-bold transition">
+                    🔄 Frissítés
+                </button>
+            </div>
+
+            <div id="resultsList" class="space-y-4">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+
+        <!-- TAB 3: AI MODELL & TANULÁS -->
+        <div id="tabModel" class="hidden space-y-4">
+            <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
+                <h2 class="text-lg font-black text-white flex items-center gap-2">
+                    <span>🧠 Hogyan Tanul és Elemzi a Lóversenyt az AI?</span>
+                </h2>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    A lóversenyzés nem lutri, hanem a világ legbonyolultabb kvantitatív sportja. Az AI minden reggel és futam után automatikusan feldolgozza az adatokat:
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+                        <span class="text-xs font-bold text-amber-400">1. 🐎 Ló & Zsoké Szinergia</span>
+                        <p class="text-[11px] text-slate-300 mt-1">Méri a hajtó és a ló közös győzelmi arányát, valamint a tréner 30 napos istállófomáját.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+                        <span class="text-xs font-bold text-emerald-400">2. 🌧️ Pályatalaj & Távolság</span>
+                        <p class="text-[11px] text-slate-300 mt-1">Elemzi, hogy a ló salakon, füvön vagy mély homokon gyorsabb-e, és bírja-e a 2700 méteres távot.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+                        <span class="text-xs font-bold text-sky-400">3. ⏱️ Versenytempó (Pace)</span>
+                        <p class="text-[11px] text-slate-300 mt-1">Modellezi az élen futók és a végén hajrázó lovak dinamikáját az utolsó 500 méteren.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+                        <span class="text-xs font-bold text-rose-400">4. 💰 Okos Pénz & Odds-figyelés</span>
+                        <p class="text-[11px] text-slate-300 mt-1">Érzékeli a reggeli hirtelen nemzetközi tétáramlásokat a magas szorzójú meglepetés lovakra (+EV).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-amber-500 text-slate-950 px-5 py-2.5 rounded-full shadow-2xl text-xs font-bold hidden z-50 transition">
+        Sikeresen kimásolva!
+    </div>
+
+    <script>
+        let currentLoviData = null;
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => { t.classList.add('hidden'); }, 3000);
+        }
+
+        function switchTab(tabId) {
+            ['tabToday', 'tabResults', 'tabModel'].forEach(t => {
+                document.getElementById(t).classList.add('hidden');
+            });
+            ['btnTabToday', 'btnTabResults', 'btnTabModel'].forEach(b => {
+                document.getElementById(b).className = 'py-2.5 rounded-xl text-slate-400 hover:text-slate-200 transition flex flex-col items-center justify-center';
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            if (tabId === 'tabToday') {
+                document.getElementById('btnTabToday').className = 'py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 text-white shadow-md transition flex flex-col items-center justify-center';
+            } else if (tabId === 'tabResults') {
+                document.getElementById('btnTabResults').className = 'py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 text-white shadow-md transition flex flex-col items-center justify-center';
+            } else {
+                document.getElementById('btnTabModel').className = 'py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 text-white shadow-md transition flex flex-col items-center justify-center';
+            }
+        }
+
+        function toggleStarters() {
+            const container = document.getElementById('startersTableContainer');
+            const icon = document.getElementById('startersToggleIcon');
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                icon.innerText = '▲';
+            } else {
+                container.classList.add('hidden');
+                icon.innerText = '▼';
+            }
+        }
+
+        function copyCashierScript() {
+            if (!currentLoviData) return;
+            navigator.clipboard.writeText(currentLoviData.cashier_script);
+            showToast("📋 Lovi szelvény kimásolva a vágólapra!");
+        }
+
+        async function loadLoviData() {
+            try {
+                const res = await fetch('/api/lovi/daily-race');
+                const data = await res.json();
+                currentLoviData = data;
+
+                // Render Race info
+                document.getElementById('raceDate').innerText = data.date_str;
+                document.getElementById('racePostTime').innerText = data.post_time;
+                document.getElementById('raceTitle').innerText = data.race_title;
+                document.getElementById('raceTrack').innerText = data.track;
+                document.getElementById('raceDistance').innerText = data.distance;
+                document.getElementById('raceSurface').innerText = data.surface;
+                document.getElementById('racePurse').innerText = data.purse;
+                document.getElementById('cashierScript').innerText = data.cashier_script;
+                document.getElementById('aiRationale').innerText = `"${data.ai_selection.rationale}"`;
+
+                // Render AI Top 5 Horses
+                const horsesContainer = document.getElementById('aiHorsesList');
+                horsesContainer.innerHTML = '';
+
+                data.ai_selection.horses.forEach((h, idx) => {
+                    const el = document.createElement('div');
+                    el.className = 'glass-card p-3.5 rounded-xl border border-slate-800 flex items-center justify-between gap-3 hover:border-amber-500/40 transition';
+                    el.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 font-black text-base shrink-0 font-mono">
+                                #${h.num}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-white">${h.name}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 font-semibold">${h.role}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-3">
+                                    <span>👤 ${h.driver}</span>
+                                    <span>🏇 Tréner: ${h.trainer}</span>
+                                    <span class="font-mono text-emerald-400">Speed: ${h.speed_index}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-right shrink-0">
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Reggeli Odds</span>
+                            <span class="text-sm font-extrabold text-amber-400 font-mono">${h.morning_odds.toFixed(2)}</span>
+                        </div>
+                    `;
+                    horsesContainer.appendChild(el);
+                });
+
+                // Render Full Starters Table
+                const tableBody = document.getElementById('startersTableBody');
+                tableBody.innerHTML = '';
+                data.all_starters.forEach(s => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-slate-800/30 transition';
+                    row.innerHTML = `
+                        <td class="py-2 text-amber-400 font-bold">#${s.num}</td>
+                        <td class="py-2 font-semibold text-white">${s.name}</td>
+                        <td class="py-2 text-slate-300">${s.driver}</td>
+                        <td class="py-2 text-slate-400">${s.trainer}</td>
+                        <td class="py-2 text-slate-400">${s.age_sex}</td>
+                        <td class="py-2 text-slate-400">${s.form}</td>
+                        <td class="py-2 text-right font-bold text-amber-400">${s.morning_odds.toFixed(2)}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+
+                // Load Results
+                loadResults();
+
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function loadResults() {
+            try {
+                const res = await fetch('/api/lovi/results');
+                const results = await res.json();
+                const container = document.getElementById('resultsList');
+                container.innerHTML = '';
+
+                results.forEach(r => {
+                    const card = document.createElement('div');
+                    card.className = 'glass-card p-4 rounded-2xl border border-slate-800 space-y-3';
+                    
+                    const finishBadge = r.finish_order.map((num, i) => `
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-mono font-bold text-xs border border-amber-500/40">
+                            ${i+1}. hely: #${num} (${r.finish_names[i]})
+                        </span>
+                    `).join('');
+
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+                            <div>
+                                <span class="text-xs font-bold text-white">${r.track} • ${r.race_no}</span>
+                                <span class="text-[11px] text-slate-400 block font-mono">${r.date}</span>
+                            </div>
+                            <span class="text-xs text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-lg border border-emerald-500/30">
+                                ${r.status}
+                            </span>
+                        </div>
+
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">Hivatalos 1-5. Befutási Sorrend:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${finishBadge}
+                            </div>
+                        </div>
+
+                        <!-- Dividends Grid -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800/60 text-xs">
+                            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800/80">
+                                <span class="text-[10px] text-slate-400 block">👑 Sorrendi 5-ös:</span>
+                                <span class="font-bold text-amber-400 font-mono">${r.dividends.sorrendi_5}</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800/80">
+                                <span class="text-[10px] text-slate-400 block">🎖️ Sorrend nélküli 5:</span>
+                                <span class="font-bold text-emerald-400 font-mono">${r.dividends.sorrend_nelkuli_5}</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800/80">
+                                <span class="text-[10px] text-slate-400 block">🎁 Bónusz 4:</span>
+                                <span class="font-bold text-cyan-400 font-mono">${r.dividends.bonusz_4}</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800/80">
+                                <span class="text-[10px] text-slate-400 block">🎁 Bónusz 3:</span>
+                                <span class="font-bold text-indigo-400 font-mono">${r.dividends.bonusz_3}</span>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        loadLoviData();
+    </script>
+</body>
+</html>
