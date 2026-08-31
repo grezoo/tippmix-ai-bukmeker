@@ -4,10 +4,41 @@ Kelly Criterion & Autonomous Dynamic Bankroll Manager (with Adaptive Calibration
 import math
 from typing import Dict, Any, List
 import config
+from database.db import db
 
 class BankrollManager:
     def __init__(self):
         pass
+
+    def check_and_execute_autonomous_profit_skim(self, bankroll_state: Dict[str, Any], candidate_bets: List[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """
+        100% Autonomous Profit Skimming Engine:
+        Evaluates active working capital against variance and risk profile.
+        When active bankroll experiences sharp positive gains (e.g. >= 140,000 HUF or +40% gain),
+        the AI automatically transfers surplus profit into the permanent untouchable Vault.
+        """
+        active_bankroll = float(bankroll_state.get("active_bankroll_huf", bankroll_state.get("bankroll_huf", config.STARTING_BANKROLL)))
+        free_capital = float(bankroll_state.get("free_capital_huf", active_bankroll))
+        
+        target_threshold = config.STARTING_BANKROLL * 1.40  # 140,000 HUF (+40% gain)
+        
+        if active_bankroll >= target_threshold and free_capital >= config.STARTING_BANKROLL:
+            optimal_working_base = config.STARTING_BANKROLL * 1.15  # 115,000 HUF safe working capital
+            skim_amount = round((active_bankroll - optimal_working_base) / 100.0) * 100.0
+            
+            if skim_amount >= 10000.0:
+                new_vault = db.deposit_to_vault(
+                    skim_amount,
+                    f"🏦 Autonóm Profit Zárolás: {skim_amount:,.0f} Ft nyereség áthelyezve a Biztonsági Széfbe."
+                )
+                return {
+                    "skim_executed": True,
+                    "skim_amount_huf": skim_amount,
+                    "new_active_bankroll_huf": optimal_working_base,
+                    "total_vault_huf": new_vault,
+                    "reason": f"Az AI észlelte a tőkenövekedést és {skim_amount:,.0f} Ft profitot a Biztonsági Széfbe zárolt. Az aktív játéktőke visszaállt {optimal_working_base:,.0f} Ft-ra a kis tétek megőrzése érdekében."
+                }
+        return {"skim_executed": False}
 
     def determine_effective_risk_mode(self, bankroll_state: Dict[str, Any], recent_drawdown: float = 0.0) -> str:
         """

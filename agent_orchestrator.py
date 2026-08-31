@@ -106,7 +106,13 @@ class AutonomousAgentOrchestrator:
                 research_agent.batch_analyze_opportunities(top_opportunities)
                 cycle_log.append("🤖 [NVIDIA AI] Top tippek mélyelemzése és szakmai indoklása elkészült (Nemotron 550B).")
 
-        # 7. Stake Allocation & Virtual Bet Placement
+        # Stage 6: Autonomous Profit-Taking & Vault Skimming
+        fresh_state = db.get_current_bankroll_summary()
+        skim_result = bankroll_manager.check_and_execute_autonomous_profit_skim(fresh_state, all_opportunities)
+        if skim_result.get("skim_executed"):
+            cycle_log.append(f"🏦 [BIZTONSÁGI SZÉF] {skim_result['reason']}")
+
+        # Stage 7: Stake Allocation & Virtual Bet Placement
         if auto_place_bets and all_opportunities:
             top_opportunities = sorted(all_opportunities, key=lambda x: x["ev_percentage"], reverse=True)[:4]
             
@@ -152,7 +158,7 @@ class AutonomousAgentOrchestrator:
             cycle_log.append(f"💰 [FOGADÁSOK] {len(bets_placed)} virtuális tét elhelyezve a Kelly-modell alapján.")
 
         audit = performance_auditor.compute_full_audit()
-        cycle_log.append(f"📊 [EGYENLEG] Jelenlegi tőke: {audit['current_bankroll_huf']:,.0f} Ft | ROI: {audit['roi_percentage']:+.2f}% | Kockázati profil: {current_risk_mode.upper()}")
+        cycle_log.append(f"📊 [EGYENLEG] Összes vagyon: {audit['total_net_worth_huf']:,.0f} Ft (🔒 Széf: {audit['vault_profit_huf']:,.0f} Ft | 🟢 Aktív: {audit['current_bankroll_huf']:,.0f} Ft) | ROI: {audit['roi_percentage']:+.2f}% | Kockázat: {current_risk_mode.upper()}")
 
         return {
             "cycle_log": cycle_log,

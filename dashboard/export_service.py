@@ -158,9 +158,42 @@ class ExportService:
     def generate_twitter_post_text(self, package_type: str = "daily") -> str:
         """
         Generates a viral, concise tweet strictly under 280 characters for free Twitter/X accounts.
+        Supports 'daily', 'weekly', and 'history' (results).
         """
-        all_pending = db.get_pending_bets()
         now_str = datetime.now().strftime("%m.%d")
+
+        if package_type == "history":
+            all_bets = db.get_all_bets(limit=10)
+            settled = [b for b in all_bets if b.get("status") in ("WON", "LOST")]
+            if not settled:
+                return f"🏆 Tippmix AI Eredmények ({now_str})\nJelenleg nincs lezárt meccs.\n\n#tippmix #sportfogadás #eredmények"
+            
+            header = f"🏆 Tippmix AI Eredmények ({now_str})\n"
+            match_lines = []
+            for b in settled[:3]:
+                code = b.get("event_code") or str(b.get("match_id", "")).replace("SZ_", "")
+                desc = b["match_desc"]
+                if " vs " in desc:
+                    parts = desc.split(" vs ")
+                    p1 = parts[0].split()[-1][:7]
+                    p2 = parts[1].split()[-1][:7]
+                    short_desc = f"{p1}-{p2}"
+                else:
+                    short_desc = desc[:12]
+                
+                score_str = f" {b['final_score']}" if b.get("final_score") else ""
+                icon = "✅" if b["status"] == "WON" else "❌"
+                match_lines.append(f"{icon} #{code} {short_desc}{score_str} ({b['profit_loss_huf']:+,.0f}Ft)")
+
+            body = "\n".join(match_lines)
+            footer = "\n\n🍀 Matematikai +EV Modell\n#tippmix #sportfogadás #tipp #eredmények"
+            full_tweet = f"{header}\n{body}{footer}"
+            return full_tweet[:280]
+
+        # Daily / Weekly package mode
+        all_pending = db.get_pending_bets()
+        if not all_pending:
+            all_pending = db.get_all_bets(limit=4)
 
         if not all_pending:
             return f"🤖 Tippmix AI Szelvény ({now_str})\nJelenleg nincs aktív meccs az algoritmusban.\n\n#tippmix #sportfogadás #AI"
@@ -175,7 +208,6 @@ class ExportService:
         match_lines = []
         for p in pending[:3]:  # Top 3 matches to keep under 280 chars
             code = p.get("event_code") or str(p.get("match_id", "")).replace("SZ_", "")
-            # Shorten match title (e.g., 'Sin. Kraus vs K. Muchova' -> 'Kraus-Muchova')
             desc = p['match_desc']
             if " vs " in desc:
                 parts = desc.split(" vs ")
@@ -198,13 +230,24 @@ class ExportService:
         """
         from PIL import Image, ImageDraw, ImageFont
         
-        all_pending = db.get_pending_bets()
-        pending = all_pending[:4] if package_type == "daily" else all_pending[:6]
         now_str = datetime.now().strftime("%Y.%m.%d")
+        all_pending = db.get_pending_bets()
+        
+        if package_type == "history":
+            all_bets = db.get_all_bets(limit=10)
+            pending = [b for b in all_bets if b.get("status") in ("WON", "LOST")][:4]
+            if not pending:
+                pending = all_bets[:4]
+            is_history_mode = True
+        else:
+            is_history_mode = False
+            pending = all_pending[:4] if package_type == "daily" else all_pending[:6]
+            if not pending:
+                pending = db.get_all_bets(limit=4)
 
         from strategy.bankroll_manager import bankroll_manager
         fresh_state = db.get_current_bankroll_summary()
-        strat = bankroll_manager.determine_slip_strategy(fresh_state, pending)
+        strat = bankroll_manager.determine_slip_strategy(fresh_state, pending if pending else all_pending)
 
         width, height = 1200, 675
         img = Image.new("RGBA", (width, height), color="#090d16")
@@ -234,11 +277,12 @@ class ExportService:
             font_title = font_sub = font_badge = font_card_title = font_card_sub = font_odds = font_footer = ImageFont.load_default()
 
         # Header
-        draw.text((50, 40), "🤖 TIPPMIX AI QUANTITATIVE BETTING SLIP", fill="#ffffff", font=font_title)
+        title_main = "🏆 TIPPMIX AI LEZÁRT MECCSEREDMÉNYEK" if is_history_mode else "🤖 TIPPMIX AI QUANTITATIVE BETTING SLIP"
+        draw.text((50, 40), title_main, fill="#ffffff", font=font_title)
         draw.text((50, 85), f"📅 Dátum: {now_str}  |  Kvantitatív Értékmodell (+EV)  |  Szerencsejáték.hu / Tippmix", fill="#94a3b8", font=font_sub)
 
         # AI Strategy Banner Box
-        strat_badge_text = strat.get("badge", "SZIGORÚAN ÖNÁLLÓAN")
+        strat_badge_text = "EREDMÉNYEK" if is_history_mode else strat.get("badge", "SZIGORÚAN ÖNÁLLÓAN")
         draw.rounded_rectangle([width - 480, 40, width - 50, 105], radius=12, fill="#064e3b", outline="#10b981", width=2)
         draw.text((width - 460, 58), f"AI: {strat_badge_text}", fill="#34d399", font=font_badge)
 
@@ -259,17 +303,31 @@ class ExportService:
             draw.text((75, y + 22), f"🔢 GÉPBE: #{code}", fill="#fbbf24", font=font_badge)
 
             # Match title & League
-            draw.text((230, y + 18), f"{p['match_desc']}", fill="#ffffff", font=font_card_title)
+            score_extra = f"  [{p['final_score']}]" if p.get("final_score") else ""
+            draw.text((230, y + 18), f"{p['match_desc']}{score_extra}", fill="#ffffff", font=font_card_title)
             draw.text((230, y + 54), f"🏆 {p['league']}  •  Piac: {p['bet_market']}", fill="#94a3b8", font=font_sub)
 
-            # Pick Box
-            draw.rounded_rectangle([width - 420, y + 20, width - 210, y + 90], radius=10, fill="#064e3b", outline="#059669", width=1)
-            draw.text((width - 405, y + 28), "TIPP / KIMENETEL", fill="#6ee7b7", font=font_footer)
-            draw.text((width - 405, y + 48), f"👉 {p['selection']}", fill="#ffffff", font=font_card_title)
+            if is_history_mode:
+                is_won = p.get("status") == "WON"
+                status_color = "#064e3b" if is_won else "#881337"
+                status_outline = "#10b981" if is_won else "#f43f5e"
+                draw.rounded_rectangle([width - 420, y + 20, width - 210, y + 90], radius=10, fill=status_color, outline=status_outline, width=1)
+                draw.text((width - 405, y + 28), "EREDMÉNY", fill="#ffffff", font=font_footer)
+                draw.text((width - 405, y + 48), "🏆 NYERT" if is_won else "❌ VESZTETT", fill="#34d399" if is_won else "#fb7185", font=font_card_title)
+                
+                # PnL
+                pnl_str = f"{p['profit_loss_huf']:+,.0f} Ft"
+                draw.text((width - 180, y + 22), "P&L", fill="#94a3b8", font=font_footer)
+                draw.text((width - 180, y + 44), pnl_str, fill="#34d399" if is_won else "#fb7185", font=font_card_title)
+            else:
+                # Pick Box
+                draw.rounded_rectangle([width - 420, y + 20, width - 210, y + 90], radius=10, fill="#064e3b", outline="#059669", width=1)
+                draw.text((width - 405, y + 28), "TIPP / KIMENETEL", fill="#6ee7b7", font=font_footer)
+                draw.text((width - 405, y + 48), f"👉 {p['selection']}", fill="#ffffff", font=font_card_title)
 
-            # Odds Box
-            draw.text((width - 180, y + 22), "SZORZÓ", fill="#94a3b8", font=font_footer)
-            draw.text((width - 180, y + 44), f"{p['odds_taken']:.2f}", fill="#f59e0b", font=font_odds)
+                # Odds Box
+                draw.text((width - 180, y + 22), "SZORZÓ", fill="#94a3b8", font=font_footer)
+                draw.text((width - 180, y + 44), f"{p['odds_taken']:.2f}", fill="#f59e0b", font=font_odds)
 
         # Footer
         draw.line([(50, height - 45), (width - 50, height - 45)], fill="#1e293b", width=1)
