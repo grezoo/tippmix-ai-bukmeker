@@ -99,16 +99,28 @@ class BankrollManager:
         # Cap by maximum allowed single-bet percentage
         final_stake_fraction = min(fractional_kelly, max_stake_percent)
         
-        # Calculate raw HUF stake based on total bankroll
-        calculated_huf = total_bankroll * final_stake_fraction
+        # Use active working bankroll only (NEVER risk vault balance)
+        active_bankroll = bankroll_state.get("active_bankroll_huf", bankroll_state.get("bankroll_huf", config.STARTING_BANKROLL))
+        
+        # Calculate raw HUF stake based on active working bankroll
+        calculated_huf = active_bankroll * final_stake_fraction
         
         # Apply adaptive feedback calibration from past wins/losses
         from auditor.adaptive_learning import adaptive_learner
         calib_mult = adaptive_learner.get_market_multiplier(league, market)
         calculated_huf = calculated_huf * calib_mult
 
+        # High Odds Variance Damping: for longshots (odds > 3.0), scale down stake to avoid heavy drawdowns
+        if odds > 3.0:
+            odds_damping = max(0.25, 2.0 / math.sqrt(odds))
+            calculated_huf = calculated_huf * odds_damping
+
+        # Absolute Safety Ceiling: No single bet can exceed 5,000 HUF (or 4% of active bankroll)
+        max_absolute_stake = min(5000.0, active_bankroll * 0.05)
+        calculated_huf = min(calculated_huf, max_absolute_stake)
+
         # Ensure it does not exceed available free capital
-        stake_huf = min(calculated_huf, free_capital * 0.90)
+        stake_huf = min(calculated_huf, free_capital * 0.85)
 
         # Round to reasonable HUF (minimum 500 HUF, rounded to nearest 100 HUF)
         if stake_huf < 500.0:
