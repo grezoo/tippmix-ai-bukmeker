@@ -16,6 +16,7 @@ from auditor.performance_metrics import performance_auditor
 from agent_orchestrator import orchestrator
 from dashboard.export_service import export_service
 from data_collectors.esports_rng_tracker import esports_rng_tracker
+from data_collectors.lovi_engine import lovi_engine
 
 app = FastAPI(title="Autonóm Bukméker & Könyvvizsgáló AI")
 
@@ -98,7 +99,6 @@ async def serve_login():
 async def api_login(response: Response, payload: dict = Body(...)):
     pw = payload.get("password", "").strip()
     if pw == config.APP_PASSWORD:
-        # Set persistent auth cookie for 30 days
         response.set_cookie(
             key="auth_session",
             value=f"auth_{config.APP_PASSWORD}",
@@ -127,6 +127,28 @@ async def serve_player_view(request: Request):
     if player_file.exists():
         return HTMLResponse(content=player_file.read_text(encoding="utf-8"))
     return HTMLResponse("<h1>Player view loading...</h1>")
+
+@app.api_route("/lovi", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/kincsem", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def serve_lovi_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/lovi")
+    lovi_file = STATIC_DIR / "lovi.html"
+    if lovi_file.exists():
+        return HTMLResponse(content=lovi_file.read_text(encoding="utf-8"))
+    return HTMLResponse("<h1>Lovi view loading...</h1>")
+
+@app.get("/api/lovi/daily-race")
+async def get_lovi_daily_race(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    return lovi_engine.get_today_featured_kincsem_plus()
+
+@app.get("/api/lovi/results")
+async def get_lovi_results(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    return lovi_engine.get_recent_race_results()
 
 @app.get("/api/player-bets")
 async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
