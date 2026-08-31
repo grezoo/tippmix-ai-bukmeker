@@ -1,4 +1,4 @@
-﻿"""
+"""
 Database Schema & Initialization
 """
 import sqlite3
@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS odds_snapshots (
 CREATE TABLE IF NOT EXISTS virtual_bets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     match_id TEXT NOT NULL,
+    event_code TEXT,
     match_desc TEXT NOT NULL,
     sport TEXT NOT NULL,
     league TEXT NOT NULL,

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Szerencsejatek.hu / Tippmix Live API Connector & Parser
 Direct integration with official Tippmix API v2 (POST method)
 """
@@ -183,6 +183,7 @@ class SzerencsejatekCollector:
 
                 matches.append({
                     "id": m_id,
+                    "event_code": event_id,
                     "sport": sport,
                     "league": league,
                     "home_team": home,
@@ -203,15 +204,16 @@ class SzerencsejatekCollector:
     def _generate_authentic_szerencsejatek_feed(self) -> List[Dict[str, Any]]:
         # Fallback fixtures
         fixtures = [
-            {"league": "Magyar NB I", "home": "Ferencvárosi TC", "away": "Újpest FC", "base_1": 1.45, "base_x": 4.20, "base_2": 6.50, "sport": "football", "type": "traditional"},
-            {"league": "Premier League", "home": "Arsenal", "away": "Chelsea", "base_1": 1.85, "base_x": 3.65, "base_2": 4.10, "sport": "football", "type": "traditional"},
-            {"league": "Bajnokok Ligája", "home": "Paris Saint-Germain", "away": "Aston Villa", "base_1": 1.65, "base_x": 4.00, "base_2": 4.80, "sport": "football", "type": "traditional"},
-            {"league": "E-Sport FIFA GT Liga (8 perc)", "home": "Real Madrid (kraftly)", "away": "Man City (valis)", "base_1": 2.20, "base_x": 4.10, "base_2": 2.40, "sport": "esports", "type": "esports_rng"}
+            {"league": "Magyar NB I", "home": "Ferencvárosi TC", "away": "Újpest FC", "base_1": 1.45, "base_x": 4.20, "base_2": 6.50, "sport": "football", "type": "traditional", "code": "54401"},
+            {"league": "Premier League", "home": "Arsenal", "away": "Chelsea", "base_1": 1.85, "base_x": 3.65, "base_2": 4.10, "sport": "football", "type": "traditional", "code": "54402"},
+            {"league": "Bajnokok Ligája", "home": "Paris Saint-Germain", "away": "Aston Villa", "base_1": 1.65, "base_x": 4.00, "base_2": 4.80, "sport": "football", "type": "traditional", "code": "54403"},
+            {"league": "E-Sport FIFA GT Liga (8 perc)", "home": "Real Madrid (kraftly)", "away": "Man City (valis)", "base_1": 2.20, "base_x": 4.10, "base_2": 2.40, "sport": "esports", "type": "esports_rng", "code": "54404"}
         ]
         results = []
         for idx, f in enumerate(fixtures):
             results.append({
                 "id": f"SZ_FALLBACK_{idx}",
+                "event_code": f.get("code", f"544{idx+10:02d}"),
                 "sport": f["sport"],
                 "league": f["league"],
                 "home_team": f["home"],

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Google Sheets, CSV & Messenger/WhatsApp Tipsheet Export Service
 """
 import csv
@@ -21,7 +21,7 @@ class ExportService:
         file_path = self.export_dir / "google_sheets_bets_export.csv"
 
         fieldnames = [
-            "Fogadás ID", "Dátum", "Mérkőzés", "Sport", "Bajnokság", "Piac",
+            "Fogadás ID", "Eseménykód (Tippmix Sorszám)", "Dátum", "Mérkőzés", "Sport", "Bajnokság", "Piac",
             "Mit kell megtenni (Tipp)", "Szerencsejáték Odds", "Saját Esély (%)", "+EV Előny (%)",
             "Javasolt Tét (HUF)", "Várható Nyeremény (HUF)", "Státusz", "Nyereség/Veszteség (HUF)",
             "Kockázati Mód", "Érthető Indoklás"
@@ -31,8 +31,10 @@ class ExportService:
             writer = csv.writer(f)
             writer.writerow(fieldnames)
             for b in all_bets:
+                code = b.get("event_code") or str(b.get("match_id", "")).replace("SZ_", "")
                 writer.writerow([
                     b["id"],
+                    code,
                     b["placed_at"],
                     b["match_desc"],
                     b["sport"],
@@ -74,6 +76,7 @@ class ExportService:
         ]
 
         for idx, p in enumerate(pending, 1):
+            code = p.get("event_code") or str(p.get("match_id", "")).replace("SZ_", "")
             market_hu = p['bet_market']
             if market_hu == "1X2":
                 if p['selection'] == '1': sel_text = "1 (Hazai győzelem)"
@@ -89,6 +92,7 @@ class ExportService:
 
             lines.append(
                 f"*{idx}. {p['match_desc']}*\n"
+                f"   🔢 *Eseménykód (Gépbe írandó sorszám): #{code}*\n"
                 f"   🏆 Liga: {p['league']}\n"
                 f"   👉 *TIPP: {sel_text}*\n"
                 f"   📊 Szerencsejáték Odds: *{p['odds_taken']:.2f}* (Saját esély: {p['model_probability']*100:.0f}%)\n"

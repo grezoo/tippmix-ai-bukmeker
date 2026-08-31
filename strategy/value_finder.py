@@ -1,4 +1,4 @@
-﻿"""
+"""
 Value Betting & Positive Expected Value (+EV) Finder
 """
 from typing import List, Dict, Any
@@ -57,6 +57,7 @@ class ValueFinder:
 
                     opportunities.append({
                         "match_id": match_id,
+                        "event_code": match.get("event_code", str(match_id).replace("SZ_", "")),
                         "match_desc": f"{home} vs {away}",
                         "sport": sport,
                         "league": league,

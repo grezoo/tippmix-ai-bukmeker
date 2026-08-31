@@ -1,4 +1,4 @@
-﻿"""
+"""
 Database Manager & Repository Operations
 """
 import sqlite3
@@ -12,6 +12,19 @@ class DatabaseManager:
     def __init__(self, db_path=None):
         self.db_path = db_path or config.DB_PATH
         init_db()
+        self._ensure_migrations()
+
+    def _ensure_migrations(self):
+        try:
+            with self.get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute("PRAGMA table_info(virtual_bets)")
+                columns = [row[1] for row in cursor.fetchall()]
+                if "event_code" not in columns:
+                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN event_code TEXT")
+                    conn.commit()
+        except Exception:
+            pass
 
     def get_connection(self):
         conn = sqlite3.connect(self.db_path)
@@ -162,12 +175,13 @@ class DatabaseManager:
             cursor = conn.cursor()
             cursor.execute("""
                 INSERT INTO virtual_bets (
-                    match_id, match_desc, sport, league, bet_market, selection,
+                    match_id, event_code, match_desc, sport, league, bet_market, selection,
                     odds_taken, model_probability, market_vig_free_prob, ev_percentage,
                     stake_huf, potential_payout_huf, status, rationale, math_reasoning, risk_mode
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?)
             """, (
                 bet_data["match_id"],
+                bet_data.get("event_code", str(bet_data.get("match_id", ""))),
                 bet_data["match_desc"],
                 bet_data["sport"],
                 bet_data["league"],
