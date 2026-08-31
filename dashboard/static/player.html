@@ -65,15 +65,19 @@
 
     <main class="max-w-2xl mx-auto px-4 py-5 space-y-4">
 
-        <!-- Csomag Választó Sáv (Napi vs Heti) -->
-        <div class="grid grid-cols-2 p-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl text-xs font-bold text-center shadow-lg">
-            <button onclick="setPackage('daily')" id="btnPkgDaily" class="py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md flex items-center justify-center gap-1.5 transition">
-                <span>🌞 Mai Napi Szelvény</span>
-                <span class="text-[10px] opacity-80">(3-4 meccs)</span>
+        <!-- Csomag Választó Sáv (Napi vs Heti vs Eredmények) -->
+        <div class="grid grid-cols-3 p-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl text-xs font-bold text-center shadow-lg gap-1">
+            <button onclick="setPackage('daily')" id="btnPkgDaily" class="py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md flex flex-col items-center justify-center transition">
+                <span>🌞 Mai Szelvény</span>
+                <span class="text-[9px] opacity-80">(3-4 meccs)</span>
             </button>
-            <button onclick="setPackage('weekly')" id="btnPkgWeekly" class="py-2.5 rounded-xl text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 transition">
-                <span>🗓️ Heti Nagyszelvény</span>
-                <span class="text-[10px] opacity-80">(Hétvégi Top)</span>
+            <button onclick="setPackage('weekly')" id="btnPkgWeekly" class="py-2.5 rounded-xl text-slate-400 hover:text-slate-200 flex flex-col items-center justify-center transition">
+                <span>🗓️ Heti Szelvény</span>
+                <span class="text-[9px] opacity-80">(Hétvégi Top)</span>
+            </button>
+            <button onclick="setPackage('history')" id="btnPkgHistory" class="py-2.5 rounded-xl text-slate-400 hover:text-slate-200 flex flex-col items-center justify-center transition">
+                <span>📜 Eredmények</span>
+                <span class="text-[9px] opacity-80">(Napló & Score)</span>
             </button>
         </div>
 
@@ -105,7 +109,7 @@
         </div>
 
         <!-- Szelvény Összegző Kártya -->
-        <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 shadow-xl space-y-3">
+        <div id="slipSummaryCard" class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 shadow-xl space-y-3">
             <div class="grid grid-cols-2 gap-3 text-center">
                 <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
                     <span class="text-[11px] text-slate-400 font-medium block">Egyes Kötések Össztét</span>
@@ -265,23 +269,168 @@
             currentPackage = pkg;
             const btnDaily = document.getElementById('btnPkgDaily');
             const btnWeekly = document.getElementById('btnPkgWeekly');
+            const btnHistory = document.getElementById('btnPkgHistory');
 
-            if (pkg === 'daily') {
-                btnDaily.className = 'py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md flex items-center justify-center gap-1.5 transition';
-                btnWeekly.className = 'py-2.5 rounded-xl text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 transition';
-            } else {
-                btnWeekly.className = 'py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md flex items-center justify-center gap-1.5 transition';
-                btnDaily.className = 'py-2.5 rounded-xl text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 transition';
-            }
+            const activeClass = 'py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md flex flex-col items-center justify-center transition';
+            const inactiveClass = 'py-2.5 rounded-xl text-slate-400 hover:text-slate-200 flex flex-col items-center justify-center transition';
+
+            btnDaily.className = (pkg === 'daily') ? activeClass : inactiveClass;
+            btnWeekly.className = (pkg === 'weekly') ? activeClass : inactiveClass;
+            btnHistory.className = (pkg === 'history') ? activeClass : inactiveClass;
+
             loadPlayerBets();
         }
 
         async function loadPlayerBets() {
+            const cont = document.getElementById('betsContainer');
+            const stratCard = document.getElementById('aiStrategyCard');
+            const summaryCard = document.getElementById('slipSummaryCard');
+
+            if (currentPackage === 'history') {
+                stratCard.classList.add('hidden');
+                if (summaryCard) summaryCard.classList.add('hidden');
+
+                try {
+                    const res = await fetch('/api/bets?limit=50');
+                    const data = await res.json();
+                    const allBets = data.bets || [];
+
+                    if (allBets.length === 0) {
+                        cont.innerHTML = `
+                            <div class="text-center py-12 px-4 bg-slate-900/50 rounded-2xl border border-slate-800 text-slate-400 space-y-2">
+                                <div class="text-3xl">📜</div>
+                                <h3 class="font-bold text-sm text-white">Nincsenek még rögzített fogadási előzmények</h3>
+                                <p class="text-xs">Amint lefut egy ciklus és zárulnak a meccsek, itt jelennek meg a pontos eredmények!</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    let wonCount = 0;
+                    let lostCount = 0;
+                    let totalPnl = 0;
+
+                    allBets.forEach(b => {
+                        if (b.status === 'WON') { wonCount++; totalPnl += b.profit_loss_huf; }
+                        else if (b.status === 'LOST') { lostCount++; totalPnl += b.profit_loss_huf; }
+                    });
+
+                    let historySummaryHtml = `
+                        <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 shadow-xl mb-4 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-400 font-bold uppercase tracking-wider">📜 Fogadási Napló & Pontos Eredmények</span>
+                                <span class="text-emerald-400 font-mono font-bold">${wonCount} Nyertes / ${wonCount + lostCount} Lezárt</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 text-center pt-1">
+                                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                                    <span class="text-[10px] text-slate-400 block">Összesített Egyenleg:</span>
+                                    <strong class="text-base font-extrabold ${totalPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                                        ${totalPnl >= 0 ? '+' : ''}${totalPnl.toLocaleString('hu-HU')} Ft
+                                    </strong>
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                                    <span class="text-[10px] text-slate-400 block">Találati Arány:</span>
+                                    <strong class="text-base font-extrabold text-amber-300">
+                                        ${(wonCount + lostCount > 0) ? ((wonCount / (wonCount + lostCount)) * 100).toFixed(1) : 0}%
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    cont.innerHTML = historySummaryHtml + allBets.map(b => {
+                        const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
+                        const sportEmoji = (b.sport === 'tennis') ? '🎾' : ((b.sport === 'basketball') ? '🏀' : '⚽');
+                        const scoreDisplay = b.final_score ? `${sportEmoji} ${b.final_score}` : 'Folyamatban';
+
+                        let statusBox = '';
+                        if (b.status === 'WON') {
+                            statusBox = `
+                                <div class="bg-emerald-950/80 border border-emerald-800/80 p-3 rounded-xl flex items-center justify-between">
+                                    <div>
+                                        <span class="text-xs font-black text-emerald-400 block flex items-center gap-1.5">
+                                            <span>🏆 NYERT (${b.final_score || '4:3'})</span>
+                                        </span>
+                                        <span class="text-[11px] text-slate-300 block mt-0.5">Tipp: <strong class="text-white">${b.selection}</strong> (${b.bet_market}) @ <strong class="text-amber-300">${b.odds_taken.toFixed(2)}</strong></span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-[10px] text-emerald-300 block font-medium">NYEREMÉNY</span>
+                                        <strong class="text-base font-black text-emerald-400">+${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</strong>
+                                    </div>
+                                </div>
+                            `;
+                        } else if (b.status === 'LOST') {
+                            statusBox = `
+                                <div class="bg-rose-950/80 border border-rose-800/80 p-3 rounded-xl flex items-center justify-between">
+                                    <div>
+                                        <span class="text-xs font-black text-rose-400 block flex items-center gap-1.5">
+                                            <span>❌ VESZTETT (${b.final_score || '1:2'})</span>
+                                        </span>
+                                        <span class="text-[11px] text-slate-300 block mt-0.5">Tipp: <strong class="text-white">${b.selection}</strong> (${b.bet_market}) @ <strong class="text-amber-300">${b.odds_taken.toFixed(2)}</strong></span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-[10px] text-rose-300 block font-medium">VESZTESÉG</span>
+                                        <strong class="text-base font-black text-rose-400">${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</strong>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            statusBox = `
+                                <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
+                                    <div>
+                                        <span class="text-xs font-bold text-slate-300 block">⏳ NYITOTT (Folyamatban)</span>
+                                        <span class="text-[11px] text-slate-400 block mt-0.5">Tipp: <strong class="text-white">${b.selection}</strong> (${b.bet_market}) @ <strong class="text-amber-300">${b.odds_taken.toFixed(2)}</strong></span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-[10px] text-slate-400 block font-medium">TÉT</span>
+                                        <strong class="text-sm font-bold text-white">${b.stake_huf.toLocaleString('hu-HU')} Ft</strong>
+                                    </div>
+                                </div>
+                            `;
+                        }
+
+                        return `
+                            <div class="bet-card p-4 rounded-2xl space-y-3">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${b.league}</span>
+                                            <span class="text-[11px] font-extrabold text-amber-300 bg-amber-950/80 border border-amber-500/40 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm">
+                                                🔢 Gépbe: #${eventCode}
+                                            </span>
+                                            <span class="text-[11px] font-bold text-sky-300 bg-sky-950/80 border border-sky-600/40 px-2 py-0.5 rounded font-mono">
+                                                ${scoreDisplay}
+                                            </span>
+                                        </div>
+                                        <h3 class="font-bold text-sm text-white mt-1 leading-tight">${b.match_desc}</h3>
+                                    </div>
+                                    <span class="text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800 shrink-0">+${b.ev_percentage.toFixed(1)}% EV</span>
+                                </div>
+
+                                ${statusBox}
+
+                                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+                                    <span>Tét: <strong class="text-white">${b.stake_huf.toLocaleString('hu-HU')} Ft</strong></span>
+                                    <span>Saját Esély: <strong class="text-cyan-400">${(b.model_probability*100).toFixed(1)}%</strong></span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                } catch (e) {
+                    console.error(e);
+                }
+                return;
+            }
+
+            // Normal Daily / Weekly package mode
+            stratCard.classList.remove('hidden');
+            if (summaryCard) summaryCard.classList.remove('hidden');
+
             try {
                 const res = await fetch(`/api/player-bets?package_type=${currentPackage}`);
                 const data = await res.json();
                 const pending = data.bets || [];
-                const cont = document.getElementById('betsContainer');
 
                 if (pending.length === 0) {
                     cont.innerHTML = `

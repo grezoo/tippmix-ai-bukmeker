@@ -473,11 +473,13 @@
                 tbody.innerHTML = data.bets.map(b => {
                     let statusBadge = '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">NYITOTT</span>';
                     let pnlStr = '-';
+                    const scoreText = b.final_score ? ` (${b.final_score})` : '';
+
                     if (b.status === 'WON') {
-                        statusBadge = '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-semibold">NYERT</span>';
+                        statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-bold">🏆 NYERT${scoreText}</span>`;
                         pnlStr = `<span class="text-emerald-400 font-semibold">+${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</span>`;
                     } else if (b.status === 'LOST') {
-                        statusBadge = '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800 font-semibold">VESZTETT</span>';
+                        statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800 font-bold">❌ VESZTETT${scoreText}</span>`;
                         pnlStr = `<span class="text-rose-400 font-semibold">${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</span>`;
                     }
 
