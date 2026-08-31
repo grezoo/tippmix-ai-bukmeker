@@ -1,0 +1,267 @@
+﻿"""
+Database Manager & Repository Operations
+"""
+import sqlite3
+import json
+from datetime import datetime
+from typing import List, Dict, Any, Optional
+import config
+from database.schema import init_db
+
+class DatabaseManager:
+    def __init__(self, db_path=None):
+        self.db_path = db_path or config.DB_PATH
+        init_db()
+
+    def get_connection(self):
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    # --- System State & Bankroll Management ---
+    def get_current_bankroll_summary(self) -> Dict[str, Any]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM bankroll_history ORDER BY id DESC LIMIT 1")
+            row = cursor.fetchone()
+            if row:
+                return dict(row)
+            
+            # Initial setup if empty
+            initial_state = {
+                "timestamp": datetime.utcnow().isoformat(),
+                "bankroll_huf": config.STARTING_BANKROLL,
+                "free_capital_huf": config.STARTING_BANKROLL,
+                "locked_capital_huf": 0.0,
+                "total_pnl_huf": 0.0,
+                "roi_percentage": 0.0,
+                "drawdown_percentage": 0.0,
+                "event_type": "INITIAL_DEPOSIT",
+                "notes": f"Initial capital allocated: {config.STARTING_BANKROLL:,.0f} HUF"
+            }
+            cursor.execute("""
+                INSERT INTO bankroll_history (
+                    bankroll_huf, free_capital_huf, locked_capital_huf,
+                    total_pnl_huf, roi_percentage, drawdown_percentage, event_type, notes
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                initial_state["bankroll_huf"],
+                initial_state["free_capital_huf"],
+                initial_state["locked_capital_huf"],
+                initial_state["total_pnl_huf"],
+                initial_state["roi_percentage"],
+                initial_state["drawdown_percentage"],
+                initial_state["event_type"],
+                initial_state["notes"]
+            ))
+            conn.commit()
+            return initial_state
+
+    def record_bankroll_snapshot(self, event_type: str, notes: str = "") -> Dict[str, Any]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            # Calculate currently locked capital
+            cursor.execute("SELECT COALESCE(SUM(stake_huf), 0.0) FROM virtual_bets WHERE status = 'PENDING'")
+            locked = float(cursor.fetchone()[0])
+            
+            # Calculate total settled PnL
+            cursor.execute("SELECT COALESCE(SUM(profit_loss_huf), 0.0) FROM virtual_bets WHERE status IN ('WON', 'LOST', 'VOID')")
+            settled_pnl = float(cursor.fetchone()[0])
+
+            current_bankroll = config.STARTING_BANKROLL + settled_pnl
+            free_capital = current_bankroll - locked
+            roi = ((current_bankroll - config.STARTING_BANKROLL) / config.STARTING_BANKROLL) * 100.0
+
+            # Calculate Max Drawdown
+            cursor.execute("SELECT MAX(bankroll_huf) FROM bankroll_history")
+            peak_row = cursor.fetchone()
+            peak_bankroll = float(peak_row[0]) if peak_row and peak_row[0] else config.STARTING_BANKROLL
+            peak = max(peak_bankroll, current_bankroll)
+            drawdown = ((peak - current_bankroll) / peak) * 100.0 if peak > 0 else 0.0
+
+            cursor.execute("""
+                INSERT INTO bankroll_history (
+                    bankroll_huf, free_capital_huf, locked_capital_huf,
+                    total_pnl_huf, roi_percentage, drawdown_percentage, event_type, notes
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                current_bankroll, free_capital, locked,
+                settled_pnl, roi, drawdown, event_type, notes
+            ))
+            conn.commit()
+            return {
+                "bankroll_huf": current_bankroll,
+                "free_capital_huf": free_capital,
+                "locked_capital_huf": locked,
+                "total_pnl_huf": settled_pnl,
+                "roi_percentage": roi,
+                "drawdown_percentage": drawdown
+            }
+
+    # --- Match Operations ---
+    def upsert_match(self, match_data: Dict[str, Any]):
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO matches (id, sport, league, home_team, away_team, start_time, match_type, raw_data)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    sport=excluded.sport,
+                    league=excluded.league,
+                    start_time=excluded.start_time,
+                    raw_data=excluded.raw_data
+            """, (
+                match_data["id"],
+                match_data["sport"],
+                match_data["league"],
+                match_data["home_team"],
+                match_data["away_team"],
+                match_data["start_time"],
+                match_data.get("match_type", "traditional"),
+                json.dumps(match_data.get("raw_data", {}), default=str)
+            ))
+            conn.commit()
+
+    def get_unsettled_matches(self) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM matches WHERE is_settled = 0 ORDER BY start_time ASC")
+            return [dict(row) for row in cursor.fetchall()]
+
+    def set_match_result(self, match_id: str, score_home: int, score_away: int):
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                UPDATE matches 
+                SET is_settled = 1, score_home = ?, score_away = ?
+                WHERE id = ?
+            """, (score_home, score_away, match_id))
+            conn.commit()
+
+    # --- Odds Operations ---
+    def record_odds_snapshot(self, odds_data: Dict[str, Any]):
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO odds_snapshots (match_id, bookmaker, market_type, selection, odds, implied_prob, vig_free_prob)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (
+                odds_data["match_id"],
+                odds_data["bookmaker"],
+                odds_data["market_type"],
+                odds_data["selection"],
+                odds_data["odds"],
+                odds_data.get("implied_prob", 1.0 / odds_data["odds"] if odds_data["odds"] > 0 else 0),
+                odds_data.get("vig_free_prob", None)
+            ))
+            conn.commit()
+
+    # --- Virtual Bets Operations ---
+    def place_virtual_bet(self, bet_data: Dict[str, Any]) -> int:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO virtual_bets (
+                    match_id, match_desc, sport, league, bet_market, selection,
+                    odds_taken, model_probability, market_vig_free_prob, ev_percentage,
+                    stake_huf, potential_payout_huf, status, rationale, math_reasoning, risk_mode
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?)
+            """, (
+                bet_data["match_id"],
+                bet_data["match_desc"],
+                bet_data["sport"],
+                bet_data["league"],
+                bet_data["bet_market"],
+                bet_data["selection"],
+                bet_data["odds_taken"],
+                bet_data["model_probability"],
+                bet_data["market_vig_free_prob"],
+                bet_data["ev_percentage"],
+                bet_data["stake_huf"],
+                bet_data["stake_huf"] * bet_data["odds_taken"],
+                bet_data.get("rationale", ""),
+                bet_data.get("math_reasoning", ""),
+                bet_data.get("risk_mode", "auto")
+            ))
+            bet_id = cursor.lastrowid
+            conn.commit()
+            self.record_bankroll_snapshot("BET_PLACED", f"Placed bet #{bet_id} on {bet_data['match_desc']} ({bet_data['selection']} @ {bet_data['odds_taken']})")
+            return bet_id
+
+    def get_pending_bets(self) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM virtual_bets WHERE status = 'PENDING' ORDER BY id ASC")
+            return [dict(row) for row in cursor.fetchall()]
+
+    def settle_bet(self, bet_id: int, status: str, profit_loss_huf: float):
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                UPDATE virtual_bets
+                SET status = ?, profit_loss_huf = ?, settled_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+            """, (status, profit_loss_huf, bet_id))
+            conn.commit()
+
+    def get_all_bets(self, limit: int = 200) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM virtual_bets ORDER BY id DESC LIMIT ?", (limit,))
+            return [dict(row) for row in cursor.fetchall()]
+
+    # --- Auditor Findings ---
+    def record_auditor_finding(self, finding: Dict[str, Any]):
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO auditor_findings (match_id, finding_type, severity, description, discrepancy_data)
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                finding.get("match_id"),
+                finding["finding_type"],
+                finding["severity"],
+                finding["description"],
+                json.dumps(finding.get("discrepancy_data", {}), default=str)
+            ))
+            conn.commit()
+
+    def get_recent_findings(self, limit: int = 50) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM auditor_findings ORDER BY id DESC LIMIT ?", (limit,))
+            return [dict(row) for row in cursor.fetchall()]
+
+    # --- Learning Knowledge Base ---
+    def add_knowledge_factor(self, factor: Dict[str, Any]):
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO learning_knowledge_base (
+                    bet_id, category, factor_name, description, itemized_points,
+                    league_or_market, statistical_weight_delta
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (
+                factor.get("bet_id"),
+                factor["category"],
+                factor["factor_name"],
+                factor["description"],
+                json.dumps(factor.get("itemized_points", []), default=str),
+                factor.get("league_or_market", "GLOBAL"),
+                factor.get("statistical_weight_delta", 0.0)
+            ))
+            conn.commit()
+
+    def get_knowledge_base(self) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM learning_knowledge_base ORDER BY id DESC")
+            return [dict(row) for row in cursor.fetchall()]
+
+    def get_bankroll_history(self, limit: int = 500) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM bankroll_history ORDER BY id ASC LIMIT ?", (limit,))
+            return [dict(row) for row in cursor.fetchall()]
+
+db = DatabaseManager()

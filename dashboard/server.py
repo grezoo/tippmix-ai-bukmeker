@@ -1,0 +1,217 @@
+﻿"""
+FastAPI Dashboard Server with Password & PIN Cloud Protection Layer
+"""
+import os
+import json
+import asyncio
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from fastapi import FastAPI, Request, Response, BackgroundTasks, Body, Depends, HTTPException
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
+import config
+from database.db import db
+from auditor.performance_metrics import performance_auditor
+from agent_orchestrator import orchestrator
+from dashboard.export_service import export_service
+from data_collectors.esports_rng_tracker import esports_rng_tracker
+
+app = FastAPI(title="Autonóm Bukméker & Könyvvizsgáló AI")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+autopilot_active = False
+autopilot_interval_minutes = 60
+last_cycle_timestamp = None
+
+def is_authenticated(request: Request) -> bool:
+    if not config.APP_PASSWORD:
+        return True
+    cookie_token = request.cookies.get("auth_session")
+    if cookie_token == f"auth_{config.APP_PASSWORD}":
+        return True
+    return False
+
+def ensure_fresh_cycle_if_stale(max_age_minutes: int = 180):
+    global last_cycle_timestamp
+    now = datetime.now(timezone.utc)
+    pending = db.get_pending_bets()
+    needs_refresh = False
+    
+    if not pending or len(pending) == 0:
+        needs_refresh = True
+    elif last_cycle_timestamp is None:
+        needs_refresh = True
+    elif (now - last_cycle_timestamp).total_seconds() > max_age_minutes * 60:
+        needs_refresh = True
+        
+    if needs_refresh:
+        try:
+            orchestrator.run_full_autonomous_cycle(risk_mode="auto", auto_place_bets=True)
+            last_cycle_timestamp = datetime.now(timezone.utc)
+        except Exception:
+            pass
+
+async def autopilot_worker():
+    global autopilot_active
+    while True:
+        if autopilot_active:
+            try:
+                orchestrator.run_full_autonomous_cycle(risk_mode=config.DEFAULT_RISK_MODE, auto_place_bets=True)
+            except Exception:
+                pass
+        await asyncio.sleep(autopilot_interval_minutes * 60)
+
+@app.on_event("startup")
+async def on_startup():
+    asyncio.create_task(autopilot_worker())
+
+@app.get("/login", response_class=HTMLResponse)
+async def serve_login():
+    login_file = STATIC_DIR / "login.html"
+    if login_file.exists():
+        return HTMLResponse(content=login_file.read_text(encoding="utf-8"))
+    return HTMLResponse("<h1>Login page loading...</h1>")
+
+@app.post("/api/login")
+async def api_login(response: Response, payload: dict = Body(...)):
+    pw = payload.get("password", "").strip()
+    if pw == config.APP_PASSWORD:
+        # Set persistent auth cookie for 30 days
+        response.set_cookie(
+            key="auth_session",
+            value=f"auth_{config.APP_PASSWORD}",
+            max_age=30 * 24 * 3600,
+            httponly=True,
+            samesite="lax"
+        )
+        return {"status": "SUCCESS", "message": "Sikeres bejelentkezés!"}
+    return JSONResponse(status_code=401, content={"status": "ERROR", "message": "Hibás jelszó!"})
+
+@app.get("/", response_class=HTMLResponse)
+async def serve_index(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/")
+    index_file = STATIC_DIR / "index.html"
+    if index_file.exists():
+        return HTMLResponse(content=index_file.read_text(encoding="utf-8"))
+    return HTMLResponse("<h1>Dashboard loading...</h1>")
+
+@app.get("/player", response_class=HTMLResponse)
+@app.get("/tippek", response_class=HTMLResponse)
+async def serve_player_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/player")
+    player_file = STATIC_DIR / "player.html"
+    if player_file.exists():
+        return HTMLResponse(content=player_file.read_text(encoding="utf-8"))
+    return HTMLResponse("<h1>Player view loading...</h1>")
+
+@app.get("/api/player-bets")
+async def get_player_fresh_bets(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    ensure_fresh_cycle_if_stale(max_age_minutes=180)
+    bets = db.get_pending_bets()
+    return {"bets": bets}
+
+@app.get("/api/summary")
+async def get_summary(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    audit = performance_auditor.compute_full_audit()
+    bankroll_history = db.get_bankroll_history(limit=50)
+    pending_bets = db.get_pending_bets()
+    recent_findings = db.get_recent_findings(limit=10)
+    knowledge = db.get_knowledge_base()
+    
+    return {
+        "audit": audit,
+        "bankroll_history": bankroll_history,
+        "pending_count": len(pending_bets),
+        "recent_findings": recent_findings,
+        "knowledge_count": len(knowledge),
+        "autopilot_active": autopilot_active,
+        "autopilot_interval_minutes": autopilot_interval_minutes
+    }
+
+@app.get("/api/bets")
+async def get_bets(request: Request, limit: int = 200):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    bets = db.get_all_bets(limit=limit)
+    return {"bets": bets}
+
+@app.get("/api/findings")
+async def get_findings(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    findings = db.get_recent_findings(limit=50)
+    return {"findings": findings}
+
+@app.get("/api/knowledge-base")
+async def get_knowledge_base(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    kb = db.get_knowledge_base()
+    return {"knowledge_base": kb}
+
+@app.get("/api/rng-analytics")
+async def get_rng_analytics(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    sample_match = {"id": "RNG_INSPECT", "home_team": "Budapest Eagles (VR)", "away_team": "Vienna Wolves (VR)"}
+    analysis = esports_rng_tracker.analyze_rng_anomalies(sample_match)
+    return {"rng_analysis": analysis, "recent_buffer": esports_rng_tracker.history_buffer[-30:]}
+
+@app.post("/api/run-cycle")
+async def run_cycle(request: Request, risk_mode: str = "auto"):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    result = orchestrator.run_full_autonomous_cycle(risk_mode=risk_mode, auto_place_bets=True)
+    return result
+
+@app.post("/api/toggle-autopilot")
+async def toggle_autopilot(request: Request, active: bool = Body(..., embed=True), interval_min: int = Body(60, embed=True)):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    global autopilot_active, autopilot_interval_minutes
+    autopilot_active = active
+    autopilot_interval_minutes = interval_min
+    return {"status": "SUCCESS", "autopilot_active": autopilot_active, "interval_minutes": autopilot_interval_minutes}
+
+@app.get("/api/export/csv")
+async def download_csv(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    file_path = export_service.export_bets_to_google_sheets_csv()
+    return FileResponse(path=file_path, filename="szerencsejatek_bets_export.csv", media_type="text/csv")
+
+@app.get("/api/export/player-tipsheet")
+async def get_player_tipsheet(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    ensure_fresh_cycle_if_stale(max_age_minutes=180)
+    txt = export_service.generate_player_tipsheet_text()
+    return {"tipsheet_text": txt}
+
+@app.get("/api/export/email-summary")
+async def get_email_summary(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    md = export_service.generate_email_markdown_summary()
+    return {"markdown_summary": md}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host=config.HOST, port=config.PORT)

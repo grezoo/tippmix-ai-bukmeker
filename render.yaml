@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: tippmix-ai-bukmeker
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn dashboard.server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: APP_PASSWORD
+        value: szelveny2026
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: ODDS_API_KEY
+        sync: false
+      - key: STARTING_BANKROLL
+        value: 100000.0
+      - key: RISK_MODE
+        value: auto

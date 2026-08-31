@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="hu" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Belépés | Autonóm Bukméker AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-sm w-full bg-slate-900/90 border border-slate-800 p-6 rounded-3xl shadow-2xl space-y-5 text-center">
+        <div class="w-14 h-14 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center text-3xl mx-auto">
+            🎯
+        </div>
+        <div>
+            <h1 class="font-extrabold text-xl text-white">AI Bukméker & Szelvény</h1>
+            <p class="text-xs text-slate-400 mt-1">Add meg a jelszót vagy PIN-kódot a belépéshez!</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+                <input type="password" id="passwordInput" placeholder="Jelszó / PIN kód" required
+                       class="w-full text-center tracking-widest text-lg px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-emerald-500 transition">
+            </div>
+
+            <div id="errorMsg" class="hidden text-xs text-rose-400 font-semibold">
+                Hibás jelszó! Kérlek próbáld újra.
+            </div>
+
+            <button type="submit" id="submitBtn"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-950 transition">
+                Belépés
+            </button>
+        </form>
+    </div>
+
+    <script>
+        async function handleLogin(e) {
+            e.preventDefault();
+            const pw = document.getElementById('passwordInput').value;
+            const btn = document.getElementById('submitBtn');
+            const err = document.getElementById('errorMsg');
+            err.classList.add('hidden');
+            btn.innerText = 'Ellenőrzés...';
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                const data = await res.json();
+                if (data.status === 'SUCCESS') {
+                    // Redirect to target or player view
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const next = urlParams.get('next') || '/';
+                    window.location.href = next;
+                } else {
+                    err.classList.remove('hidden');
+                    btn.innerText = 'Belépés';
+                }
+            } catch (err) {
+                console.error(err);
+                btn.innerText = 'Belépés';
+            }
+        }
+    </script>
+</body>
+</html>
