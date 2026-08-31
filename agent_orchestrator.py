@@ -1,4 +1,4 @@
-﻿"""
+"""
 Autonomous Master Orchestrator: Autonomous Bookmaker & Auditor Agent
 """
 import time
@@ -124,6 +124,7 @@ class AutonomousAgentOrchestrator:
                 if stake_huf >= 500.0:
                     bet_id = db.place_virtual_bet({
                         "match_id": opp["match_id"],
+                        "event_code": opp.get("event_code", str(opp["match_id"]).replace("SZ_", "")),
                         "match_desc": opp["match_desc"],
                         "sport": opp["sport"],
                         "league": opp["league"],
@@ -140,6 +141,7 @@ class AutonomousAgentOrchestrator:
                     })
                     bets_placed.append({
                         "bet_id": bet_id,
+                        "event_code": opp.get("event_code", str(opp["match_id"]).replace("SZ_", "")),
                         "match_desc": opp["match_desc"],
                         "selection": opp["selection"],
                         "odds": opp["odds_taken"],

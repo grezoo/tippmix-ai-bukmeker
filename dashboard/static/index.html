@@ -201,6 +201,7 @@
                         <thead class="bg-slate-900/90 text-slate-400 uppercase tracking-wider border-b border-slate-800">
                             <tr>
                                 <th class="p-3.5">ID</th>
+                                <th class="p-3.5">Eseménykód</th>
                                 <th class="p-3.5">Mérkőzés</th>
                                 <th class="p-3.5">Piac / Tipp</th>
                                 <th class="p-3.5">Szerencsejáték Odds</th>
@@ -212,7 +213,7 @@
                             </tr>
                         </thead>
                         <tbody id="betsTableBody" class="divide-y divide-slate-800/60 text-slate-300">
-                            <tr><td colspan="9" class="text-center py-8 text-slate-500">Nincsenek még rögzített fogadások.</td></tr>
+                            <tr><td colspan="10" class="text-center py-8 text-slate-500">Nincsenek még rögzített fogadások.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -476,9 +477,12 @@
                         pnlStr = `<span class="text-rose-400 font-semibold">${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</span>`;
                     }
 
+                    const evCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
+
                     return `
                         <tr class="hover:bg-slate-800/40 transition">
                             <td class="p-3.5 font-mono text-slate-500">#${b.id}</td>
+                            <td class="p-3.5 font-mono font-bold text-amber-300">#${evCode}</td>
                             <td class="p-3.5 font-medium text-white">${b.match_desc} <span class="block text-[10px] text-slate-500">${b.league}</span></td>
                             <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-medium">${b.selection}</span> <span class="text-[10px] text-slate-400 block mt-0.5">${b.bet_market}</span></td>
                             <td class="p-3.5 font-bold text-amber-400">${b.odds_taken.toFixed(2)}</td>
@@ -615,10 +619,15 @@
 
                 const oppCont = document.getElementById('opportunitiesContainer');
                 if (data.top_opportunities && data.top_opportunities.length > 0) {
-                    oppCont.innerHTML = data.top_opportunities.map(o => `
+                    oppCont.innerHTML = data.top_opportunities.map(o => {
+                        const code = o.event_code || (o.match_id ? o.match_id.replace('SZ_', '') : 'N/A');
+                        return `
                         <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">${o.league}</span>
+                            <div class="flex items-center justify-between flex-wrap gap-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">${o.league}</span>
+                                    <span class="text-[10px] font-extrabold text-amber-300 bg-amber-950/80 border border-amber-500/40 px-2 py-0.5 rounded">🔢 Kód: #${code}</span>
+                                </div>
                                 <span class="text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">+${o.ev_percentage.toFixed(1)}% EV</span>
                             </div>
                             <div>
@@ -641,7 +650,8 @@
                             </div>
                             <p class="text-[11px] text-slate-300 italic">"${o.rationale}"</p>
                         </div>
-                    `).join('');
+                    `;
+                    }).join('');
                 }
 
                 await fetchSummary();
