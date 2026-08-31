@@ -42,7 +42,7 @@ def is_authenticated(request: Request) -> bool:
         return True
     return False
 
-def ensure_fresh_cycle_if_stale(max_age_minutes: int = 180):
+async def ensure_fresh_cycle_if_stale_async(max_age_minutes: int = 180):
     global last_cycle_timestamp
     now = datetime.now(timezone.utc)
     pending = db.get_pending_bets()
@@ -57,7 +57,7 @@ def ensure_fresh_cycle_if_stale(max_age_minutes: int = 180):
         
     if needs_refresh:
         try:
-            orchestrator.run_full_autonomous_cycle(risk_mode="auto", auto_place_bets=True)
+            await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
             last_cycle_timestamp = datetime.now(timezone.utc)
         except Exception:
             pass
@@ -67,14 +67,14 @@ async def autopilot_worker():
     while True:
         if autopilot_active:
             try:
-                orchestrator.run_full_autonomous_cycle(risk_mode=config.DEFAULT_RISK_MODE, auto_place_bets=True)
+                await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode=config.DEFAULT_RISK_MODE, auto_place_bets=True)
             except Exception:
                 pass
         await asyncio.sleep(autopilot_interval_minutes * 60)
 
 async def startup_prewarm():
     try:
-        orchestrator.run_full_autonomous_cycle(risk_mode="auto", auto_place_bets=True)
+        await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
     except Exception:
         pass
 
@@ -132,7 +132,7 @@ async def serve_player_view(request: Request):
 async def get_player_fresh_bets(request: Request):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    ensure_fresh_cycle_if_stale(max_age_minutes=180)
+    await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
     bets = db.get_pending_bets()
     return {"bets": bets}
 
@@ -189,7 +189,7 @@ async def get_rng_analytics(request: Request):
 async def run_cycle(request: Request, risk_mode: str = "auto"):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    result = orchestrator.run_full_autonomous_cycle(risk_mode=risk_mode, auto_place_bets=True)
+    result = await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode=risk_mode, auto_place_bets=True)
     return result
 
 @app.post("/api/toggle-autopilot")
