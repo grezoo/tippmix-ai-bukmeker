@@ -155,6 +155,130 @@ class ExportService:
                 text += f"  - Javasolt Tét: **{p['stake_huf']:,.0f} Ft** | Várható nyeremény: **{p['potential_payout_huf']:,.0f} Ft**\n"
                 text += f"  - Indoklás: _{p.get('rationale', '')}_\n\n"
 
-        return text
+    def generate_twitter_post_text(self, package_type: str = "daily") -> str:
+        """
+        Generates a viral, concise tweet strictly under 280 characters for free Twitter/X accounts.
+        """
+        all_pending = db.get_pending_bets()
+        now_str = datetime.now().strftime("%m.%d")
+
+        if not all_pending:
+            return f"🤖 Tippmix AI Szelvény ({now_str})\nJelenleg nincs aktív meccs az algoritmusban.\n\n#tippmix #sportfogadás #AI"
+
+        from strategy.bankroll_manager import bankroll_manager
+        fresh_state = db.get_current_bankroll_summary()
+        strat = bankroll_manager.determine_slip_strategy(fresh_state, all_pending)
+
+        pending = all_pending[:4] if package_type == "daily" else all_pending[:6]
+        header = f"🤖 Tippmix AI ({now_str}) • {strat.get('badge', 'Napi Szelvény')}\n"
+
+        match_lines = []
+        for p in pending[:3]:  # Top 3 matches to keep under 280 chars
+            code = p.get("event_code") or str(p.get("match_id", "")).replace("SZ_", "")
+            # Shorten match title (e.g., 'Sin. Kraus vs K. Muchova' -> 'Kraus-Muchova')
+            desc = p['match_desc']
+            if " vs " in desc:
+                parts = desc.split(" vs ")
+                p1 = parts[0].split()[-1][:8]
+                p2 = parts[1].split()[-1][:8]
+                short_desc = f"{p1}-{p2}"
+            else:
+                short_desc = desc[:14]
+            match_lines.append(f"▫️ #{code} {short_desc} ➔ {p['selection']} @ {p['odds_taken']:.2f}")
+
+        body = "\n".join(match_lines)
+        footer = "\n\n🍀 Matematikai +EV Modell\n#tippmix #sportfogadás #tipp"
+
+        full_tweet = f"{header}\n{body}{footer}"
+        return full_tweet[:280]
+
+    def generate_twitter_card_image(self, package_type: str = "daily") -> str:
+        """
+        Generates a modern 1200x675 HD betting slip card image for Twitter / X posts.
+        """
+        from PIL import Image, ImageDraw, ImageFont
+        
+        all_pending = db.get_pending_bets()
+        pending = all_pending[:4] if package_type == "daily" else all_pending[:6]
+        now_str = datetime.now().strftime("%Y.%m.%d")
+
+        from strategy.bankroll_manager import bankroll_manager
+        fresh_state = db.get_current_bankroll_summary()
+        strat = bankroll_manager.determine_slip_strategy(fresh_state, pending)
+
+        width, height = 1200, 675
+        img = Image.new("RGBA", (width, height), color="#090d16")
+        draw = ImageDraw.Draw(img)
+
+        # Draw Gradient background / decorative accents
+        for y in range(height):
+            r = int(9 + (15 - 9) * (y / height))
+            g = int(13 + (40 - 13) * (y / height))
+            b = int(22 + (30 - 22) * (y / height))
+            draw.line([(0, y), (width, y)], fill=(r, g, b))
+
+        # Glowing corner accent
+        draw.ellipse([width - 300, -100, width + 200, 400], fill=(6, 78, 59, 60))
+        draw.ellipse([-100, height - 300, 400, height + 200], fill=(30, 58, 138, 50))
+
+        # Fonts (fallback to default if ttf not found)
+        try:
+            font_title = ImageFont.truetype("segoeui.ttf", 34)
+            font_sub = ImageFont.truetype("segoeui.ttf", 18)
+            font_badge = ImageFont.truetype("segoeuib.ttf", 20)
+            font_card_title = ImageFont.truetype("segoeuib.ttf", 22)
+            font_card_sub = ImageFont.truetype("segoeui.ttf", 18)
+            font_odds = ImageFont.truetype("segoeuib.ttf", 28)
+            font_footer = ImageFont.truetype("segoeui.ttf", 16)
+        except Exception:
+            font_title = font_sub = font_badge = font_card_title = font_card_sub = font_odds = font_footer = ImageFont.load_default()
+
+        # Header
+        draw.text((50, 40), "🤖 TIPPMIX AI QUANTITATIVE BETTING SLIP", fill="#ffffff", font=font_title)
+        draw.text((50, 85), f"📅 Dátum: {now_str}  |  Kvantitatív Értékmodell (+EV)  |  Szerencsejáték.hu / Tippmix", fill="#94a3b8", font=font_sub)
+
+        # AI Strategy Banner Box
+        strat_badge_text = strat.get("badge", "SZIGORÚAN ÖNÁLLÓAN")
+        draw.rounded_rectangle([width - 480, 40, width - 50, 105], radius=12, fill="#064e3b", outline="#10b981", width=2)
+        draw.text((width - 460, 58), f"AI: {strat_badge_text}", fill="#34d399", font=font_badge)
+
+        # Matches cards (grid of 4 cards)
+        card_start_y = 135
+        card_height = 110
+        gap = 15
+
+        for idx, p in enumerate(pending[:4]):
+            y = card_start_y + idx * (card_height + gap)
+            code = p.get("event_code") or str(p.get("match_id", "")).replace("SZ_", "")
+            
+            # Card background
+            draw.rounded_rectangle([50, y, width - 50, y + card_height], radius=14, fill="#0f172a", outline="#1e293b", width=1)
+
+            # Gold Event Code Badge
+            draw.rounded_rectangle([65, y + 16, 210, y + 50], radius=8, fill="#451a03", outline="#d97706", width=1)
+            draw.text((75, y + 22), f"🔢 GÉPBE: #{code}", fill="#fbbf24", font=font_badge)
+
+            # Match title & League
+            draw.text((230, y + 18), f"{p['match_desc']}", fill="#ffffff", font=font_card_title)
+            draw.text((230, y + 54), f"🏆 {p['league']}  •  Piac: {p['bet_market']}", fill="#94a3b8", font=font_sub)
+
+            # Pick Box
+            draw.rounded_rectangle([width - 420, y + 20, width - 210, y + 90], radius=10, fill="#064e3b", outline="#059669", width=1)
+            draw.text((width - 405, y + 28), "TIPP / KIMENETEL", fill="#6ee7b7", font=font_footer)
+            draw.text((width - 405, y + 48), f"👉 {p['selection']}", fill="#ffffff", font=font_card_title)
+
+            # Odds Box
+            draw.text((width - 180, y + 22), "SZORZÓ", fill="#94a3b8", font=font_footer)
+            draw.text((width - 180, y + 44), f"{p['odds_taken']:.2f}", fill="#f59e0b", font=font_odds)
+
+        # Footer
+        draw.line([(50, height - 45), (width - 50, height - 45)], fill="#1e293b", width=1)
+        draw.text((50, height - 35), "⚡ Generálva az Autonóm AI Bukméker & Könyvvizsgáló által • Nem minősül pénzügyi tanácsadásnak", fill="#64748b", font=font_footer)
+        draw.text((width - 250, height - 35), "Twitter / X: @grezoo", fill="#38bdf8", font=font_footer)
+
+        out_path = self.export_dir / "twitter_slip.png"
+        img.save(out_path, format="PNG")
+        return str(out_path)
 
 export_service = ExportService()
+
