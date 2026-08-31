@@ -139,8 +139,13 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
     weekly_bets = all_pending[:7]
     
     selected_bets = daily_bets if package_type == "daily" else weekly_bets
+    fresh_state = db.get_current_bankroll_summary()
+    from strategy.bankroll_manager import bankroll_manager
+    strategy_decision = bankroll_manager.determine_slip_strategy(fresh_state, selected_bets)
+    
     return {
         "package_type": package_type,
+        "strategy_decision": strategy_decision,
         "daily_bets": daily_bets,
         "weekly_bets": weekly_bets,
         "bets": selected_bets
