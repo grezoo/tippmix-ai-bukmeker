@@ -114,16 +114,22 @@ class BankrollManager:
         for b in candidate_bets:
             odds_product *= b.get("odds_taken", 1.0)
 
-        # 1. If Conservative or Drawdown -> Always SINGLES
-        if effective_mode == "conservative" or n < 3:
+        # Check if there are extreme longshots (odds > 4.50) or high variance
+        has_extreme_longshots = any(b.get("odds_taken", 1.0) >= 4.50 for b in candidate_bets)
+
+        # 1. If Conservative or Drawdown or Extreme Longshots -> Strictly SINGLES
+        if effective_mode == "conservative" or n < 3 or has_extreme_longshots:
             total_stake = sum(b.get("stake_huf", 1000.0) for b in candidate_bets)
+            reason = "Tőkevédelmi fegyelem: Az AI a mérkőzések szigorúan külön-külön megjátszását rendeli el (a kötés tilos) a kockázat minimalizálására."
+            if has_extreme_longshots:
+                reason = "Magas szorzójú értékfogadások: Mivel a csomagban magas (4.50+ feletti) oddsú meccs található, a matematikai szórásvédelem miatt a kötés TILOS, a meccseket szigorúan önállóan kell feladni!"
             return {
                 "strategy_type": "SINGLES",
-                "badge": "🛡️ EGYES KÖTÉSEK (KÜLÖN-KÜLÖN)",
+                "badge": "🛡️ SZIGORÚAN ÖNÁLLÓAN (KÖTÉS TILOS!)",
                 "action_title": "Minden meccset külön sorban adj fel!",
                 "suggested_total_stake_huf": total_stake,
-                "reasoning": f"Tőkevédelmi fegyelem: Az AI a mérkőzések külön-külön megjátszását rendeli el a kockázat minimalizálására és a tőke növelésére.",
-                "cashier_instruction": "A pénztárosnak: 'Kérem a meccseket egyesével, külön tétekkel!'"
+                "reasoning": reason,
+                "cashier_instruction": "A pénztárosnak: 'Kérem a meccseket külön-külön szelvényen/sorban feladni!'"
             }
 
         # 2. If balanced/aggressive with 3-4 matches -> SYSTEM COMBO (1 error tolerated!)
