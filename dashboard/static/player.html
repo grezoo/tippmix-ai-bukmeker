@@ -74,41 +74,68 @@
             </button>
         </div>
 
+        <!-- 🤖 AI Hivatalos Stratégiai Döntés Kártya (Nem kell gondolkodni!) -->
+        <div id="aiStrategyCard" class="bg-gradient-to-r from-amber-950/70 via-slate-900 to-emerald-950/70 p-4 rounded-2xl border-2 border-amber-500/40 shadow-2xl space-y-2.5">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                    <span>🤖 AZ AI HIVATALOS MAI DÖNTÉSE</span>
+                </span>
+                <span id="aiStratBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    ÖNÁLLÓ STRATÉGIA
+                </span>
+            </div>
+
+            <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
+                <span class="text-[10px] text-slate-400 uppercase font-semibold block">Mit mondj a pénztárosnak a lottózóban?</span>
+                <div id="aiCashierSpeech" class="text-sm font-extrabold text-white leading-snug">
+                    Betöltés folyamatban...
+                </div>
+                <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-800/80">
+                    <span class="text-slate-400">Javasolt össztét:</span>
+                    <strong id="aiTotalStakeSum" class="text-emerald-400 font-bold text-sm">0 Ft</strong>
+                </div>
+            </div>
+
+            <p id="aiStratReasoning" class="text-[11px] text-slate-300 italic px-1">
+                "Az AI automatikusan elemzi a meccsek szinergiáját és a bankroll állapotát a maximális profit érdekében."
+            </p>
+        </div>
+
         <!-- Szelvény Összegző Kártya -->
-        <div class="bg-gradient-to-r from-emerald-950/80 to-slate-900 p-4 rounded-2xl border border-emerald-500/30 shadow-xl space-y-3">
+        <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 shadow-xl space-y-3">
             <div class="grid grid-cols-2 gap-3 text-center">
-                <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
                     <span class="text-[11px] text-slate-400 font-medium block">Egyes Kötések Össztét</span>
                     <span class="text-lg font-bold text-white mt-0.5 block" id="totalStakeText">0 Ft</span>
                 </div>
-                <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
                     <span class="text-[11px] text-slate-400 font-medium block">Egyes Várható Nyeremény</span>
                     <span class="text-lg font-bold text-emerald-400 mt-0.5 block" id="totalPayoutText">0 Ft</span>
                 </div>
             </div>
 
             <!-- Kötéses & Kombinációs Opciók Doboz -->
-            <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-xl space-y-2 text-xs">
+            <div class="bg-slate-950 border border-slate-800/80 p-3 rounded-xl space-y-2 text-xs">
                 <div class="flex items-center justify-between text-slate-300">
-                    <span class="font-bold text-amber-400 flex items-center gap-1.5">
-                        <span>🎯 Alternatív Kötési Taktika a Lottózóban:</span>
+                    <span class="font-bold text-slate-300 flex items-center gap-1.5">
+                        <span>📊 Részletes Szorzók & Kombinációk:</span>
                     </span>
-                    <span class="text-[10px] text-slate-500">Választható opció</span>
+                    <span class="text-[10px] text-slate-500">Kalkulátor</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                     <!-- Kötés (Teljes szelvény egyben) -->
-                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-                        <strong class="text-white block font-bold">🚀 1. Egybeszorzott Kötés (Teljes szelvény):</strong>
+                    <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
+                        <strong class="text-white block font-bold">🚀 1. Egybeszorzott Kötés:</strong>
                         <span class="text-slate-400">Eredő Odds: <strong class="text-amber-300 font-bold" id="parlayOddsText">1.00x</strong></span>
                         <span class="text-slate-300 block mt-0.5">500 Ft-ból ➔ <strong class="text-emerald-400 font-bold" id="parlayPayoutText">0 Ft</strong></span>
                     </div>
 
                     <!-- 2/3 vagy 3/4 Rendszerkombináció -->
-                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-                        <strong class="text-emerald-400 block font-bold">🛡️ 2. Rendszerkötés (1 hiba belefér!):</strong>
-                        <span class="text-slate-300" id="comboFormulaText">3/4 Kombináció (4 szelvényoszlop)</span>
-                        <span class="text-slate-400 block mt-0.5">300 Ft/oszlopból (1 200 Ft) ➔ Nyeremény: akár <strong class="text-emerald-400 font-bold" id="comboPayoutText">0 Ft</strong></span>
+                    <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
+                        <strong class="text-emerald-400 block font-bold">🛡️ 2. Rendszerkötés:</strong>
+                        <span class="text-slate-300" id="comboFormulaText">3/4 Kombináció (4 oszlop)</span>
+                        <span class="text-slate-400 block mt-0.5">Alaptétből ➔ akár <strong class="text-emerald-400 font-bold" id="comboPayoutText">0 Ft</strong></span>
                     </div>
                 </div>
             </div>
@@ -179,6 +206,14 @@
                     document.getElementById('totalPayoutText').innerText = '0 Ft';
                     document.getElementById('matchCountText').innerText = '0 db';
                     return;
+                }
+
+                const strat = data.strategy_decision;
+                if (strat) {
+                    document.getElementById('aiStratBadge').innerText = strat.badge || 'AUTONÓM STRATÉGIA';
+                    document.getElementById('aiCashierSpeech').innerText = strat.cashier_instruction || strat.action_title;
+                    document.getElementById('aiTotalStakeSum').innerText = (strat.suggested_total_stake_huf || 0).toLocaleString('hu-HU') + ' Ft';
+                    document.getElementById('aiStratReasoning').innerText = `"${strat.reasoning}"`;
                 }
 
                 let totalStake = 0;

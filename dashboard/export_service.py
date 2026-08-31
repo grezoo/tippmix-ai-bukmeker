@@ -74,14 +74,20 @@ class ExportService:
         if not pending:
             return f"⚽ *Tippmix Ajánló ({now_str})*\n\nJelenleg nincsenek új nyitott ajánlott meccsek. Futtass egy új elemzési ciklust a friss meccsekért!"
 
-        total_stake = sum(p["stake_huf"] for p in pending)
+        from strategy.bankroll_manager import bankroll_manager
+        fresh_state = db.get_current_bankroll_summary()
+        strat = bankroll_manager.determine_slip_strategy(fresh_state, pending)
+
+        total_stake = strat.get("suggested_total_stake_huf", sum(p["stake_huf"] for p in pending))
         total_potential = sum(p["potential_payout_huf"] for p in pending)
 
         lines = [
             title_str,
             subtitle_str,
-            f"💰 Összes javasolt tét: *{total_stake:,.0f} Ft*",
-            f"🏆 Várható össznyeremény: *{total_potential:,.0f} Ft*",
+            f"\n🤖 *AI HIVATALOS DÖNTÉSE: {strat.get('badge', 'EGYES KÖTÉSEK')}*",
+            f"👉 *Mit mondj a lottózóban:* _{strat.get('cashier_instruction', '')}_",
+            f"💡 *AI Indoklás:* {strat.get('reasoning', '')}",
+            f"\n💰 Javasolt össztét: *{total_stake:,.0f} Ft*",
             f"📌 Mérkőzések száma: *{len(pending)} db*",
             "━━━━━━━━━━━━━━━━━━━━━━\n"
         ]

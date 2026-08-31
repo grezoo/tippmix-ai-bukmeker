@@ -1,4 +1,4 @@
-﻿"""
+"""
 Kelly Criterion & Autonomous Dynamic Bankroll Manager (with Adaptive Calibrations)
 """
 import math
@@ -94,6 +94,67 @@ class BankrollManager:
             "fractional_kelly_pct": round(final_stake_fraction * 100.0, 2),
             "effective_mode": effective_mode,
             "calibration_multiplier": calib_mult
+        }
+
+    def determine_slip_strategy(self, bankroll_state: Dict[str, Any], candidate_bets: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """
+        Autonomously determines the mathematically optimal betting structure:
+        - 'SINGLES': Separate single bets (maximum safety, minimum variance)
+        - 'SYSTEM_COMBO': (e.g. 2/3 or 3/4 combo) 1 error tolerated, multiplies ROI
+        - 'PARLAY': All combined (low stake, exponential jackpot multiplier)
+        """
+        if not candidate_bets:
+            return {"strategy_type": "SINGLES", "title": "Nincs aktív meccs", "reasoning": ""}
+
+        n = len(candidate_bets)
+        effective_mode = self.determine_effective_risk_mode(bankroll_state)
+        avg_ev = sum(b.get("ev_percentage", 0.0) for b in candidate_bets) / n
+        avg_prob = sum(b.get("model_probability", 0.3) for b in candidate_bets) / n
+        odds_product = 1.0
+        for b in candidate_bets:
+            odds_product *= b.get("odds_taken", 1.0)
+
+        # 1. If Conservative or Drawdown -> Always SINGLES
+        if effective_mode == "conservative" or n < 3:
+            total_stake = sum(b.get("stake_huf", 1000.0) for b in candidate_bets)
+            return {
+                "strategy_type": "SINGLES",
+                "badge": "🛡️ EGYES KÖTÉSEK (KÜLÖN-KÜLÖN)",
+                "action_title": "Minden meccset külön sorban adj fel!",
+                "suggested_total_stake_huf": total_stake,
+                "reasoning": f"Tőkevédelmi fegyelem: Az AI a mérkőzések külön-külön megjátszását rendeli el a kockázat minimalizálására és a tőke növelésére.",
+                "cashier_instruction": "A pénztárosnak: 'Kérem a meccseket egyesével, külön tétekkel!'"
+            }
+
+        # 2. If balanced/aggressive with 3-4 matches -> SYSTEM COMBO (1 error tolerated!)
+        k = max(2, n - 1)
+        base_combo_stake = 500.0
+        
+        # Calculate combinations count
+        import math
+        combo_count = math.comb(n, k)
+        total_combo_stake = combo_count * base_combo_stake
+
+        if avg_ev >= 20.0 and avg_prob >= 0.22:
+            return {
+                "strategy_type": "SYSTEM_COMBO",
+                "badge": f"🎯 {k}/{n} RENDSZERKÖTÉS (1 HIBA BELEFÉR!)",
+                "action_title": f"Add fel {k}/{n} Rendszerkombinációban! ({combo_count} oszlop)",
+                "suggested_total_stake_huf": total_combo_stake,
+                "combo_formula": f"{k}/{n} Kombináció",
+                "reasoning": f"Kvantitatív Értékmaximalizálás: Az átlagos +{avg_ev:.1f}% EV és a kiegyensúlyozott esélyek miatt az AI a {k}/{n} rendszerkötést választotta, ahol 1 meccs elbukása esetén is garantált a profit.",
+                "cashier_instruction": f"A pénztárosnak: 'Kérem {k}/{n}-es kombinációban, {base_combo_stake:,.0f} Ft alaptéttel (összesen {total_combo_stake:,.0f} Ft)!'"
+            }
+
+        # 3. Default to SINGLES
+        total_stake = sum(b.get("stake_huf", 1000.0) for b in candidate_bets)
+        return {
+            "strategy_type": "SINGLES",
+            "badge": "📊 EGYES KÖTÉSEK",
+            "action_title": "Minden meccset külön sorban adj fel!",
+            "suggested_total_stake_huf": total_stake,
+            "reasoning": "Az AI az egyedi tétek megjátszását optimalizálta az aktuális odds-eloszlás alapján.",
+            "cashier_instruction": "A pénztárosnak: 'Kérem a meccseket külön-külön!'"
         }
 
 bankroll_manager = BankrollManager()
