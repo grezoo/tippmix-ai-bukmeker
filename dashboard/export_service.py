@@ -54,24 +54,35 @@ class ExportService:
 
         return file_path
 
-    def generate_player_tipsheet_text(self) -> str:
+    def generate_player_tipsheet_text(self, package_type: str = "daily") -> str:
         """
         Generates a clean, friendly WhatsApp / Messenger / SMS ready betting slip for the player.
+        Supports both 'daily' (3-4 bets) and 'weekly' (5-7 bets) package modes.
         """
-        pending = db.get_pending_bets()
+        all_pending = db.get_pending_bets()
         now_str = datetime.now().strftime("%Y.%m.%d")
 
+        if package_type == "daily":
+            pending = all_pending[:4]
+            title_str = f"🎯 *NAPI TIPPMIX SZELVÉNYCSOMAG ({now_str})* 🎯"
+            subtitle_str = "🌞 _Mai kiemelt játszható mérkőzések_"
+        else:
+            pending = all_pending[:7]
+            title_str = f"🗓️ *HETI TIPPMIX NAGYSZELVÉNY ({now_str})* 🗓️"
+            subtitle_str = "📅 _Hétvégi és heti csúcsrangadók kombinációja_"
+
         if not pending:
-            return f"⚽ *Napi Tippmix Ajánló ({now_str})*\n\nJelenleg nincsenek új nyitott ajánlott meccsek. Futtass egy új elemzési ciklust a friss meccsekért!"
+            return f"⚽ *Tippmix Ajánló ({now_str})*\n\nJelenleg nincsenek új nyitott ajánlott meccsek. Futtass egy új elemzési ciklust a friss meccsekért!"
 
         total_stake = sum(p["stake_huf"] for p in pending)
         total_potential = sum(p["potential_payout_huf"] for p in pending)
 
         lines = [
-            f"🎯 *NAPI TIPPMIX AJÁNLÓ & SZELVÉNY* 🎯",
-            f"📅 Dátum: {now_str}",
+            title_str,
+            subtitle_str,
             f"💰 Összes javasolt tét: *{total_stake:,.0f} Ft*",
             f"🏆 Várható össznyeremény: *{total_potential:,.0f} Ft*",
+            f"📌 Mérkőzések száma: *{len(pending)} db*",
             "━━━━━━━━━━━━━━━━━━━━━━\n"
         ]
 
