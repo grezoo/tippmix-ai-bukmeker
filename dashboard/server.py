@@ -238,6 +238,27 @@ async def get_email_summary(request: Request):
     md = export_service.generate_email_markdown_summary()
     return {"markdown_summary": md}
 
+@app.get("/api/export/twitter-text")
+async def get_twitter_text(request: Request, package_type: str = "daily"):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
+    tweet = export_service.generate_twitter_post_text(package_type=package_type)
+    return {"tweet_text": tweet, "char_count": len(tweet)}
+
+@app.get("/api/export/twitter-image")
+async def get_twitter_image(request: Request, package_type: str = "daily"):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
+    img_path = await asyncio.to_thread(export_service.generate_twitter_card_image, package_type=package_type)
+    return FileResponse(
+        path=img_path,
+        filename=f"tippmix_ai_{package_type}_slip.png",
+        media_type="image/png",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate"}
+    )
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host=config.HOST, port=config.PORT)

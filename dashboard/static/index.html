@@ -89,6 +89,9 @@
                     </button>
                     <div id="shareDropdown" class="absolute right-0 mt-2 w-64 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-2 hidden z-50 divide-y divide-slate-800">
                         <div class="py-1">
+                            <button onclick="openTwitterModalIndex()" class="w-full text-left px-4 py-2 text-xs text-sky-400 font-bold hover:bg-slate-800 flex items-center gap-2">
+                                <span>🐦</span> <span>X / Twitter Megosztás & Kép</span>
+                            </button>
                             <button onclick="copyPlayerTipsheet()" class="w-full text-left px-4 py-2 text-xs text-emerald-400 font-bold hover:bg-slate-800 flex items-center gap-2">
                                 <span>📲</span> <span>Szelvény Másolása (Messenger/WA)</span>
                             </button>
@@ -737,11 +740,97 @@
             }
         }
 
+        async function openTwitterModalIndex() {
+            const modal = document.getElementById('twitterModalIndex');
+            modal.classList.remove('hidden');
+            try {
+                const res = await fetch(`/api/export/twitter-text?package_type=daily`);
+                const data = await res.json();
+                document.getElementById('tweetTextAreaIndex').value = data.tweet_text;
+                updateCharCountIndex();
+
+                const imgUrl = `/api/export/twitter-image?package_type=daily&t=${Date.now()}`;
+                document.getElementById('tweetCardImageIndex').src = imgUrl;
+                document.getElementById('downloadImgBtnIndex').href = imgUrl;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function closeTwitterModalIndex() {
+            document.getElementById('twitterModalIndex').classList.add('hidden');
+        }
+
+        function updateCharCountIndex() {
+            const txt = document.getElementById('tweetTextAreaIndex').value;
+            const counter = document.getElementById('tweetCharCounterIndex');
+            counter.innerText = `${txt.length} / 280`;
+            if (txt.length > 280) {
+                counter.className = 'text-rose-400 font-mono font-bold';
+            } else {
+                counter.className = 'text-emerald-400 font-mono font-bold';
+            }
+        }
+
+        function copyTweetTextIndex() {
+            const txt = document.getElementById('tweetTextAreaIndex').value;
+            navigator.clipboard.writeText(txt);
+            showToast("🐦 Tweet szöveg kimásolva a vágólapra!");
+        }
+
+        function openTweetDirectlyIndex() {
+            const txt = encodeURIComponent(document.getElementById('tweetTextAreaIndex').value);
+            window.open(`https://twitter.com/intent/tweet?text=${txt}`, '_blank');
+        }
+
         fetchSummary();
         fetchBets();
         fetchFindings();
         fetchRNG();
         fetchKnowledge();
     </script>
+
+    <!-- Twitter / X Modal for Dashboard -->
+    <div id="twitterModalIndex" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-base text-white flex items-center gap-2">
+                    <span>🐦 X / Twitter Megosztás & Képexport</span>
+                </h3>
+                <button onclick="closeTwitterModalIndex()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 font-semibold">Tweet Szöveg (Ingyenes Twitterhez):</span>
+                    <span id="tweetCharCounterIndex" class="text-emerald-400 font-mono font-bold">0 / 280</span>
+                </div>
+                <textarea id="tweetTextAreaIndex" rows="6" oninput="updateCharCountIndex()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs text-slate-200 focus:border-sky-500 focus:outline-none leading-relaxed"></textarea>
+            </div>
+
+            <!-- Image Preview -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 font-semibold">Generált HD Szelvénykártya (1200x675 PNG):</span>
+                    <span class="text-sky-400 text-[10px]">Auto-HD formátum</span>
+                </div>
+                <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                    <img id="tweetCardImageIndex" src="" alt="Twitter Card Preview" class="w-full h-auto object-cover">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+                <button onclick="copyTweetTextIndex()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center justify-center gap-1">
+                    <span>📋 Szöveg Másolása</span>
+                </button>
+                <a id="downloadImgBtnIndex" href="" download="tippmix_ai_slip.png" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center justify-center gap-1">
+                    <span>📥 Kép Mentése</span>
+                </a>
+                <button onclick="openTweetDirectlyIndex()" class="px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center justify-center gap-1 shadow-lg shadow-sky-950">
+                    <span>🚀 Megnyitás X-en</span>
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

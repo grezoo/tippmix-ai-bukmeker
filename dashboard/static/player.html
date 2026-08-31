@@ -53,6 +53,9 @@
                     <span id="refreshSpinner" class="hidden animate-spin">⏳</span>
                     <span>🔄 Frissítés</span>
                 </button>
+                <button onclick="openTwitterModal()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-sky-950 transition">
+                    <span>🐦 X / Twitter</span>
+                </button>
                 <button onclick="copyTipsheet()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-emerald-950 transition">
                     <span>📋 Másolás</span>
                 </button>
@@ -155,6 +158,49 @@
 
     </main>
 
+    <!-- Twitter / X Modal -->
+    <div id="twitterModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-base text-white flex items-center gap-2">
+                    <span>🐦 X / Twitter Megosztás & Képexport</span>
+                </h3>
+                <button onclick="closeTwitterModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 font-semibold">Tweet Szöveg (Ingyenes Twitterhez):</span>
+                    <span id="tweetCharCounter" class="text-emerald-400 font-mono font-bold">0 / 280</span>
+                </div>
+                <textarea id="tweetTextArea" rows="6" oninput="updateCharCount()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs text-slate-200 focus:border-sky-500 focus:outline-none leading-relaxed"></textarea>
+            </div>
+
+            <!-- Image Preview -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 font-semibold">Generált HD Szelvénykártya (1200x675 PNG):</span>
+                    <span class="text-sky-400 text-[10px]">Auto-HD formátum</span>
+                </div>
+                <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                    <img id="tweetCardImage" src="" alt="Twitter Card Preview" class="w-full h-auto object-cover">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+                <button onclick="copyTweetText()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center justify-center gap-1">
+                    <span>📋 Szöveg Másolása</span>
+                </button>
+                <a id="downloadImgBtn" href="" download="tippmix_ai_slip.png" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center justify-center gap-1">
+                    <span>📥 Kép Mentése</span>
+                </a>
+                <button onclick="openTweetDirectly()" class="px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center justify-center gap-1 shadow-lg shadow-sky-950">
+                    <span>🚀 Megnyitás X-en</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Floating Toast Notification -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-5 py-2.5 rounded-full shadow-2xl text-xs font-semibold hidden z-50 transition">
         Sikeresen kimásolva a vágólapra!
@@ -170,6 +216,49 @@
             t.innerText = msg;
             t.classList.remove('hidden');
             setTimeout(() => { t.classList.add('hidden'); }, 3000);
+        }
+
+        async function openTwitterModal() {
+            const modal = document.getElementById('twitterModal');
+            modal.classList.remove('hidden');
+            try {
+                const res = await fetch(`/api/export/twitter-text?package_type=${currentPackage}`);
+                const data = await res.json();
+                document.getElementById('tweetTextArea').value = data.tweet_text;
+                updateCharCount();
+
+                const imgUrl = `/api/export/twitter-image?package_type=${currentPackage}&t=${Date.now()}`;
+                document.getElementById('tweetCardImage').src = imgUrl;
+                document.getElementById('downloadImgBtn').href = imgUrl;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function closeTwitterModal() {
+            document.getElementById('twitterModal').classList.add('hidden');
+        }
+
+        function updateCharCount() {
+            const txt = document.getElementById('tweetTextArea').value;
+            const counter = document.getElementById('tweetCharCounter');
+            counter.innerText = `${txt.length} / 280`;
+            if (txt.length > 280) {
+                counter.className = 'text-rose-400 font-mono font-bold';
+            } else {
+                counter.className = 'text-emerald-400 font-mono font-bold';
+            }
+        }
+
+        function copyTweetText() {
+            const txt = document.getElementById('tweetTextArea').value;
+            navigator.clipboard.writeText(txt);
+            showToast("🐦 Tweet szöveg kimásolva a vágólapra!");
+        }
+
+        function openTweetDirectly() {
+            const txt = encodeURIComponent(document.getElementById('tweetTextArea').value);
+            window.open(`https://twitter.com/intent/tweet?text=${txt}`, '_blank');
         }
 
         function setPackage(pkg) {
