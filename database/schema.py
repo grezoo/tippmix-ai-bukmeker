@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS virtual_bets (
     potential_payout_huf REAL NOT NULL,
     status TEXT DEFAULT 'PENDING',
     profit_loss_huf REAL DEFAULT 0.0,
+    final_score TEXT,
     rationale TEXT,
     math_reasoning TEXT,
     risk_mode TEXT DEFAULT 'auto',
