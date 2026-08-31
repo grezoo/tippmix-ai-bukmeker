@@ -10,33 +10,97 @@ class BankrollManager:
     def __init__(self):
         pass
 
+    # --- Közgazdasági & Kvantitatív Portfólió Modell ---
+    def determine_portfolio_tier(self, active_bankroll: float) -> Dict[str, Any]:
+        """
+        Közgazdasági Lépcsős Tőkeszint Meghatározása (Tier System):
+        Biztosítja a fegyelmezett, lépcsőzetes növekedést anélkül, hogy a tétek elszállnának.
+        """
+        if active_bankroll < 300000.0:
+            return {
+                "tier_name": "Tier 1 (Magvető / Alapszint)",
+                "tier_level": 1,
+                "min_stake": 500.0,
+                "max_stake": 3000.0,
+                "base_cushion": 115000.0,
+                "target_threshold": 160000.0
+            }
+        elif active_bankroll < 1000000.0:
+            return {
+                "tier_name": "Tier 2 (Növekedési Lépcső)",
+                "tier_level": 2,
+                "min_stake": 1500.0,
+                "max_stake": 7500.0,
+                "base_cushion": 350000.0,
+                "target_threshold": 500000.0
+            }
+        elif active_bankroll < 3000000.0:
+            return {
+                "tier_name": "Tier 3 (Haladó Tőkefelhalmozó)",
+                "tier_level": 3,
+                "min_stake": 3000.0,
+                "max_stake": 15000.0,
+                "base_cushion": 1200000.0,
+                "target_threshold": 1600000.0
+            }
+        else:
+            return {
+                "tier_name": "Tier 4 (Intézményi Vagyonkezelő)",
+                "tier_level": 4,
+                "min_stake": 5000.0,
+                "max_stake": 25000.0,
+                "base_cushion": 3000000.0,
+                "target_threshold": 4000000.0
+            }
+
     def check_and_execute_autonomous_profit_skim(self, bankroll_state: Dict[str, Any], candidate_bets: List[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
-        100% Autonomous Profit Skimming Engine:
-        Evaluates active working capital against variance and risk profile.
-        When active bankroll experiences sharp positive gains (e.g. >= 140,000 HUF or +40% gain),
-        the AI automatically transfers surplus profit into the permanent untouchable Vault.
+        100% Autonóm Közgazdasági Profit-Megosztó Motor:
+        Nem vonja el az összes profitot, hanem egyensúlyt teremt:
+        - 70-80% megy a Széfbe (biztos lezárt nyereség)
+        - 20-30% marad az aktív tőkében (ez táplálja a következő szintlépést!)
         """
         active_bankroll = float(bankroll_state.get("active_bankroll_huf", bankroll_state.get("bankroll_huf", config.STARTING_BANKROLL)))
         free_capital = float(bankroll_state.get("free_capital_huf", active_bankroll))
-        
-        target_threshold = config.STARTING_BANKROLL * 1.40  # 140,000 HUF (+40% gain)
-        
-        if active_bankroll >= target_threshold and free_capital >= config.STARTING_BANKROLL:
-            optimal_working_base = config.STARTING_BANKROLL * 1.15  # 115,000 HUF safe working capital
-            skim_amount = round((active_bankroll - optimal_working_base) / 100.0) * 100.0
+        dd = float(bankroll_state.get("drawdown_percentage", 0.0))
+        effective_mode = self.determine_effective_risk_mode(bankroll_state)
+
+        tier = self.determine_portfolio_tier(active_bankroll)
+        target_threshold = tier["target_threshold"]
+        base_cushion = tier["base_cushion"]
+
+        if active_bankroll >= target_threshold and free_capital >= base_cushion:
+            surplus = active_bankroll - base_cushion
             
-            if skim_amount >= 10000.0:
+            # Dinamikus közgazdasági megosztási arány a piaci kockázat függvényében
+            if dd > 10.0 or effective_mode == "conservative":
+                vault_pct = 0.80  # 80% Széf / 20% Újrabefektetés
+            elif effective_mode == "aggressive":
+                vault_pct = 0.60  # 60% Széf / 40% Újrabefektetés
+            else:
+                vault_pct = 0.70  # 70% Széf / 30% Újrabefektetés (Standard Arany Középút)
+
+            vault_share = round((surplus * vault_pct) / 100.0) * 100.0
+            reinvest_share = surplus - vault_share
+
+            if vault_share >= 10000.0:
                 new_vault = db.deposit_to_vault(
-                    skim_amount,
-                    f"🏦 Autonóm Profit Zárolás: {skim_amount:,.0f} Ft nyereség áthelyezve a Biztonsági Széfbe."
+                    vault_share,
+                    f"🏦 Közgazdasági Profit-Megosztás ({int(vault_pct*100)}% Széf / {int((1-vault_pct)*100)}% Tőkenövelés): {vault_share:,.0f} Ft zárolva a Széfbe."
                 )
+                new_active = active_bankroll - vault_share
+                new_tier = self.determine_portfolio_tier(new_active)
+
                 return {
                     "skim_executed": True,
-                    "skim_amount_huf": skim_amount,
-                    "new_active_bankroll_huf": optimal_working_base,
+                    "vault_share_huf": vault_share,
+                    "reinvest_share_huf": reinvest_share,
+                    "vault_pct": int(vault_pct * 100),
+                    "reinvest_pct": int((1 - vault_pct) * 100),
+                    "new_active_bankroll_huf": new_active,
                     "total_vault_huf": new_vault,
-                    "reason": f"Az AI észlelte a tőkenövekedést és {skim_amount:,.0f} Ft profitot a Biztonsági Széfbe zárolt. Az aktív játéktőke visszaállt {optimal_working_base:,.0f} Ft-ra a kis tétek megőrzése érdekében."
+                    "tier_info": new_tier["tier_name"],
+                    "reason": f"Közgazdasági Tőkeallokáció: Az AI a megtermelt {surplus:,.0f} Ft profittöbbletből {vault_share:,.0f} Ft-ot ({int(vault_pct*100)}%) a Széfbe zárolt, míg {reinvest_share:,.0f} Ft-ot ({int((1-vault_pct)*100)}%) az aktív tőkealapba fektetett a {new_tier['tier_name']} szintlépéshez!"
                 }
         return {"skim_executed": False}
 
@@ -71,11 +135,11 @@ class BankrollManager:
         market: str = "1X2"
     ) -> Dict[str, Any]:
         """
-        Computes the mathematically optimal stake using the Fractional Kelly Criterion + Adaptive Feedback:
+        Computes the mathematically optimal stake using the Fractional Kelly Criterion + Tier Constraints:
         f* = ((b * p - q) / b) * AdaptiveMultiplier
         """
         free_capital = bankroll_state.get("free_capital_huf", config.STARTING_BANKROLL)
-        total_bankroll = bankroll_state.get("bankroll_huf", config.STARTING_BANKROLL)
+        active_bankroll = bankroll_state.get("active_bankroll_huf", bankroll_state.get("bankroll_huf", config.STARTING_BANKROLL))
         
         if free_capital <= 1000.0 or odds <= 1.0 or model_prob <= 0.0:
             return {"stake_huf": 0.0, "kelly_fraction": 0.0, "effective_mode": "conservative"}
@@ -99,9 +163,6 @@ class BankrollManager:
         # Cap by maximum allowed single-bet percentage
         final_stake_fraction = min(fractional_kelly, max_stake_percent)
         
-        # Use active working bankroll only (NEVER risk vault balance)
-        active_bankroll = bankroll_state.get("active_bankroll_huf", bankroll_state.get("bankroll_huf", config.STARTING_BANKROLL))
-        
         # Calculate raw HUF stake based on active working bankroll
         calculated_huf = active_bankroll * final_stake_fraction
         
@@ -115,9 +176,9 @@ class BankrollManager:
             odds_damping = max(0.25, 2.0 / math.sqrt(odds))
             calculated_huf = calculated_huf * odds_damping
 
-        # Absolute Safety Ceiling: No single bet can exceed 5,000 HUF (or 4% of active bankroll)
-        max_absolute_stake = min(5000.0, active_bankroll * 0.05)
-        calculated_huf = min(calculated_huf, max_absolute_stake)
+        # Lépcsős Szintrendszer Korlátai (Tier Constraints)
+        tier = self.determine_portfolio_tier(active_bankroll)
+        calculated_huf = max(tier["min_stake"], min(calculated_huf, tier["max_stake"]))
 
         # Ensure it does not exceed available free capital
         stake_huf = min(calculated_huf, free_capital * 0.85)
@@ -136,6 +197,7 @@ class BankrollManager:
             "raw_kelly_pct": round(raw_kelly * 100.0, 2),
             "fractional_kelly_pct": round(final_stake_fraction * 100.0, 2),
             "effective_mode": effective_mode,
+            "tier_name": tier["tier_name"],
             "calibration_multiplier": calib_mult
         }
 
