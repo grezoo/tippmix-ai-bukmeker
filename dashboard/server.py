@@ -72,9 +72,16 @@ async def autopilot_worker():
                 pass
         await asyncio.sleep(autopilot_interval_minutes * 60)
 
+async def startup_prewarm():
+    try:
+        orchestrator.run_full_autonomous_cycle(risk_mode="auto", auto_place_bets=True)
+    except Exception:
+        pass
+
 @app.on_event("startup")
 async def on_startup():
     asyncio.create_task(autopilot_worker())
+    asyncio.create_task(startup_prewarm())
 
 @app.api_route("/healthz", methods=["GET", "HEAD"])
 async def health_check():
