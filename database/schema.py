@@ -1,0 +1,113 @@
+﻿"""
+Database Schema & Initialization
+"""
+import sqlite3
+from pathlib import Path
+import config
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS matches (
+    id TEXT PRIMARY KEY,
+    sport TEXT NOT NULL,
+    league TEXT NOT NULL,
+    home_team TEXT NOT NULL,
+    away_team TEXT NOT NULL,
+    start_time TEXT NOT NULL,
+    match_type TEXT DEFAULT 'traditional',
+    is_settled INTEGER DEFAULT 0,
+    score_home INTEGER,
+    score_away INTEGER,
+    raw_data TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS odds_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    match_id TEXT NOT NULL,
+    bookmaker TEXT NOT NULL,
+    market_type TEXT NOT NULL,
+    selection TEXT NOT NULL,
+    odds REAL NOT NULL,
+    implied_prob REAL,
+    vig_free_prob REAL,
+    recorded_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(match_id) REFERENCES matches(id)
+);
+
+CREATE TABLE IF NOT EXISTS virtual_bets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    match_id TEXT NOT NULL,
+    match_desc TEXT NOT NULL,
+    sport TEXT NOT NULL,
+    league TEXT NOT NULL,
+    bet_market TEXT NOT NULL,
+    selection TEXT NOT NULL,
+    odds_taken REAL NOT NULL,
+    model_probability REAL NOT NULL,
+    market_vig_free_prob REAL NOT NULL,
+    ev_percentage REAL NOT NULL,
+    stake_huf REAL NOT NULL,
+    potential_payout_huf REAL NOT NULL,
+    status TEXT DEFAULT 'PENDING',
+    profit_loss_huf REAL DEFAULT 0.0,
+    rationale TEXT,
+    math_reasoning TEXT,
+    risk_mode TEXT DEFAULT 'auto',
+    placed_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    settled_at TEXT,
+    FOREIGN KEY(match_id) REFERENCES matches(id)
+);
+
+CREATE TABLE IF NOT EXISTS bankroll_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp TEXT DEFAULT CURRENT_TIMESTAMP,
+    bankroll_huf REAL NOT NULL,
+    free_capital_huf REAL NOT NULL,
+    locked_capital_huf REAL NOT NULL,
+    total_pnl_huf REAL NOT NULL,
+    roi_percentage REAL NOT NULL,
+    drawdown_percentage REAL NOT NULL,
+    event_type TEXT NOT NULL,
+    notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS auditor_findings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    match_id TEXT,
+    finding_type TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    description TEXT NOT NULL,
+    discrepancy_data TEXT,
+    detected_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS learning_knowledge_base (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    bet_id INTEGER,
+    category TEXT NOT NULL,
+    factor_name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    itemized_points TEXT,
+    league_or_market TEXT,
+    statistical_weight_delta REAL DEFAULT 0.0,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS system_state (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+"""
+
+def init_db():
+    config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(config.DB_PATH)
+    cursor = conn.cursor()
+    cursor.executescript(SCHEMA_SQL)
+    conn.commit()
+    conn.close()
+
+if __name__ == "__main__":
+    init_db()
+    print(f"Database initialized successfully at {config.DB_PATH}")
