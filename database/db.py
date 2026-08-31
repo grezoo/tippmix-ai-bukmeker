@@ -205,7 +205,13 @@ class DatabaseManager:
     def get_pending_bets(self) -> List[Dict[str, Any]]:
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT * FROM virtual_bets WHERE status = 'PENDING' ORDER BY id ASC")
+            cursor.execute("""
+                SELECT v.*, COALESCE(m.start_time, v.placed_at) AS start_time
+                FROM virtual_bets v
+                LEFT JOIN matches m ON v.match_id = m.id
+                WHERE v.status = 'PENDING'
+                ORDER BY v.id DESC
+            """)
             return [dict(row) for row in cursor.fetchall()]
 
     def settle_bet(self, bet_id: int, status: str, profit_loss_huf: float):

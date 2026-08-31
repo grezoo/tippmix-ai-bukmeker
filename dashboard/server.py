@@ -129,12 +129,22 @@ async def serve_player_view(request: Request):
     return HTMLResponse("<h1>Player view loading...</h1>")
 
 @app.get("/api/player-bets")
-async def get_player_fresh_bets(request: Request):
+async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
-    bets = db.get_pending_bets()
-    return {"bets": bets}
+    all_pending = db.get_pending_bets()
+    
+    daily_bets = all_pending[:4]
+    weekly_bets = all_pending[:7]
+    
+    selected_bets = daily_bets if package_type == "daily" else weekly_bets
+    return {
+        "package_type": package_type,
+        "daily_bets": daily_bets,
+        "weekly_bets": weekly_bets,
+        "bets": selected_bets
+    }
 
 @app.get("/api/summary")
 async def get_summary(request: Request):
@@ -209,11 +219,11 @@ async def download_csv(request: Request):
     return FileResponse(path=file_path, filename="szerencsejatek_bets_export.csv", media_type="text/csv")
 
 @app.get("/api/export/player-tipsheet")
-async def get_player_tipsheet(request: Request):
+async def get_player_tipsheet(request: Request, package_type: str = "daily"):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    ensure_fresh_cycle_if_stale(max_age_minutes=180)
-    txt = export_service.generate_player_tipsheet_text()
+    await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
+    txt = export_service.generate_player_tipsheet_text(package_type=package_type)
     return {"tipsheet_text": txt}
 
 @app.get("/api/export/email-summary")
