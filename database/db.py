@@ -33,19 +33,61 @@ class DatabaseManager:
         conn.row_factory = sqlite3.Row
         return conn
 
-    # --- System State & Bankroll Management ---
+    # --- System State, Vault & Bankroll Management ---
+    def get_vault_profit(self) -> float:
+        try:
+            with self.get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute("SELECT value FROM system_state WHERE key = 'vault_profit_huf'")
+                row = cursor.fetchone()
+                if row and row[0]:
+                    return float(row[0])
+        except Exception:
+            pass
+        return 0.0
+
+    def deposit_to_vault(self, amount_huf: float, notes: str = "") -> float:
+        current_vault = self.get_vault_profit()
+        new_vault = current_vault + amount_huf
+        try:
+            with self.get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    INSERT INTO system_state (key, value, updated_at)
+                    VALUES ('vault_profit_huf', ?, CURRENT_TIMESTAMP)
+                    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP
+                """, (str(new_vault),))
+                conn.commit()
+        except Exception:
+            pass
+        self.record_bankroll_snapshot("VAULT_SKIM", notes or f"Transferred {amount_huf:,.0f} HUF to secure vault.")
+        return new_vault
+
     def get_current_bankroll_summary(self) -> Dict[str, Any]:
         with self.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM bankroll_history ORDER BY id DESC LIMIT 1")
             row = cursor.fetchone()
+            vault_profit = self.get_vault_profit()
+            
             if row:
-                return dict(row)
+                res = dict(row)
+                total_pnl = float(res.get("total_pnl_huf", 0.0))
+                total_net_worth = config.STARTING_BANKROLL + total_pnl
+                active_bankroll = float(res.get("bankroll_huf", total_net_worth))
+                
+                res["vault_profit_huf"] = vault_profit
+                res["active_bankroll_huf"] = active_bankroll
+                res["total_net_worth_huf"] = total_net_worth
+                return res
             
             # Initial setup if empty
             initial_state = {
                 "timestamp": datetime.utcnow().isoformat(),
                 "bankroll_huf": config.STARTING_BANKROLL,
+                "active_bankroll_huf": config.STARTING_BANKROLL,
+                "vault_profit_huf": 0.0,
+                "total_net_worth_huf": config.STARTING_BANKROLL,
                 "free_capital_huf": config.STARTING_BANKROLL,
                 "locked_capital_huf": 0.0,
                 "total_pnl_huf": 0.0,
@@ -83,16 +125,18 @@ class DatabaseManager:
             cursor.execute("SELECT COALESCE(SUM(profit_loss_huf), 0.0) FROM virtual_bets WHERE status IN ('WON', 'LOST', 'VOID')")
             settled_pnl = float(cursor.fetchone()[0])
 
-            current_bankroll = config.STARTING_BANKROLL + settled_pnl
-            free_capital = current_bankroll - locked
-            roi = ((current_bankroll - config.STARTING_BANKROLL) / config.STARTING_BANKROLL) * 100.0
+            vault_profit = self.get_vault_profit()
+            total_net_worth = config.STARTING_BANKROLL + settled_pnl
+            active_bankroll = max(1000.0, total_net_worth - vault_profit)
+            free_capital = max(0.0, active_bankroll - locked)
+            roi = ((total_net_worth - config.STARTING_BANKROLL) / config.STARTING_BANKROLL) * 100.0
 
-            # Calculate Max Drawdown
+            # Calculate Max Drawdown based on total net worth
             cursor.execute("SELECT MAX(bankroll_huf) FROM bankroll_history")
             peak_row = cursor.fetchone()
-            peak_bankroll = float(peak_row[0]) if peak_row and peak_row[0] else config.STARTING_BANKROLL
-            peak = max(peak_bankroll, current_bankroll)
-            drawdown = ((peak - current_bankroll) / peak) * 100.0 if peak > 0 else 0.0
+            peak_bankroll = float(peak_row[0]) if peak_row and peak_row[0] else total_net_worth
+            peak = max(peak_bankroll, total_net_worth)
+            drawdown = ((peak - total_net_worth) / peak) * 100.0 if peak > 0 else 0.0
 
             cursor.execute("""
                 INSERT INTO bankroll_history (
@@ -100,12 +144,15 @@ class DatabaseManager:
                     total_pnl_huf, roi_percentage, drawdown_percentage, event_type, notes
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """, (
-                current_bankroll, free_capital, locked,
+                active_bankroll, free_capital, locked,
                 settled_pnl, roi, drawdown, event_type, notes
             ))
             conn.commit()
             return {
-                "bankroll_huf": current_bankroll,
+                "bankroll_huf": active_bankroll,
+                "active_bankroll_huf": active_bankroll,
+                "vault_profit_huf": vault_profit,
+                "total_net_worth_huf": total_net_worth,
                 "free_capital_huf": free_capital,
                 "locked_capital_huf": locked,
                 "total_pnl_huf": settled_pnl,

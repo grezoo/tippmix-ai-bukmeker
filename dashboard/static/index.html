@@ -119,21 +119,29 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             
             <div class="glass-card p-4 rounded-xl">
-                <span class="text-xs text-slate-400 font-medium">Jelenlegi Tőke</span>
-                <div class="text-xl font-bold text-white mt-1" id="kpiBankroll">100 000 Ft</div>
+                <span class="text-xs text-slate-400 font-medium">Összesített Vagyon</span>
+                <div class="text-xl font-bold text-white mt-1" id="kpiTotalNetWorth">100 000 Ft</div>
                 <div class="text-xs text-slate-400 mt-1">Kezdő: <span id="kpiStartBankroll">100 000 Ft</span></div>
+            </div>
+
+            <div class="glass-card p-4 rounded-xl border border-amber-500/40 bg-gradient-to-b from-amber-950/40 to-slate-900">
+                <span class="text-xs text-amber-400 font-bold flex items-center gap-1">
+                    <span>🔒 Biztonsági Széf</span>
+                </span>
+                <div class="text-xl font-extrabold text-amber-300 mt-1" id="kpiVaultProfit">0 Ft</div>
+                <div class="text-xs text-emerald-400 mt-1 font-semibold">Tőkevédve: <span class="text-slate-300">Zárolt</span></div>
+            </div>
+
+            <div class="glass-card p-4 rounded-xl">
+                <span class="text-xs text-slate-400 font-medium">🟢 Aktív Játéktőke</span>
+                <div class="text-xl font-bold text-cyan-400 mt-1" id="kpiBankroll">100 000 Ft</div>
+                <div class="text-xs text-slate-400 mt-1">Szabad: <span id="kpiFreeCapital">100 000 Ft</span></div>
             </div>
 
             <div class="glass-card p-4 rounded-xl">
                 <span class="text-xs text-slate-400 font-medium">Összesített Profit</span>
                 <div class="text-xl font-bold text-emerald-400 mt-1" id="kpiPnl">+0 Ft</div>
-                <div class="text-xs text-slate-400 mt-1">Megtérülés (ROI): <span id="kpiRoi" class="font-semibold text-emerald-400">+0.0%</span></div>
-            </div>
-
-            <div class="glass-card p-4 rounded-xl">
-                <span class="text-xs text-slate-400 font-medium">Szabad Tőke</span>
-                <div class="text-xl font-bold text-cyan-400 mt-1" id="kpiFreeCapital">100 000 Ft</div>
-                <div class="text-xs text-slate-400 mt-1">Lekötve: <span id="kpiLockedCapital">0 Ft</span></div>
+                <div class="text-xs text-slate-400 mt-1">Megtérülés: <span id="kpiRoi" class="font-semibold text-emerald-400">+0.0%</span></div>
             </div>
 
             <div class="glass-card p-4 rounded-xl">
@@ -143,15 +151,9 @@
             </div>
 
             <div class="glass-card p-4 rounded-xl">
-                <span class="text-xs text-slate-400 font-medium">Max Drawdown</span>
-                <div class="text-xl font-bold text-rose-400 mt-1" id="kpiDrawdown">0.0%</div>
-                <div class="text-xs text-slate-400 mt-1">Tőkévédelem: <span class="text-emerald-400">Aktív</span></div>
-            </div>
-
-            <div class="glass-card p-4 rounded-xl">
                 <span class="text-xs text-slate-400 font-medium">Brier Score (Pontosság)</span>
                 <div class="text-xl font-bold text-indigo-400 mt-1" id="kpiBrier">0.000</div>
-                <div class="text-xs text-slate-400 mt-1">Kalibráció: <span class="text-slate-300">Kvantitatív</span></div>
+                <div class="text-xs text-slate-400 mt-1">Drawdown: <span id="kpiDrawdown" class="text-rose-400 font-semibold">0.0%</span></div>
             </div>
 
         </div>
@@ -403,12 +405,14 @@
                 const data = await res.json();
                 const audit = data.audit;
 
+                const netWorth = audit.total_net_worth_huf || (audit.current_bankroll_huf + (audit.vault_profit_huf || 0));
+                document.getElementById('kpiTotalNetWorth').innerText = netWorth.toLocaleString('hu-HU') + ' Ft';
+                document.getElementById('kpiVaultProfit').innerText = (audit.vault_profit_huf || 0).toLocaleString('hu-HU') + ' Ft';
                 document.getElementById('kpiBankroll').innerText = audit.current_bankroll_huf.toLocaleString('hu-HU') + ' Ft';
                 document.getElementById('kpiStartBankroll').innerText = audit.starting_bankroll_huf.toLocaleString('hu-HU') + ' Ft';
                 document.getElementById('kpiPnl').innerText = (audit.total_pnl_huf >= 0 ? '+' : '') + audit.total_pnl_huf.toLocaleString('hu-HU') + ' Ft';
                 document.getElementById('kpiRoi').innerText = (audit.roi_percentage >= 0 ? '+' : '') + audit.roi_percentage.toFixed(2) + '%';
                 document.getElementById('kpiFreeCapital').innerText = audit.free_capital_huf.toLocaleString('hu-HU') + ' Ft';
-                document.getElementById('kpiLockedCapital').innerText = audit.locked_capital_huf.toLocaleString('hu-HU') + ' Ft';
                 document.getElementById('kpiWinRate').innerText = audit.win_rate_percentage.toFixed(1) + '%';
                 document.getElementById('kpiWonLost').innerText = `${audit.won_count} nyertes / ${audit.settled_bets_count} lezárt`;
                 document.getElementById('kpiDrawdown').innerText = audit.max_drawdown_percentage.toFixed(2) + '%';

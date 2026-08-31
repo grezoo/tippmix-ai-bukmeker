@@ -1,4 +1,4 @@
-﻿"""
+"""
 Auditor Performance Metrics & Probabilistic Calibration
 """
 import numpy as np
@@ -77,9 +77,16 @@ class PerformanceAuditor:
                 if down_std > 0:
                     sortino_ratio = round((avg_ret / down_std) * np.sqrt(len(returns)), 2)
 
+        vault_profit_huf = bankroll_summary.get("vault_profit_huf", 0.0)
+        total_net_worth_huf = bankroll_summary.get("total_net_worth_huf", current_bankroll + vault_profit_huf)
+        roi_percentage = ((total_net_worth_huf - config.STARTING_BANKROLL) / config.STARTING_BANKROLL) * 100.0
+
         return {
             "starting_bankroll_huf": config.STARTING_BANKROLL,
             "current_bankroll_huf": current_bankroll,
+            "active_bankroll_huf": current_bankroll,
+            "vault_profit_huf": vault_profit_huf,
+            "total_net_worth_huf": total_net_worth_huf,
             "free_capital_huf": free_capital,
             "locked_capital_huf": locked_capital,
             "total_pnl_huf": total_pnl_huf,
