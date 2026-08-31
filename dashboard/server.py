@@ -1,4 +1,4 @@
-﻿"""
+"""
 FastAPI Dashboard Server with Password & PIN Cloud Protection Layer
 """
 import os
@@ -76,6 +76,10 @@ async def autopilot_worker():
 async def on_startup():
     asyncio.create_task(autopilot_worker())
 
+@app.api_route("/healthz", methods=["GET", "HEAD"])
+async def health_check():
+    return {"status": "HEALTHY", "service": "tippmix-ai-bukmeker"}
+
 @app.get("/login", response_class=HTMLResponse)
 async def serve_login():
     login_file = STATIC_DIR / "login.html"
@@ -98,7 +102,7 @@ async def api_login(response: Response, payload: dict = Body(...)):
         return {"status": "SUCCESS", "message": "Sikeres bejelentkezés!"}
     return JSONResponse(status_code=401, content={"status": "ERROR", "message": "Hibás jelszó!"})
 
-@app.get("/", response_class=HTMLResponse)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_index(request: Request):
     if not is_authenticated(request):
         return RedirectResponse(url="/login?next=/")
@@ -107,8 +111,8 @@ async def serve_index(request: Request):
         return HTMLResponse(content=index_file.read_text(encoding="utf-8"))
     return HTMLResponse("<h1>Dashboard loading...</h1>")
 
-@app.get("/player", response_class=HTMLResponse)
-@app.get("/tippek", response_class=HTMLResponse)
+@app.api_route("/player", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/tippek", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_player_view(request: Request):
     if not is_authenticated(request):
         return RedirectResponse(url="/login?next=/player")
