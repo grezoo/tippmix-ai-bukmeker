@@ -385,6 +385,15 @@ class DatabaseManager:
         with self.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM bankroll_history ORDER BY id ASC LIMIT ?", (limit,))
-            return [dict(row) for row in cursor.fetchall()]
+            rows = [dict(row) for row in cursor.fetchall()]
+            current_vault = self.get_vault_profit()
+            for r in rows:
+                pnl = float(r.get("total_pnl_huf", 0.0))
+                net_worth = config.STARTING_BANKROLL + pnl
+                r["total_net_worth_huf"] = net_worth
+                active = float(r.get("bankroll_huf", net_worth))
+                r["active_bankroll_huf"] = active
+                r["vault_profit_huf"] = max(0.0, net_worth - active)
+            return rows
 
 db = DatabaseManager()
