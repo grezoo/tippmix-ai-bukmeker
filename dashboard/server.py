@@ -73,15 +73,16 @@ async def vsport_realtime_stream_worker():
     keeping the 🔵 / 🟡 / 🔴 prediction dot 100% fresh in real-time.
     """
     while True:
-        try:
-            from data_collectors.szerencsejatek_api import szerencsejatek_api
-            from data_collectors.esports_rng_tracker import esports_rng_tracker
-            matches = await asyncio.to_thread(szerencsejatek_api.fetch_live_and_upcoming_matches)
-            vsport_matches = [m for m in matches if m.get("match_type") == "esports_rng"]
-            for vm in vsport_matches:
-                esports_rng_tracker.analyze_rng_anomalies(vm)
-        except Exception:
-            pass
+        if autopilot_active:
+            try:
+                from data_collectors.szerencsejatek_api import szerencsejatek_api
+                from data_collectors.esports_rng_tracker import esports_rng_tracker
+                matches = await asyncio.to_thread(szerencsejatek_api.fetch_live_and_upcoming_matches)
+                vsport_matches = [m for m in matches if m.get("match_type") == "esports_rng"]
+                for vm in vsport_matches:
+                    esports_rng_tracker.analyze_rng_anomalies(vm)
+            except Exception:
+                pass
         await asyncio.sleep(120) # 2 minutes real-time cycle
 
 async def autopilot_worker():
