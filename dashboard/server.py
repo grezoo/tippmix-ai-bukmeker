@@ -113,6 +113,12 @@ async def vsport_realtime_stream_worker():
                 pass
         await asyncio.sleep(120) # 2 minutes real-time cycle
 
+async def startup_prewarm():
+    try:
+        await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
+    except Exception:
+        pass
+
 @app.on_event("startup")
 async def on_startup():
     asyncio.create_task(nightly_batch_scheduler_worker())
