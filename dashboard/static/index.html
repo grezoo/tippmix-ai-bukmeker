@@ -32,6 +32,8 @@
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
@@ -208,7 +210,7 @@
         </div>
 
         <!-- Tab Navigation -->
-        <div class="flex border-b border-slate-800 text-sm font-medium space-x-6 overflow-x-auto">
+        <div class="flex border-b border-slate-800 text-sm font-medium space-x-6 overflow-x-auto no-scrollbar py-1">
             <button onclick="switchTab('tab-opportunities')" id="btn-tab-opportunities" class="pb-3 text-emerald-400 border-b-2 border-emerald-400 flex items-center gap-2 whitespace-nowrap">
                 🎯 Top +EV Lehetőségek & Elemzés
             </button>
@@ -609,21 +611,21 @@
                 }
 
                 tbody.innerHTML = data.bets.map(b => {
-                    let statusBadge = '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">NYITOTT</span>';
-                    let pnlStr = '-';
+                    let statusBadge = '<span class="px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300 border border-slate-700 font-bold text-[11px]">NYITOTT</span>';
+                    let pnlStr = '<span class="text-slate-500 font-mono">-</span>';
                     const scoreText = b.final_score ? ` (${b.final_score})` : '';
 
                     if (b.status === 'WON') {
-                        statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-bold">🏆 NYERT${scoreText}</span>`;
-                        pnlStr = `<span class="text-emerald-400 font-semibold">+${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</span>`;
+                        statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold text-[11px] shadow-sm">🏆 NYERT${scoreText}</span>`;
+                        pnlStr = `<span class="text-emerald-400 font-bold text-sm">+${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</span>`;
                     } else if (b.status === 'LOST') {
-                        statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800 font-bold">❌ VESZTETT${scoreText}</span>`;
-                        pnlStr = `<span class="text-rose-400 font-semibold">${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</span>`;
+                        statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-rose-950 text-rose-300 border border-rose-700 font-bold text-[11px] shadow-sm">❌ VESZTETT${scoreText}</span>`;
+                        pnlStr = `<span class="text-rose-400 font-bold text-sm">${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</span>`;
                     }
 
                     const evCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
 
-                    let scoreBadge = '<span class="text-slate-500 font-mono text-[11px] italic">Folyamatban</span>';
+                    let scoreBadge = '<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 font-mono text-[11px] inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Folyamatban</span>';
                     if (b.final_score) {
                         const sportEmoji = (b.sport === 'tennis') ? '🎾' : ((b.sport === 'basketball') ? '🏀' : '⚽');
                         scoreBadge = `<span class="px-2 py-0.5 rounded font-mono font-extrabold text-amber-300 bg-slate-900 border border-slate-700 text-xs shadow-sm">${sportEmoji} ${b.final_score}</span>`;
@@ -632,14 +634,14 @@
                     return `
                         <tr class="hover:bg-slate-800/40 transition">
                             <td class="p-3.5 font-mono text-slate-500">#${b.id}</td>
-                            <td class="p-3.5 font-mono font-bold text-amber-300">#${evCode}</td>
+                            <td class="p-3.5 font-mono font-extrabold text-amber-300">#${evCode}</td>
                             <td class="p-3.5 font-medium text-white">${b.match_desc} <span class="block text-[10px] text-slate-500">${b.league}</span></td>
                             <td class="p-3.5">${scoreBadge}</td>
-                            <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-medium">${b.selection}</span> <span class="text-[10px] text-slate-400 block mt-0.5">${b.bet_market}</span></td>
-                            <td class="p-3.5 font-bold text-amber-400">${b.odds_taken.toFixed(2)}</td>
-                            <td class="p-3.5">${(b.model_probability * 100).toFixed(1)}%</td>
-                            <td class="p-3.5 font-semibold text-emerald-400">+${b.ev_percentage.toFixed(1)}%</td>
-                            <td class="p-3.5 font-medium">${b.stake_huf.toLocaleString('hu-HU')} Ft</td>
+                            <td class="p-3.5"><span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 font-bold text-xs">${b.selection}</span> <span class="text-[10px] text-slate-400 block mt-1">${b.bet_market}</span></td>
+                            <td class="p-3.5 font-extrabold text-amber-300 text-sm">${b.odds_taken.toFixed(2)}</td>
+                            <td class="p-3.5 font-bold text-cyan-400">${(b.model_probability * 100).toFixed(1)}%</td>
+                            <td class="p-3.5 font-extrabold text-emerald-400">+${b.ev_percentage.toFixed(1)}%</td>
+                            <td class="p-3.5 font-bold text-white">${b.stake_huf.toLocaleString('hu-HU')} Ft</td>
                             <td class="p-3.5">${statusBadge}</td>
                             <td class="p-3.5">${pnlStr}</td>
                         </tr>
