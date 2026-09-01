@@ -41,6 +41,7 @@ Ez a dokumentum a teljes projekt és az Antigravity AI asszisztens **örökérv�
 * 💻 **Fő Műszerfal:** `https://tippmix-ai-bukmeker.onrender.com`
 * 📱 **Mobilos Szelvények Alíznak:** `https://tippmix-ai-bukmeker.onrender.com/player`
 * 🏇 **Lovi & Kincsem+ Központ:** `https://tippmix-ai-bukmeker.onrender.com/lovi`
+* 📊 **Demó Állapot & Gantt Ütemterv:** `https://tippmix-ai-bukmeker.onrender.com/demo`
 * 🔑 **Jelszó:** `szelveny2026`
 
 ---
