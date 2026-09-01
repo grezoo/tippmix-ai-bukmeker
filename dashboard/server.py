@@ -112,12 +112,18 @@ async def on_startup():
 async def health_check():
     return {"status": "HEALTHY", "service": "tippmix-ai-bukmeker"}
 
+NO_CACHE_HEADERS = {
+    "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
+    "Pragma": "no-cache",
+    "Expires": "0"
+}
+
 @app.get("/login", response_class=HTMLResponse)
 async def serve_login():
     login_file = STATIC_DIR / "login.html"
     if login_file.exists():
-        return HTMLResponse(content=login_file.read_text(encoding="utf-8"))
-    return HTMLResponse("<h1>Login page loading...</h1>")
+        return HTMLResponse(content=login_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>Login page loading...</h1>", headers=NO_CACHE_HEADERS)
 
 @app.post("/api/login")
 async def api_login(response: Response, payload: dict = Body(...)):
@@ -139,8 +145,8 @@ async def serve_index(request: Request):
         return RedirectResponse(url="/login?next=/")
     index_file = STATIC_DIR / "index.html"
     if index_file.exists():
-        return HTMLResponse(content=index_file.read_text(encoding="utf-8"))
-    return HTMLResponse("<h1>Dashboard loading...</h1>")
+        return HTMLResponse(content=index_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>Dashboard loading...</h1>", headers=NO_CACHE_HEADERS)
 
 @app.api_route("/player", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/tippek", methods=["GET", "HEAD"], response_class=HTMLResponse)
@@ -149,8 +155,8 @@ async def serve_player_view(request: Request):
         return RedirectResponse(url="/login?next=/player")
     player_file = STATIC_DIR / "player.html"
     if player_file.exists():
-        return HTMLResponse(content=player_file.read_text(encoding="utf-8"))
-    return HTMLResponse("<h1>Player view loading...</h1>")
+        return HTMLResponse(content=player_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>Player view loading...</h1>", headers=NO_CACHE_HEADERS)
 
 @app.api_route("/lovi", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/kincsem", methods=["GET", "HEAD"], response_class=HTMLResponse)
@@ -159,8 +165,8 @@ async def serve_lovi_view(request: Request):
         return RedirectResponse(url="/login?next=/lovi")
     lovi_file = STATIC_DIR / "lovi.html"
     if lovi_file.exists():
-        return HTMLResponse(content=lovi_file.read_text(encoding="utf-8"))
-    return HTMLResponse("<h1>Lovi view loading...</h1>")
+        return HTMLResponse(content=lovi_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>Lovi view loading...</h1>", headers=NO_CACHE_HEADERS)
 
 @app.get("/api/lovi/daily-race")
 async def get_lovi_daily_race(request: Request):
