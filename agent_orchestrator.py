@@ -27,7 +27,7 @@ class AgentOrchestrator:
         1. Scans Szerencsejáték.hu matches.
         2. Filters for terminal minKotes eligibility and mathematical +EV.
         3. Ranks matches multi-variably (Diamond, Gold, Silver, Bronze).
-        4. Multi-Model AI Council (DeepSeek R1 + Llama 3.3 + Nemotron) approves the top package.
+        4. Google Gemini Autonomous Agent evaluates & validates the top package.
         5. Places & cements the official Daily ranked tickets.
         """
         cycle_log = []
@@ -98,14 +98,14 @@ class AgentOrchestrator:
         golds = sum(1 for o in ranked_opportunities if o.get("rank_tier") == "GOLD")
         cycle_log.append(f"💎 [AI RANGSOROLÁS] {diamonds} db Gyémánt, {golds} db Arany fokozatú meccs beazonosítva.")
 
-        # Stage 3: Multi-Model AI Council Convenes (DeepSeek R1 + Llama 3.3 + Nemotron 550B)
+        # Stage 3: Google Gemini Autonomous Dealmaker Agent Validation
         council_decision = {"approved_tickets": ranked_opportunities[:4], "strategy": "SYSTEM_3_4"}
         if ranked_opportunities:
             try:
                 council_decision = research_agent.evaluate_and_orchestrate_daily_tickets(ranked_opportunities, bankroll_state)
-                cycle_log.append(f"👑 [MULTI-MODEL COUNCIL] Llama 3.3 & Nemotron jóváhagyta a Napi Szelvénycsomagot ({council_decision.get('strategy', 'SYSTEM_3_4')}).")
+                cycle_log.append(f"👑 [GOOGLE GEMINI AGENT] Jóváhagyta és validálta a Napi Szelvénycsomagot ({council_decision.get('strategy', 'SYSTEM_3_4')}).")
             except Exception as e:
-                cycle_log.append(f"⚠️ [COUNCIL FALLBACK] Helyi matematikai döntéshozó aktiválva: {e}")
+                cycle_log.append(f"⚠️ [AGENT FALLBACK] Helyi matematikai döntéshozó aktiválva: {e}")
 
         # Stage 4: Autonomous Profit-Taking & Vault Skimming
         fresh_state = db.get_current_bankroll_summary()

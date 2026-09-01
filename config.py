@@ -44,11 +44,11 @@ ODDS_DELAY_DISCREPANCY_THRESHOLD = 0.12     # 12%+ discrepancy indicating stale 
 NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
 NVIDIA_BASE_URL = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
 
-# Multi-Model Quantitative Council Configuration (Specialized Agent Roles)
-MODEL_CEO_STRATEGIST = os.getenv("MODEL_CEO_STRATEGIST", "meta/llama-3.2-11b-vision-instruct")    # Vezérigazgató: Stratégia & Portfólió
-MODEL_RISK_ANALYST = os.getenv("MODEL_RISK_ANALYST", "meta/llama-3.2-11b-vision-instruct")        # Kockázatelemző: Kvantitatív Szűrés
-MODEL_COMMUNICATOR = os.getenv("MODEL_COMMUNICATOR", "meta/llama-3.2-11b-vision-instruct")        # Szakmai Tolmács: Pénztárosi Terminál Validálás
-NVIDIA_MODEL = MODEL_CEO_STRATEGIST
+# Autonomous Google Gemini Neural Agent Configuration
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+MODEL_CEO_STRATEGIST = GEMINI_MODEL
+MODEL_RISK_ANALYST = GEMINI_MODEL
+MODEL_COMMUNICATOR = GEMINI_MODEL
 
 ODDS_API_KEY = os.getenv("ODDS_API_KEY", "")
 FOOTBALL_DATA_API_KEY = os.getenv("FOOTBALL_DATA_API_KEY", "")
