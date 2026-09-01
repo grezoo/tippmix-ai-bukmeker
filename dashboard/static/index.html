@@ -85,9 +85,9 @@
                     </select>
                 </div>
 
-                <button onclick="triggerRunCycle()" id="runCycleBtn" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs shadow-lg shadow-emerald-900/30 transition">
+                <button onclick="refreshDashboardData()" id="runCycleBtn" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs shadow-md transition">
                     <span id="btnSpinner" class="hidden animate-spin">⏳</span>
-                    <span>Ciklus Futtatása</span>
+                    <span>🔄 Képernyő Frissítése</span>
                 </button>
 
                 <div class="relative">
@@ -230,7 +230,7 @@
         <div id="tab-opportunities" class="space-y-4">
             <div id="opportunitiesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="col-span-2 text-center py-12 text-slate-500">
-                    Kattints a fenti "Ciklus Futtatása" gombra a meccsek elemzéséhez és az értékfogadások felkutatásához.
+                    A mai hivatalos értékfogadások automatikusan be vannak töltve és zárolva (Reggel 06:00-s Multi-Model Council döntés).
                 </div>
             </div>
         </div>
@@ -559,6 +559,45 @@
                         </tr>
                     `;
                 }).join('');
+
+                // Automatikusan megjelenítjük a bebetonozott meccseket az Értékfogadások fülön is!
+                const activeBets = data.bets.filter(b => b.status === 'PENDING');
+                const oppCont = document.getElementById('opportunitiesContainer');
+                if (activeBets.length > 0 && oppCont) {
+                    oppCont.innerHTML = activeBets.map(b => {
+                        const code = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
+                        return `
+                        <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-3">
+                            <div class="flex items-center justify-between flex-wrap gap-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">${b.league}</span>
+                                    <span class="text-[10px] font-extrabold text-amber-300 bg-amber-950/80 border border-amber-500/40 px-2 py-0.5 rounded">🔢 Kód: #${code}</span>
+                                </div>
+                                <span class="text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">+${b.ev_percentage.toFixed(1)}% EV</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-white">${b.match_desc}</h3>
+                                <div class="text-xs text-slate-400 mt-0.5">Tipp: <span class="text-emerald-400 font-bold">${b.selection} (${b.bet_market})</span></div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-2.5 rounded-lg text-center text-xs">
+                                <div>
+                                    <span class="text-[10px] text-slate-500 block">Szerencsejáték</span>
+                                    <span class="font-bold text-amber-400 text-sm">${b.odds_taken.toFixed(2)}</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-500 block">Tétméret</span>
+                                    <span class="font-bold text-emerald-400 text-sm">${b.stake_huf.toLocaleString('hu-HU')} Ft</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-500 block">Saját Esély</span>
+                                    <span class="font-bold text-cyan-400 text-sm">${(b.model_probability*100).toFixed(1)}%</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 italic">"${b.rationale || 'Kvantitatív Értékfogadás a Multi-Model Council döntése alapján.'}"</p>
+                        </div>
+                        `;
+                    }).join('');
+                }
             } catch (e) {
                 console.error(e);
             }
