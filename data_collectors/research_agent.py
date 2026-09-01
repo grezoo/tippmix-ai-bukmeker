@@ -72,40 +72,43 @@ class GeminiAutonomousAgentEngine:
         matches_text = "\n".join(matches_detail) if matches_detail else "Nincsenek aktív szelvények."
 
         prompt = (
-            f"Te vagy a 3 tagú Vezetői Tanács a sportfogadási befektetési alapban (Google Gemini Neural Engine).\n"
-            f"Valós Pénzügyi Állapot az Adatbázisból:\n"
-            f"- Összes Vagyon: {net_worth:,.0f} Ft | Aktív Játéktőke: {active_bankroll:,.0f} Ft | Széf: {vault:,.0f} Ft | PnL: {pnl:+,.0f} Ft\n"
-            f"- Mai {len(pending_bets)} db jóváhagyott szelvény össztétje: {total_stake:,.0f} Ft (Várható kifizetés: {total_potential_win:,.0f} Ft, Átlag EV: +{avg_ev:.1f}%)\n"
-            f"- Meccsek:\n{matches_text}\n"
-            f"- Piaci árrések: {high_vig_count} db | Bakik: {blunder_count} db | Nyitott hibajegyek: {open_bugs_count} db\n\n"
-            f"Generálj egy tömör, professzionális napi elszámolást a TULAJDONOSNAK a 3 alkalmazott nevében magyarul!\n"
-            f"Válaszodat KIZÁRÓLAG érvényes JSON formátumban add meg a következő struktúrában:\n"
+            f"You are the 3-member Quantitative Executive Boardroom for an autonomous sports betting investment fund powered by Google Gemini Neural Engine.\n"
+            f"LIVE FINANCIAL & DATABASE AUDIT SNAPSHOT:\n"
+            f"- Total Net Worth: {net_worth:,.0f} HUF | Active Bankroll: {active_bankroll:,.0f} HUF | Locked Vault: {vault:,.0f} HUF | PnL: {pnl:+,.0f} HUF\n"
+            f"- Today's {len(pending_bets)} Approved Ranked Slips Total Stake: {total_stake:,.0f} HUF (Potential Payout: {total_potential_win:,.0f} HUF, Average +EV: +{avg_ev:.1f}%)\n"
+            f"- Matches Detail:\n{matches_text}\n"
+            f"- Bookmaker Overrounds Identified: {high_vig_count} | Bookmaker Blunders: {blunder_count} | Open System Issues: {open_bugs_count}\n\n"
+            f"MISSION: Generate a concise, ultra-professional daily executive report for the OWNER (Alíz) in fluent Hungarian from the perspective of the 3 executives.\n"
+            f"CRITICAL RULES:\n"
+            f"1. Zero sycophancy or fake numbers. State raw facts, risk mitigations, and exact mathematical advantages.\n"
+            f"2. Emphasize proprietary edge discovery ('The Secret' - subtle market nuances), the 4-camp Himalayan ascent framework, and capital protection.\n"
+            f"3. Return ONLY a valid JSON object matching this schema (all string values in natural Hungarian):\n"
             f"```json\n"
             f"{{\n"
-            f'  "owner_summary": "Rövid, átfogó vezetői összegzés a tulajdonosnak a mai napról...",\n'
+            f'  "owner_summary": "Concise high-level briefing in Hungarian for Owner Alíz...",\n'
             f'  "ceo": {{\n'
             f'    "kpi_metric": "Allokált Tét / Várható Bevétel",\n'
             f'    "kpi_value": "{total_stake:,.0f} Ft / {total_potential_win:,.0f} Ft",\n'
-            f'    "today_action": "Mit tett a Vezérigazgató a tőke védelméért és növeléséért...",\n'
-            f'    "adaptation_learning": "Stratégiai tanulság a mai napból..."\n'
+            f'    "today_action": "CEO actions in Hungarian regarding capital deployment and proprietary edge discovery...",\n'
+            f'    "adaptation_learning": "Strategic take-away in Hungarian from today\'s market behavior..."\n'
             f'  }},\n'
             f'  "cro": {{\n'
             f'    "kpi_metric": "Feltárt Bukmékeri Árrések & Bakik",\n'
             f'    "kpi_value": "{high_vig_count} Árrés / {blunder_count} Baki",\n'
-            f'    "today_action": "Kvantitatív kockázati jelentés a modellekről (Shin, Dixon-Coles, Elo)...",\n'
-            f'    "adaptation_learning": "Matematikai tanulság a szorzókról..."\n'
+            f'    "today_action": "Quantitative risk containment in Hungarian (Shin, Dixon-Coles, Kelly drawdown control)...",\n'
+            f'    "adaptation_learning": "Mathematical lesson in Hungarian on odds pricing and variance..."\n'
             f'  }},\n'
             f'  "cco": {{\n'
             f'    "kpi_metric": "Terminál Kódok & Kötésszabályok",\n'
             f'    "kpi_value": "{len(pending_bets)}/4 Szelvény Validálva",\n'
-            f'    "today_action": "Pénztárosi kódok és minKotes validálása...",\n'
-            f'    "adaptation_learning": "Minőségbiztosítási tanulság..."\n'
+            f'    "today_action": "Cashier operations and 7-digit terminal code validation in Hungarian...",\n'
+            f'    "adaptation_learning": "Practical slip placement insight in Hungarian..."\n'
             f'  }}\n'
             f"}}\n"
             f"```"
         )
 
-        raw = self.call_gemini(prompt, system_instruction="Sportfogadási kvantitatív vezetői elemzőként válaszolj tiszta JSON formátumban.", max_tokens=1000)
+        raw = self.call_gemini(prompt, system_instruction="You are an elite quantitative sports hedge fund analyst. Output strictly valid JSON with Hungarian content.", max_tokens=1000)
         
         owner_summary = f"Tisztelt Tulajdonos! A Vezetői Tanács a mai napra {total_stake:,.0f} Ft tétet allokált a 4 jóváhagyott mérkőzésre. Várható kifizetés: {total_potential_win:,.0f} Ft (+{avg_ev:.1f}% átlagos EV mellett). A Széf és a kockázatok zárolva vannak."
         ceo_data = {
