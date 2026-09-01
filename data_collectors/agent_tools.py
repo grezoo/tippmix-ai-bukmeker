@@ -107,6 +107,10 @@ class AgentToolbox:
         from data_collectors.szerencsejatek_api import szerencsejatek_api
         from data_collectors.market_odds import market_odds_collector
         
+        # Check if query contains a specific 5 or 6 digit event code
+        code_match = re.search(r'\b\d{4,7}\b', query)
+        numeric_code = code_match.group(0) if code_match else None
+
         # 1. Extract search tokens (codes, numbers, team names >= 3 chars)
         stop_words = {"mennyi", "odds", "szorzó", "kód", "meccs", "meccsre", "szerint", "adatbázis", "adatbázisod", "szerencsejáték", "tippmix", "szia", "kedves", "alíz", "játszom", "megteszem", "lenne", "mit", "gondolsz", "erről"}
         words = [re.sub(r"[^\w#]", "", w).strip() for w in query.split()]
@@ -119,6 +123,22 @@ class AgentToolbox:
             for m in db_res:
                 if not any(x.get("id") == m.get("id") for x in matches):
                     matches.append(m)
+        
+        # If a numeric code was explicitly asked and NOT found in DB, return strict CODE_UNRESOLVED (NO GUESSING!)
+        if numeric_code and not matches:
+            return {
+                "status": "CODE_UNRESOLVED",
+                "code": numeric_code,
+                "user_query": query,
+                "directive": (
+                    f"A(z) '{numeric_code}' kódszám nem található a helyi adatbázisban. "
+                    "SZIGORÚ SZABÁLY: TILOS KITALÁLNI BÁRMILYEN MECCSET VAGY SPORTÁGOT! "
+                    "Kérdezd meg Alíztól célirányosan: "
+                    "1. Melyik sportág és melyik két csapat játszik ezen a kódon? "
+                    "2. Milyen szorzót (oddsot) lát a papíron/terminálon a kimenetelekre? "
+                    "Ígérd meg, hogy amint megadja a csapatokat/számokat, azonnal kiszámolod a valós matematikai értéket és kockázatot!"
+                )
+            }
         
         # If still not found, search live API
         if not matches and search_terms:

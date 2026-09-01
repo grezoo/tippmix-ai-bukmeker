@@ -652,12 +652,14 @@
                 if (activeBets.length > 0 && oppCont) {
                     oppCont.innerHTML = activeBets.map(b => {
                         const code = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
+                        const tierBadge = b.math_reasoning || (b.ev_percentage >= 12 ? '💎 GYÉMÁNT' : (b.ev_percentage >= 7 ? '🥇 ARANY' : (b.ev_percentage >= 3 ? '🥈 EZÜST' : '🥉 BRONZ')));
                         return `
                         <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-3">
                             <div class="flex items-center justify-between flex-wrap gap-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">${b.league}</span>
                                     <span class="text-[10px] font-extrabold text-amber-300 bg-amber-950/80 border border-amber-500/40 px-2 py-0.5 rounded">🔢 Kód: #${code}</span>
+                                    <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">${tierBadge}</span>
                                 </div>
                                 <span class="text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">+${b.ev_percentage.toFixed(1)}% EV</span>
                             </div>
