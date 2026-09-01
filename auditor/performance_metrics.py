@@ -38,11 +38,11 @@ class PerformanceAuditor:
         # Yield % on total turnover/staked volume
         yield_percentage = (total_pnl_huf / total_staked_huf * 100.0) if total_staked_huf > 0 else 0.0
 
-        # Max Drawdown from Bankroll History
+        # Max Drawdown from Bankroll History based on Total Net Worth
         history = db.get_bankroll_history(limit=500)
         max_drawdown = 0.0
         if history:
-            balances = [h["bankroll_huf"] for h in history]
+            balances = [h.get("total_net_worth_huf", config.STARTING_BANKROLL + float(h.get("total_pnl_huf", 0.0))) for h in history]
             peak = balances[0]
             for b in balances:
                 if b > peak:
