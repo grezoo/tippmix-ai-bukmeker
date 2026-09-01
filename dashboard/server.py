@@ -6,6 +6,7 @@ import json
 import asyncio
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from typing import Dict, Any, List, Optional
 from fastapi import FastAPI, Request, Response, BackgroundTasks, Body, Depends, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -364,31 +365,6 @@ async def get_twitter_image(request: Request, package_type: str = "daily"):
         media_type="image/png",
         headers={"Cache-Control": "no-cache, no-store, must-revalidate"}
     )
-
-@app.get("/api/bug-reports")
-async def get_bug_reports(request: Request):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    reports = db.get_bug_reports()
-    return {"status": "SUCCESS", "reports": reports}
-
-@app.post("/api/bug-reports")
-async def add_bug_report(request: Request, data: Dict[str, Any] = Body(...)):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    category = data.get("category", "Általános")
-    desc = data.get("description", "")
-    if not desc:
-        return JSONResponse(status_code=400, content={"status": "ERROR", "message": "A leírás kötelező."})
-    report_id = db.add_bug_report(category, desc)
-    return {"status": "SUCCESS", "report_id": report_id}
-
-@app.post("/api/bug-reports/{report_id}/resolve")
-async def resolve_bug_report(request: Request, report_id: int, notes: str = Body("", embed=True)):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    db.resolve_bug_report(report_id, notes)
-    return {"status": "SUCCESS"}
 
 if __name__ == "__main__":
     import uvicorn
