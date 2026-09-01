@@ -4,3 +4,8 @@ __pycache__/
 *.pyo
 .vscode/
 .idea/
+
+*.exe
+.system_generated/
+.cache/
+*.log

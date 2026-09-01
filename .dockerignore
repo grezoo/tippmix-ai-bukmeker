@@ -1,0 +1,5 @@
+﻿*.exe
+.git
+__pycache__
+*.log
+.env
