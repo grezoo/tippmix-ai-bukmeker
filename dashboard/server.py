@@ -205,6 +205,7 @@ async def resolve_bug_report_api(report_id: int, request: Request, payload: dict
 async def get_executive_boardroom_report_api(request: Request):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from data_collectors.research_agent import research_agent
     fresh_state = db.get_current_bankroll_summary()
     pending = db.get_pending_bets()
     report = research_agent.generate_executive_boardroom_report(fresh_state, pending)
