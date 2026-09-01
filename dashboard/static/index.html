@@ -70,7 +70,7 @@
 
                 <button onclick="toggleAutoPilot()" id="autopilotBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition flex items-center gap-1.5">
                     <span id="autopilotStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-                    <span id="autopilotBtnText">🤖 Auto-Pilot: KI</span>
+                    <span id="autopilotBtnText">🎲 V-Sport: KI</span>
                 </button>
 
                 <button onclick="openJsonModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition flex items-center gap-1.5">
@@ -1045,13 +1045,13 @@
                 const res = await fetch('/api/toggle-autopilot', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ active: isAutoPilotOn, interval_min: 120 })
+                    body: JSON.stringify({ active: isAutoPilotOn, interval_min: 2 })
                 });
                 const data = await res.json();
                 updateAutoPilotUI(data.autopilot_active);
                 showToast(data.autopilot_active 
-                    ? "🤖 Autonóm Mód AKTÍV: Éjszakai csendes elemzés (04:00) + Élő V-Sport 2 perces anomália-figyelő bekapcsolva!" 
-                    : "🛑 Autonóm Mód KIKAPCSOLVA: A napi szelvények zárolva maradnak, háttérfolyamatok leállítva.");
+                    ? "🎲 V-Sport 2 perces élő anomália-szinkronizáció BEKAPCSOLVA!" 
+                    : "⏸️ V-Sport élő szinkronizáció KIKAPCSOLVA.");
             } catch (e) {
                 console.error(e);
             }
@@ -1063,11 +1063,11 @@
             const txt = document.getElementById('autopilotBtnText');
             if (active) {
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
-                txt.innerText = '🤖 Autonóm: AKTÍV (V-Sport & Éjjel)';
+                txt.innerText = '🎲 V-Sport: ÉLŐ (2p)';
                 document.getElementById('autopilotBtn').classList.add('border-emerald-500', 'text-emerald-400');
             } else {
                 dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-                txt.innerText = '🤖 Autonóm: KIKAPCSOLVA';
+                txt.innerText = '🎲 V-Sport: KI';
                 document.getElementById('autopilotBtn').classList.remove('border-emerald-500', 'text-emerald-400');
             }
         }
