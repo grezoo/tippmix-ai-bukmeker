@@ -26,6 +26,10 @@ Ez a dokumentum a teljes projekt és az Antigravity AI asszisztens **örökérv�
   2. **🔬 2. Kísérlet (A Nép Csapdája):** A magyar közönség által agyontett favoritok ellenében túlfizetett hendikep és X2 szorzók szisztematikus vadászata.
   3. **🔬 3. Kísérlet (A Döntetlen-Klaszter Modell):** Alacsony xG (< 2.0) ligák szisztematikus 3.00+ szorzójú döntetlenjeinek kiaknázása.
   4. **🔬 4. Kísérlet (Meteorológiai Késleltetés):** Élő esőzés/vihar beépítése a gólszám-modellbe még az SZRT szorzók korrekciója előtt.
+* **📐 A Tudományos Idősoros Elemzés Alappillérei (Academic Time-Series Principles):**
+  * **Autokorreláció ($y_t \sim y_{t-1}$):** Függ-e a mai állapot a tegnapitól? Piaci memória, hullámok és kimerülések vizsgálata.
+  * **Stacionaritás ($\mu, \sigma^2$):** Állandó-e a várható érték és a szórás az idő múlásával? A modell robusztusságának tesztelése.
+  * **Zaj vs. Trend Szétválasztás:** Ha van elég adatod, a zajt leválasztod a trendről, és kiderül, hogy a rendszered törvényszerűen működik-e, vagy csak a véletlen rángatja.
 * **Nyers Valóság:** Nincs szépítés. Ha a bukméker nyer egy szériában, lekönyveljük és elemezzük a tudásbázisban; ha az AI nyer, a tőke fegyelmezetten épül. Nem milliárdosak akarunk lenni, hanem a matekkal stabil, jó hobbit építeni.
 
 ### 🎁 B) A Szülinapi Ajándék Alíznak: *Egyszerű, Letisztult, Élvezetes*
