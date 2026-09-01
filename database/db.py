@@ -24,6 +24,20 @@ class DatabaseManager:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN event_code TEXT")
                 if "final_score" not in columns:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN final_score TEXT")
+                
+                # Bug reports table for user feedback and error tracking
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS bug_reports (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        title TEXT,
+                        description TEXT NOT NULL,
+                        category TEXT DEFAULT 'Általános',
+                        status TEXT DEFAULT 'OPEN',
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        resolved_at TIMESTAMP,
+                        resolution_notes TEXT
+                    )
+                """)
                 conn.commit()
         except Exception:
             pass
@@ -32,6 +46,36 @@ class DatabaseManager:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         return conn
+
+    # --- Bug Reports & User Feedback ---
+    def add_bug_report(self, description: str, title: str = "", category: str = "Általános") -> int:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO bug_reports (title, description, category, status, created_at)
+                VALUES (?, ?, ?, 'OPEN', CURRENT_TIMESTAMP)
+            """, (title or description[:40], description, category))
+            conn.commit()
+            return cursor.lastrowid
+
+    def get_bug_reports(self, status: str = None) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            if status:
+                cursor.execute("SELECT * FROM bug_reports WHERE status = ? ORDER BY id DESC", (status,))
+            else:
+                cursor.execute("SELECT * FROM bug_reports ORDER BY id DESC")
+            return [dict(r) for r in cursor.fetchall()]
+
+    def resolve_bug_report(self, report_id: int, notes: str = ""):
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                UPDATE bug_reports 
+                SET status = 'RESOLVED', resolved_at = CURRENT_TIMESTAMP, resolution_notes = ?
+                WHERE id = ?
+            """, (notes, report_id))
+            conn.commit()
 
     # --- System State, Vault & Bankroll Management ---
     def get_vault_profit(self) -> float:

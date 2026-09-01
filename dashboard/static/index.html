@@ -62,6 +62,10 @@
                     🏇 <span>Lovi & Kincsem+</span>
                 </a>
 
+                <button onclick="openBugReportModal()" class="px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-700 text-rose-300 text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-rose-950">
+                    🐛 <span>Hibajelentő</span>
+                </button>
+
                 <button onclick="toggleAutoPilot()" id="autopilotBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition flex items-center gap-1.5">
                     <span id="autopilotStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
                     <span id="autopilotBtnText">🤖 Auto-Pilot: KI</span>
@@ -806,7 +810,108 @@
         fetchFindings();
         fetchRNG();
         fetchKnowledge();
+
+        // --- Bug Report System ---
+        async function openBugReportModal() {
+            document.getElementById('bugReportModal').classList.remove('hidden');
+            await loadBugReports();
+        }
+
+        function closeBugReportModal() {
+            document.getElementById('bugReportModal').classList.add('hidden');
+        }
+
+        async function loadBugReports() {
+            const list = document.getElementById('bugReportsList');
+            try {
+                const res = await fetch('/api/bug-reports');
+                const data = await res.json();
+                if (!data.reports || data.reports.length === 0) {
+                    list.innerHTML = '<div class="text-[11px] text-slate-500 italic py-2 text-center">Még nincs rögzített hiba / észrevétel.</div>';
+                    return;
+                }
+                list.innerHTML = data.reports.map(r => `
+                    <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-200">${r.category}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded font-bold ${r.status === 'RESOLVED' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-rose-950 text-rose-400 border border-rose-800'}">
+                                ${r.status === 'RESOLVED' ? '🟢 JAVÍTVA' : '🔴 NYITOTT'}
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 whitespace-pre-wrap">${r.description}</p>
+                        <span class="text-[10px] text-slate-500 block font-mono">${r.created_at || ''}</span>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function submitBugReport() {
+            const desc = document.getElementById('bugDescription').value.trim();
+            const cat = document.getElementById('bugCategory').value;
+            if (!desc) {
+                alert("Kérlek írd le a hibát vagy észrevételt!");
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/bug-reports', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description: desc, category: cat })
+                });
+                const data = await res.json();
+                document.getElementById('bugDescription').value = '';
+                showToast("🐛 Hibajelentés sikeresen elmentve az AI naplóba!");
+                await loadBugReports();
+            } catch (e) {
+                console.error(e);
+            }
+        }
     </script>
+
+    <!-- Bug Report & Feedback Modal -->
+    <div id="bugReportModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-base text-white flex items-center gap-2">
+                    <span>🐛 Hibabejelentő & Észrevétel Napló</span>
+                </h3>
+                <button onclick="closeBugReportModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-300 font-semibold block mb-1">Kategória:</label>
+                    <select id="bugCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 focus:border-rose-500 focus:outline-none">
+                        <option value="⚽ Tippmix Szelvény">⚽ Tippmix Szelvény</option>
+                        <option value="🐎 Lovi & Kincsem+">🐎 Lovi & Kincsem+</option>
+                        <option value="📊 Napló & Eredmények">📊 Napló & Eredmények</option>
+                        <option value="💡 Ötlet / Észrevétel">💡 Ötlet / Észrevétel</option>
+                        <option value="⚙️ Rendszer / Egyéb">⚙️ Rendszer / Egyéb</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-xs text-slate-300 font-semibold block mb-1">Hiba / Észrevétel Részletes Leírása:</label>
+                    <textarea id="bugDescription" rows="4" placeholder="Írd le pontosan a hibát (pl. melyik meccs, mi hiányzik, milyen gomb, elszámolás stb.)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:border-rose-500 focus:outline-none leading-relaxed font-mono"></textarea>
+                </div>
+
+                <button onclick="submitBugReport()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-lg shadow-rose-950">
+                    <span>💾 Mentés az AI Naplóba</span>
+                </button>
+            </div>
+
+            <!-- Previously logged bug reports -->
+            <div class="pt-3 border-t border-slate-800 space-y-2">
+                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Korábban Rögzített Észrevételek:</h4>
+                <div id="bugReportsList" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Twitter / X Modal for Dashboard -->
     <div id="twitterModalIndex" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
