@@ -1,6 +1,6 @@
 """
-Google Gemini Neural Quantitative AI Council Engine
-100% Real Live Neural Generation with Zero Scripted Fallbacks.
+Google Gemini Autonomous Dealmaker Agent Engine
+Armed with Real-World Tools: Live Weather API, Web News & Injury Search, and CRM Ticketing.
 """
 import re
 import json
@@ -9,11 +9,12 @@ from datetime import datetime
 from typing import Dict, Any, List
 import config
 from database.db import db
+from data_collectors.agent_tools import agent_toolbox
 
-class GeminiCouncilEngine:
+class GeminiAutonomousAgentEngine:
     def __init__(self):
         self.api_key = config.GEMINI_API_KEY
-        self.model_name = "gemini-3.5-flash"
+        self.model_name = "gemini-3.1-flash-lite"
         self.base_url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_name}:generateContent"
 
     def call_gemini(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 2048) -> str:
@@ -106,7 +107,6 @@ class GeminiCouncilEngine:
 
         raw = self.call_gemini(prompt, system_instruction="Sportfogadási kvantitatív vezetői elemzőként válaszolj tiszta JSON formátumban.", max_tokens=1000)
         
-        # Parse JSON
         owner_summary = f"Tisztelt Tulajdonos! A Vezetői Tanács a mai napra {total_stake:,.0f} Ft tétet allokált a 4 jóváhagyott mérkőzésre. Várható kifizetés: {total_potential_win:,.0f} Ft (+{avg_ev:.1f}% átlagos EV mellett). A Széf és a kockázatok zárolva vannak."
         ceo_data = {
             "kpi_metric": "Allokált Tét / Várható Bevétel",
@@ -184,7 +184,7 @@ class GeminiCouncilEngine:
 
     def chat_with_executive(self, employee_role: str, user_question: str, bankroll_state: Dict[str, Any], pending_bets: List[Dict[str, Any]]) -> Dict[str, Any]:
         """
-        100% REAL LIVE NEURAL CHAT with Google Gemini. No canned if-else scripts!
+        Autonomous Agent Q&A with Live Tools (Weather Tool, Sports News & Injuries Tool, CRM Feedback).
         """
         net_worth = bankroll_state.get("total_net_worth_huf", 100000.0)
         active_bankroll = bankroll_state.get("active_bankroll_huf", 100000.0)
@@ -196,6 +196,25 @@ class GeminiCouncilEngine:
             for b in pending_bets
         ]) if pending_bets else "Nincsenek nyitott szelvények."
 
+        # 1. TOOL EXECUTION: Weather check if relevant
+        tool_context = []
+        q_lower = user_question.lower()
+        if any(w in q_lower for w in ["idő", "időjárás", "pest", "budapest", "eső", "hőmérséklet", "szél", "pálya"]):
+            loc = "Budapest"
+            if "wolfsberg" in q_lower: loc = "Wolfsberg"
+            elif "london" in q_lower: loc = "London"
+            elif "dánia" in q_lower or "herning" in q_lower: loc = "Herning"
+            w_info = agent_toolbox.get_live_weather(loc)
+            tool_context.append(f"[ÉLŐ IDŐJÁRÁS ESZKÖZ EREDMÉNY ({loc})]: {json.dumps(w_info, ensure_ascii=False)}")
+
+        # 2. TOOL EXECUTION: News / Injuries search if relevant
+        if any(w in q_lower for w in ["sérült", "láb", "törés", "hír", "kezdő", "eltört", "eltörte", "formában", "mi újság", "ronnie", "wolfsberg", "lublin", "viborg"]):
+            search_query = f"{user_question} sports injuries team news"
+            news_info = agent_toolbox.search_sports_news_and_injuries(search_query)
+            tool_context.append(f"[ÉLŐ WEBES HÍRSZERZÉS ESZKÖZ EREDMÉNY]: {json.dumps(news_info, ensure_ascii=False)}")
+
+        tool_context_str = "\n".join(tool_context) if tool_context else "Nincs szükség külső eszköz lekérdezésre ehhez a kérdéshez."
+
         role_info = {
             "CEO": {
                 "name": "Google Gemini (Vezérigazgató / CIO)",
@@ -203,7 +222,7 @@ class GeminiCouncilEngine:
                 "system": (
                     "Te vagy a sportfogadási alap VEZÉRIGAZGATÓJA (CIO). A Tulajdonos kérdez téged közvetlenül. "
                     "Válaszolj határozottan, fegyelmezetten és professzionálisan magyarul a tőkevédelem, a Kelly tétméretezés és a stratégia szemszögéből! "
-                    "Csak a közvetlen, végleges választ írd meg, ne írj belső vázlatot!"
+                    "Használd a rendelkezésedre álló élő eszközadatokat (időjárás, hírek) ha releváns!"
                 )
             },
             "CRO": {
@@ -211,8 +230,8 @@ class GeminiCouncilEngine:
                 "avatar": "🧠",
                 "system": (
                     "Te vagy a sportfogadási alap FŐKOCKÁZATI ELEMZŐJE (CRO). A Tulajdonos kérdez téged. "
-                    "Válaszolj mély matematikai, statisztikai és valószínűségi logikával magyarul (Shin vig-free árrés, Dixon-Coles gólkorreláció, szórásvédelem)! "
-                    "Csak a közvetlen, végleges választ írd meg, ne írj belső vázlatot!"
+                    "Válaszolj mély matematikai, statisztikai és valószínűségi logikával magyarul (Shin vig-free árrés, Dixon-Coles gólkorreláció, szórásvédelem, sérülések hatása az esélyekre)! "
+                    "Használd az élő eszközadatokat!"
                 )
             },
             "CCO": {
@@ -220,8 +239,7 @@ class GeminiCouncilEngine:
                 "avatar": "✍️",
                 "system": (
                     "Te vagy a rendszer SZAKMAI TOLMÁCSA és Minőségellenőre (CCO). A Tulajdonos kérdez téged. "
-                    "Válaszolj segítőkészen, pontosan és gyakorlatiasan a lottózói terminálkódokról, a kötéstiltásokról és a felhasználói felületről! "
-                    "Csak a közvetlen, végleges választ írd meg, ne írj belső vázlatot!"
+                    "Válaszolj segítőkészen, pontosan és gyakorlatiasan a lottózói terminálkódokról, a kötéstiltásokról és a felhasználói felületről!"
                 )
             },
             "COUNCIL": {
@@ -229,7 +247,7 @@ class GeminiCouncilEngine:
                 "avatar": "👥",
                 "system": (
                     "Te vagy a Teljes Igazgatótanács. Válaszolj tömören mindhárom szakértő (👑 Vezérigazgató, 🧠 Kockázatelemző, ✍️ Minőségellenőr) "
-                    "szemszögéből a Tulajdonos kérdésére magyarul! Csak a kész választ írd meg!"
+                    "szemszögéből a Tulajdonos kérdésére magyarul!"
                 )
             }
         }
@@ -239,8 +257,9 @@ class GeminiCouncilEngine:
             f"Valós Pénzügyi és Fogadási Helyzetkép az Adatbázisból:\n"
             f"- Összvagyon: {net_worth:,.0f} Ft (Széfben zárolva: {vault:,.0f} Ft, Aktív Játéktőke: {active_bankroll:,.0f} Ft, PnL: {pnl:+,.0f} Ft)\n"
             f"- Mai jóváhagyott meccsek és tétek:\n{matches_text}\n\n"
+            f"Élő Ügynöki Eszközök Eredményei (Meteorológia & Hírszerzés):\n{tool_context_str}\n\n"
             f"A TULAJDONOS KÉRDÉSE HOZZÁD:\n\"{user_question}\"\n\n"
-            f"Válaszolj a Tulajdonosnak közvetlenül, intelligensen, szakmaian és őszintén (2-3 tömör bekezdésben)!"
+            f"Válaszolj a Tulajdonosnak közvetlenül, intelligensen, szakmaian és pontos adatokkal (2-3 tömör bekezdésben)!"
         )
 
         ans = self.call_gemini(prompt, system_instruction=selected_role["system"], temperature=0.3, max_tokens=1000)
@@ -257,9 +276,6 @@ class GeminiCouncilEngine:
         }
 
     def evaluate_and_orchestrate_daily_tickets(self, opportunities: List[Dict[str, Any]], bankroll_state: Dict[str, Any]) -> Dict[str, Any]:
-        """
-        Orchestrates daily tickets using Google Gemini.
-        """
         if not opportunities:
             return {"approved_tickets": [], "strategy": "SYSTEM_3_4", "executive_summary": "Nincsenek elérhető értékfogadások mára."}
 
@@ -274,4 +290,4 @@ class GeminiCouncilEngine:
     def batch_analyze_opportunities(self, opportunities: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         return opportunities
 
-research_agent = GeminiCouncilEngine()
+research_agent = GeminiAutonomousAgentEngine()
