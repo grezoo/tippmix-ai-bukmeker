@@ -41,6 +41,9 @@ def is_authenticated(request: Request) -> bool:
     cookie_token = request.cookies.get("auth_session")
     if cookie_token == f"auth_{config.APP_PASSWORD}":
         return True
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header == f"Bearer {config.APP_PASSWORD}":
+        return True
     return False
 
 async def ensure_fresh_cycle_if_stale_async(max_age_minutes: int = 180):
