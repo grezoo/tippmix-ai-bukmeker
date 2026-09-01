@@ -45,9 +45,9 @@ NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
 NVIDIA_BASE_URL = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
 
 # Multi-Model Quantitative Council Configuration (Specialized Agent Roles)
-MODEL_CEO_STRATEGIST = os.getenv("MODEL_CEO_STRATEGIST", "meta/llama-3.3-70b-instruct")    # Vezérigazgató: Stratégia & JSON döntéshozatal
-MODEL_RISK_ANALYST = os.getenv("MODEL_RISK_ANALYST", "deepseek-ai/deepseek-r1")            # Kockázatelemző: Mély matematikai gondolkodás
-MODEL_COMMUNICATOR = os.getenv("MODEL_COMMUNICATOR", "nvidia/nemotron-3-ultra-550b-a55b")  # Szakmai Tolmács: Magyar nyelvű indoklás
+MODEL_CEO_STRATEGIST = os.getenv("MODEL_CEO_STRATEGIST", "meta/llama-3.2-11b-vision-instruct")    # Vezérigazgató: Stratégia & Portfólió
+MODEL_RISK_ANALYST = os.getenv("MODEL_RISK_ANALYST", "meta/llama-3.2-11b-vision-instruct")        # Kockázatelemző: Kvantitatív Szűrés
+MODEL_COMMUNICATOR = os.getenv("MODEL_COMMUNICATOR", "meta/llama-3.2-11b-vision-instruct")        # Szakmai Tolmács: Pénztárosi Terminál Validálás
 NVIDIA_MODEL = MODEL_CEO_STRATEGIST
 
 ODDS_API_KEY = os.getenv("ODDS_API_KEY", "")
