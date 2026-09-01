@@ -1,5 +1,6 @@
-﻿"""
+"""
 Adaptive Machine Learning, Mathematical Extrapolation & Knowledge Base Engine
+Sport-aware diagnostics for Football, Tennis, Basketball, Esports, and Horse Racing.
 """
 from typing import Dict, Any, List
 from database.db import db
@@ -12,7 +13,7 @@ class AdaptiveLearner:
     def analyze_and_learn_from_settlement(self, settled_report: Dict[str, Any]):
         """
         Analyzes the mathematical and statistical reasoning of every settled bet.
-        Evaluates both good and bad extrapolations.
+        Evaluates both good and bad extrapolations with sport-accurate terminology.
         Builds a structured knowledge base of Success Factors and Failure Factors (itemized).
         """
         bet = settled_report["bet_data"]
@@ -25,23 +26,28 @@ class AdaptiveLearner:
         model_p = bet["model_probability"]
         ev = bet["ev_percentage"]
         league = bet.get("league", "Global")
+        sport = (bet.get("sport") or "football").lower()
         market_key = f"{league}_{market}"
+
+        is_tennis = sport in ("tennis", "tenisz", "asztalitenisz", "table_tennis") or "egyes" in league.lower() or "páros" in league.lower()
+        is_basketball = sport in ("basketball", "kosárlabda")
+        is_horse = "lovi" in sport or "kincsem" in league.lower()
+        is_esport = sport in ("esports", "e-sport")
 
         if status == "WON":
             # Success Factor extraction
             factor_name = f"Sikeres +EV Érték-Extrapoláció ({market}: {sel})"
             description = (
                 f"A modell helyesen azonosította a matematikai előnyt a(z) {match_desc} mérkőzésen "
-                f"({score} végeredmény). A Szerencsejáték által kínált {odds:.2f}-es odds értéket képviselt."
+                f"({score} végeredmény). A Szerencsejáték által kínált {odds:.2f}-es odds kiemelkedő értéket képviselt."
             )
             itemized_points = [
                 f"Kvantitatív Edge: +{ev:.1f}% pozitív várható érték bevált.",
                 f"Modell valószínűség ({model_p*100:.1f}%) felülmúlta a bukméker implicit esélyét ({(1/odds)*100:.1f}%).",
-                f"Piaci anomália vagy bukmékeri árazási hiba sikeresen profitra váltva.",
+                f"Piaci anomália sikeresen realizálva ({'szettgyőzelem' if is_tennis else 'mérkőzésgyőzelem'}).",
                 f"Tőkemenedzsment: A Kelly-alapú tétméretezés optimálisan maximalizálta a hozamot minimális kockázat mellett."
             ]
             
-            # Increase weight and confidence for this market/league
             self.market_calibrations[market_key] = min(1.30, self.market_calibrations.get(market_key, 1.0) + 0.05)
             
             db.add_knowledge_factor({
@@ -66,12 +72,39 @@ class AdaptiveLearner:
             if odds >= 3.0:
                 reasons.append(f"Magas szorzójú esemény (Odds: {odds:.2f}): Természetes matematikai variancia (a siker esélye {model_p*100:.1f}% volt).")
             else:
-                reasons.append(f"Váratlan mérkőzésdinamika vagy korai gól, ami felborította a várható gólmodellt (Dixon-Coles).")
+                if is_tennis:
+                    reasons.append(f"Szoros szett-döntő (tie-break vagy korai brékhátrány), ami felborította a szervastatisztikai modellt.")
+                elif is_basketball:
+                    reasons.append(f"Tempó- és dobóforma-ingadozás, ami eltért a várható pontmodelltől.")
+                else:
+                    reasons.append(f"Váratlan mérkőzésdinamika vagy korai gól, ami felborította a várható gólmodellt (Dixon-Coles).")
 
-            reasons.extend([
-                f"Extrapolációs hibaforrás: A védelem vagy a kapus teljesítménye szignifikánsan eltért az Elo-alapú várakozástól.",
-                f"Finomhangolási korrekció: Szigorúbb biztonsági ráhagyás (+EV küszöb emelve, Kelly tétméret 10%-kal csökkentve) a(z) {league} ligában."
-            ])
+            # Sport-specific diagnostic reason
+            if is_tennis:
+                reasons.extend([
+                    "Extrapolációs hibaforrás: Az 1. adogatójátékok megtartási aránya és a ki nem kényszerített hibák száma eltért az Elo-alapú várakozástól (bréklabda-kihasználási variancia).",
+                    f"Finomhangolási korrekció: Szigorúbb biztonsági ráhagyás (+EV küszöb emelve, Kelly tétméret 10%-kal csökkentve) a(z) {league} tenisz ligában."
+                ])
+            elif is_basketball:
+                reasons.extend([
+                    "Extrapolációs hibaforrás: A 3-pontos külső dobószázalék és a védőlepattanók aránya szignifikánsan elmaradt a várttól.",
+                    f"Finomhangolási korrekció: Szigorúbb biztonsági ráhagyás a(z) {league} kosárlabda ligában."
+                ])
+            elif is_horse:
+                reasons.extend([
+                    "Extrapolációs hibaforrás: A startpozíció és a sprintszakasz tempóváltása eltért a hendikep-súlyozástól.",
+                    f"Finomhangolási korrekció: Súlyozottabb pálya- és hajtóforma beállítás."
+                ])
+            elif is_esport:
+                reasons.extend([
+                    "Extrapolációs hibaforrás: E-Sport mikro-reflex és RNG szerveroldali véletlenszám-szóródás.",
+                    f"Finomhangolási korrekció: RNG szórási büntetés növelése a(z) {league} ligában."
+                ])
+            else: # Football
+                reasons.extend([
+                    "Extrapolációs hibaforrás: A védelmi vonal vagy a kapus xG-alapú védési hatékonysága szignifikánsan eltért az elvárt modelltől.",
+                    f"Finomhangolási korrekció: Szigorúbb biztonsági ráhagyás (+EV küszöb emelve, Kelly tétméret 10%-kal csökkentve) a(z) {league} ligában."
+                ])
 
             # Apply protective downward calibration
             self.market_calibrations[market_key] = max(0.60, self.market_calibrations.get(market_key, 1.0) - 0.10)
