@@ -67,6 +67,33 @@ async def ensure_fresh_cycle_if_stale_async(max_age_minutes: int = 180):
         except Exception:
             pass
 
+last_daily_run_date = None
+
+async def nightly_batch_scheduler_worker():
+    """
+    Automated Nightly Dealmaker & Settlement Scheduler.
+    Runs automatically every night between 04:00 - 06:00 CET without requiring ANY buttons.
+    Evaluates yesterday's matches, scans today's fresh Tippmix/SZRT markets, and locks in the 4 daily bets for morning 06:00.
+    """
+    global last_daily_run_date, last_cycle_timestamp
+    while True:
+        try:
+            now_utc = datetime.now(timezone.utc)
+            now_local = now_utc + timedelta(hours=2) # Budapest CET/CEST
+            today_str = now_local.strftime("%Y-%m-%d")
+            
+            # If between 04:00 and 06:00 AM and haven't run today's morning cycle:
+            if 4 <= now_local.hour <= 6 and last_daily_run_date != today_str:
+                print(f"[AUTOMATIC NIGHTLY SCHEDULER] Running daily morning analysis for {today_str} at {now_local.strftime('%H:%M:%S')}...")
+                await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
+                last_daily_run_date = today_str
+                last_cycle_timestamp = datetime.now(timezone.utc)
+                print(f"[AUTOMATIC NIGHTLY SCHEDULER] Daily bets locked and ready for Alíz at 06:00 AM!")
+        except Exception as e:
+            print(f"[AUTOMATIC NIGHTLY SCHEDULER ERROR] {e}")
+            
+        await asyncio.sleep(600) # Checks every 10 minutes
+
 async def vsport_realtime_stream_worker():
     """
     Fast 2-minute real-time V-Sport / E-Sport stream tracker.
@@ -86,26 +113,10 @@ async def vsport_realtime_stream_worker():
                 pass
         await asyncio.sleep(120) # 2 minutes real-time cycle
 
-async def autopilot_worker():
-    global autopilot_active
-    while True:
-        if autopilot_active:
-            try:
-                await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode=config.DEFAULT_RISK_MODE, auto_place_bets=True)
-            except Exception:
-                pass
-        await asyncio.sleep(autopilot_interval_minutes * 60)
-
-async def startup_prewarm():
-    try:
-        await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
-    except Exception:
-        pass
-
 @app.on_event("startup")
 async def on_startup():
+    asyncio.create_task(nightly_batch_scheduler_worker())
     asyncio.create_task(vsport_realtime_stream_worker())
-    asyncio.create_task(autopilot_worker())
     asyncio.create_task(startup_prewarm())
 
 @app.api_route("/healthz", methods=["GET", "HEAD"])
