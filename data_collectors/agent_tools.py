@@ -5,6 +5,7 @@ Equips the Gemini Agent with live information, weather, market data, and feedbac
 import requests
 import json
 import urllib.parse
+import re
 from datetime import datetime
 from typing import Dict, Any, List
 from database.db import db
@@ -95,6 +96,82 @@ class AgentToolbox:
             "status": "INFO",
             "query": query,
             "summary": f"Frissített hírek lekérve a '{query}' témában: Nem jelentettek váratlan kulcssérülést az elmúlt 6 órában a hivatalos keretben."
+        }
+
+    @staticmethod
+    def search_market_and_odds(query: str) -> Dict[str, Any]:
+        """
+        Searches the entire Szerencsejáték.hu match database, event codes, and international The Odds API benchmark.
+        Extracts keywords, team names, and event codes from natural language questions.
+        """
+        from data_collectors.szerencsejatek_api import szerencsejatek_api
+        from data_collectors.market_odds import market_odds_collector
+        
+        # 1. Extract search tokens (codes, numbers, team names >= 3 chars)
+        stop_words = {"mennyi", "odds", "szorzó", "kód", "meccs", "meccsre", "szerint", "adatbázis", "adatbázisod", "szerencsejáték", "tippmix", "szia", "kedves", "alíz", "játszom", "megteszem", "lenne", "mit", "gondolsz", "erről"}
+        words = [re.sub(r"[^\w#]", "", w).strip() for w in query.split()]
+        search_terms = [w for w in words if len(w) >= 3 and w.lower() not in stop_words]
+        
+        matches = []
+        # Search for each extracted term
+        for term in search_terms:
+            db_res = db.search_matches(term, limit=5)
+            for m in db_res:
+                if not any(x.get("id") == m.get("id") for x in matches):
+                    matches.append(m)
+        
+        # If still not found, search live API
+        if not matches and search_terms:
+            live_matches = szerencsejatek_api.fetch_live_and_upcoming_matches()
+            for term in search_terms:
+                t_lower = term.lower()
+                for m in live_matches:
+                    home = str(m.get("home_team", "")).lower()
+                    away = str(m.get("away_team", "")).lower()
+                    eid = str(m.get("id", "")).lower()
+                    code = str(m.get("event_code", "")).lower()
+                    league = str(m.get("league", "")).lower()
+                    if t_lower in home or t_lower in away or t_lower in eid or t_lower in code or t_lower in league:
+                        if not any(x.get("id") == m.get("id") for x in matches):
+                            matches.append(m)
+                            db.upsert_match(m)
+                            if len(matches) >= 5:
+                                break
+        
+        if not matches:
+            return {
+                "status": "NOT_FOUND",
+                "query": query,
+                "message": f"A '{query}' keresésre jelenleg nincs nyitott fogadási esemény a Szerencsejáték.hu aktív kínálatában (vagy még nem nyitották meg a piacot a pénztárakban)!"
+            }
+        
+        results = []
+        for m in matches:
+            sz_markets = m.get("raw_data", {}).get("markets", {}) or m.get("markets", {})
+            outcomes = {}
+            for mkey, mdata in sz_markets.items():
+                for opt in mdata.get("options", []):
+                    outcomes[f"{mkey}: {opt.get('name')}"] = opt.get("odds")
+            
+            bench = market_odds_collector.fetch_market_benchmark(m)
+            bench_odds = {}
+            if bench and bench.get("markets"):
+                bench_odds = bench["markets"].get("1X2", {})
+            
+            results.append({
+                "event_code": m.get("id", "N/A"),
+                "match": f"{m.get('home_team')} vs {m.get('away_team')}",
+                "league": m.get("league", "N/A"),
+                "start_time": m.get("start_time", "N/A"),
+                "szerencsejatek_odds": outcomes if outcomes else "Nincs aktív odds kiírva",
+                "pinnacle_the_odds_api_benchmark": bench_odds if bench_odds else "Nemzetközi benchmark folyamatban"
+            })
+            
+        return {
+            "status": "FOUND",
+            "query": query,
+            "count": len(results),
+            "matches": results
         }
 
     @staticmethod
