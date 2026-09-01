@@ -108,6 +108,7 @@ async def on_startup():
     asyncio.create_task(startup_prewarm())
 
 @app.api_route("/healthz", methods=["GET", "HEAD"])
+@app.api_route("/api/healthz", methods=["GET", "HEAD"])
 async def health_check():
     return {"status": "HEALTHY", "service": "tippmix-ai-bukmeker"}
 
