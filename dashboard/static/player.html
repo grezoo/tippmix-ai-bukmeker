@@ -590,17 +590,7 @@
                     document.getElementById('comboPayoutText').innerText = '-';
                 }
 
-                cont.innerHTML = `
-                    <div class="p-3 rounded-2xl bg-gradient-to-r from-indigo-950 via-slate-900 to-cyan-950 border border-cyan-500/40 text-xs shadow-md space-y-1">
-                        <div class="flex items-center gap-2 font-black text-cyan-300 text-xs">
-                            <span>👑</span>
-                            <span>FENTRŐL LEFELÉ HALADVA JÁTSZD MEG A PULTBAN!</span>
-                        </div>
-                        <p class="text-[11px] text-slate-300 leading-relaxed">
-                            Az AI rangsorolta a meccseket. Ha kevesebb pénzed van: <strong>1 db meccs ➔ 💎 Gyémánt</strong> | <strong>2 db meccs ➔ 💎 Gyémánt + 🥇 Arany</strong> | <strong>3 db meccs ➔ 💎 + 🥇 + 🥈</strong>!
-                        </p>
-                    </div>
-                ` + pending.map((b, idx) => {
+                cont.innerHTML = pending.map((b, idx) => {
                     let eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
                     let cashierTip = b.selection;
                     let betDescription = `1X2: ${b.selection}`;
@@ -614,30 +604,30 @@
                     }
 
                     // Diamond / Gold / Silver Tier calculation
-                    let tierBadge = '💎 GYÉMÁNT (KÖTELEZŐ ALAPKŐ)';
+                    let tierBadge = '💎 GYÉMÁNT';
                     let tierGradient = 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white';
                     
                     if (b.math_reasoning && b.math_reasoning.includes('GYÉMÁNT')) {
-                        tierBadge = '💎 GYÉMÁNT (KÖTELEZŐ ALAPKŐ)';
+                        tierBadge = '💎 GYÉMÁNT';
                         tierGradient = 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white';
                     } else if (b.math_reasoning && b.math_reasoning.includes('ARANY')) {
-                        tierBadge = '🥇 ARANY (ERŐS ÉRTÉK)';
+                        tierBadge = '🥇 ARANY';
                         tierGradient = 'bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-600 text-slate-950 font-black';
                     } else if (b.math_reasoning && b.math_reasoning.includes('EZÜST')) {
-                        tierBadge = '🥈 EZÜST (STABIL ÉRTÉK)';
+                        tierBadge = '🥈 EZÜST';
                         tierGradient = 'bg-gradient-to-r from-slate-200 via-slate-300 to-slate-400 text-slate-950 font-bold';
                     } else {
                         if (idx === 0) {
-                            tierBadge = '💎 GYÉMÁNT #1 (KÖTELEZŐ ALAPKŐ)';
+                            tierBadge = '💎 GYÉMÁNT';
                             tierGradient = 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white';
                         } else if (idx === 1) {
-                            tierBadge = '🥇 ARANY #2 (ERŐS ÉRTÉK)';
+                            tierBadge = '🥇 ARANY';
                             tierGradient = 'bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-600 text-slate-950 font-black';
                         } else if (idx === 2) {
-                            tierBadge = '🥈 EZÜST #3 (STABIL ÉRTÉK)';
+                            tierBadge = '🥈 EZÜST';
                             tierGradient = 'bg-gradient-to-r from-slate-200 via-slate-300 to-slate-400 text-slate-950 font-bold';
                         } else {
-                            tierBadge = '🥉 BRONZ #4 (BÓNUSZ NÖVEKEDÉS)';
+                            tierBadge = '🥉 BRONZ';
                             tierGradient = 'bg-gradient-to-r from-amber-700 via-orange-800 to-yellow-900 text-amber-200 font-bold';
                         }
                     }

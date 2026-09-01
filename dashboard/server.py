@@ -66,6 +66,24 @@ async def ensure_fresh_cycle_if_stale_async(max_age_minutes: int = 180):
         except Exception:
             pass
 
+async def vsport_realtime_stream_worker():
+    """
+    Fast 2-minute real-time V-Sport / E-Sport stream tracker.
+    Continuously records virtual match outcomes from free SZRT data,
+    keeping the 🔵 / 🟡 / 🔴 prediction dot 100% fresh in real-time.
+    """
+    while True:
+        try:
+            from data_collectors.szerencsejatek_api import szerencsejatek_api
+            from data_collectors.esports_rng_tracker import esports_rng_tracker
+            matches = await asyncio.to_thread(szerencsejatek_api.fetch_live_and_upcoming_matches)
+            vsport_matches = [m for m in matches if m.get("match_type") == "esports_rng"]
+            for vm in vsport_matches:
+                esports_rng_tracker.analyze_rng_anomalies(vm)
+        except Exception:
+            pass
+        await asyncio.sleep(120) # 2 minutes real-time cycle
+
 async def autopilot_worker():
     global autopilot_active
     while True:
@@ -84,6 +102,7 @@ async def startup_prewarm():
 
 @app.on_event("startup")
 async def on_startup():
+    asyncio.create_task(vsport_realtime_stream_worker())
     asyncio.create_task(autopilot_worker())
     asyncio.create_task(startup_prewarm())
 
