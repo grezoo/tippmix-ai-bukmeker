@@ -77,14 +77,15 @@
                     📥 <span>API / JSON Betöltés</span>
                 </button>
 
-                <div class="flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-lg text-xs">
-                    <span class="text-slate-400">Kockázati Mód:</span>
-                    <select id="riskModeSelect" class="bg-transparent text-emerald-400 font-semibold focus:outline-none cursor-pointer">
-                        <option value="auto">🤖 Autonóm (Adaptív)</option>
-                        <option value="aggressive">🔥 Agresszív (0.45 Kelly)</option>
-                        <option value="balanced">⚖️ Kiegyensúlyozott (0.25 Kelly)</option>
-                        <option value="conservative">🛡️ Konzervatív (0.125 Kelly)</option>
-                    </select>
+                <!-- Live Risk Status Badge (Read-Only) -->
+                <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs shadow-sm">
+                    <span class="text-slate-400">Kockázatkezelés:</span>
+                    <span class="text-emerald-400 font-bold flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>🤖 Autonóm (Adaptív)</span>
+                    </span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-cyan-300 font-mono text-[11px] font-semibold">0.25x Kelly &bull; max. 5 000 Ft</span>
                 </div>
 
                 <button onclick="refreshDashboardData()" id="runCycleBtn" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs shadow-md transition">
@@ -961,7 +962,7 @@
         async function triggerRunCycle() {
             const btn = document.getElementById('runCycleBtn');
             const spinner = document.getElementById('btnSpinner');
-            const risk = document.getElementById('riskModeSelect').value;
+            const risk = 'auto';
 
             btn.disabled = true;
             spinner.classList.remove('hidden');
