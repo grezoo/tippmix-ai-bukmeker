@@ -138,11 +138,31 @@ class AgentToolbox:
                             if len(matches) >= 5:
                                 break
         
+        # If not found in local DB / local cache, perform LIVE WEB & INTERNATIONAL ODDS SEARCH
         if not matches:
+            clean_search_str = " ".join(search_terms) if search_terms else query
+            try:
+                web_url = f"https://html.duckduckgo.com/html/?q={urllib.parse.quote(clean_search_str + ' odds tippmix pinnacle betfair')}"
+                headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+                w_resp = requests.get(web_url, headers=headers, timeout=8)
+                if w_resp.status_code == 200:
+                    snippets = re.findall(r'class="result__snippet[^"]*"[^>]*>(.*?)</a>', w_resp.text, re.DOTALL)
+                    cleaned_snippets = [re.sub(r"<.*?>", "", s).strip() for s in snippets if s.strip()]
+                    if cleaned_snippets:
+                        return {
+                            "status": "FOUND_VIA_LIVE_WEB",
+                            "query": query,
+                            "search_terms": search_terms,
+                            "live_market_intelligence": cleaned_snippets[:4],
+                            "summary": " | ".join(cleaned_snippets[:3])
+                        }
+            except Exception as e:
+                pass
+
             return {
                 "status": "NOT_FOUND",
                 "query": query,
-                "message": f"A '{query}' keresésre jelenleg nincs nyitott fogadási esemény a Szerencsejáték.hu aktív kínálatában (vagy még nem nyitották meg a piacot a pénztárakban)!"
+                "message": f"A '{query}' keresésre a helyi és élő internetes keresés sem talált még aktív nyitott piacot a bukmékereknél."
             }
         
         results = []
@@ -168,7 +188,7 @@ class AgentToolbox:
             })
             
         return {
-            "status": "FOUND",
+            "status": "FOUND_IN_DATABASE",
             "query": query,
             "count": len(results),
             "matches": results

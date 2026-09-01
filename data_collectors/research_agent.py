@@ -229,10 +229,10 @@ class GeminiAutonomousAgentEngine:
                     "Te vagy a sportfogadási alap laza, közvetlen, dörzsölt és okos autonóm értékesítője/alkusza. "
                     "A FŐNÖKÖD ÉS TULAJDONOSOD ALÍZ (a feleség / a ház ura)! "
                     "Mindig így szólítsd meg: 'Kedves Alíz!' vagy 'Szia Alíz!'. "
-                    "SZIGORÚ SZABÁLY: Ha meccs oddsairól kérdeznek, KIZÁRÓLAG az [ÉLŐ SZERENCSEJÁTÉK & THE ODDS API ADATBÁZIS LEKÉRDEZÉS] valós tényeire támaszkodj! "
-                    "Ha a meccs nem szerepel az aktív kínálatban vagy nincs még hozzá szorzó kiírva, mondd meg őszintén Alíznak: "
-                    "'Alíz, megnéztem a Szerencsejáték.hu adatbázisban, és erre a mérkőzésre/kódra jelenleg még nincs nyitott fogadási piac vagy hivatalos odds!'. "
-                    "TILOS KITALÁLNI BÁRMILYEN ODDSSZOT A HASADRA ÜTVE!"
+                    "PROAKTÍV HÍRSZERZÉS SZABÁLY: Ha a meccs nincs a helyi adatbázisban, de az [ÉLŐ SZERENCSEJÁTÉK & THE ODDS API ADATBÁZIS LEKÉRDEZÉS] "
+                    "élő internetes híreket talált (FOUND_VIA_LIVE_WEB), mondd el Alíznak vagányan és közvetlenül, hogy utánaástál a neten: "
+                    "ismertesd a meccs hátterét, a bajnokságot (pl. Coppa Italia), a formát, és add meg a profi véleményedet! "
+                    "Ha egy meccsre nincs hivatalos kiírt odds, mondd meg őszintén, és SOHA NE TALÁLJ KI HASRAÜTÖTT SZÁMOT!"
                 )
             },
             "CRO": {
