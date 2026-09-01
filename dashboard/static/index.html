@@ -1045,11 +1045,13 @@
                 const res = await fetch('/api/toggle-autopilot', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ active: isAutoPilotOn, interval_min: 30 })
+                    body: JSON.stringify({ active: isAutoPilotOn, interval_min: 120 })
                 });
                 const data = await res.json();
                 updateAutoPilotUI(data.autopilot_active);
-                showToast(data.autopilot_active ? "🤖 Auto-Pilot BEKAPCSOLVA! 30 percenként magától frissít." : "🛑 Auto-Pilot KIKAPCSOLVA.");
+                showToast(data.autopilot_active 
+                    ? "🤖 Autonóm Mód AKTÍV: Éjszakai csendes elemzés (04:00) + Élő V-Sport 2 perces anomália-figyelő bekapcsolva!" 
+                    : "🛑 Autonóm Mód KIKAPCSOLVA: A napi szelvények zárolva maradnak, háttérfolyamatok leállítva.");
             } catch (e) {
                 console.error(e);
             }
@@ -1061,11 +1063,11 @@
             const txt = document.getElementById('autopilotBtnText');
             if (active) {
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
-                txt.innerText = '🤖 Auto-Pilot: BE (30p)';
+                txt.innerText = '🤖 Autonóm: AKTÍV (V-Sport & Éjjel)';
                 document.getElementById('autopilotBtn').classList.add('border-emerald-500', 'text-emerald-400');
             } else {
                 dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-                txt.innerText = '🤖 Auto-Pilot: KI';
+                txt.innerText = '🤖 Autonóm: KIKAPCSOLVA';
                 document.getElementById('autopilotBtn').classList.remove('border-emerald-500', 'text-emerald-400');
             }
         }
