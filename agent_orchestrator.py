@@ -99,13 +99,18 @@ class AgentOrchestrator:
         cycle_log.append(f"💎 [AI RANGSOROLÁS] {diamonds} db Gyémánt, {golds} db Arany fokozatú meccs beazonosítva.")
 
         # Stage 3: Google Gemini Autonomous Dealmaker Agent Validation
-        council_decision = {"approved_tickets": ranked_opportunities[:4], "strategy": "SYSTEM_3_4"}
-        if ranked_opportunities:
+        # Adaptív Szelvényszám: Minden valódi értékű meccs (Gyémánt, Arany, Ezüst) bekerülhet
+        proven_opportunities = [o for o in ranked_opportunities if o.get("rank_tier") in ("DIAMOND", "GOLD", "SILVER") and o.get("ev_percentage", 0) >= 3.0]
+        
+        council_decision = {"approved_tickets": proven_opportunities, "strategy": "VALUE_PORTFOLIO"}
+        if proven_opportunities:
             try:
-                council_decision = research_agent.evaluate_and_orchestrate_daily_tickets(ranked_opportunities, bankroll_state)
-                cycle_log.append(f"👑 [GOOGLE GEMINI AGENT] Jóváhagyta és validálta a Napi Szelvénycsomagot ({council_decision.get('strategy', 'SYSTEM_3_4')}).")
+                council_decision = research_agent.evaluate_and_orchestrate_daily_tickets(proven_opportunities, bankroll_state)
+                cycle_log.append(f"👑 [GOOGLE GEMINI AGENT] Jóváhagyta és validálta a Napi Szelvénycsomagot ({len(proven_opportunities)} db valódi értékű meccs).")
             except Exception as e:
                 cycle_log.append(f"⚠️ [AGENT FALLBACK] Helyi matematikai döntéshozó aktiválva: {e}")
+        else:
+            cycle_log.append("🛡️ [TŐKEVÉDELEM] Ma nem találtunk valódi matematikai előnyű (+EV) meccset a piacon. 0 szelvény javasolt, a tőke a Széfben marad.")
 
         # Stage 4: Autonomous Profit-Taking & Vault Skimming
         fresh_state = db.get_current_bankroll_summary()
@@ -115,14 +120,14 @@ class AgentOrchestrator:
 
         # Stage 5: Deduplication & Cementing (Strict 1:1 Identity with Daily Offer)
         existing_pending = db.get_pending_bets()
-        if len(existing_pending) >= 4:
-            cycle_log.append("🔒 [NAPI SZELVÉNY ZÁROLVA] A mai 4 hivatalos szelvény már rögzítve van az adatbázisban, napközben nincs új tétrakás.")
+        if existing_pending:
+            cycle_log.append(f"🔒 [NAPI SZELVÉNY ZÁROLVA] A mai {len(existing_pending)} db hivatalos szelvény már rögzítve van az adatbázisban, napközben nincs új tétrakás.")
         elif auto_place_bets and council_decision.get("approved_tickets"):
-            approved = council_decision["approved_tickets"][:4]
+            approved = council_decision["approved_tickets"]
             existing_match_ids = set(b["match_id"] for b in existing_pending)
 
             for opp in approved:
-                if len(existing_pending) >= 4 or opp["match_id"] in existing_match_ids:
+                if opp["match_id"] in existing_match_ids:
                     continue
 
                 fresh_state = db.get_current_bankroll_summary()
