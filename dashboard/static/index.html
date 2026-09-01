@@ -125,7 +125,7 @@
 
         <!-- System Health & Status Banner -->
         <div class="flex flex-wrap items-center justify-between p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/40 text-xs shadow-lg gap-2">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 flex-wrap">
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span class="font-bold text-white">Napi Szelvény:</span>
@@ -133,18 +133,18 @@
                 </div>
                 <span class="text-slate-600">|</span>
                 <div class="flex items-center gap-1.5 text-slate-300">
-                    <span>👑 Autonóm AI:</span>
-                    <span class="text-cyan-300 font-mono font-bold">Google Gemini (Neural Engine)</span>
+                    <span>👑 Vezérigazgató:</span>
+                    <span class="text-cyan-300 font-mono font-bold">Google Gemini (A Te Alkuszkollégád)</span>
                 </div>
                 <span class="text-slate-600">|</span>
                 <div class="flex items-center gap-1.5 text-slate-300">
-                    <span>⚡ Élő Eszközök:</span>
-                    <span class="text-emerald-300 font-mono font-bold">Meteorológia & Web Hírszerzés</span>
+                    <span>🧠 Kockázatelemző:</span>
+                    <span class="text-purple-300 font-mono font-bold">Multi-Faktor Bayes Modell</span>
                 </div>
             </div>
             <div class="flex items-center gap-2">
                 <span class="text-[11px] px-2.5 py-1 rounded-xl bg-emerald-950/80 border border-emerald-700 text-emerald-300 font-mono font-bold">
-                    📡 SZRT API: 100% Élő
+                    🦄 SZRT API: 100% Élő
                 </span>
                 <span class="text-[11px] px-2.5 py-1 rounded-xl bg-cyan-950/80 border border-cyan-700 text-cyan-300 font-mono font-bold">
                     🎯 Kötés-Védelem: Aktív
@@ -1274,6 +1274,36 @@
                 <button onclick="openTweetDirectlyIndex()" class="px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center justify-center gap-1 shadow-lg shadow-sky-950">
                     <span>🚀 Megnyitás X-en</span>
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menő Lebegő Alsó Státusz Sáv (Bottom Ticker & Live Bar) -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 px-4 py-2.5 shadow-2xl">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1.5 font-bold text-white bg-slate-900 px-3 py-1 rounded-xl border border-slate-700 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>ÉLŐ ÁLLAPOT:</span>
+                    <span class="text-emerald-400 font-extrabold">ÖNÁLLÓ ALKUSZ AKTÍV</span>
+                </span>
+                <span class="text-slate-500 hidden sm:inline">|</span>
+                <span class="text-slate-300 hidden md:inline-flex items-center gap-1">
+                    <span>💎</span> <strong>4-Szintű Értékelés:</strong> <span class="text-cyan-400 font-medium">Pinnacle Arbitrázs & +EV Védelem</span>
+                </span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 bg-slate-900/80 px-3 py-1 rounded-xl border border-slate-800 text-[11px] shadow-sm">
+                    <span class="text-slate-400">Tétplafon:</span>
+                    <strong class="text-amber-300">max. 5 000 Ft</strong>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-slate-400">Széf:</span>
+                    <strong class="text-emerald-400">70-90% Zárolás</strong>
+                </div>
+                <a href="/player" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold transition shadow-lg shadow-emerald-950/50 flex items-center gap-1.5">
+                    <span>📱</span> <span>Szelvények Alíznak</span>
+                </a>
             </div>
         </div>
     </div>
