@@ -150,6 +150,35 @@ async def get_lovi_results(request: Request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     return lovi_engine.get_recent_race_results()
 
+# --- Bug Reports & Feedback Endpoints ---
+@app.get("/api/bug-reports")
+async def get_bug_reports_api(request: Request, status: str = None):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    reports = db.get_bug_reports(status=status)
+    return {"reports": reports}
+
+@app.post("/api/bug-reports")
+async def create_bug_report_api(request: Request, payload: dict = Body(...)):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    desc = payload.get("description", "").strip()
+    title = payload.get("title", "").strip()
+    cat = payload.get("category", "Általános").strip()
+    if not desc:
+        return JSONResponse(status_code=400, content={"status": "ERROR", "message": "A leírás nem lehet üres!"})
+    
+    report_id = db.add_bug_report(description=desc, title=title, category=cat)
+    return {"status": "SUCCESS", "report_id": report_id, "message": "Hibajelentés sikeresen elmentve az AI naplóba!"}
+
+@app.post("/api/bug-reports/{report_id}/resolve")
+async def resolve_bug_report_api(report_id: int, request: Request, payload: dict = Body({})):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    notes = payload.get("notes", "")
+    db.resolve_bug_report(report_id, notes=notes)
+    return {"status": "SUCCESS", "message": f"Hibajelentés #{report_id} lezárva!"}
+
 @app.get("/api/player-bets")
 async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
     if not is_authenticated(request):
