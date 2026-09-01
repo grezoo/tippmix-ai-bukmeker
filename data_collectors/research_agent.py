@@ -176,10 +176,47 @@ class GeminiAutonomousAgentEngine:
             "status": "🔵 TERMINÁL JÓVÁHAGYVA"
         }
 
+        hypotheses = [
+            {
+                "id": "THESIS_1",
+                "title": "🔬 1. Kísérlet: Kereszt-Sport Szinergia & Volatilitás-Simítás",
+                "status": "🟡 AKTÍV TESZTELÉS",
+                "description": "Nagy bizonyosságú kézilabda/snooker horgonyok (Herning-Ikast, O'Sullivan) kombinálása magas +EV-s focival a tőkevisszaesés (drawdown) minimalizálására.",
+                "target_metric": "Max Drawdown < 12% és Win Rate >= 65%"
+            },
+            {
+                "id": "THESIS_2",
+                "title": "🔬 2. Kísérlet: A Nép Csapdája (Public Herd Bias Arbitrázs)",
+                "status": "🔵 KÉSZENLÉTBEN",
+                "description": "A magyar közönség által agyontett favoritok ellenében mesterségesen túlfizetett hendikep és X2 szorzók szisztematikus megjátszása.",
+                "target_metric": "ROI >= +8.5% alulértékelt underdog piacokon"
+            },
+            {
+                "id": "THESIS_3",
+                "title": "🔬 3. Kísérlet: A Döntetlen-Klaszter Modell (Draw Density)",
+                "status": "🔵 KÉSZENLÉTBEN",
+                "description": "Alacsony várható gólszámú (xG < 2.0) másodosztályú ligák szisztematikus 3.00+ szorzójú döntetlenjeinek kiaknázása.",
+                "target_metric": "+10.0% feletti tiszta várható érték (+EV)"
+            },
+            {
+                "id": "THESIS_4",
+                "title": "🔬 4. Kísérlet: Meteorológiai & Pályasokk Késleltetés",
+                "status": "🔵 KÉSZENLÉTBEN",
+                "description": "Élő időjárási radaron észlelt esőzés/vihar beépítése a gólszám-modellbe még az SZRT szorzók korrekciója előtt.",
+                "target_metric": "Under 2.5 találati arány >= 70%"
+            }
+        ]
+
         return {
             "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "owner_summary": owner_summary,
-            "employees": [ceo_report, cro_report, cco_report]
+            "employees": [ceo_report, cro_report, cco_report],
+            "current_summit_experiment": {
+                "name": "🏔️ 1. Fázisú Csúcstámadás: Kereszt-Sport Volatilitás-Kontroll",
+                "rationale": "A foci szórását kiegyensúlyozzuk stabil kézilabda és snooker horgonyokkal, miközben az Alaptáborból (100k) az 1-es Tábor (150k) felé haladunk.",
+                "status": "🟡 ÉLŐ GYAKORLÁS ALATT"
+            },
+            "hypotheses": hypotheses
         }
 
     def chat_with_executive(self, employee_role: str, user_question: str, bankroll_state: Dict[str, Any], pending_bets: List[Dict[str, Any]]) -> Dict[str, Any]:
