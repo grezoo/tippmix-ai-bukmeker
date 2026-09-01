@@ -186,6 +186,17 @@ async def serve_lovi_view(request: Request):
         return HTMLResponse(content=lovi_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
     return HTMLResponse("<h1>Lovi view loading...</h1>", headers=NO_CACHE_HEADERS)
 
+@app.api_route("/demo", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/roadmap", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/gantt", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def serve_demo_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/demo")
+    demo_file = STATIC_DIR / "demo.html"
+    if demo_file.exists():
+        return HTMLResponse(content=demo_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>Demo Roadmap view loading...</h1>", headers=NO_CACHE_HEADERS)
+
 @app.get("/api/lovi/daily-race")
 async def get_lovi_daily_race(request: Request):
     if not is_authenticated(request):
