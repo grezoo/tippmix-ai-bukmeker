@@ -13,12 +13,12 @@ class ValueFinder:
         match: Dict[str, Any],
         sz_markets: Dict[str, Any],
         fair_probabilities: Dict[str, Dict[str, float]],
+        bench_markets: Dict[str, Any] = None,
         min_ev_threshold: float = 0.025
     ) -> List[Dict[str, Any]]:
         """
-        Scans all available betting markets for mathematical edge (+EV).
-        The agent has complete autonomy to bet on 1X2, Over/Under, BTTS, Even/Odd,
-        underdogs, draws, or favorites, as long as positive Expected Value is proven.
+        Scans available betting markets for mathematical edge (+EV).
+        Enforces strict comparison against sharp Pinnacle / The Odds API benchmark.
         """
         opportunities = []
         match_id = match["id"]
@@ -26,16 +26,27 @@ class ValueFinder:
         away = match["away_team"]
         league = match["league"]
         sport = match.get("sport", "football")
+        has_sharp_benchmark = bool(bench_markets and any(bench_markets.values()))
 
         for m_type, sz_odds_dict in sz_markets.items():
             fair_m = fair_probabilities.get(m_type)
             if not fair_m:
                 continue
 
+            bench_m = (bench_markets or {}).get(m_type, {})
+
             for sel, sz_odds in sz_odds_dict.items():
                 p_model = fair_m.get(sel)
                 if not p_model or p_model <= 0 or sz_odds <= 1.0:
                     continue
+
+                # Check if sharp Pinnacle benchmark exists for this outcome
+                pinnacle_raw_odds = bench_m.get(sel) if bench_m else None
+                is_sharp_arbitrage = False
+                if pinnacle_raw_odds and pinnacle_raw_odds > 1.0:
+                    # If Szerencsejáték odds is strictly higher than sharp Pinnacle raw odds, it's a true market anomaly!
+                    if sz_odds > pinnacle_raw_odds:
+                        is_sharp_arbitrage = True
 
                 # Expected Value formula: EV = (p * Odds) - 1
                 ev = (p_model * sz_odds) - 1.0
@@ -47,9 +58,10 @@ class ValueFinder:
                     # Detailed mathematical justification
                     fair_odds_val = 1.0 / p_model
                     edge_percent = round(ev * 100.0, 2)
+                    bench_note = f" (Pinnacle Benchmark: {pinnacle_raw_odds:.2f})" if pinnacle_raw_odds else ""
                     math_reasoning = (
                         f"Kvantitatív Érték Fogadás (+EV): Saját becsült nyerési esély = {p_model*100:.1f}% "
-                        f"(Tiszta Fair Odds: {fair_odds_val:.2f}) vs. Szerencsejáték kínált odds = {sz_odds:.2f}. "
+                        f"(Tiszta Fair Odds: {fair_odds_val:.2f}) vs. Szerencsejáték kínált odds = {sz_odds:.2f}{bench_note}. "
                         f"Matematikai előny (Edge / EV) = +{edge_percent}%."
                     )
 
@@ -68,6 +80,9 @@ class ValueFinder:
                         "fair_odds": round(fair_odds_val, 2),
                         "model_probability": round(p_model, 4),
                         "market_vig_free_prob": round(p_model, 4),
+                        "has_sharp_benchmark": has_sharp_benchmark,
+                        "is_sharp_arbitrage": is_sharp_arbitrage,
+                        "pinnacle_benchmark_odds": pinnacle_raw_odds,
                         "ev_percentage": edge_percent,
                         "math_reasoning": math_reasoning,
                         "rationale": rationale

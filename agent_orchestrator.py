@@ -83,7 +83,7 @@ class AgentOrchestrator:
             # Compute Statistical Fair Odds
             fast_research = {"qualitative_delta_home": 0.0, "match_type": match.get("match_type", "traditional")}
             fair_probs = fair_odds_engine.compute_fair_probabilities(match, fast_research, bench_markets)
-            opps = value_finder.scan_for_value_bets(match, sz_markets, fair_probs, min_ev_threshold=min_ev)
+            opps = value_finder.scan_for_value_bets(match, sz_markets, fair_probs, bench_markets=bench_markets, min_ev_threshold=min_ev)
             
             # Filter by Terminal minKotes eligibility
             valid_opps = [o for o in opps if formula_library.validate_terminal_minkotes(match, "SYSTEM_3_4")]
