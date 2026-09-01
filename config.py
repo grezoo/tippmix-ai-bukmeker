@@ -43,7 +43,12 @@ ODDS_DELAY_DISCREPANCY_THRESHOLD = 0.12     # 12%+ discrepancy indicating stale 
 # External API Keys (Can be loaded from .env)
 NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
 NVIDIA_BASE_URL = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
-NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "meta/llama-3.3-70b-instruct")
+
+# Multi-Model Quantitative Council Configuration (Specialized Agent Roles)
+MODEL_CEO_STRATEGIST = os.getenv("MODEL_CEO_STRATEGIST", "meta/llama-3.3-70b-instruct")    # Vezérigazgató: Stratégia & JSON döntéshozatal
+MODEL_RISK_ANALYST = os.getenv("MODEL_RISK_ANALYST", "deepseek-ai/deepseek-r1")            # Kockázatelemző: Mély matematikai gondolkodás
+MODEL_COMMUNICATOR = os.getenv("MODEL_COMMUNICATOR", "nvidia/nemotron-3-ultra-550b-a55b")  # Szakmai Tolmács: Magyar nyelvű indoklás
+NVIDIA_MODEL = MODEL_CEO_STRATEGIST
 
 ODDS_API_KEY = os.getenv("ODDS_API_KEY", "")
 FOOTBALL_DATA_API_KEY = os.getenv("FOOTBALL_DATA_API_KEY", "")
