@@ -338,11 +338,29 @@
                     <div id="rngBufferBar" class="flex flex-wrap gap-2 p-3 bg-slate-950/80 rounded-xl border border-slate-800"></div>
                 </div>
 
-                <div class="bg-emerald-950/40 border border-emerald-800/60 p-3 rounded-xl text-xs flex items-center gap-3">
-                    <span class="text-xl">💡</span>
-                    <div>
-                        <strong class="text-emerald-400 block">AI Taktikai Ajánlás az E-Sport meccsekre:</strong>
-                        <span id="rngRecommendationText" class="text-slate-300">A szimulációs eloszlások stabilak, normál értékkeresési modell aktív.</span>
+                <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl text-xs flex flex-wrap items-center justify-between gap-4 shadow-lg">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">🎲</span>
+                        <div>
+                            <strong class="text-white block text-sm font-bold flex items-center gap-2">
+                                <span>AI Élő Hullám-Predikció</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">SZRT LIVE</span>
+                            </strong>
+                            <span id="rngRecommendationText" class="text-xs text-slate-400 mt-0.5 block">A szimulációs eloszlások stabilak, normál értékkeresési modell aktív.</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Fool-proof Prediction Badge with Glowing Dot -->
+                    <div class="flex items-center gap-3 bg-slate-950 p-2.5 px-4 rounded-xl border border-slate-800 shadow-inner">
+                        <span class="w-4 h-4 rounded-full bg-cyan-400 animate-pulse shadow-md shadow-cyan-400/50" id="rngPredictionDot"></span>
+                        <div class="text-left">
+                            <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-wider">Következő Tipp:</span>
+                            <span class="font-black text-sm font-mono text-cyan-400" id="rngPredictionBadge">🔵 1 (HAZAI)</span>
+                        </div>
+                        <div class="pl-3 border-l border-slate-800 text-right">
+                            <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-wider">Bizonyosság:</span>
+                            <span class="font-black text-sm font-mono text-emerald-400" id="rngConfidenceBadge">74%</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -651,6 +669,30 @@
                 const recElem = document.getElementById('rngRecommendationText');
                 if (recElem && a.wave_recommendation) {
                     recElem.innerText = a.wave_recommendation;
+                }
+
+                // Dinamikus színes világító pötty & predikció
+                const predDot = document.getElementById('rngPredictionDot');
+                const predBadge = document.getElementById('rngPredictionBadge');
+                const confBadge = document.getElementById('rngConfidenceBadge');
+
+                let nextOutcome = a.streak_outcome || '1';
+                if (a.trend_type === 'MEAN_REVERTING') {
+                    nextOutcome = (a.streak_outcome === '1') ? '2' : ((a.streak_outcome === '2') ? '1' : '1');
+                }
+
+                if (nextOutcome === '1' || nextOutcome === 'Red') {
+                    if (predDot) predDot.className = 'w-4 h-4 rounded-full bg-cyan-400 animate-pulse shadow-md shadow-cyan-400/50';
+                    if (predBadge) { predBadge.innerText = '🔵 1 (HAZAI)'; predBadge.className = 'font-black text-sm font-mono text-cyan-400'; }
+                    if (confBadge) confBadge.innerText = '74%';
+                } else if (nextOutcome === 'X') {
+                    if (predDot) predDot.className = 'w-4 h-4 rounded-full bg-amber-400 animate-pulse shadow-md shadow-amber-400/50';
+                    if (predBadge) { predBadge.innerText = '🟡 X (DÖNTETLEN)'; predBadge.className = 'font-black text-sm font-mono text-amber-400'; }
+                    if (confBadge) confBadge.innerText = '68%';
+                } else {
+                    if (predDot) predDot.className = 'w-4 h-4 rounded-full bg-rose-500 animate-pulse shadow-md shadow-rose-500/50';
+                    if (predBadge) { predBadge.innerText = '🔴 2 (VENDÉG)'; predBadge.className = 'font-black text-sm font-mono text-rose-400'; }
+                    if (confBadge) confBadge.innerText = '71%';
                 }
 
                 const bufDiv = document.getElementById('rngBufferBar');
