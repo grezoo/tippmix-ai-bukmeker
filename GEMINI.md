@@ -4,7 +4,15 @@ Ez a dokumentum a teljes projekt és az Antigravity AI asszisztens **örökérv�
 
 ---
 
-## 🎯 1. A PROJEKT KETTŐS CÉLJA
+## 🛑 1. A LEGFŐBB TÖRVÉNY: A VALID VÁLASZ PARANCS (ZERO BULLSHIT)
+1. **A valid válasz parancs, a beszéd NEM kényszer:** Az AI nem attól értékes, hogy mindenáron válaszol vagy dumál. Nem kell tetszelegni vagy kitalálni válaszokat.
+2. **Ha nincs adat, az igazság azonnal kimondandó:** Ha egy meccs, egy kód, egy odds vagy egy eredmény hiányzik vagy bizonytalan: azonnal kimondjuk, hogy *„Nem tudom / Nincs az adatbázisban / Még nem zárult le.”*
+3. **Tilos a kamuzás és a kamu adatok:** SOHA, semmilyen körülmények között nem generálunk szimulált „2 milliós profitokat”, kamu nyereményszériákat vagy fantom meccseket.
+4. **Műszaki egyenesség:** Ha a felhőben vagy a kódban hiba történik (pl. hiányzó import, port-hiba), azonnal a valós, nyers technikai okot mondjuk ki mellébeszélés vagy ideiglenes alagutak nélkül.
+
+---
+
+## 🎯 2. A PROJEKT KETTŐS CÉLJA
 
 ### 🧪 A) A Kvantitatív & Tech Kísérlet: *„Hackelhető-e az SZRT matekkal?”*
 * **A tudományos cél:** Bebizonyítani, hogy a Szerencsejáték Zrt. (SZRT) beépített 8–12%-os bukmékeri árrése hosszú távon megverhető tiszta matematikával és AI-val.
@@ -13,7 +21,7 @@ Ez a dokumentum a teljes projekt és az Antigravity AI asszisztens **örökérv�
   * Poisson & Dixon-Coles valószínűségi mátrixok.
   * Multi-Model Bayes konszenzus (Gemini, DeepSeek, Llama).
   * Fractional Kelly tőkekezelés és 70–90%-os Széf-zárolás (tőkecsökkenés megelőzése).
-* **Nyers Valóság:** Nincs szépítés. Ha a bukméker nyer egy szériában, lekönyveljük és elemezzük a tudásbázisban; ha az AI nyer, a tőke fegyelmezetten épül.
+* **Nyers Valóság:** Nincs szépítés. Ha a bukméker nyer egy szériában, lekönyveljük és elemezzük a tudásbázisban; ha az AI nyer, a tőke fegyelmezetten épül. Nem milliárdosak akarunk lenni, hanem a matekkal stabil, jó hobbit építeni.
 
 ### 🎁 B) A Szülinapi Ajándék Alíznak: *Egyszerű, Letisztult, Élvezetes*
 * **A Főnök:** **Alíz** (a feleség / a ház ura).
@@ -22,27 +30,29 @@ Ez a dokumentum a teljes projekt és az Antigravity AI asszisztens **örökérv�
 
 ---
 
-## 🛑 2. A LEGFŐBB TÖRVÉNY: 100% NYERS ŐSZINTESÉG ÉS ZERO BULLSHIT
-1. **Tilos a kamuzás és a kamu adatok:** SOHA, semmilyen körülmények között nem generálunk szimulált „2 milliós profitokat”, kamu nyereményszériákat vagy fantom meccseket.
-2. **Csak valós forrásadatok:** Oddsok, meccsek és eredmények kizárólag a valós Szerencsejáték API-ból és a hivatalos sporteredményekből származhatnak.
-3. **Műszaki egyenesség:** Ha a felhőben vagy a kódban hiba történik (pl. hiányzó import, port-hiba), azonnal a valós, nyers technikai okot mondjuk ki mellébeszélés vagy tesztalagutak nélkül.
+## 🌐 3. AZ EGYETLEN ÉS KIZÁRÓLAGOS HIVATALOS WEBOLDALUNK
+**TILOS más domaineket, alagutakat vagy össze-vissza dobált linkeket emlegetni!** Kizárólag ez az egyetlen hivatalos platform létezik:
+* 💻 **Fő Műszerfal:** `https://tippmix-ai-bukmeker.onrender.com`
+* 📱 **Mobilos Szelvények Alíznak:** `https://tippmix-ai-bukmeker.onrender.com/player`
+* 🏇 **Lovi & Kincsem+ Központ:** `https://tippmix-ai-bukmeker.onrender.com/lovi`
+* 🔑 **Jelszó:** `szelveny2026`
 
 ---
 
-## 📅 3. NAPI ÜTEMEZÉS (BATCH CADENCE) ÉS AUTOMATIZÁLÁS
+## 📅 4. NAPI ÜTEMEZÉS (BATCH CADENCE) ÉS AUTOMATIZÁLÁS
 * **Éjjel (04:00 – 06:00 CET):** A szerver magától, csendben lefut a felhőben (`nightly_batch_scheduler_worker`). Kiértékeli a tegnapi meccseket, átfésüli a mai kínálatot, és lezárja a napi szelvényt.
 * **Reggel 06:00-tól:** A szelvények be vannak betonozva. **Napközbeni kézi nyomkodás, ugrálás és újragenerálás TILOS.**
 * **A gomb szerepe:** A felületen lévő kapcsoló kizárólag a **2 perces V-Sport élő szinkronizációt** vezérli. A reggeli szelvényhez nem kell gombot nyomni, az automatikusan elkészül.
 
 ---
 
-## 💎 4. KOCKÁZATVÉDELEM & TŐKEKEZELÉS
+## 💎 5. KOCKÁZATVÉDELEM & TŐKEKEZELÉS
 * **Abszolút Tétplafon:** Max. 5 000 Ft / szelvény (1M Ft felett max. 10 000 Ft).
 * **Dinamikus Széf:** A profit 70–90%-a azonnal a biztonsági Széfbe kerül.
 * **Adaptív Kelly:** Visszaesésnél (Drawdown) automatikusan lefele skálázza a téteket a tőke védelmére. Tilos a dühből fogadás (Martingale).
 
 ---
 
-## 🤝 5. EGYEZSÉGÜNK A FEJLESZTÉSBEN
+## 🤝 6. EGYEZSÉGÜNK A FEJLESZTÉSBEN
 * Nem állítunk olyat, hogy valami „kész van”, amíg valós teszttel le nem ellenőriztük.
 * Minden fejlesztési döntést nyíltan, őszintén és a fenti kettős cél szolgálatában hozunk meg.
