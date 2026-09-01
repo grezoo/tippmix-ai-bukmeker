@@ -165,7 +165,7 @@ class SzerencsejatekCollector:
                         markets["OverUnder_2.5"] = odds_map
 
                 # Both Teams To Score (BTTS)
-                elif "mindkét csapat" in m_name:
+                elif "mindkét csapat" in m_name and "1x2" not in m_name:
                     odds_map = {}
                     for o in outcomes:
                         oname = (o.get("outcomeName") or "").lower()
@@ -174,6 +174,21 @@ class SzerencsejatekCollector:
                         elif "nem" in oname: odds_map["No"] = odds_val
                     if len(odds_map) == 2:
                         markets["BTTS"] = odds_map
+
+                # 1X2 + Both Teams To Score Combo Market (pl. 18713)
+                elif "1x2" in m_name and "mindkét csapat" in m_name:
+                    odds_map = {}
+                    m_code = str(m.get("marketId") or m.get("id") or "")
+                    for o in outcomes:
+                        oname = o.get("outcomeName") or ""
+                        odds_val = float(o.get("fixedOdds") or o.get("odds") or 0.0)
+                        if odds_val > 0:
+                            odds_map[oname] = odds_val
+                    if odds_map:
+                        markets["1X2_BTTS_Combo"] = odds_map
+                        if m_code:
+                            markets["market_codes"] = markets.get("market_codes", {})
+                            markets["market_codes"][m_code] = "1X2 + Mindkét csapat szerez gólt"
 
             # Only add if at least 1 market with odds was parsed
             if markets and "1X2" in markets:
