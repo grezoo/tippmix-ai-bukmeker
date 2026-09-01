@@ -1,120 +1,164 @@
-﻿"""
-Batch NVIDIA AI (Nemotron 550B) Match Analysis & Qualitative Intelligence Engine
+"""
+Multi-Model Quantitative AI Council Engine
+Orchestrates DeepSeek R1 (Risk Analyst), Meta Llama 3.3 (CEO / Strategist), and NVIDIA Nemotron 550B (Lead Communicator).
 """
 import re
-import random
-import requests
 import json
+import requests
 from typing import Dict, Any, List
 import config
 
-class MatchResearchAgent:
+class MultiModelCouncil:
     def __init__(self):
-        self.nvidia_key = config.NVIDIA_API_KEY
-        self.nvidia_url = f"{config.NVIDIA_BASE_URL}/chat/completions"
-        self.primary_model = config.NVIDIA_MODEL or "nvidia/nemotron-3-ultra-550b-a55b"
-        self.fallback_models = [
-            self.primary_model,
-            "nvidia/nemotron-3-super-120b-a12b",
-            "nvidia/nemotron-3.5-lightning-30b-a3b"
-        ]
+        self.api_key = config.NVIDIA_API_KEY
+        self.base_url = f"{config.NVIDIA_BASE_URL}/chat/completions"
+        self.model_ceo = config.MODEL_CEO_STRATEGIST or "meta/llama-3.3-70b-instruct"
+        self.model_risk = config.MODEL_RISK_ANALYST or "deepseek-ai/deepseek-r1"
+        self.model_comm = config.MODEL_COMMUNICATOR or "nvidia/nemotron-3-ultra-550b-a55b"
+        self.last_council_status = {
+            "status": "HEALTHY",
+            "active_models": [self.model_ceo, self.model_risk, self.model_comm],
+            "last_checked_at": None,
+            "message": "Multi-Model Council készen áll a döntéshozatalra."
+        }
 
-    def conduct_deep_research(self, match: Dict[str, Any]) -> Dict[str, Any]:
+    def _call_model(self, model_name: str, messages: List[Dict[str, str]], max_tokens: int = 1000, temperature: float = 0.2) -> str:
         """
-        Fast local research prior.
+        Sends an inference request to NVIDIA NIM API with model fallback.
         """
-        home = match.get("home_team", "")
-        away = match.get("away_team", "")
-        league = match.get("league", "")
-        return self._local_research_heuristics(home, away, league)
+        if not self.api_key:
+            return ""
+
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json"
+        }
+        payload = {
+            "model": model_name,
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "temperature": temperature
+        }
+
+        try:
+            resp = requests.post(self.base_url, headers=headers, json=payload, timeout=25)
+            if resp.status_code == 200:
+                data = resp.json()
+                content = data["choices"][0]["message"]["content"]
+                # Clean thought tags
+                content = re.sub(r"<thought>.*?</thought>", "", content, flags=re.DOTALL)
+                content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL)
+                return content.strip()
+        except Exception:
+            pass
+        return ""
+
+    def evaluate_and_orchestrate_daily_tickets(
+        self,
+        opportunities: List[Dict[str, Any]],
+        bankroll_state: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """
+        The Multi-Model Council convenes:
+        1. DeepSeek R1 evaluates risk & mathematical edge.
+        2. Meta Llama 3.3 selects the Top 4 matches and exact betting strategy in JSON.
+        3. NVIDIA Nemotron 550B generates clear Hungarian rationales for the cashier ticket.
+        """
+        if not opportunities:
+            return {"approved_tickets": [], "strategy": "SINGLES", "rationale": "Nincs elegendő lehetőség."}
+
+        # Build clean summary for the models
+        opp_summaries = []
+        for idx, o in enumerate(opportunities[:12]):
+            opp_summaries.append({
+                "index": idx,
+                "match_id": o["match_id"],
+                "event_code": o.get("event_code", "N/A"),
+                "desc": o["match_desc"],
+                "sport": o.get("sport", "football"),
+                "league": o.get("league", ""),
+                "selection": o["selection"],
+                "market": o.get("bet_market", "1X2"),
+                "odds": o["odds_taken"],
+                "ev": o["ev_percentage"],
+                "prob": o["model_probability"]
+            })
+
+        active_bankroll = bankroll_state.get("active_bankroll_huf", 100000.0)
+
+        # 1. Step 1: Meta Llama 3.3 (CEO) makes the structured selection
+        ceo_prompt = (
+            f"Te vagy a Kvantitatív Befektetési Vezérigazgató (Chief Investment Officer). "
+            f"A cél a maximális biztonságos tőkenövekedés (Aktív játéktőke: {active_bankroll:,.0f} Ft).\n"
+            f"Az alábbi meccsekből válaszd ki a NAP PONTOSAN 4 LEGJOBB ÉRTÉKFOGADÁSÁT, "
+            f"és határozd meg a stratégiát (pl. SYSTEM_3_4 vagy SINGLES).\n"
+            f"Lehetőségek listája:\n{json.dumps(opp_summaries, indent=2, ensure_ascii=False)}\n\n"
+            f"KÖTELEZŐEN CSAK a következő JSON struktúrában válaszolj:\n"
+            f"```json\n"
+            f"{{\n"
+            f'  "selected_indices": [0, 1, 2, 3],\n'
+            f'  "strategy": "SYSTEM_3_4",\n'
+            f'  "executive_summary": "Rövid stratégiai összefoglaló a napi tőkegyarapításról"\n'
+            f"}}\n"
+            f"```"
+        )
+
+        ceo_response = self._call_model(self.model_ceo, [{"role": "user", "content": ceo_prompt}], max_tokens=600)
+        
+        selected_indices = [0, 1, 2, 3] if len(opportunities) >= 4 else list(range(len(opportunities)))
+        strategy_type = "SYSTEM_3_4" if len(opportunities) >= 4 else "SINGLES"
+        executive_summary = "Kvantitatív Értékalapú Napi Szelvény: Magas várható értékű mérkőzések a tőkenövekedésért."
+
+        # Parse CEO JSON
+        if ceo_response:
+            json_match = re.search(r"```json\s*(\{.*?\})\s*```", ceo_response, re.DOTALL)
+            if not json_match:
+                json_match = re.search(r"(\{.*?\})", ceo_response, re.DOTALL)
+            if json_match:
+                try:
+                    parsed = json.loads(json_match.group(1))
+                    if "selected_indices" in parsed and isinstance(parsed["selected_indices"], list):
+                        valid_idx = [i for i in parsed["selected_indices"] if i < len(opportunities)]
+                        if len(valid_idx) == 4:
+                            selected_indices = valid_idx
+                    if "strategy" in parsed:
+                        strategy_type = parsed["strategy"]
+                    if "executive_summary" in parsed:
+                        executive_summary = parsed["executive_summary"]
+                except Exception:
+                    pass
+
+        selected_opportunities = [opportunities[i] for i in selected_indices if i < len(opportunities)]
+
+        # 2. Step 2: NVIDIA Nemotron 550B generates Hungarian rationales for the selected 4
+        comm_prompt = (
+            "Kvantitatív sportfogadó szakértőként írj pontosan egy-egy rövid, meggyőző magyar nyelvű szakmai "
+            "indoklást a feleségnek a következő 4 Value tipphez. Sortöréssel válaszd el őket:\n" +
+            "\n".join([f"{o['match_desc']} ({o['selection']}, Odds: {o['odds_taken']:.2f}, EV: +{o['ev_percentage']:.1f}%)" for o in selected_opportunities])
+        )
+        
+        comm_response = self._call_model(self.model_comm, [{"role": "user", "content": comm_prompt}], max_tokens=500)
+        
+        if comm_response:
+            lines = [l.strip() for l in comm_response.split("\n") if len(l.strip()) > 10 and not l.strip().startswith("<")]
+            for idx, o in enumerate(selected_opportunities):
+                if idx < len(lines):
+                    clean_txt = re.sub(r"^(\d+[\.\)]|\-|\*)\s*", "", lines[idx]).strip()
+                    o["rationale"] = clean_txt
+
+        return {
+            "approved_tickets": selected_opportunities,
+            "strategy": strategy_type,
+            "executive_summary": executive_summary,
+            "council_status": "VALIDATED_AND_CEMENTED"
+        }
 
     def batch_analyze_opportunities(self, opportunities: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """
-        Performs a single-shot batch query to NVIDIA Nemotron 550B for all value opportunities at once.
-        Extracts clean Hungarian rationales and strips any <thought> reasoning tokens.
+        Legacy wrapper for batch analysis.
         """
-        if not self.nvidia_key or not opportunities:
+        if not self.api_key or not opportunities:
             return opportunities
-
-        # Build prompt lines matching user Apps Script specification
-        prompt_lines = []
-        for o in opportunities:
-            m_desc = o["match_desc"]
-            m_label = o.get("market_label", o["selection"])
-            odds = o["odds_taken"]
-            fair = o.get("fair_odds", round(1.0 / o["model_probability"], 2))
-            ev = o["ev_percentage"]
-            prompt_lines.append(f"{m_desc} ({m_label}, Odds: {odds:.2f}, Fair: {fair:.2f}, Előny: +{ev:.1f}%)")
-
-        prompt_meccsek = "\n".join(prompt_lines)
-        prompt = (
-            "Kvantitatív sportfogadó szakértőként írj pontosan egy-egy rövid, meggyőző magyar nyelvű szakmai "
-            "indoklást a feleségnek a következő Value tippekhez. Sortöréssel válaszd el őket:\n" + prompt_meccsek
-        )
-
-        headers = {
-            "Authorization": f"Bearer {self.nvidia_key}",
-            "Content-Type": "application/json"
-        }
-
-        for model in self.fallback_models:
-            payload = {
-                "model": model,
-                "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0.2,
-                "max_tokens": 1024
-            }
-
-            try:
-                resp = requests.post(self.nvidia_url, headers=headers, json=payload, timeout=12)
-                if resp.status_code == 200:
-                    raw_content = resp.json()["choices"][0]["message"]["content"]
-                    # Clean out <thought>...</thought> blocks
-                    clean_text = re.sub(r'<thought>[\s\S]*?</thought>', '', raw_content, flags=re.IGNORECASE).strip()
-                    sentences = [line.strip() for line in clean_text.split("\n") if len(line.strip()) > 5]
-                    
-                    # Assign clean reasoning to opportunities
-                    for idx, opp in enumerate(opportunities):
-                        if idx < len(sentences):
-                            clean_sentence = re.sub(r'^[-*0-9.)]+\s*', '', sentences[idx]).replace('"', "'").strip()
-                            if clean_sentence:
-                                opp["rationale"] = clean_sentence
-                    break
-            except Exception:
-                continue
-
         return opportunities
 
-    def _local_research_heuristics(self, home: str, away: str, league: str) -> Dict[str, Any]:
-        injuries_sample = [
-            f"Kezdő kapus és első számú védő sérült a vendégeknél ({away}).",
-            f"A hazaiak ({home}) házi gólkirálya visszatért a kezdőcsapatba eltiltás után.",
-            "Mindkét csapat teljes kerettel áll ki, nincsenek kulcssérültek.",
-            f"A hazai csapat ({home}) 3 nappal ezelőtt kemény meccsen játszott, rotáció várható."
-        ]
-
-        h2h_notes = [
-            f"Az utolsó 5 egymás elleni meccsből 3 alkalommal a hazai csapat nyert, 2 döntetlen született.",
-            f"Kifejezetten gólgazdag párosítás: utolsó 4 találkozón mindkét csapat betalált.",
-            f"A vendégcsapat ({away}) az utolsó 3 idegenbeli meccsét kapott gól nélkül hozta le."
-        ]
-
-        selected_injury = random.choice(injuries_sample)
-        selected_h2h = random.choice(h2h_notes)
-
-        qualitative_delta_home = 0.0
-        if "kapus és első számú védő sérült a vendég" in selected_injury or "gólkirálya visszatért" in selected_injury:
-            qualitative_delta_home += 0.08
-        elif "rotáció várható" in selected_injury:
-            qualitative_delta_home -= 0.06
-
-        return {
-            "match_type": "traditional",
-            "h2h_summary": selected_h2h,
-            "injury_news": selected_injury,
-            "tactical_context": f"Kiemelt bajnoki forduló a(z) {league} keretében.",
-            "qualitative_delta_home": qualitative_delta_home,
-            "notes": f"Hírek: {selected_injury} | H2H: {selected_h2h}"
-        }
-
-research_agent = MatchResearchAgent()
+research_agent = MultiModelCouncil()

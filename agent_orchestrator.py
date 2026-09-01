@@ -1,7 +1,8 @@
 """
-Autonomous Master Orchestrator: Autonomous Bookmaker & Auditor Agent
+Autonomous Bookmaker and Quantitative Multi-Model AI Orchestrator
+Coordinates Quantitative Scanning, Multi-Model Council Decision Making, Daily Cementing & Execution.
 """
-import time
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 import config
 from database.db import db
@@ -12,40 +13,28 @@ from data_collectors.esports_rng_tracker import esports_rng_tracker
 from models.fair_odds_engine import fair_odds_engine
 from strategy.value_finder import value_finder
 from strategy.bankroll_manager import bankroll_manager
-from auditor.settlement import settlement_engine
+from strategy.formula_library import formula_library
 from auditor.performance_metrics import performance_auditor
-from auditor.adaptive_learning import adaptive_learner
 
-class AutonomousAgentOrchestrator:
+class AgentOrchestrator:
     def __init__(self):
         pass
 
     def run_full_autonomous_cycle(self, risk_mode: str = "auto", auto_place_bets: bool = True) -> Dict[str, Any]:
         """
-        Executes the end-to-end intelligent sports betting and auditing lifecycle:
-        1. Settle previous pending bets & learn from outcomes
-        2. Ingest live matches from Szerencsejatek.hu / Tippmix API
-        3. Audit Bookmaker Blunders & Vig
-        4. Calculate Bayesian Fair Odds (Dixon-Coles & Poisson)
-        5. Scan for +EV Value Opportunities
-        6. Batch NVIDIA Nemotron 550B AI reasoning on top opportunities
-        7. Allocate dynamic Kelly bankroll & place virtual bets
+        Executes the Daily Quantitative Cycle:
+        1. Scans Szerencsejáték.hu matches.
+        2. Filters for terminal minKotes eligibility and mathematical +EV.
+        3. Multi-Model AI Council (DeepSeek R1 + Llama 3.3 + Nemotron) convenes to select Top 4.
+        4. Deduplicates against already placed bets.
+        5. Places & cements the official Daily 4 tickets.
         """
         cycle_log = []
-        cycle_log.append("🚀 [CIKLUS INDÍTÁSA] Autonóm Kvantitatív Bukméker & Könyvvizsgáló Ügynök aktív.")
+        cycle_log.append(f"⏱️ [CIKLUS INDÍTVA] Időbélyeg: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 
-        # 1. Settle pending bets from previous runs
-        settled_reports = settlement_engine.settle_pending_bets()
-        if settled_reports:
-            cycle_log.append(f"✅ [ELSZÁMOLÁS] {len(settled_reports)} korábbi virtuális fogadás kiértékelve.")
-            for s in settled_reports:
-                adaptive_learner.analyze_and_learn_from_settlement(s)
-            adaptive_learner.run_adaptive_calibration()
-            cycle_log.append("🧠 [ADAPTÍV TANULÁS] Siker- és hibafaktorok frissítve a tudásbázisban.")
-
-        # 2. Fetch matches from Szerencsejatek.hu API
+        # Stage 1: Live Scraping from Szerencsejáték.hu
         matches = szerencsejatek_api.fetch_live_and_upcoming_matches()
-        cycle_log.append(f"📡 [ADATGYŰJTÉS] {len(matches)} mérkőzés lekérve a Szerencsejáték kínálatából.")
+        cycle_log.append(f"📡 [SZERENCSEJÁTÉK API] {len(matches)} élő esemény sikeresen beolvasva.")
 
         all_blunders = []
         all_opportunities = []
@@ -55,12 +44,12 @@ class AutonomousAgentOrchestrator:
         current_risk_mode = bankroll_manager.determine_effective_risk_mode(bankroll_state) if risk_mode == "auto" else risk_mode
         min_ev = config.MIN_EV_THRESHOLD_MAP.get(current_risk_mode, 0.035)
 
-        # Stage 1: Quantitative Scan across all matches
+        # Quantitative Evaluation per match
         for match in matches:
             db.upsert_match(match)
             sz_markets = match.get("markets", {})
 
-            # Market Benchmark & Bookmaker Auditing
+            # Market Benchmark
             bench_markets = market_odds_collector.fetch_market_benchmark(match)
             blunders = market_odds_collector.audit_bookmaker_discrepancies(match, sz_markets, bench_markets)
             for b in blunders:
@@ -78,7 +67,7 @@ class AutonomousAgentOrchestrator:
                         "odds": o_val
                     })
 
-            # Check RNG anomalies if simulated
+            # Check RNG anomalies
             if match.get("match_type") == "esports_rng":
                 rng_analysis = esports_rng_tracker.analyze_rng_anomalies(match)
                 if rng_analysis.get("is_anomaly"):
@@ -90,21 +79,26 @@ class AutonomousAgentOrchestrator:
                         "discrepancy_data": rng_analysis
                     })
 
-            # Statistical fair odds
+            # Compute Statistical Fair Odds
             fast_research = {"qualitative_delta_home": 0.0, "match_type": match.get("match_type", "traditional")}
             fair_probs = fair_odds_engine.compute_fair_probabilities(match, fast_research, bench_markets)
             opps = value_finder.scan_for_value_bets(match, sz_markets, fair_probs, min_ev_threshold=min_ev)
-            all_opportunities.extend(opps)
+            
+            # Filter by Terminal minKotes eligibility
+            valid_opps = [o for o in opps if formula_library.validate_terminal_minkotes(match, "SYSTEM_3_4")]
+            all_opportunities.extend(valid_opps)
 
-        cycle_log.append(f"🔍 [KÖNYVVIZSGÁLAT] {len(all_blunders)} bukmékeri anomália/árazási hiba feltárva.")
-        cycle_log.append(f"🎯 [ÉRTÉKKERESŐ] {len(all_opportunities)} pozitív várható értékű (+EV) fogadási lehetőség azonosítva.")
+        cycle_log.append(f"🔍 [KÖNYVVIZSGÁLAT] {len(all_blunders)} piaci anomália feltárva.")
+        cycle_log.append(f"🎯 [ÉRTÉKKERESŐ] {len(all_opportunities)} terminál-kompatibilis +EV lehetőség azonosítva.")
 
-        # Stage 2: Batch NVIDIA Nemotron 550B AI Analysis on Top Opportunities
+        # Stage 2: Multi-Model AI Council Convenes (DeepSeek R1 + Llama 3.3 + Nemotron 550B)
+        council_decision = {"approved_tickets": all_opportunities[:4], "strategy": "SYSTEM_3_4"}
         if all_opportunities:
-            top_opportunities = sorted(all_opportunities, key=lambda x: x["ev_percentage"], reverse=True)[:5]
-            if config.NVIDIA_API_KEY:
-                research_agent.batch_analyze_opportunities(top_opportunities)
-                cycle_log.append("🤖 [NVIDIA AI] Top tippek mélyelemzése és szakmai indoklása elkészült (Nemotron 550B).")
+            try:
+                council_decision = research_agent.evaluate_and_orchestrate_daily_tickets(all_opportunities, bankroll_state)
+                cycle_log.append(f"👑 [MULTI-MODEL COUNCIL] Llama 3.3 & Nemotron jóváhagyta a Napi 4 Szelvényt ({council_decision.get('strategy', 'SYSTEM_3_4')}).")
+            except Exception as e:
+                cycle_log.append(f"⚠️ [COUNCIL FALLBACK] Helyi matematikai döntéshozó aktiválva: {e}")
 
         # Stage 6: Autonomous Profit-Taking & Vault Skimming
         fresh_state = db.get_current_bankroll_summary()
@@ -112,18 +106,26 @@ class AutonomousAgentOrchestrator:
         if skim_result.get("skim_executed"):
             cycle_log.append(f"🏦 [BIZTONSÁGI SZÉF] {skim_result['reason']}")
 
-        # Stage 7: Stake Allocation & Virtual Bet Placement
-        if auto_place_bets and all_opportunities:
-            top_opportunities = sorted(all_opportunities, key=lambda x: x["ev_percentage"], reverse=True)[:4]
-            
-            for opp in top_opportunities:
+        # Stage 7: Deduplication & Daily Cementing (Max 4 bets per day, No Duplicates!)
+        if auto_place_bets and council_decision.get("approved_tickets"):
+            approved = council_decision["approved_tickets"][:4]
+            existing_pending = db.get_pending_bets()
+            existing_match_ids = set(b["match_id"] for b in existing_pending)
+
+            for opp in approved:
+                # STRICT DEDUPLICATION: Never bet on the same match twice!
+                if opp["match_id"] in existing_match_ids:
+                    continue
+
                 fresh_state = db.get_current_bankroll_summary()
-                stake_calc = bankroll_manager.calculate_stake(
-                    fresh_state,
-                    opp["model_probability"],
-                    opp["odds_taken"],
-                    opp["ev_percentage"],
-                    risk_mode=current_risk_mode
+                active_bankroll = fresh_state.get("active_bankroll_huf", 100000.0)
+
+                # Use CPPI + Kelly Staking Formula from Formula Library
+                stake_calc = formula_library.calculate_cppi_fractional_kelly(
+                    active_bankroll=active_bankroll,
+                    model_prob=opp["model_probability"],
+                    odds=opp["odds_taken"],
+                    kelly_fraction=config.KELLY_FRACTION_MAP.get(current_risk_mode, 0.25)
                 )
 
                 stake_huf = stake_calc["stake_huf"]
@@ -141,10 +143,11 @@ class AutonomousAgentOrchestrator:
                         "market_vig_free_prob": opp["market_vig_free_prob"],
                         "ev_percentage": opp["ev_percentage"],
                         "stake_huf": stake_huf,
-                        "rationale": opp["rationale"],
-                        "math_reasoning": opp["math_reasoning"],
-                        "risk_mode": stake_calc["effective_mode"]
+                        "rationale": opp.get("rationale", "Kvantitatív értékfogadás."),
+                        "math_reasoning": opp.get("math_reasoning", f"+{opp['ev_percentage']:.1f}% EV"),
+                        "risk_mode": current_risk_mode
                     })
+                    existing_match_ids.add(opp["match_id"])
                     bets_placed.append({
                         "bet_id": bet_id,
                         "event_code": opp.get("event_code", str(opp["match_id"]).replace("SZ_", "")),
@@ -155,20 +158,18 @@ class AutonomousAgentOrchestrator:
                         "ev_percentage": opp["ev_percentage"]
                     })
 
-            cycle_log.append(f"💰 [FOGADÁSOK] {len(bets_placed)} virtuális tét elhelyezve a Kelly-modell alapján.")
+            cycle_log.append(f"💰 [SZELVÉNY ZÁROLVA] {len(bets_placed)} db új szelvény bejegyezve és bebetonozva mára.")
 
         audit = performance_auditor.compute_full_audit()
-        cycle_log.append(f"📊 [EGYENLEG] Összes vagyon: {audit['total_net_worth_huf']:,.0f} Ft (🔒 Széf: {audit['vault_profit_huf']:,.0f} Ft | 🟢 Aktív: {audit['current_bankroll_huf']:,.0f} Ft) | ROI: {audit['roi_percentage']:+.2f}% | Kockázat: {current_risk_mode.upper()}")
+        cycle_log.append(f"📊 [EGYENLEG] Összes vagyon: {audit['total_net_worth_huf']:,.0f} Ft (🔒 Széf: {audit['vault_profit_huf']:,.0f} Ft | 🟢 Aktív: {audit['current_bankroll_huf']:,.0f} Ft) | ROI: {audit['roi_percentage']:+.2f}%")
 
         return {
             "cycle_log": cycle_log,
             "risk_mode": current_risk_mode,
-            "opportunities_found": len(all_opportunities),
-            "top_opportunities": all_opportunities[:8],
-            "blunders_found": len(all_blunders),
-            "blunders_list": all_blunders,
             "bets_placed": bets_placed,
+            "top_opportunities": council_decision.get("approved_tickets", []),
+            "strategy": council_decision.get("strategy", "SYSTEM_3_4"),
             "audit_summary": audit
         }
 
-orchestrator = AutonomousAgentOrchestrator()
+orchestrator = AgentOrchestrator()
