@@ -89,6 +89,17 @@ Ez a dokumentum és az alkalmazásba épített **`[ 🐛 Hiba ]`** menü struktu
 
 ---
 
+### 🟢 BUG-008: V-Sport / E-Sport Real-Time Kétsebességes Követés (Jegy #9)
+* **Észrevétel:** *"Az automata üzem, autopilot 30p.. de nem lehet realtime a vsport, ha csak 30 percenként frissit? Nem kéne legalább a vsportot sűrűbben kérdezni?"*
+* **Gyökérok:** Az Auto-Pilot 30 perces ciklusa a hagyományos meccsekhez igazodott, így a 3 percenként pörgő virtuális sport predikció lemaradt a valóságtól.
+* **Elvégzett Javítás:**
+  - Kétsebességes háttérmotor beépítve a `dashboard/server.py`-ba:
+    - **⚡ V-Sport / E-Sport:** Dedikált **2 perces (120 mp)** valós idejű ingyenes SZRT lekérdező ciklus (`vsport_realtime_stream_worker`).
+    - **⚽ Nagypályás Meccsek:** 30 perces általános vizsgálat és **23:00-s esti hivatalos elszámolás**.
+  - A színes 🔵 / 🟡 / 🔴 predikciós pötty most már 100%-ban élő és valós idejű a pult előtt!
+
+---
+
 ## 📱 HOGYAN HASZNÁLD A BEÉPÍTETT HIBAJELENTŐT?
 1. Nyisd meg a telefont vagy az irányítópultot: **http://localhost:8000** vagy **/player**.
 2. Kattints a jobb felső sarokban lévő **`[ 🐛 Hiba ]`** gombra.
