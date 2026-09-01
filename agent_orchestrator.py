@@ -114,13 +114,15 @@ class AgentOrchestrator:
             cycle_log.append(f"🏦 [BIZTONSÁGI SZÉF] {skim_result['reason']}")
 
         # Stage 5: Deduplication & Cementing (Strict 1:1 Identity with Daily Offer)
-        if auto_place_bets and council_decision.get("approved_tickets"):
+        existing_pending = db.get_pending_bets()
+        if len(existing_pending) >= 4:
+            cycle_log.append("🔒 [NAPI SZELVÉNY ZÁROLVA] A mai 4 hivatalos szelvény már rögzítve van az adatbázisban, napközben nincs új tétrakás.")
+        elif auto_place_bets and council_decision.get("approved_tickets"):
             approved = council_decision["approved_tickets"][:4]
-            existing_pending = db.get_pending_bets()
             existing_match_ids = set(b["match_id"] for b in existing_pending)
 
             for opp in approved:
-                if opp["match_id"] in existing_match_ids:
+                if len(existing_pending) >= 4 or opp["match_id"] in existing_match_ids:
                     continue
 
                 fresh_state = db.get_current_bankroll_summary()

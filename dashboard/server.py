@@ -201,6 +201,15 @@ async def resolve_bug_report_api(report_id: int, request: Request, payload: dict
     db.resolve_bug_report(report_id, notes=notes)
     return {"status": "SUCCESS", "message": f"Hibajelentés #{report_id} lezárva!"}
 
+@app.get("/api/executive-report")
+async def get_executive_boardroom_report_api(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    fresh_state = db.get_current_bankroll_summary()
+    pending = db.get_pending_bets()
+    report = research_agent.generate_executive_boardroom_report(fresh_state, pending)
+    return report
+
 @app.get("/api/player-bets")
 async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
     if not is_authenticated(request):

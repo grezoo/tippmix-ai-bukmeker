@@ -224,6 +224,9 @@
             <button onclick="switchTab('tab-knowledge')" id="btn-tab-knowledge" class="pb-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex items-center gap-2 whitespace-nowrap">
                 🧠 Öntanuló Tudásbázis (Siker- & Hiba Faktorok)
             </button>
+            <button onclick="switchTab('tab-boardroom')" id="btn-tab-boardroom" class="pb-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex items-center gap-2 whitespace-nowrap">
+                🏢 Vezetői Beszámoló (Boardroom)
+            </button>
         </div>
 
         <!-- Tab 1: Top +EV Opportunities -->
@@ -374,6 +377,28 @@
             </div>
         </div>
 
+        <!-- Tab 6: Executive Boardroom Report -->
+        <div id="tab-boardroom" class="hidden space-y-5">
+            <!-- Owner's High Level Summary Header Card -->
+            <div class="glass-card p-5 rounded-2xl border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-950/30 via-slate-900 to-slate-950 space-y-2 shadow-xl">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">👑</span>
+                        <h3 class="font-extrabold text-base text-white">Napi Vezetői Beszámoló a Tulajdonosnak</h3>
+                    </div>
+                    <span class="text-xs px-3 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-500/40 font-mono font-bold" id="boardroomReportTime">ÉLŐ BESZÁMOLÓ</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed" id="boardroomOwnerSummary">
+                    Betöltés folyamatban...
+                </p>
+            </div>
+
+            <!-- Employee Breakdown Widgets (3 Cards) -->
+            <div id="boardroomEmployeesContainer" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="col-span-3 text-center py-12 text-slate-500">Vezetőségi jelentések betöltése folyamatban...</div>
+            </div>
+        </div>
+
     </main>
 
     <!-- JSON Upload Modal -->
@@ -444,7 +469,7 @@
         }
 
         function switchTab(tabId) {
-            ['tab-opportunities', 'tab-bets', 'tab-blunders', 'tab-rng', 'tab-knowledge'].forEach(id => {
+            ['tab-opportunities', 'tab-bets', 'tab-blunders', 'tab-rng', 'tab-knowledge', 'tab-boardroom'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
                 document.getElementById('btn-' + id).classList.remove('text-emerald-400', 'border-emerald-400');
                 document.getElementById('btn-' + id).classList.add('text-slate-400', 'border-transparent');
@@ -452,6 +477,10 @@
             document.getElementById(tabId).classList.remove('hidden');
             document.getElementById('btn-' + tabId).classList.add('text-emerald-400', 'border-emerald-400');
             document.getElementById('btn-' + tabId).classList.remove('text-slate-400', 'border-transparent');
+
+            if (tabId === 'tab-boardroom') {
+                fetchExecutiveReport();
+            }
         }
 
         async function fetchSummary() {
@@ -744,6 +773,63 @@
                         </div>
                     `;
                 }).join('');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function fetchExecutiveReport() {
+            try {
+                const res = await fetch('/api/executive-report');
+                const data = await res.json();
+                
+                const summaryElem = document.getElementById('boardroomOwnerSummary');
+                const timeElem = document.getElementById('boardroomReportTime');
+                if (summaryElem && data.owner_summary) summaryElem.innerText = data.owner_summary;
+                if (timeElem && data.generated_at) timeElem.innerText = `Frissítve: ${data.generated_at}`;
+
+                const container = document.getElementById('boardroomEmployeesContainer');
+                if (container && data.employees) {
+                    container.innerHTML = data.employees.map(emp => `
+                        <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-4 flex flex-col justify-between hover:border-slate-700 transition shadow-lg bg-slate-900/80">
+                            <div class="space-y-3">
+                                <!-- Employee Header -->
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-2xl">${emp.avatar}</span>
+                                        <div>
+                                            <h4 class="font-black text-sm text-white leading-tight">${emp.name}</h4>
+                                            <span class="text-[10px] text-slate-400 block">${emp.title}</span>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full font-bold border ${emp.badge_color}">${emp.status}</span>
+                                </div>
+
+                                <!-- KPI Metric Meter Box -->
+                                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800/80 flex items-center justify-between text-xs">
+                                    <span class="text-slate-400 text-[11px]">${emp.kpi_metric}:</span>
+                                    <strong class="text-emerald-400 font-mono font-bold">${emp.kpi_value}</strong>
+                                </div>
+
+                                <!-- Today's Action & Strategy -->
+                                <div class="space-y-1">
+                                    <span class="text-[10px] text-amber-400 font-bold uppercase tracking-wider block">📌 Mai Lépések & Döntések:</span>
+                                    <p class="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800/50">
+                                        ${emp.today_action}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Learning & Adaptation -->
+                            <div class="pt-2 border-t border-slate-800/80 space-y-1">
+                                <span class="text-[10px] text-cyan-400 font-bold uppercase tracking-wider block">💡 Tanulás & Finomítás:</span>
+                                <p class="text-[11px] text-slate-400 italic bg-slate-950/40 p-2.5 rounded-xl border border-slate-800/30">
+                                    "${emp.adaptation_learning}"
+                                </p>
+                            </div>
+                        </div>
+                    `).join('');
+                }
             } catch (e) {
                 console.error(e);
             }
