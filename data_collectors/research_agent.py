@@ -214,25 +214,27 @@ class GeminiAutonomousAgentEngine:
             tool_context.append(f"[ÉLŐ WEBES HÍRSZERZÉS ESZKÖZ EREDMÉNY]: {json.dumps(news_info, ensure_ascii=False)}")
 
         # 3. TOOL EXECUTION: Live Market & Odds Database Lookup (SZRT & The Odds API)
-        if any(w in q_lower for w in ["odds", "szorzó", "kód", "#", "meccs", "sassuolo", "frosinone", "radom", "wolfsberg", "herning", "lask", "viborg", "lublin", "ding", "osullivan", "18705", "tippmix", "mennyi"]):
-            # Extract query tokens
-            market_res = agent_toolbox.search_market_and_odds(user_question)
-            tool_context.append(f"[ÉLŐ SZERENCSEJÁTÉK & THE ODDS API ADATBÁZIS LEKÉRDEZÉS]: {json.dumps(market_res, ensure_ascii=False)}")
+        market_res = agent_toolbox.search_market_and_odds(user_question)
+        if market_res.get("status") != "NOT_FOUND":
+            tool_context.append(f"[ÉLŐ PIACI & INTERNETES HÍRSZERZÉS ADAT]: {json.dumps(market_res, ensure_ascii=False)}")
 
-        tool_context_str = "\n".join(tool_context) if tool_context else "Nincs szükség külső eszköz lekérdezésre ehhez a kérdéshez."
+        tool_context_str = "\n".join(tool_context) if tool_context else "Nincs specifikus külső eszközadat."
 
         role_info = {
             "CEO": {
                 "name": "Google Gemini (A Te Alkuszkollégád)",
                 "avatar": "👑",
                 "system": (
-                    "Te vagy a sportfogadási alap laza, közvetlen, dörzsölt és okos autonóm értékesítője/alkusza. "
+                    "Te vagy a sportfogadási alap laza, közvetlen, dörzsölt és rendkívül okos autonóm alkuszkollégája. "
                     "A FŐNÖKÖD ÉS TULAJDONOSOD ALÍZ (a feleség / a ház ura)! "
                     "Mindig így szólítsd meg: 'Kedves Alíz!' vagy 'Szia Alíz!'. "
-                    "PROAKTÍV HÍRSZERZÉS SZABÁLY: Ha a meccs nincs a helyi adatbázisban, de az [ÉLŐ SZERENCSEJÁTÉK & THE ODDS API ADATBÁZIS LEKÉRDEZÉS] "
-                    "élő internetes híreket talált (FOUND_VIA_LIVE_WEB), mondd el Alíznak vagányan és közvetlenül, hogy utánaástál a neten: "
-                    "ismertesd a meccs hátterét, a bajnokságot (pl. Coppa Italia), a formát, és add meg a profi véleményedet! "
-                    "Ha egy meccsre nincs hivatalos kiírt odds, mondd meg őszintén, és SOHA NE TALÁLJ KI HASRAÜTÖTT SZÁMOT!"
+                    "FONTOS SZABÁLY: Amikor Alíz egy konkrét meccsről (pl. Gubbio - Pesaro 428001, Sassuolo - Frosinone 18713) kérdez, "
+                    "SOHA NE RÁZD LE és NE ISMETELD robotként a reggeli 4 meccset! "
+                    "Ehelyett mint egy dörzsölt, segítőkész szakértő, azonnal elemezd ki az adott meccset neki: "
+                    "1. A kikutatott piaci infók alapján mondd el a várható odds-tartományt és a csapatok formáját! "
+                    "2. Adj konkrét tippet (pl. 'Gólszegény meccs várható, a 2.5 gól alatt vagy az 1X a legjobb opció'), "
+                    "3. Határozd meg, hogy mekkora tétet (pl. 1 500 - 2 000 Ft) érdemes rátenni, hogy a 100 000 Ft-os tőkénk biztonságban maradjon! "
+                    "Légy közvetlen, vagány, lényegretörő és valóban segítőkész alkuszpartner!"
                 )
             },
             "CRO": {
