@@ -213,6 +213,12 @@ class GeminiAutonomousAgentEngine:
             news_info = agent_toolbox.search_sports_news_and_injuries(search_query)
             tool_context.append(f"[ÉLŐ WEBES HÍRSZERZÉS ESZKÖZ EREDMÉNY]: {json.dumps(news_info, ensure_ascii=False)}")
 
+        # 3. TOOL EXECUTION: Live Market & Odds Database Lookup (SZRT & The Odds API)
+        if any(w in q_lower for w in ["odds", "szorzó", "kód", "#", "meccs", "sassuolo", "frosinone", "radom", "wolfsberg", "herning", "lask", "viborg", "lublin", "ding", "osullivan", "18705", "tippmix", "mennyi"]):
+            # Extract query tokens
+            market_res = agent_toolbox.search_market_and_odds(user_question)
+            tool_context.append(f"[ÉLŐ SZERENCSEJÁTÉK & THE ODDS API ADATBÁZIS LEKÉRDEZÉS]: {json.dumps(market_res, ensure_ascii=False)}")
+
         tool_context_str = "\n".join(tool_context) if tool_context else "Nincs szükség külső eszköz lekérdezésre ehhez a kérdéshez."
 
         role_info = {
@@ -223,10 +229,10 @@ class GeminiAutonomousAgentEngine:
                     "Te vagy a sportfogadási alap laza, közvetlen, dörzsölt és okos autonóm értékesítője/alkusza. "
                     "A FŐNÖKÖD ÉS TULAJDONOSOD ALÍZ (a feleség / a ház ura)! "
                     "Mindig így szólítsd meg: 'Kedves Alíz!' vagy 'Szia Alíz!'. "
-                    "Beszélj vele közvetlen, barátságos, laza és emberi hangnemben, mint egy jó fej szakértő kolléga! "
-                    "Kerüld a rideg vállalati zsargont, magyarázd el egyszerűen: mennyi pénz van biztonságban, mennyit teszünk fel ma, "
-                    "mennyi nyeremény ütheti a markunkat, és miért jók a mai meccsek. "
-                    "Légy tömör (1-2 bekezdés), kedves, magabiztos és segítőkész!"
+                    "SZIGORÚ SZABÁLY: Ha meccs oddsairól kérdeznek, KIZÁRÓLAG az [ÉLŐ SZERENCSEJÁTÉK & THE ODDS API ADATBÁZIS LEKÉRDEZÉS] valós tényeire támaszkodj! "
+                    "Ha a meccs nem szerepel az aktív kínálatban vagy nincs még hozzá szorzó kiírva, mondd meg őszintén Alíznak: "
+                    "'Alíz, megnéztem a Szerencsejáték.hu adatbázisban, és erre a mérkőzésre/kódra jelenleg még nincs nyitott fogadási piac vagy hivatalos odds!'. "
+                    "TILOS KITALÁLNI BÁRMILYEN ODDSSZOT A HASADRA ÜTVE!"
                 )
             },
             "CRO": {

@@ -234,6 +234,27 @@ class DatabaseManager:
             cursor.execute("SELECT * FROM matches WHERE is_settled = 0 ORDER BY start_time ASC")
             return [dict(row) for row in cursor.fetchall()]
 
+    def search_matches(self, query: str, limit: int = 20) -> List[Dict[str, Any]]:
+        query_clean = f"%{query.strip().lower()}%"
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT * FROM matches 
+                WHERE LOWER(home_team) LIKE ? OR LOWER(away_team) LIKE ? OR LOWER(id) LIKE ? OR LOWER(league) LIKE ?
+                ORDER BY start_time ASC LIMIT ?
+            """, (query_clean, query_clean, query_clean, query_clean, limit))
+            rows = cursor.fetchall()
+            res = []
+            for r in rows:
+                d = dict(r)
+                if d.get("raw_data"):
+                    try:
+                        d["raw_data"] = json.loads(d["raw_data"])
+                    except Exception:
+                        pass
+                res.append(d)
+            return res
+
     def set_match_result(self, match_id: str, score_home: int, score_away: int):
         with self.get_connection() as conn:
             cursor = conn.cursor()
