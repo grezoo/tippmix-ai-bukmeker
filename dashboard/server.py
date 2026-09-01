@@ -211,6 +211,22 @@ async def get_executive_boardroom_report_api(request: Request):
     report = research_agent.generate_executive_boardroom_report(fresh_state, pending)
     return report
 
+@app.post("/api/executive-chat")
+async def executive_chat_api(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from data_collectors.research_agent import research_agent
+    payload = await request.json()
+    role = payload.get("employee", "CEO")
+    question = payload.get("question", "").strip()
+    if not question:
+        return JSONResponse(status_code=400, content={"status": "ERROR", "message": "A kérdés mező nem lehet üres!"})
+    
+    fresh_state = db.get_current_bankroll_summary()
+    pending = db.get_pending_bets()
+    res = research_agent.chat_with_executive(role, question, fresh_state, pending)
+    return res
+
 @app.get("/api/player-bets")
 async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
     if not is_authenticated(request):
