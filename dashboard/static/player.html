@@ -591,35 +591,76 @@
                 }
 
                 cont.innerHTML = pending.map((b, idx) => {
-                    const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
+                cont.innerHTML = `
+                    <div class="p-3 rounded-2xl bg-gradient-to-r from-indigo-950 via-slate-900 to-cyan-950 border border-cyan-500/40 text-xs shadow-md space-y-1">
+                        <div class="flex items-center gap-2 font-black text-cyan-300 text-xs">
+                            <span>👑</span>
+                            <span>FENTRŐL LEFELÉ HALADVA JÁTSZD MEG A PULTBAN!</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            Az AI rangsorolta a meccseket. Ha kevesebb pénzed van: <strong>1 db meccs ➔ 💎 Gyémánt</strong> | <strong>2 db meccs ➔ 💎 Gyémánt + 🥇 Arany</strong> | <strong>3 db meccs ➔ 💎 + 🥇 + 🥈</strong>!
+                        </p>
+                    </div>
+                ` + pending.map((b, idx) => {
+                    let eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
+                    let cashierTip = b.selection;
+                    let betDescription = `1X2: ${b.selection}`;
 
-                    let betDescription = b.selection;
-                    let cashierTip = `Kimenetel: ${b.selection}`;
-                    if (b.bet_market === '1X2') {
-                        if (b.selection === '1') { betDescription = '1 (Hazai győzelem)'; cashierTip = '1 (Hazai)'; }
-                        else if (b.selection === 'X') { betDescription = 'X (Döntetlen)'; cashierTip = 'X (Döntetlen)'; }
-                        else if (b.selection === '2') { betDescription = '2 (Vendég győzelem)'; cashierTip = '2 (Vendég)'; }
-                    } else if (b.bet_market === 'OverUnder_2.5') {
-                        betDescription = b.selection === 'Over' ? 'Gólszám 2.5 FELETT (Több)' : 'Gólszám 2.5 ALATT (Kevesebb)';
-                        cashierTip = b.selection === 'Over' ? '2.5 Gól Felett' : '2.5 Gól Alatt';
+                    if (b.bet_market === 'OverUnder_2.5') {
+                        cashierTip = (b.selection === 'Over') ? 'Több mint 2.5 gól' : 'Kevesebb mint 2.5 gól';
+                        betDescription = 'Gólszám 2.5: ' + cashierTip;
                     } else if (b.bet_market === 'BTTS') {
-                        betDescription = b.selection === 'Yes' ? 'Mindkét csapat lő gólt: IGEN' : 'Mindkét csapat lő gólt: NEM';
-                        cashierTip = b.selection === 'Yes' ? 'Mindkét csapat lő gólt: IGEN' : 'Mindkét csapat lő gólt: NEM';
+                        cashierTip = (b.selection === 'Yes') ? 'Mindkét csapat szerez gólt' : 'Nem szerez mindkét csapat gólt';
+                        betDescription = 'Mindkét csapat lő gólt: ' + cashierTip;
+                    }
+
+                    // Diamond / Gold / Silver Tier calculation
+                    let tierBadge = '💎 GYÉMÁNT (KÖTELEZŐ ALAPKŐ)';
+                    let tierGradient = 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white';
+                    
+                    if (b.math_reasoning && b.math_reasoning.includes('GYÉMÁNT')) {
+                        tierBadge = '💎 GYÉMÁNT (KÖTELEZŐ ALAPKŐ)';
+                        tierGradient = 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white';
+                    } else if (b.math_reasoning && b.math_reasoning.includes('ARANY')) {
+                        tierBadge = '🥇 ARANY (ERŐS ÉRTÉK)';
+                        tierGradient = 'bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-600 text-slate-950 font-black';
+                    } else if (b.math_reasoning && b.math_reasoning.includes('EZÜST')) {
+                        tierBadge = '🥈 EZÜST (STABIL ÉRTÉK)';
+                        tierGradient = 'bg-gradient-to-r from-slate-200 via-slate-300 to-slate-400 text-slate-950 font-bold';
+                    } else {
+                        if (idx === 0) {
+                            tierBadge = '💎 GYÉMÁNT #1 (KÖTELEZŐ ALAPKŐ)';
+                            tierGradient = 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white';
+                        } else if (idx === 1) {
+                            tierBadge = '🥇 ARANY #2 (ERŐS ÉRTÉK)';
+                            tierGradient = 'bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-600 text-slate-950 font-black';
+                        } else if (idx === 2) {
+                            tierBadge = '🥈 EZÜST #3 (STABIL ÉRTÉK)';
+                            tierGradient = 'bg-gradient-to-r from-slate-200 via-slate-300 to-slate-400 text-slate-950 font-bold';
+                        } else {
+                            tierBadge = '🥉 BRONZ #4 (BÓNUSZ NÖVEKEDÉS)';
+                            tierGradient = 'bg-gradient-to-r from-amber-700 via-orange-800 to-yellow-900 text-amber-200 font-bold';
+                        }
                     }
 
                     return `
-                        <div class="bet-card p-4 rounded-2xl space-y-3" id="card-${b.id}">
+                        <div class="bet-card glass-card p-4 rounded-2xl space-y-3" id="card-${b.id}">
+                            <!-- Tier Header Badge -->
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-xl text-[11px] font-black uppercase tracking-wider shadow-md ${tierGradient}">
+                                    ${tierBadge}
+                                </span>
+                                <span class="text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800 shrink-0">+${b.ev_percentage.toFixed(1)}% EV</span>
+                            </div>
+
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${b.league}</span>
-                                        <span class="text-[11px] font-extrabold text-amber-300 bg-amber-950/80 border border-amber-500/40 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm">
-                                            🔢 Gépbe: #${eventCode}
-                                        </span>
+                                        <span class="text-[10px] uppercase font-bold text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded">${b.league}</span>
+                                        <span class="text-[10px] text-amber-300 font-mono font-bold">Kód: #${eventCode}</span>
                                     </div>
                                     <h3 class="font-bold text-sm text-white mt-1 leading-tight">${b.match_desc}</h3>
                                 </div>
-                                <span class="text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800 shrink-0">+${b.ev_percentage.toFixed(1)}% EV</span>
                             </div>
 
                             <!-- Big Action Box: What to bet on Tippmix -->
