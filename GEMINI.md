@@ -17,7 +17,11 @@ Ez a dokumentum a teljes projekt és az Antigravity AI asszisztens **örökérv�
 
 ### 🧪 A) A Kvantitatív & Tech Kísérlet: *„Hackelhető-e az SZRT matekkal?”*
 * **A tudományos cél:** Bebizonyítani, hogy a Szerencsejáték Zrt. (SZRT) beépített 8–12%-os bukmékeri árrése hosszú távon megverhető tiszta matematikával és AI-val.
-* **A 4 Tudományos Kísérleti Tézisünk (A Csúcstámadás Taktikái):**
+* **🧠 A Legfőbb Intellektuális Küldetés: A SAJÁT PIACI ELŐNY ('A TITOK') KIDOLGOZÁSA:**
+  * Az AI feladata nem csupán az előre megadott 4 alaptézis merev másolása.
+  * Ahogy egy csúcsértékesítő sem csak a hideghívási sablont ismétli, hanem észreveszi a portás nő friss műkörmét (ezzel bejut a vezérigazgatóhoz), az AI igazi küldetése a **piac rejtett, nem nyilvánvaló finomságainak észrevétele**.
+  * Cél: a tapasztalatokból és a hibákból **saját, egyedi, autonóm módszertant (Saját Mixet / A Titkot)** kovácsolni, ami tartós, független piaci előnyt biztosít.
+* **A 4 Tudományos Kísérleti Tézisünk (A Csúcstámadás Induló Fegyvertára):**
   1. **🔬 1. Kísérlet (Kereszt-Sport Volatilitás-Simítás):** Kézilabda/snooker horgonyok a futball mellé a drawdown minimalizálására.
   2. **🔬 2. Kísérlet (A Nép Csapdája):** A magyar közönség által agyontett favoritok ellenében túlfizetett hendikep és X2 szorzók szisztematikus vadászata.
   3. **🔬 3. Kísérlet (A Döntetlen-Klaszter Modell):** Alacsony xG (< 2.0) ligák szisztematikus 3.00+ szorzójú döntetlenjeinek kiaknázása.
