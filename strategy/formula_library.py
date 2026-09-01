@@ -101,12 +101,17 @@ class QuantitativeFormulaLibrary:
             damping = max(0.30, 2.0 / math.sqrt(odds))
             stake_huf = round(stake_huf * damping)
 
-        stake_huf = max(500, stake_huf)
+        # Szigorú Abszolút Tétplafon (Hard Stake Ceiling) a tőke védelmében
+        # 1 millió Ft alatt max 5 000 Ft / szelvény, felette max 10 000 Ft!
+        max_stake_cap = 5000.0 if active_bankroll < 1000000.0 else 10000.0
+        stake_huf = min(max_stake_cap, max(500.0, float(stake_huf)))
+
         return {
             "stake_huf": float(stake_huf),
             "kelly_fraction": target_fraction,
             "cushion_huf": cushion,
-            "safety_floor_huf": floor_capital
+            "safety_floor_huf": floor_capital,
+            "max_stake_cap_huf": max_stake_cap
         }
 
     # --- 3. Combination & Lottery Terminal Rules ---
