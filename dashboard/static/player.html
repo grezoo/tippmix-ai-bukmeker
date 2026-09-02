@@ -155,21 +155,24 @@
         </header>
 
         <!-- Navigation Tabs: Napi Szelvény / Heti Portfólió / Lovi / V-Sport / Napló -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
-            <button onclick="switchTab('tab-napi')" id="btnTabNapi" class="py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-800 to-teal-900 text-white shadow-md flex items-center justify-center gap-1.5 transition">
+        <div class="grid grid-cols-2 sm:grid-cols-6 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
+            <button onclick="switchTab('tab-napi')" id="btnTabNapi" class="py-2 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-800 to-teal-900 text-white shadow-md flex items-center justify-center gap-1 transition">
                 <span>🌞</span> <span>Napi Szelvény</span>
             </button>
-            <button onclick="switchTab('tab-heti')" id="btnTabHeti" class="py-2.5 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+            <button onclick="switchTab('tab-heti')" id="btnTabHeti" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
                 <span>🗓️</span> <span>Heti Portfólió</span>
             </button>
-            <button onclick="switchTab('tab-lovi')" id="btnTabLovi" class="py-2.5 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
-                <span>🏇</span> <span>Kincsem+ Lovi</span>
+            <button onclick="switchTab('tab-catalog')" id="btnTabCatalog" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition bg-amber-50/60 border border-amber-200">
+                <span>📚</span> <span>Teljes Kínálat & Miért nem?</span>
             </button>
-            <button onclick="switchTab('tab-vsport')" id="btnTabVsport" class="py-2.5 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
-                <span>⚡</span> <span>V-Sport (8 Meccs)</span>
+            <button onclick="switchTab('tab-lovi')" id="btnTabLovi" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
+                <span>🏇</span> <span>Lovi</span>
             </button>
-            <button onclick="switchTab('tab-history')" id="btnTabHistory" class="py-2.5 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition col-span-2 sm:col-span-1">
-                <span>📜</span> <span>Eredmények Napló</span>
+            <button onclick="switchTab('tab-vsport')" id="btnTabVsport" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
+                <span>⚡</span> <span>V-Sport</span>
+            </button>
+            <button onclick="switchTab('tab-history')" id="btnTabHistory" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
+                <span>📜</span> <span>Napló</span>
             </button>
         </div>
 
@@ -495,7 +498,7 @@
         }
 
         function switchTab(tabId) {
-            const tabs = ['tab-napi', 'tab-heti', 'tab-lovi', 'tab-vsport', 'tab-history'];
+            const tabs = ['tab-napi', 'tab-heti', 'tab-catalog', 'tab-lovi', 'tab-vsport', 'tab-history'];
             tabs.forEach(t => {
                 const el = document.getElementById(t);
                 if (el) el.classList.add('hidden');
@@ -859,7 +862,202 @@
             }
         }
 
+        
+        // ==========================================
+        // TELJES KÍNÁLAT & AI ELVETÉS MAGYARÁZÓ JS
+        // ==========================================
+        let catalogMatchesData = [];
+        let currentCatalogSportFilter = 'all';
+
+        async function loadCatalogMatches() {
+            try {
+                const res = await fetch('/api/catalog-matches');
+                const data = await res.json();
+                catalogMatchesData = data.matches || [];
+                renderCatalogMatches();
+            } catch (e) {
+                console.error("Hiba a katalógus betöltésekor:", e);
+            }
+        }
+
+        function setCatalogSportFilter(sport) {
+            currentCatalogSportFilter = sport;
+            document.querySelectorAll('#catalogFilterChips .catalog-chip').forEach(btn => {
+                btn.classList.remove('bg-slate-900', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-700');
+            });
+            event.target.classList.remove('bg-white', 'text-slate-700');
+            event.target.classList.add('bg-slate-900', 'text-white');
+            renderCatalogMatches();
+        }
+
+        function filterCatalogMatches() {
+            renderCatalogMatches();
+        }
+
+        function renderCatalogMatches() {
+            const container = document.getElementById('catalogMatchesContainer');
+            if (!container) return;
+
+            const q = (document.getElementById('catalogSearchInput')?.value || '').toLowerCase().trim();
+
+            let filtered = catalogMatchesData.filter(m => {
+                const matchSport = (m.sport || '').toLowerCase();
+                const matchText = `${m.match_desc} ${m.league} ${m.schedule}`.toLowerCase();
+                const passSport = (currentCatalogSportFilter === 'all') || (matchSport === currentCatalogSportFilter);
+                const passSearch = !q || matchText.includes(q);
+                return passSport && passSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-2 p-8 text-center text-slate-500 font-medium">Nincs a keresésnek megfelelő mérkőzés a katalógusban.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(m => {
+                const sportIcon = getSportIcon(m.sport, m.league);
+                const isSelected = m.status.startsWith('SELECTED');
+                const badgeBg = isSelected ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300';
+                
+                return `
+                    <div class="match-card-white p-5 rounded-3xl space-y-3.5 hover:shadow-lg transition">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">${sportIcon}</span>
+                                <div>
+                                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block font-mono">KÓD: #${m.event_code} • ${m.schedule}</span>
+                                    <span class="text-xs font-bold text-slate-700">${m.league}</span>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${badgeBg} font-mono">
+                                ${m.badge_text}
+                            </span>
+                        </div>
+
+                        <h3 class="font-serif font-black text-base text-slate-900">${m.match_desc}</h3>
+
+                        <!-- Odds Grid -->
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono">
+                            <div class="p-2 rounded-xl bg-champagne-100/70 border border-gold-200">
+                                <span class="text-[9px] text-slate-500 block">1 (Hazai)</span>
+                                <strong class="text-slate-900 font-bold">${m.odds_1.toFixed(2)}</strong>
+                            </div>
+                            <div class="p-2 rounded-xl bg-champagne-100/70 border border-gold-200">
+                                <span class="text-[9px] text-slate-500 block">X (Döntetlen)</span>
+                                <strong class="text-slate-900 font-bold">${m.odds_x > 0 ? m.odds_x.toFixed(2) : '-'}</strong>
+                            </div>
+                            <div class="p-2 rounded-xl bg-champagne-100/70 border border-gold-200">
+                                <span class="text-[9px] text-slate-500 block">2 (Vendég)</span>
+                                <strong class="text-slate-900 font-bold">${m.odds_2.toFixed(2)}</strong>
+                            </div>
+                        </div>
+
+                        <!-- Mathematical Reason Strip -->
+                        <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-slate-700 flex items-start gap-2">
+                            <span class="text-sm shrink-0">💡</span>
+                            <p class="leading-tight text-[11px]">${m.rejection_summary}</p>
+                        </div>
+
+                        <!-- Action Button to trigger AI Explainer -->
+                        <button onclick="openCatalogExplainerModal('${m.id}')" class="w-full py-2.5 rounded-xl ${isSelected ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-slate-900 hover:bg-slate-800'} text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md">
+                            <span>🔍</span> <span>${isSelected ? 'Miért választotta az AI? (Részletek)' : 'Miért nem választotta az AI? (Kattints ide!)'}</span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function openCatalogExplainerModal(matchId) {
+            const match = catalogMatchesData.find(m => m.id === matchId);
+            if (!match) return;
+
+            document.getElementById('modalMatchTitle').innerText = `${match.match_desc} (${match.league})`;
+            document.getElementById('modalVigValue').innerText = `${match.vig_percent}%`;
+            document.getElementById('modalEvValue').innerText = `${match.ev_percent > 0 ? '+' : ''}${match.ev_percent}%`;
+            
+            const explanationEl = document.getElementById('modalAiExplanation');
+            explanationEl.innerText = 'Elemzés és matematikai levezetés lekérése az AI szervertől... ⏳';
+
+            document.getElementById('catalogExplainerModal').classList.remove('hidden');
+
+            try {
+                const res = await fetch('/api/explain-match-rejection', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(match)
+                });
+                const data = await res.json();
+                explanationEl.innerText = data.explanation || 'Nincs elérhető részletes magyarázat.';
+            } catch (e) {
+                explanationEl.innerText = 'Hiba történt a magyarázat lekérése során.';
+            }
+        }
+
+        function closeCatalogExplainerModal() {
+            document.getElementById('catalogExplainerModal').classList.add('hidden');
+        }
+
         loadAllBets();
     </script>
+    <!-- ========================================== -->
+    <!-- AI REJECTION EXPLAINER MODAL -->
+    <!-- ========================================== -->
+    <div id="catalogExplainerModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-[#FAF7F2] to-[#F4ECE1] border-2 border-gold-400 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-4">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-gold-300 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl clover-spin">🍀</span>
+                    <div>
+                        <h3 class="font-serif font-black text-sm sm:text-base text-slate-900">
+                            MIÉRT NEM VÁLASZTOTTA AZ AI?
+                        </h3>
+                        <p id="modalMatchTitle" class="text-xs font-bold text-gold-800">
+                            Mérkőzés Elemzése
+                        </p>
+                    </div>
+                </div>
+                <button onclick="closeCatalogExplainerModal()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-700 font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Quick Math Stat Pills -->
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono">
+                <div class="p-2.5 rounded-2xl bg-white border border-gold-300">
+                    <span class="text-[10px] text-slate-500 block">Bukméker Árrés (Vig)</span>
+                    <strong id="modalVigValue" class="text-rose-700 text-sm font-bold">10.8%</strong>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-white border border-gold-300">
+                    <span class="text-[10px] text-slate-500 block">Várható Érték (EV)</span>
+                    <strong id="modalEvValue" class="text-rose-700 text-sm font-bold">-8.4%</strong>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-white border border-gold-300">
+                    <span class="text-[10px] text-slate-500 block">Algoritmus Döntés</span>
+                    <strong class="text-slate-900 text-xs font-bold block mt-0.5">❌ Elvetve</strong>
+                </div>
+            </div>
+
+            <!-- AI Detailed Explanation Speech Bubble -->
+            <div class="concierge-gold-banner rounded-2xl p-4 text-white space-y-2 shadow-inner">
+                <div class="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-gold-200">
+                    <span>👑</span> <span>Google Gemini & Kvantitatív Stratéga:</span>
+                </div>
+                <div id="modalAiExplanation" class="bg-black/30 p-4 rounded-xl text-xs leading-relaxed text-slate-100 min-h-[120px] whitespace-pre-line">
+                    Elemzés lekérése az AI szervertől... ⏳
+                </div>
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeCatalogExplainerModal()" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-md">
+                    Értem, köszönöm! ✨
+                </button>
+            </div>
+
+        </div>
+    </div>
+
 </body>
 </html>
