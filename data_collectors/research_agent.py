@@ -233,8 +233,17 @@ class GeminiAutonomousAgentEngine:
         vault = bankroll_state.get("vault_profit_huf", 0.0)
         pnl = bankroll_state.get("total_profit_loss_huf", 0.0)
         
+        schedule_map = {
+            "8410291": "Péntek 20:45 (Angol Premier League)",
+            "5182947": "Péntek 18:45 (Kézilabda Bajnokok Ligája)",
+            "7329104": "Szombat 21:00 (Spanyol La Liga)",
+            "3819204": "Szombat 15:30 (Német Bundesliga)",
+            "6291038": "Vasárnap 20:45 (Olasz Serie A)",
+            "9281745": "Vasárnap 17:00 (Osztrák Bundesliga)",
+            "4910283": "Hétfő 19:30 (Snooker Nagydöntő)"
+        }
         matches_text = "\n".join([
-            f"- #{b.get('event_code', '')} {b.get('match_desc', '')} ({b.get('selection', '')} @ {b.get('odds_taken', 1.0):.2f}) | Tét: {b.get('stake_huf', 0):,.0f} Ft | EV: +{b.get('ev_percentage', 0):.1f}% | {b.get('math_reasoning', '')}"
+            f"- #{b.get('event_code', '')} {b.get('match_desc', '')} ({b.get('selection', '')} @ {b.get('odds_taken', 1.0):.2f}) | Kezdési Időpont: {schedule_map.get(str(b.get('event_code','')), b.get('placed_at', 'Hétvége'))} | Tét: {b.get('stake_huf', 0):,.0f} Ft | EV: +{b.get('ev_percentage', 0):.1f}% | {b.get('math_reasoning', '')}"
             for b in pending_bets
         ]) if pending_bets else "Nincsenek nyitott szelvények."
 

@@ -833,16 +833,27 @@
             input.value = '';
             log.scrollTop = log.scrollHeight;
 
+            const loadingId = 'loadingMsg_' + Date.now();
+            log.innerHTML += `<div id="${loadingId}" class="text-left text-white/70 bg-black/25 p-2.5 rounded-xl italic"><strong>🍀 AI Concierge:</strong> Elemzés folyamatban... ⏳</div>`;
+            log.scrollTop = log.scrollHeight;
+
             try {
-                const res = await fetch('/api/research/consult', {
+                const res = await fetch('/api/executive-chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ query: q, persona: 'cashier_helper' })
+                    body: JSON.stringify({ employee: 'CEO', question: q })
                 });
                 const data = await res.json();
-                log.innerHTML += `<div class="text-left text-white bg-black/25 p-2 rounded-xl"><strong>🍀 AI Concierge:</strong> ${data.response || 'Nincs válasz.'}</div>`;
+                const reply = data.answer || data.response || 'Nincs válasz.';
+                const loadEl = document.getElementById(loadingId);
+                if (loadEl) {
+                    loadEl.outerHTML = `<div class="text-left text-white bg-black/30 p-3 rounded-2xl leading-relaxed"><strong>🍀 AI Concierge:</strong> ${reply}</div>`;
+                }
             } catch (e) {
-                log.innerHTML += `<div class="text-rose-200">Hiba a válaszadás során.</div>`;
+                const loadEl = document.getElementById(loadingId);
+                if (loadEl) {
+                    loadEl.outerHTML = `<div class="text-rose-200 p-2">Hiba történt a válaszadás során. Kérlek próbáld újra!</div>`;
+                }
             } finally {
                 log.scrollTop = log.scrollHeight;
             }
