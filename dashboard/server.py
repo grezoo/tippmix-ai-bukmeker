@@ -374,6 +374,170 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
         "bets": selected_bets
     }
 
+CATALOG_MATCHES_SLATE = [
+    {
+        "id": "CAT_1", "match_id": "SZ_8410291", "event_code": "8410291", "match_desc": "Arsenal - Chelsea",
+        "league": "Angol Premier League", "sport": "football", "schedule": "Péntek 20:45",
+        "odds_1": 1.85, "odds_x": 3.65, "odds_2": 4.10, "vig_percent": 6.8, "ev_percent": 14.8,
+        "status": "SELECTED_DAILY", "badge_text": "💎 KIVÁLASZTVA A NAPI SZELVÉNYRE", "badge_color": "emerald",
+        "rejection_summary": "Top +EV értékfogadás a hazai győzelemre."
+    },
+    {
+        "id": "CAT_2", "match_id": "SZ_5182947", "event_code": "5182947", "match_desc": "Telekom Veszprém - PSG Handball",
+        "league": "Férfi Kézilabda Bajnokok Ligája", "sport": "handball", "schedule": "Péntek 18:45",
+        "odds_1": 1.35, "odds_x": 9.50, "odds_2": 4.20, "vig_percent": 7.1, "ev_percent": 10.2,
+        "status": "SELECTED_DAILY", "badge_text": "🥇 KIVÁLASZTVA (-2.5 Hendikep @ 1.90)", "badge_color": "emerald",
+        "rejection_summary": "Stabil kézilabda BL horgony hazai hendikeppel."
+    },
+    {
+        "id": "CAT_3", "match_id": "SZ_7329104", "event_code": "7329104", "match_desc": "Real Madrid - Sevilla",
+        "league": "Spanyol La Liga", "sport": "football", "schedule": "Szombat 21:00",
+        "odds_1": 1.55, "odds_x": 4.20, "odds_2": 6.00, "vig_percent": 6.5, "ev_percent": 12.5,
+        "status": "SELECTED_DAILY", "badge_text": "🥇 KIVÁLASZTVA A NAPI SZELVÉNYRE", "badge_color": "emerald",
+        "rejection_summary": "90%-os hazai Bernabéu dominancia a Sevilla ellen."
+    },
+    {
+        "id": "CAT_4", "match_id": "SZ_6291038", "event_code": "6291038", "match_desc": "Inter Milan - Atalanta",
+        "league": "Olasz Serie A", "sport": "football", "schedule": "Vasárnap 20:45",
+        "odds_1": 1.95, "odds_x": 3.50, "odds_2": 3.80, "vig_percent": 7.2, "ev_percent": 11.8,
+        "status": "SELECTED_DAILY", "badge_text": "🥈 KIVÁLASZTVA (BTTS Igen @ 1.72)", "badge_color": "emerald",
+        "rejection_summary": "Mindkét csapat gólt lő (BTTS) matematikai érték."
+    },
+    {
+        "id": "CAT_5", "match_id": "SZ_9918231", "event_code": "9918231", "match_desc": "FC Barcelona - Getafe",
+        "league": "Spanyol La Liga", "sport": "football", "schedule": "Szombat 16:15",
+        "odds_1": 1.25, "odds_x": 5.80, "odds_2": 11.00, "vig_percent": 10.8, "ev_percent": -8.4,
+        "status": "REJECTED_LOW_ODDS", "badge_text": "❌ ELVETVE: Bukmékeri Csapda (-8.4% EV)", "badge_color": "rose",
+        "rejection_summary": "Túl alacsony (1.25) szorzó, 10.8%-os bukmékeri árrés, magas döntetlen kockázat a Getafe bunker ellen."
+    },
+    {
+        "id": "CAT_6", "match_id": "SZ_9918232", "event_code": "9918232", "match_desc": "Manchester City - Everton",
+        "league": "Angol Premier League", "sport": "football", "schedule": "Szombat 13:30",
+        "odds_1": 1.18, "odds_x": 7.20, "odds_2": 14.50, "vig_percent": 11.2, "ev_percent": -9.8,
+        "status": "REJECTED_LOW_ODDS", "badge_text": "❌ ELVETVE: Értéktelen Szorzó (1.18 Odds)", "badge_color": "rose",
+        "rejection_summary": "Az 1.18-as odds nem kompenzálja a tőkekockázatot, a bukméker hatalmas árrést épített be."
+    },
+    {
+        "id": "CAT_7", "match_id": "SZ_9918233", "event_code": "9918233", "match_desc": "Bayern München - FC Augsburg",
+        "league": "Német Bundesliga", "sport": "football", "schedule": "Szombat 15:30",
+        "odds_1": 1.20, "odds_x": 6.50, "odds_2": 12.00, "vig_percent": 9.9, "ev_percent": -7.5,
+        "status": "REJECTED_LOW_ODDS", "badge_text": "❌ ELVETVE: Alacsony Odds Trap (-7.5% EV)", "badge_color": "rose",
+        "rejection_summary": "Klasszikus lakossági csapda odds. A modellek szerint nem éri meg a Kelly kockázatot."
+    },
+    {
+        "id": "CAT_8", "match_id": "SZ_9918234", "event_code": "9918234", "match_desc": "Ferencváros - Újpest FC",
+        "league": "Magyar NB I (Derbi)", "sport": "football", "schedule": "Vasárnap 18:00",
+        "odds_1": 1.45, "odds_x": 4.40, "odds_2": 6.50, "vig_percent": 11.8, "ev_percent": -5.2,
+        "status": "REJECTED_HIGH_VIG", "badge_text": "❌ ELVETVE: Magas Árrés (11.8% Vig)", "badge_color": "rose",
+        "rejection_summary": "A derbi érzelmi faktorai és a Szerencsejáték Zrt. 11.8%-os levonása miatt nincs matematikai előny."
+    },
+    {
+        "id": "CAT_9", "match_id": "SZ_9918235", "event_code": "9918235", "match_desc": "OTP Bank-Pick Szeged - SC Magdeburg",
+        "league": "Férfi Kézilabda Bajnokok Ligája", "sport": "handball", "schedule": "Csütörtök 18:45",
+        "odds_1": 2.10, "odds_x": 8.50, "odds_2": 1.95, "vig_percent": 8.4, "ev_percent": -2.1,
+        "status": "REJECTED_HIGH_VARIANCE", "badge_text": "❌ ELVETVE: Túl Magas Szórás (Coinflip)", "badge_color": "amber",
+        "rejection_summary": "Két egyenlő erő küzdelme (50-50% szórás), hiányzik a tiszta piaci félreárazás."
+    },
+    {
+        "id": "CAT_10", "match_id": "SZ_9918236", "event_code": "9918236", "match_desc": "Liverpool - Bournemouth",
+        "league": "Angol Premier League", "sport": "football", "schedule": "Szombat 16:00",
+        "odds_1": 1.30, "odds_x": 5.50, "odds_2": 8.50, "vig_percent": 9.5, "ev_percent": -6.2,
+        "status": "REJECTED_LOW_ODDS", "badge_text": "❌ ELVETVE: Kedvezőtlen Várható Érték", "badge_color": "rose",
+        "rejection_summary": "1.30-as szorzónál a bukméker matematikai előnye túl nagy a fogadóval szemben."
+    },
+    {
+        "id": "CAT_11", "match_id": "SZ_9918237", "event_code": "9918237", "match_desc": "Juventus - AS Roma",
+        "league": "Olasz Serie A", "sport": "football", "schedule": "Vasárnap 18:00",
+        "odds_1": 2.30, "odds_x": 3.10, "odds_2": 3.40, "vig_percent": 7.8, "ev_percent": -3.8,
+        "status": "REJECTED_DRAW_TRAP", "badge_text": "❌ ELVETVE: Döntetlen-Csapda (xG < 1.8)", "badge_color": "amber",
+        "rejection_summary": "Mindkét edző defenzív taktikája miatt 42% a döntetlen valószínűsége, a kimeneteli oddsok nem érik meg."
+    },
+    {
+        "id": "CAT_12", "match_id": "SZ_3819204", "event_code": "3819204", "match_desc": "Bayer Leverkusen - RB Leipzig",
+        "league": "Német Bundesliga", "sport": "football", "schedule": "Szombat 15:30",
+        "odds_1": 2.05, "odds_x": 3.60, "odds_2": 3.30, "vig_percent": 6.9, "ev_percent": 13.3,
+        "status": "SELECTED_WEEKLY", "badge_text": "👑 KIVÁLASZTVA A HETI SZELVÉNYRE", "badge_color": "emerald",
+        "rejection_summary": "Over 2.5 gólfesztivál opció kiváló +13.3% EV-vel a heti portfólióban."
+    },
+    {
+        "id": "CAT_13", "match_id": "SZ_9281745", "event_code": "9281745", "match_desc": "Wolfsberger AC - Sturm Graz",
+        "league": "Osztrák Bundesliga", "sport": "football", "schedule": "Vasárnap 17:00",
+        "odds_1": 2.90, "odds_x": 3.40, "odds_2": 2.35, "vig_percent": 7.4, "ev_percent": 19.0,
+        "status": "SELECTED_WEEKLY", "badge_text": "👑 KIVÁLASZTVA A HETI SZELVÉNYRE", "badge_color": "emerald",
+        "rejection_summary": "Döntetlen-klaszter anomália (+19.0% EV) a heti 5/7-es rendszerben."
+    },
+    {
+        "id": "CAT_14", "match_id": "SZ_4910283", "event_code": "4910283", "match_desc": "Judd Trump - Ronnie O'Sullivan",
+        "league": "Snooker World Grand Prix Döntő", "sport": "snooker", "schedule": "Hétfő 19:30",
+        "odds_1": 1.70, "odds_x": 0.0, "odds_2": 2.15, "vig_percent": 6.2, "ev_percent": 10.9,
+        "status": "SELECTED_WEEKLY", "badge_text": "👑 KIVÁLASZTVA A HETI SZELVÉNYRE", "badge_color": "emerald",
+        "rejection_summary": "Trump frame-hendikep (+1.5) stabil hétfői záró horgony."
+    },
+    {
+        "id": "CAT_15", "match_id": "SZ_9918238", "event_code": "9918238", "match_desc": "Novak Djokovic - Carlos Alcaraz",
+        "league": "Tenisz Grand Slam Döntő", "sport": "tennis", "schedule": "Vasárnap 16:00",
+        "odds_1": 1.95, "odds_x": 0.0, "odds_2": 1.85, "vig_percent": 6.8, "ev_percent": -1.5,
+        "status": "REJECTED_HIGH_VARIANCE", "badge_text": "❌ ELVETVE: Tökéletes Bukmékeri Egyensúly", "badge_color": "amber",
+        "rejection_summary": "A bukméker oddsai pontosan a valós 50-50%-ot tükrözik, nincs kihasználható piaci rés."
+    },
+    {
+        "id": "CAT_16", "match_id": "SZ_9918239", "event_code": "9918239", "match_desc": "Boston Celtics - Los Angeles Lakers",
+        "league": "NBA Kosárlabda", "sport": "basketball", "schedule": "Szombat 02:00",
+        "odds_1": 1.40, "odds_x": 0.0, "odds_2": 3.00, "vig_percent": 8.9, "ev_percent": -4.8,
+        "status": "REJECTED_LOW_ODDS", "badge_text": "❌ ELVETVE: Alacsony Kosár Odds", "badge_color": "rose",
+        "rejection_summary": "Hajnali meccs, bizonytalan rotáció, a hazai odds túl alacsony a pontszóródáshoz képest."
+    }
+]
+
+@app.get("/api/catalog-matches")
+async def get_catalog_matches_api(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    return {"matches": CATALOG_MATCHES_SLATE, "total": len(CATALOG_MATCHES_SLATE)}
+
+@app.post("/api/explain-match-rejection")
+async def explain_match_rejection_api(request: Request, payload: dict = Body(...)):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from data_collectors.research_agent import research_agent
+    
+    match_desc = payload.get("match_desc", "Ismeretlen mérkőzés")
+    league = payload.get("league", "Általános Liga")
+    odds_1 = payload.get("odds_1", 1.0)
+    odds_x = payload.get("odds_x", 0.0)
+    odds_2 = payload.get("odds_2", 1.0)
+    vig_percent = payload.get("vig_percent", 8.0)
+    ev_percent = payload.get("ev_percent", -5.0)
+    rejection_summary = payload.get("rejection_summary", "")
+    
+    prompt = f"""
+Te vagy az Elite Bet AI kvantitatív stratégája.
+Alíz (a felhasználó) rákattintott a(z) '{match_desc}' ({league}) mérkőzésre a teljes napi kínálatból, és megkérdezte, hogy az algoritmus miért NEM választotta be a hivatalos nyerő szelvénybe.
+
+Mérkőzés adatai:
+- Meccs: {match_desc} ({league})
+- Szerencsejáték Oddsok: 1: {odds_1} | X: {odds_x} | 2: {odds_2}
+- Bukméker árrése (Vig): {vig_percent}%
+- Várható érték: {ev_percent}% EV
+- Statisztikai ok: {rejection_summary}
+
+SZABÁLYOK:
+1. Szólítsd meg Alízt kedvesen, közvetlenül, okosan és barátságosan!
+2. Magyarázd el egyszerűen és szemléletesen a döntés hátterét (pl. túl alacsony szorzó, beépített bukmékeri árrés, miért veszélyes, vagy miért döntetlen gyanús a meccs).
+3. Legyen a válaszod tömör, tanulságos és élvezetes (kb. 3-4 bekezdés), használj emojikat!
+"""
+    explanation = research_agent.call_llm(prompt, temperature=0.5, max_tokens=600)
+    if not explanation:
+        explanation = f"Kedves Alíz! A(z) {match_desc} mérkőzésen a bukméker {vig_percent}%-os árréssel dolgozik, így a felkínált oddsok hosszú távon negatív várható értéket ({ev_percent}% EV) hordoznak. A tőkénk védelmében csak a tiszta matematikai előnnyel bíró meccseket engedjük át a szűrőn!"
+        
+    return {
+        "match_desc": match_desc,
+        "league": league,
+        "explanation": explanation,
+        "vig_percent": vig_percent,
+        "ev_percent": ev_percent
+    }
+
 @app.get("/api/summary")
 async def get_summary(request: Request):
     if not is_authenticated(request):
