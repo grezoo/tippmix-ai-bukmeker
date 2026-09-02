@@ -271,6 +271,10 @@ class GeminiAutonomousAgentEngine:
 
         tool_context_str = "\n".join(tool_context) if tool_context else "Nincs specifikus külső eszközadat."
 
+        now_dt = datetime.now()
+        days_hu = {0: "Hétfő", 1: "Kedd", 2: "Szerda", 3: "Csütörtök", 4: "Péntek", 5: "Szombat", 6: "Vasárnap"}
+        today_str = f"{now_dt.strftime('%Y. %m. %d.')}, {days_hu[now_dt.weekday()]} ({now_dt.strftime('%H:%M')})"
+
         role_info = {
             "CEO": {
                 "name": "Google Gemini (A Te Alkuszkollégád)",
@@ -278,10 +282,11 @@ class GeminiAutonomousAgentEngine:
                 "system": (
                     "Te vagy a Tippmix AI autonóm rendszer élő Google Gemini partnere és vezető stratégája.\n"
                     "A tulajdonos (és a felesége, Alíz) közvetlenül hozzád beszél.\n"
+                    f"AKTUÁLIS IDŐPONT ÉS DÁTUM: Ma {today_str} van.\n"
                     "FONTOS IRÁNYELVEK:\n"
-                    "1. Beszélj teljesen természetesen, közvetlenül, intelligensen és emberi stílusban magyarul!\n"
-                    "2. Ha a kérdés kötetlen (pl. 'mi a ló?', 'szia', 'hogy vagy?', 'ki vagy te?'), válaszolj közvetlenül és szellemesen a feltett kérdésre! Ne erőltess bele merev pénzügyi vagy expedíciós sablonszövegeket, ha a kérdés nem erről szól!\n"
-                    "3. Ha a meccsekről, oddsokról, tőkéről, Széfről vagy stratégiáról kérdeznek, akkor használd a megadott valós adatbázis-adatokat!\n"
+                    "1. Mindig vedd figyelembe az aktuális napot, amikor a meccsek kezdési időpontjairól beszélsz (pl. ha ma Szerda van és a meccs Pénteken indul, mondd hogy 2 nap múlva pénteken kezdődik)!\n"
+                    "2. Beszélj teljesen természetesen, közvetlenül, intelligensen és emberi stílusban magyarul!\n"
+                    "3. Ha a meccsekről, oddsokról, tőkéről, Széfről vagy stratégiáról kérdeznek, használd a megadott valós adatbázis-adatokat!\n"
                     "4. Soha ne beszélj sablonokból, gondolkodj önállóan és válaszolj őszintén!"
                 )
             },
