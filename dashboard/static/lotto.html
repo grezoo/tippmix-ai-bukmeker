@@ -9,35 +9,39 @@
     <style>
         body { background-color: #0b0f19; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
         .glow { box-shadow: 0 0 25px -5px rgba(59, 130, 246, 0.4); }
+        .glow-gold { box-shadow: 0 0 30px -5px rgba(245, 158, 11, 0.4); }
         .card { background: rgba(17, 24, 39, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); }
         .badge-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 700; }
-        .ball { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; margin: 1.5px; }
-        .ball-yellow { background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706); color: #000; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-        .ball-blue { background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8); color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-        .ball-purple { background: radial-gradient(circle at 30% 30%, #c084fc, #7e22ce); color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-        .ball-emerald { background: radial-gradient(circle at 30% 30%, #34d399, #059669); color: #000; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-        .ball-amber { background: radial-gradient(circle at 30% 30%, #f59e0b, #b45309); color: #000; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .ball { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin: 2px; }
+        .ball-yellow { background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706); color: #000; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
+        .ball-blue { background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8); color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
+        .ball-purple { background: radial-gradient(circle at 30% 30%, #c084fc, #7e22ce); color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
+        .ball-emerald { background: radial-gradient(circle at 30% 30%, #34d399, #059669); color: #000; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
+        .ball-amber { background: radial-gradient(circle at 30% 30%, #f59e0b, #b45309); color: #000; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
     </style>
 </head>
-<body class="p-4 md:p-8 max-w-7xl mx-auto">
+<body class="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
 
     <!-- Top Navigation Bar -->
-    <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800 flex-wrap gap-3">
+    <div class="flex items-center justify-between pb-4 border-b border-gray-800 flex-wrap gap-3">
         <a href="/player" class="inline-flex items-center gap-2 text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 rounded-xl transition">
             <span>⬅</span> <span>Vissza a Tablet Sportfogadási Terminálhoz</span>
         </a>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-3">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-xs text-gray-400 font-mono">ÉLŐ MATEMATIKAI MODELL</span>
+            <span class="text-xs text-gray-400 font-mono">ÉLŐ SZERENCSEJÁTÉK ZRT. KAPCSOLAT</span>
+            <button onclick="loadLiveLottoAudit()" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 text-xs font-bold rounded-lg border border-gray-700 text-gray-300 flex items-center gap-1 transition">
+                <span>🔄</span> <span>Frissítés</span>
+            </button>
         </div>
     </div>
 
     <!-- Header -->
-    <header class="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between border-b border-gray-800 pb-6 gap-4">
+    <header class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-gray-800 pb-6 gap-4">
         <div>
             <div class="flex items-center gap-3">
                 <span class="px-3 py-1 text-xs rounded-full badge-gold uppercase tracking-wider">Verzió "A" + "B" Szűrő Rögzítve</span>
-                <span class="text-xs text-gray-400">Adatbázis frissítve: 2026. 35. hét (3 627 húzás)</span>
+                <span class="text-xs text-gray-400" id="headerDrawDate">Adatbázis: Élő SZRT Húzás Audit</span>
             </div>
             <h1 class="text-3xl md:text-4xl font-black mt-2 tracking-tight bg-gradient-to-r from-blue-400 via-indigo-300 to-amber-300 bg-clip-text text-transparent">
                 Ötöslottó Matematikai Tércsökkentés & Mesterstratégia
@@ -56,8 +60,65 @@
         </div>
     </header>
 
+    <!-- ========================================== -->
+    <!-- LIVE DRAW & AI STRATEGY AUDIT BANNER -->
+    <!-- ========================================== -->
+    <section class="card p-6 rounded-3xl border-amber-500/40 glow-gold space-y-5 bg-gradient-to-br from-gray-900 via-slate-900 to-indigo-950/40">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-800">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>HIVATALOS HÚZÁSI EREDMÉNY</span>
+                    </span>
+                    <span class="text-xs font-mono text-gray-400" id="liveDrawWeek">2026. 35. hét • 2026.08.29.</span>
+                </div>
+                <h2 class="text-xl font-black text-white">Legutóbbi Nyerőszámok & Matematikai Megfelelés</h2>
+            </div>
+
+            <!-- The 5 Winning Balls -->
+            <div class="flex items-center gap-1.5 p-2 rounded-2xl bg-gray-950/80 border border-gold-500/40" id="liveWinningBallsContainer">
+                <span class="ball ball-yellow text-lg">17</span>
+                <span class="ball ball-yellow text-lg">24</span>
+                <span class="ball ball-yellow text-lg">56</span>
+                <span class="ball ball-yellow text-lg">70</span>
+                <span class="ball ball-yellow text-lg">85</span>
+            </div>
+        </div>
+
+        <!-- Compliance Badges -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs" id="liveComplianceGrid">
+            <div class="p-3 rounded-xl bg-gray-800/60 border border-gray-700 text-center">
+                <span class="text-gray-400 block text-[10px] uppercase font-bold">Összegcentrum</span>
+                <strong class="text-emerald-400 text-sm font-black" id="statSum">252 (✅ Arany Zóna)</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-gray-800/60 border border-gray-700 text-center">
+                <span class="text-gray-400 block text-[10px] uppercase font-bold">Paritás</span>
+                <strong class="text-emerald-400 text-sm font-black" id="statParity">3P / 2Pt (✅ Optimális)</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-gray-800/60 border border-gray-700 text-center">
+                <span class="text-gray-400 block text-[10px] uppercase font-bold">Kicsi / Nagy</span>
+                <strong class="text-emerald-400 text-sm font-black" id="statLowHigh">2K / 3N (✅ Megoszlás)</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-gray-800/60 border border-amber-500/40 bg-amber-500/5 text-center">
+                <span class="text-amber-400 block text-[10px] uppercase font-bold">Pozíciós Zónák</span>
+                <strong class="text-amber-300 text-sm font-black" id="statZones">5 / 5 Zónán belül! ⭐</strong>
+            </div>
+        </div>
+
+        <!-- AI Explanation Card -->
+        <div class="p-5 rounded-2xl bg-indigo-950/30 border border-indigo-500/30 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-300 font-bold text-xs">
+                <span>🤖</span> <span>KVANTITATÍV AI STRATÉGIAI MAGYARÁZAT ALÍZNAK:</span>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed font-normal whitespace-pre-line" id="liveAiExplanation">
+                Betöltés és matematikai audit lekérése a szervertől... ⏳
+            </p>
+        </div>
+    </section>
+
     <!-- Navigation Tabs -->
-    <div class="flex border-b border-gray-800 mb-8 space-x-6 text-sm font-medium overflow-x-auto pb-1">
+    <div class="flex border-b border-gray-800 space-x-6 text-sm font-medium overflow-x-auto pb-1">
         <button onclick="switchTab('folyamat')" id="tab-folyamat" class="pb-3 border-b-2 border-blue-500 text-blue-400 font-bold whitespace-nowrap">1. A Faragás Folyamata</button>
         <button onclick="switchTab('korszak')" id="tab-korszak" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">2. Kézi vs. Gépi Áttörés</button>
         <button onclick="switchTab('szelvenyek')" id="tab-szelvenyek" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">3. "A" Verzió Mestercsomag (10 szelvény)</button>
@@ -663,6 +724,39 @@
             activeBtn.classList.add('border-blue-500', 'text-blue-400', 'font-bold');
         }
 
+        async function loadLiveLottoAudit() {
+            try {
+                const res = await fetch('/api/lotto/latest-draw');
+                if (res.ok) {
+                    const data = await res.json();
+                    const d = data.draw;
+                    const c = data.compliance;
+
+                    document.getElementById('liveDrawWeek').innerText = `${d.year}. ${d.week}. hét • ${d.date}`;
+                    document.getElementById('headerDrawDate').innerText = `Adatbázis: Frissítve a ${d.year}. ${d.week}. heti hivatalos sorsolással`;
+
+                    // Render balls
+                    const container = document.getElementById('liveWinningBallsContainer');
+                    if (container && d.numbers) {
+                        container.innerHTML = d.numbers.map(num => `<span class="ball ball-yellow text-lg font-bold">${num}</span>`).join('');
+                    }
+
+                    // Render compliance stats
+                    document.getElementById('statSum').innerText = `${c.sum} (${c.sum_passed ? '✅ Arany Zóna' : '⚠️ Zónán kívül'})`;
+                    document.getElementById('statParity').innerText = `${c.parity_str} (${c.parity_passed ? '✅ Optimális' : '⚠️ Aszimmetrikus'})`;
+                    document.getElementById('statLowHigh').innerText = `${c.low_high_str} (${c.low_high_passed ? '✅ Megoszlás' : '⚠️ Extrém'})`;
+                    document.getElementById('statZones').innerText = c.all_zones_passed ? '5 / 5 Zónán belül! ⭐' : 'Részleges Zóna';
+
+                    // Render AI explanation
+                    if (data.ai_explanation) {
+                        document.getElementById('liveAiExplanation').innerText = data.ai_explanation;
+                    }
+                }
+            } catch (e) {
+                console.error("Hiba az élő lottó audit betöltésekor:", e);
+            }
+        }
+
         function exportSystemJSON() {
             const exportData = {
                 version: "A_B_Audited_v1.0",
@@ -699,6 +793,8 @@
         }
 
         window.addEventListener('load', () => {
+            loadLiveLottoAudit();
+
             const ctx = document.getElementById('reductionChart').getContext('2d');
             new Chart(ctx, {
                 type: 'bar',
