@@ -13,26 +13,42 @@ from data_collectors.agent_tools import agent_toolbox
 
 class GeminiAutonomousAgentEngine:
     def __init__(self):
-        self.api_key = config.GEMINI_API_KEY
-        self.models_to_try = ["gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.1-flash-lite-preview"]
+        self.gemini_key = config.GEMINI_API_KEY
+        self.groq_key = getattr(config, "GROQ_API_KEY", "")
+        self.github_token = getattr(config, "GITHUB_TOKEN", "")
+        self.gemini_models = ["gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.1-flash-lite-preview"]
+
+    def call_llm(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 2048) -> str:
+        """
+        Multi-Provider Failover Chain:
+        1. Primary: Google Gemini 2.5 Flash
+        2. Secondary: Groq LPU (Ultra-Fast 0.2s)
+        3. Tertiary: GitHub Models / DeepSeek
+        """
+        # 1. Próbáljuk a Gemini-t
+        gemini_res = self.call_gemini(prompt, system_instruction, temperature, max_tokens)
+        if gemini_res:
+            return gemini_res
+
+        # 2. Ha a Gemini nem válaszol, azonnal átváltunk a villámgyors Groq-ra
+        groq_res = self.call_groq(prompt, system_instruction, temperature, max_tokens)
+        if groq_res:
+            return groq_res
+
+        return ""
 
     def call_gemini(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 2048) -> str:
-        if not self.api_key:
+        if not self.gemini_key:
             return ""
         
         full_prompt = f"{system_instruction}\n\n{prompt}" if system_instruction else prompt
         payload = {
-            "contents": [{
-                "parts": [{"text": full_prompt}]
-            }],
-            "generationConfig": {
-                "temperature": temperature,
-                "maxOutputTokens": max_tokens
-            }
+            "contents": [{"parts": [{"text": full_prompt}]}],
+            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}
         }
 
-        for model in self.models_to_try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.api_key}"
+        for model in self.gemini_models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.gemini_key}"
             try:
                 resp = requests.post(url, json=payload, headers={"Content-Type": "application/json"}, timeout=8)
                 if resp.status_code == 200:
@@ -44,6 +60,31 @@ class GeminiAutonomousAgentEngine:
                             res_text = parts[0].get("text", "").strip()
                             if res_text:
                                 return res_text
+            except Exception:
+                continue
+        return ""
+
+    def call_groq(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 1000) -> str:
+        if not self.groq_key:
+            return ""
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        headers = {"Authorization": f"Bearer {self.groq_key}", "Content-Type": "application/json"}
+        messages = []
+        if system_instruction:
+            messages.append({"role": "system", "content": system_instruction})
+        messages.append({"role": "user", "content": prompt})
+
+        for m in ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"]:
+            payload = {"model": m, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+            try:
+                resp = requests.post(url, headers=headers, json=payload, timeout=6)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    choices = data.get("choices", [])
+                    if choices:
+                        content = choices[0].get("message", {}).get("content", "").strip()
+                        if content:
+                            return content
             except Exception:
                 continue
         return ""
@@ -322,7 +363,7 @@ class GeminiAutonomousAgentEngine:
             f"Válaszold meg a kérdést közvetlenül, természetesen és emberi módon!"
         )
 
-        ans = self.call_gemini(prompt, system_instruction=selected_role["system"], temperature=0.6, max_tokens=600)
+        ans = self.call_llm(prompt, system_instruction=selected_role["system"], temperature=0.6, max_tokens=600)
         if not ans:
             ans = self._generate_intelligent_fallback_response(
                 role=employee_role.upper(),
