@@ -539,6 +539,49 @@
             return 'Péntek 20:45';
         }
 
+        function getSportIcon(b) {
+            const sport = String(b.sport || '').toLowerCase();
+            const league = String(b.league || '').toLowerCase();
+            const desc = String(b.match_desc || '').toLowerCase();
+
+            if (sport === 'handball' || league.includes('kézilabda') || desc.includes('veszprém') || desc.includes('handball')) {
+                return '🤾‍♂️';
+            }
+            if (sport === 'snooker' || desc.includes('trump') || desc.includes('o\'sullivan')) {
+                return '🎱';
+            }
+            if (sport === 'basketball' || league.includes('nba') || league.includes('kosárlabda')) {
+                return '🏀';
+            }
+            if (sport === 'tennis' || league.includes('wimbledon') || league.includes('atp') || league.includes('tenisz')) {
+                return '🎾';
+            }
+            if (sport === 'horse_racing' || league.includes('kincsem') || league.includes('pmu')) {
+                return '🏇';
+            }
+            if (sport === 'table_tennis' || league.includes('ping-pong')) {
+                return '🏓';
+            }
+            if (sport === 'water_polo' || league.includes('vízilabda')) {
+                return '🤽‍♂️';
+            }
+            return '⚽';
+        }
+
+        function getRankingBadge(b, idx) {
+            const ev = Number(b.ev_percentage || 0).toFixed(1);
+            if (idx === 0 || ev >= 14.0) {
+                return `<span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 border border-blue-300 text-[10px] font-black font-mono shadow-sm">💎 GYÉMÁNT #1 (+${ev}% EV)</span>`;
+            }
+            if (idx === 1 || ev >= 12.0) {
+                return `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-gold-400 text-[10px] font-black font-mono shadow-sm">🥇 ARANY #2 (+${ev}% EV)</span>`;
+            }
+            if (idx === 2 || ev >= 11.0) {
+                return `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-300 text-[10px] font-black font-mono shadow-sm">🥈 EZÜST #3 (+${ev}% EV)</span>`;
+            }
+            return `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black font-mono shadow-sm">🥉 BRONZ (+${ev}% EV)</span>`;
+        }
+
         function formatSelectionHu(market, sel) {
             const s = String(sel).trim();
             const m = String(market).trim();
@@ -556,9 +599,11 @@
             return s;
         }
 
-        function renderVerticalMatchCard(b) {
+        function renderVerticalMatchCard(b, idx = 0) {
             const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
             const schedule = getMatchSchedule(b);
+            const sportIcon = getSportIcon(b);
+            const rankingBadge = getRankingBadge(b, idx);
             const selHu = formatSelectionHu(b.bet_market, b.selection);
             let marketLabel = b.bet_market;
             if (marketLabel === '1X2') marketLabel = '1X2 Győztes';
@@ -566,14 +611,15 @@
             else if (marketLabel === 'BTTS') marketLabel = 'Mindkét csapat gólt lő';
 
             return `
-                <div class="match-card-white p-5 rounded-3xl flex flex-col justify-between text-center space-y-4">
+                <div class="match-card-white p-5 rounded-3xl flex flex-col justify-between text-center space-y-3.5">
                     
-                    <!-- Header with Sport Icon & Teams -->
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-center gap-2 text-xl mb-1">
-                            <span>⚽</span>
+                    <!-- Top Ranking Badge & Sport Icon -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl">${sportIcon}</span>
+                            ${rankingBadge}
                         </div>
-                        <h4 class="font-serif font-bold text-base text-slate-900 leading-tight">${b.match_desc}</h4>
+                        <h4 class="font-serif font-bold text-base text-slate-900 leading-tight pt-1">${b.match_desc}</h4>
                         <div class="text-[11px] text-slate-500 font-medium">
                             <span>🕒 ${schedule}</span> • <span class="text-gold-700 font-semibold">${b.league}</span>
                         </div>
@@ -588,7 +634,7 @@
 
                     <!-- Decorative mini icons -->
                     <div class="flex items-center justify-center gap-2 text-xs text-gold-600">
-                        <span>🍀</span> <span>⚽</span> <span>🏆</span> <span>✨</span>
+                        <span>🍀</span> <span>${sportIcon}</span> <span>🏆</span> <span>✨</span>
                     </div>
 
                     <!-- 3 Odds Boxes: Highlight the AI selection -->
@@ -615,7 +661,7 @@
 
                 const dailyGrid = document.getElementById('napiMatchesGrid');
                 if (dailyGrid) {
-                    dailyGrid.innerHTML = dailyBetsData.map(b => renderVerticalMatchCard(b)).join('');
+                    dailyGrid.innerHTML = dailyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx)).join('');
                 }
 
                 // Load Weekly Bets
@@ -625,12 +671,14 @@
 
                 const hetiGrid = document.getElementById('hetiMatchesGrid');
                 if (hetiGrid) {
-                    hetiGrid.innerHTML = weeklyBetsData.map(b => renderVerticalMatchCard(b)).join('');
+                    hetiGrid.innerHTML = weeklyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx)).join('');
                 }
             } catch (e) {
                 console.error(e);
             }
         }
+
+
 
         async function loadVsportData() {
             const container = document.getElementById('vsportCardsGrid');
