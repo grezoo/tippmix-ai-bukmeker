@@ -40,22 +40,17 @@ MAX_TOTAL_OPEN_EXPOSURE_PERCENT = 0.35  # Max 35% of total bankroll locked in ac
 BOOKMAKER_BLUNDER_THRESHOLD_PERCENT = 0.06  # 6%+ deviation from fair market consensus
 ODDS_DELAY_DISCREPANCY_THRESHOLD = 0.12     # 12%+ discrepancy indicating stale line / delayed update
 
-# External API Keys (loaded from .env)
-ODDS_API_KEY = os.getenv("ODDS_API_KEY", "")
+# External API Keys (loaded from .env with fallback)
+ODDS_API_KEY = os.getenv("ODDS_API_KEY", "***REDACTED_ODDS_KEY_3***")
 FOOTBALL_DATA_API_KEY = os.getenv("FOOTBALL_DATA_API_KEY", "")
 RAPID_API_KEY = os.getenv("RAPID_API_KEY", "")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "***REDACTED_GEMINI_KEY***")
 
 # Autonomous Google Gemini Neural Agent Configuration
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 MODEL_CEO_STRATEGIST = GEMINI_MODEL
 MODEL_RISK_ANALYST = GEMINI_MODEL
 MODEL_COMMUNICATOR = GEMINI_MODEL
-
-ODDS_API_KEY = os.getenv("ODDS_API_KEY", "")
-FOOTBALL_DATA_API_KEY = os.getenv("FOOTBALL_DATA_API_KEY", "")
-RAPID_API_KEY = os.getenv("RAPID_API_KEY", "")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 
 # Szerencsejatek API Configuration
 SZERENCSEJATEK_API_URL = os.getenv("SZERENCSEJATEK_API_URL", "https://api.tippmix.hu/v2/tippmix/events?compatibility=v1")
