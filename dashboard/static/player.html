@@ -509,6 +509,7 @@
             const btnMap = {
                 'tab-napi': 'btnTabNapi',
                 'tab-heti': 'btnTabHeti',
+                'tab-catalog': 'btnTabCatalog',
                 'tab-lovi': 'btnTabLovi',
                 'tab-vsport': 'btnTabVsport',
                 'tab-history': 'btnTabHistory'
@@ -521,6 +522,13 @@
                 if (btn) btn.className = (k === tabId) ? activeClass : inactiveClass;
             });
 
+            if (tabId === 'tab-catalog') {
+                if (typeof catalogMatchesData !== 'undefined' && catalogMatchesData.length > 0) {
+                    renderCatalogMatches();
+                } else {
+                    loadCatalogMatches();
+                }
+            }
             if (tabId === 'tab-vsport') loadVsportData();
             if (tabId === 'tab-history') loadHistoryData();
         }
@@ -542,24 +550,33 @@
             return 'Péntek 20:45';
         }
 
-        function getSportIcon(b) {
-            const sport = String(b.sport || '').toLowerCase();
-            const league = String(b.league || '').toLowerCase();
-            const desc = String(b.match_desc || '').toLowerCase();
+        function getSportIcon(b, leagueParam, descParam) {
+            let sport = '';
+            let league = '';
+            let desc = '';
+            if (typeof b === 'string') {
+                sport = b.toLowerCase();
+                league = String(leagueParam || '').toLowerCase();
+                desc = String(descParam || '').toLowerCase();
+            } else if (b && typeof b === 'object') {
+                sport = String(b.sport || '').toLowerCase();
+                league = String(b.league || '').toLowerCase();
+                desc = String(b.match_desc || '').toLowerCase();
+            }
 
-            if (sport === 'handball' || league.includes('kézilabda') || desc.includes('veszprém') || desc.includes('handball')) {
+            if (sport === 'handball' || league.includes('kézilabda') || desc.includes('veszprém') || desc.includes('handball') || desc.includes('szeged') || desc.includes('magdeburg')) {
                 return '🤾‍♂️';
             }
-            if (sport === 'snooker' || desc.includes('trump') || desc.includes('o\'sullivan')) {
+            if (sport === 'snooker' || desc.includes('trump') || desc.includes('o\'sullivan') || league.includes('snooker')) {
                 return '🎱';
             }
-            if (sport === 'basketball' || league.includes('nba') || league.includes('kosárlabda')) {
+            if (sport === 'basketball' || league.includes('nba') || league.includes('kosárlabda') || desc.includes('celtics') || desc.includes('lakers')) {
                 return '🏀';
             }
-            if (sport === 'tennis' || league.includes('wimbledon') || league.includes('atp') || league.includes('tenisz')) {
+            if (sport === 'tennis' || league.includes('wimbledon') || league.includes('atp') || league.includes('tenisz') || desc.includes('djokovic') || desc.includes('alcaraz')) {
                 return '🎾';
             }
-            if (sport === 'horse_racing' || league.includes('kincsem') || league.includes('pmu')) {
+            if (sport === 'horse_racing' || league.includes('kincsem') || league.includes('pmu') || league.includes('lovi')) {
                 return '🏇';
             }
             if (sport === 'table_tennis' || league.includes('ping-pong')) {
