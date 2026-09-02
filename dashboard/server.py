@@ -200,6 +200,18 @@ async def serve_demo_view(request: Request):
         return HTMLResponse(content=demo_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
     return HTMLResponse("<h1>Demo Roadmap view loading...</h1>", headers=NO_CACHE_HEADERS)
 
+@app.api_route("/lotto", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/lotto/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/lottó", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/lottó/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def serve_lotto_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/lotto")
+    lotto_file = STATIC_DIR / "lotto.html"
+    if lotto_file.exists():
+        return HTMLResponse(content=lotto_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>Lotto view loading...</h1>", headers=NO_CACHE_HEADERS)
+
 @app.get("/api/lovi/daily-race")
 async def get_lovi_daily_race(request: Request):
     if not is_authenticated(request):
