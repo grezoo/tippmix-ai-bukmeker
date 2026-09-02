@@ -527,4 +527,79 @@ class DatabaseManager:
                 r["vault_profit_huf"] = max(0.0, net_worth - active)
             return rows
 
+    # --- Shadow Matches & Full Catalog ---
+    def upsert_shadow_matches(self, matches: List[Dict[str, Any]]) -> int:
+        if not matches:
+            return 0
+        inserted_count = 0
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            for m in matches:
+                cursor.execute("""
+                    INSERT INTO shadow_matches (
+                        event_code, match_id, match_desc, sport, league, schedule,
+                        odds_1, odds_x, odds_2, model_p_1, model_p_x, model_p_2,
+                        vig_percent, ev_percent, status, badge_text, badge_color, rejection_summary
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(match_id) DO UPDATE SET
+                        odds_1=excluded.odds_1,
+                        odds_x=excluded.odds_x,
+                        odds_2=excluded.odds_2,
+                        model_p_1=excluded.model_p_1,
+                        model_p_x=excluded.model_p_x,
+                        model_p_2=excluded.model_p_2,
+                        vig_percent=excluded.vig_percent,
+                        ev_percent=excluded.ev_percent,
+                        status=excluded.status,
+                        badge_text=excluded.badge_text,
+                        badge_color=excluded.badge_color,
+                        rejection_summary=excluded.rejection_summary
+                """, (
+                    str(m.get("event_code", "")),
+                    str(m.get("match_id", m.get("id", ""))),
+                    m.get("match_desc", ""),
+                    m.get("sport", "football"),
+                    m.get("league", ""),
+                    m.get("schedule", "Péntek 20:45"),
+                    float(m.get("odds_1", 1.0)),
+                    float(m.get("odds_x", 0.0)),
+                    float(m.get("odds_2", 1.0)),
+                    float(m.get("model_p_1", 0.0)),
+                    float(m.get("model_p_x", 0.0)),
+                    float(m.get("model_p_2", 0.0)),
+                    float(m.get("vig_percent", 8.0)),
+                    float(m.get("ev_percent", 0.0)),
+                    m.get("status", "REJECTED"),
+                    m.get("badge_text", "❌ ELVETVE"),
+                    m.get("badge_color", "rose"),
+                    m.get("rejection_summary", "")
+                ))
+                inserted_count += 1
+            conn.commit()
+        return inserted_count
+
+    def get_shadow_matches(self, sport: str = "all", search: str = "", limit: int = 500) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            query = "SELECT * FROM shadow_matches WHERE 1=1"
+            params = []
+            if sport and sport.lower() != "all":
+                query += " AND LOWER(sport) = ?"
+                params.append(sport.lower())
+            if search:
+                query += " AND (LOWER(match_desc) LIKE ? OR LOWER(league) LIKE ? OR event_code LIKE ?)"
+                search_param = f"%{search.lower()}%"
+                params.extend([search_param, search_param, search_param])
+            query += " ORDER BY CASE WHEN status LIKE 'SELECTED%' THEN 0 ELSE 1 END, ev_percent DESC LIMIT ?"
+            params.append(limit)
+            cursor.execute(query, tuple(params))
+            return [dict(row) for row in cursor.fetchall()]
+
+    def count_shadow_matches(self) -> int:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT COUNT(*) FROM shadow_matches")
+            row = cursor.fetchone()
+            return row[0] if row else 0
+
 db = DatabaseManager()

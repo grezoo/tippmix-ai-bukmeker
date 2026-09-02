@@ -111,6 +111,32 @@ CREATE TABLE IF NOT EXISTS bug_reports (
     resolved_at TIMESTAMP,
     resolution_notes TEXT
 );
+
+CREATE TABLE IF NOT EXISTS shadow_matches (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_code TEXT,
+    match_id TEXT UNIQUE,
+    match_desc TEXT NOT NULL,
+    sport TEXT NOT NULL,
+    league TEXT NOT NULL,
+    schedule TEXT,
+    odds_1 REAL,
+    odds_x REAL,
+    odds_2 REAL,
+    model_p_1 REAL,
+    model_p_x REAL,
+    model_p_2 REAL,
+    vig_percent REAL,
+    ev_percent REAL,
+    status TEXT DEFAULT 'REJECTED',
+    badge_text TEXT,
+    badge_color TEXT DEFAULT 'rose',
+    rejection_summary TEXT,
+    actual_score TEXT,
+    actual_outcome TEXT,
+    brier_score REAL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 """
 
 def init_db():
