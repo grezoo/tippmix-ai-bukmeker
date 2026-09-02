@@ -490,10 +490,23 @@ CATALOG_MATCHES_SLATE = [
 ]
 
 @app.get("/api/catalog-matches")
-async def get_catalog_matches_api(request: Request):
+async def get_catalog_matches_api(request: Request, sport: str = "all", search: str = ""):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    return {"matches": CATALOG_MATCHES_SLATE, "total": len(CATALOG_MATCHES_SLATE)}
+    
+    # Ensure local SQLite database has full initial slate
+    if db.count_shadow_matches() < len(CATALOG_MATCHES_SLATE):
+        db.upsert_shadow_matches(CATALOG_MATCHES_SLATE)
+        
+    matches = db.get_shadow_matches(sport=sport, search=search, limit=500)
+    return {"matches": matches, "total": len(matches)}
+
+@app.get("/api/shadow-learning-audit")
+async def shadow_learning_audit_api(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from auditor.shadow_learning import shadow_learner
+    return shadow_learner.audit_shadow_portfolio()
 
 @app.post("/api/explain-match-rejection")
 async def explain_match_rejection_api(request: Request, payload: dict = Body(...)):
