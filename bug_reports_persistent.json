@@ -1,0 +1,92 @@
+[
+  {
+    "id": 10,
+    "title": "Vezetői AI Q&A válaszadás hálózati hiba",
+    "description": "A Vezetői Tanács (Élő AI Q&A) chat ablakban kérdésfeltevéskor a rendszer a következő hibaüzenetet adta vissza: 'Elnézést, pillanatnyi hálózati fennakadás történt. Kérlek tedd fel újra a kérdésedet!'.",
+    "category": "⚙️ Rendszer / Egyéb",
+    "status": "OPEN",
+    "created_at": "2026-09-02 20:25:00",
+    "resolved_at": null,
+    "resolution_notes": null
+  },
+  {
+    "id": 9,
+    "title": "Az automata üzem, autopilot 30p.. de nem",
+    "description": "Az automata üzem, autopilot 30p.. de nem lehet realtime a vsport, ha csak 30 percenként frissit? Nem kéne legalább a vsportot sűrűbben kérdezni?",
+    "category": "⚙️ Rendszer / Egyéb",
+    "status": "RESOLVED",
+    "created_at": "2026-09-01 17:39:09",
+    "resolved_at": "2026-09-01 17:49:34",
+    "resolution_notes": "2 perces valós idejű V-Sport háttérfolyamat beépítve (vsport_realtime_stream_worker). A V-Sport hullám-predikció élőben 120 másodpercenként frissül ingyenes SZRT adatokból."
+  },
+  {
+    "id": 8,
+    "title": "Mobilos frissítés gomb",
+    "description": "A mobilos Frissítés gomb lecserélte az aznapi szelvényt.",
+    "category": "UI / UX",
+    "status": "RESOLVED",
+    "created_at": "2026-09-01 16:33:37",
+    "resolved_at": "2026-09-01 16:33:37",
+    "resolution_notes": "Biztonságos képernyő-újratöltésre cserélve (nem generál új meccseket)."
+  },
+  {
+    "id": 7,
+    "title": "Tippmix kötéstiltás (minKotes)",
+    "description": "Tippmix kötéstiltás / A terminál kidobta a szelvényt (minKotes hiba).",
+    "category": "Lottózó",
+    "status": "RESOLVED",
+    "created_at": "2026-09-01 16:33:37",
+    "resolved_at": "2026-09-01 16:33:37",
+    "resolution_notes": "minKotes szűrő beépítve a Formulatárba, 3/4-es rendszerkötés javaslata terminálutasítással."
+  },
+  {
+    "id": 6,
+    "title": "Szelvény eltérés",
+    "description": "Szelvény eltérés: délután más meccsekkel játszott az AI, mint amit a feleség megkapott.",
+    "category": "Szelvény",
+    "status": "RESOLVED",
+    "created_at": "2026-09-01 16:33:37",
+    "resolved_at": "2026-09-01 16:33:37",
+    "resolution_notes": "Napi 4 meccses bebetonozás (egész nap fix) és 100 000 Ft-os tiszta lap."
+  },
+  {
+    "id": 5,
+    "title": "Duplikált meccsek",
+    "description": "Duplikált meccsek eltérő végeredményekkel a naplóban.",
+    "category": "Napló",
+    "status": "RESOLVED",
+    "created_at": "2026-09-01 16:33:37",
+    "resolved_at": "2026-09-01 16:33:37",
+    "resolution_notes": "Szigorú duplikáció-szűrő (1 meccs = max 1 tét) és meccs-szintű eredményzárolás."
+  },
+  {
+    "id": 4,
+    "title": "Tenisz kapus hiba",
+    "description": "Teniszmeccsen kapus és 2:2 döntetlen (focis sablon teniszben).",
+    "category": "Diagnosztika",
+    "status": "RESOLVED",
+    "created_at": "2026-09-01 16:33:37",
+    "resolved_at": "2026-09-01 16:33:37",
+    "resolution_notes": "Sportág-specifikus szettek (2:0, 2:1), nincs döntetlen, szervastatisztikai diagnosztika."
+  },
+  {
+    "id": 3,
+    "title": "Grafikon és KPI eltérés",
+    "description": "Grafikon és KPI kártya eltérés (2M Széf vs 137k tőke).",
+    "category": "Irányítópult",
+    "status": "RESOLVED",
+    "created_at": "2026-09-01 16:33:37",
+    "resolved_at": "2026-09-01 16:33:37",
+    "resolution_notes": "3-vonalas grafikon bevezetve (Vagyon + Széf + Aktív tőke)."
+  },
+  {
+    "id": 2,
+    "title": "Lovi 800 Ft alaptét",
+    "description": "Lovi Kincsem+ 800 Ft alaptét és valós Saint-Cloud / Deauville futamok frissítése.",
+    "category": "Lovi / Kincsem+",
+    "status": "RESOLVED",
+    "created_at": "2026-09-01 16:33:37",
+    "resolved_at": "2026-09-01 16:33:37",
+    "resolution_notes": "Frissítve a hivatalos 800 Ft-os árra és valós PMU futamokra."
+  }
+]
