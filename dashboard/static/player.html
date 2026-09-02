@@ -600,21 +600,30 @@
 
                     cont.innerHTML = allBets.map(b => {
                         const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
-                        const isWon = b.status === 'WON';
+                        let statusBadge = '';
+                        let pnlDisplay = '';
+
+                        if (b.status === 'WON') {
+                            statusBadge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">🏆 NYERT (${b.final_score || 'Eredmény'})</span>`;
+                            pnlDisplay = `<strong class="text-emerald-600 dark:text-emerald-400 font-bold">+${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</strong>`;
+                        } else if (b.status === 'LOST') {
+                            statusBadge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30">❌ VESZTETT (${b.final_score || 'Eredmény'})</span>`;
+                            pnlDisplay = `<strong class="text-rose-600 dark:text-rose-400 font-bold">${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</strong>`;
+                        } else {
+                            statusBadge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-gold-300 border border-gold-500/30 font-mono">⏳ NYITOTT (Meccs előtt)</span>`;
+                            pnlDisplay = `<span class="text-xs text-slate-500 dark:text-slate-400">Tét: <strong class="text-slate-900 dark:text-white font-bold">${b.stake_huf.toLocaleString('hu-HU')} Ft</strong> (Várható: <strong class="text-emerald-600 dark:text-emerald-400">${b.potential_payout_huf.toLocaleString('hu-HU')} Ft</strong>)</span>`;
+                        }
+
                         return `
                             <div class="luxury-card p-4 rounded-2xl space-y-3">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono">KÓD: #${eventCode}</span>
-                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isWon ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'}">
-                                        ${isWon ? '🏆 NYERT' : '❌ VESZTETT'} (${b.final_score || '-'})
-                                    </span>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono">KÓD: #${eventCode}</span>
+                                    ${statusBadge}
                                 </div>
-                                <h4 class="font-bold text-sm text-slate-900 dark:text-white">${b.match_desc}</h4>
+                                <h4 class="font-serif font-bold text-sm text-slate-900 dark:text-white">${b.match_desc}</h4>
                                 <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-gold-500/10">
-                                    <span>Tipp: <strong class="text-slate-900 dark:text-white">${b.selection}</strong> @ ${b.odds_taken.toFixed(2)}</span>
-                                    <strong class="${isWon ? 'text-emerald-500' : 'text-rose-500'} font-bold">
-                                        ${b.profit_loss_huf >= 0 ? '+' : ''}${b.profit_loss_huf.toLocaleString('hu-HU')} Ft
-                                    </strong>
+                                    <span>Tipp: <strong class="text-slate-900 dark:text-white">${b.selection}</strong> (${b.bet_market}) @ ${b.odds_taken.toFixed(2)}</span>
+                                    ${pnlDisplay}
                                 </div>
                             </div>
                         `;
