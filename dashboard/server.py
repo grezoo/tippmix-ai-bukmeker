@@ -494,12 +494,14 @@ async def get_catalog_matches_api(request: Request, sport: str = "all", search: 
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     
-    # Ensure local SQLite database has full initial slate
-    if db.count_shadow_matches() < len(CATALOG_MATCHES_SLATE):
+    from data_collectors.szerencsejatek_api import szerencsejatek_api
+    if db.count_shadow_matches() < 50:
         db.upsert_shadow_matches(CATALOG_MATCHES_SLATE)
+        szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db(max_pages=6)
         
-    matches = db.get_shadow_matches(sport=sport, search=search, limit=500)
-    return {"matches": matches, "total": len(matches)}
+    matches = db.get_shadow_matches(sport=sport, search=search, limit=600)
+    total_in_db = db.count_shadow_matches()
+    return {"matches": matches, "total": len(matches), "total_in_db": total_in_db}
 
 @app.get("/api/shadow-learning-audit")
 async def shadow_learning_audit_api(request: Request):

@@ -925,30 +925,62 @@
         // ==========================================
         let catalogMatchesData = [];
         let currentCatalogSportFilter = 'all';
+        let catalogVisibleLimit = 40;
 
         async function loadCatalogMatches() {
             try {
                 const res = await fetch('/api/catalog-matches');
                 const data = await res.json();
                 catalogMatchesData = data.matches || [];
+                updateCatalogFilterCounters();
                 renderCatalogMatches();
             } catch (e) {
                 console.error("Hiba a katalógus betöltésekor:", e);
             }
         }
 
-        function setCatalogSportFilter(sport) {
+        function updateCatalogFilterCounters() {
+            const allCount = catalogMatchesData.length;
+            const footCount = catalogMatchesData.filter(m => (m.sport || '').toLowerCase() === 'football').length;
+            const handCount = catalogMatchesData.filter(m => (m.sport || '').toLowerCase() === 'handball').length;
+            const snookCount = catalogMatchesData.filter(m => (m.sport || '').toLowerCase() === 'snooker').length;
+            const tennCount = catalogMatchesData.filter(m => (m.sport || '').toLowerCase() === 'tennis').length;
+            const baskCount = catalogMatchesData.filter(m => (m.sport || '').toLowerCase() === 'basketball').length;
+
+            const chips = document.getElementById('catalogFilterChips');
+            if (chips) {
+                chips.innerHTML = `
+                    <button onclick="setCatalogSportFilter('all', this)" class="catalog-chip active px-3 py-1.5 rounded-xl ${currentCatalogSportFilter === 'all' ? 'bg-slate-900 text-white' : 'bg-white border border-gold-300 text-slate-700'} transition">Összes (${allCount})</button>
+                    <button onclick="setCatalogSportFilter('football', this)" class="catalog-chip px-3 py-1.5 rounded-xl ${currentCatalogSportFilter === 'football' ? 'bg-slate-900 text-white' : 'bg-white border border-gold-300 text-slate-700'} transition">⚽ Foci (${footCount})</button>
+                    <button onclick="setCatalogSportFilter('handball', this)" class="catalog-chip px-3 py-1.5 rounded-xl ${currentCatalogSportFilter === 'handball' ? 'bg-slate-900 text-white' : 'bg-white border border-gold-300 text-slate-700'} transition">🤾‍♂️ Kézilabda (${handCount})</button>
+                    <button onclick="setCatalogSportFilter('tennis', this)" class="catalog-chip px-3 py-1.5 rounded-xl ${currentCatalogSportFilter === 'tennis' ? 'bg-slate-900 text-white' : 'bg-white border border-gold-300 text-slate-700'} transition">🎾 Tenisz (${tennCount})</button>
+                    <button onclick="setCatalogSportFilter('basketball', this)" class="catalog-chip px-3 py-1.5 rounded-xl ${currentCatalogSportFilter === 'basketball' ? 'bg-slate-900 text-white' : 'bg-white border border-gold-300 text-slate-700'} transition">🏀 Kosár (${baskCount})</button>
+                    <button onclick="setCatalogSportFilter('snooker', this)" class="catalog-chip px-3 py-1.5 rounded-xl ${currentCatalogSportFilter === 'snooker' ? 'bg-slate-900 text-white' : 'bg-white border border-gold-300 text-slate-700'} transition">🎱 Snooker (${snookCount})</button>
+                `;
+            }
+        }
+
+        function setCatalogSportFilter(sport, btnEl) {
             currentCatalogSportFilter = sport;
+            catalogVisibleLimit = 40;
             document.querySelectorAll('#catalogFilterChips .catalog-chip').forEach(btn => {
                 btn.classList.remove('bg-slate-900', 'text-white');
                 btn.classList.add('bg-white', 'text-slate-700');
             });
-            event.target.classList.remove('bg-white', 'text-slate-700');
-            event.target.classList.add('bg-slate-900', 'text-white');
+            if (btnEl) {
+                btnEl.classList.remove('bg-white', 'text-slate-700');
+                btnEl.classList.add('bg-slate-900', 'text-white');
+            }
             renderCatalogMatches();
         }
 
         function filterCatalogMatches() {
+            catalogVisibleLimit = 40;
+            renderCatalogMatches();
+        }
+
+        function loadMoreCatalogMatches() {
+            catalogVisibleLimit += 40;
             renderCatalogMatches();
         }
 
@@ -971,9 +1003,12 @@
                 return;
             }
 
-            container.innerHTML = filtered.map(m => {
+            const visibleMatches = filtered.slice(0, catalogVisibleLimit);
+            const hasMore = filtered.length > catalogVisibleLimit;
+
+            let html = visibleMatches.map(m => {
                 const sportIcon = getSportIcon(m.sport, m.league);
-                const isSelected = m.status.startsWith('SELECTED');
+                const isSelected = (m.status || '').startsWith('SELECTED');
                 const badgeBg = isSelected ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300';
                 
                 return `
@@ -987,7 +1022,7 @@
                                 </div>
                             </div>
                             <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${badgeBg} font-mono">
-                                ${m.badge_text}
+                                ${m.badge_text || '❌ ELVETVE'}
                             </span>
                         </div>
 
@@ -997,35 +1032,47 @@
                         <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono">
                             <div class="p-2 rounded-xl bg-champagne-100/70 border border-gold-200">
                                 <span class="text-[9px] text-slate-500 block">1 (Hazai)</span>
-                                <strong class="text-slate-900 font-bold">${m.odds_1.toFixed(2)}</strong>
+                                <strong class="text-slate-900 font-bold">${Number(m.odds_1 || 1).toFixed(2)}</strong>
                             </div>
                             <div class="p-2 rounded-xl bg-champagne-100/70 border border-gold-200">
                                 <span class="text-[9px] text-slate-500 block">X (Döntetlen)</span>
-                                <strong class="text-slate-900 font-bold">${m.odds_x > 0 ? m.odds_x.toFixed(2) : '-'}</strong>
+                                <strong class="text-slate-900 font-bold">${Number(m.odds_x || 0) > 0 ? Number(m.odds_x).toFixed(2) : '-'}</strong>
                             </div>
                             <div class="p-2 rounded-xl bg-champagne-100/70 border border-gold-200">
                                 <span class="text-[9px] text-slate-500 block">2 (Vendég)</span>
-                                <strong class="text-slate-900 font-bold">${m.odds_2.toFixed(2)}</strong>
+                                <strong class="text-slate-900 font-bold">${Number(m.odds_2 || 1).toFixed(2)}</strong>
                             </div>
                         </div>
 
                         <!-- Mathematical Reason Strip -->
                         <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-slate-700 flex items-start gap-2">
                             <span class="text-sm shrink-0">💡</span>
-                            <p class="leading-tight text-[11px]">${m.rejection_summary}</p>
+                            <p class="leading-tight text-[11px]">${m.rejection_summary || 'Bukmékeri árrés levonás, hiányzik a valós matematikai él.'}</p>
                         </div>
 
                         <!-- Action Button to trigger AI Explainer -->
-                        <button onclick="openCatalogExplainerModal('${m.id}')" class="w-full py-2.5 rounded-xl ${isSelected ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-slate-900 hover:bg-slate-800'} text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md">
+                        <button onclick="openCatalogExplainerModal('${m.match_id || m.id}')" class="w-full py-2.5 rounded-xl ${isSelected ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-slate-900 hover:bg-slate-800'} text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md">
                             <span>🔍</span> <span>${isSelected ? 'Miért választotta az AI? (Részletek)' : 'Miért nem választotta az AI? (Kattints ide!)'}</span>
                         </button>
                     </div>
                 `;
             }).join('');
+
+            if (hasMore) {
+                html += `
+                    <div class="col-span-1 md:col-span-2 pt-3 text-center">
+                        <button onclick="loadMoreCatalogMatches()" class="px-8 py-3 rounded-2xl gold-pill-btn font-bold text-xs shadow-md transition">
+                            ➕ További 40 Mérkőzés Megjelenítése (Még ${filtered.length - catalogVisibleLimit} db elérhető)
+                        </button>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
         }
 
         async function openCatalogExplainerModal(matchId) {
-            const match = catalogMatchesData.find(m => m.id === matchId);
+            const match = catalogMatchesData.find(m => m.match_id === matchId || m.id === matchId || String(m.event_code) === String(matchId));
             if (!match) return;
 
             document.getElementById('modalMatchTitle').innerText = `${match.match_desc} (${match.league})`;
