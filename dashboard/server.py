@@ -115,9 +115,12 @@ async def vsport_realtime_stream_worker():
 
 async def startup_prewarm():
     try:
+        from data_collectors.szerencsejatek_api import szerencsejatek_api
+        db.upsert_shadow_matches(CATALOG_MATCHES_SLATE)
+        await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 6)
         await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"Startup prewarm error: {e}")
 
 @app.on_event("startup")
 async def on_startup():
@@ -508,7 +511,13 @@ async def shadow_learning_audit_api(request: Request):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     from auditor.shadow_learning import shadow_learner
-    return shadow_learner.audit_shadow_portfolio()
+@app.post("/api/sync-catalog")
+async def sync_catalog_api(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from data_collectors.szerencsejatek_api import szerencsejatek_api
+    synced = await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 8)
+    return {"status": "SUCCESS", "synced_matches": synced, "total_in_db": db.count_shadow_matches()}
 
 @app.post("/api/explain-match-rejection")
 async def explain_match_rejection_api(request: Request, payload: dict = Body(...)):
