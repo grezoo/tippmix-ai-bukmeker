@@ -66,20 +66,25 @@ class ExportService:
             pending = all_pending[:4]
             title_str = f"🎯 *NAPI TIPPMIX SZELVÉNYCSOMAG ({now_str})* 🎯"
             subtitle_str = "🌞 _Mai kiemelt játszható mérkőzések_"
+            from strategy.bankroll_manager import bankroll_manager
+            fresh_state = db.get_current_bankroll_summary()
+            strat = bankroll_manager.determine_slip_strategy(fresh_state, pending)
+            total_stake = strat.get("suggested_total_stake_huf", sum(p["stake_huf"] for p in pending))
         else:
-            pending = all_pending[:7]
+            from dashboard.server import WEEKLY_DISTINCT_FIXTURES
+            pending = WEEKLY_DISTINCT_FIXTURES
             title_str = f"🗓️ *HETI TIPPMIX NAGYSZELVÉNY ({now_str})* 🗓️"
-            subtitle_str = "📅 _Hétvégi és heti csúcsrangadók kombinációja_"
+            subtitle_str = "📅 _Hétvégi és heti csúcsrangadók (Péntek-Hétfő) kombinációja_"
+            strat = {
+                "badge": "5/7-ES HETI RENDSZERKÖTÉS (21 KOMBINÁCIÓ)",
+                "cashier_instruction": "5/7-es kombináció a 7 mérkőzésre, alaptét 100 Ft (össztét: 2 100 Ft)",
+                "reasoning": "Heti Nagyszelvény: 7 napok szerint eloszló rangadó. 5 meccs bejövetele esetén már nyerő, 7/7 esetén a szorzó meghaladja a 65.00-t!",
+                "suggested_total_stake_huf": 2100.0
+            }
+            total_stake = 2100.0
 
         if not pending:
             return f"⚽ *Tippmix Ajánló ({now_str})*\n\nJelenleg nincsenek új nyitott ajánlott meccsek. Futtass egy új elemzési ciklust a friss meccsekért!"
-
-        from strategy.bankroll_manager import bankroll_manager
-        fresh_state = db.get_current_bankroll_summary()
-        strat = bankroll_manager.determine_slip_strategy(fresh_state, pending)
-
-        total_stake = strat.get("suggested_total_stake_huf", sum(p["stake_huf"] for p in pending))
-        total_potential = sum(p["potential_payout_huf"] for p in pending)
 
         lines = [
             title_str,

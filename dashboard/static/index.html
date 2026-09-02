@@ -375,6 +375,25 @@
                 </div>
             </div>
 
+            <!-- V-Sport 8-Meccses Egyidejű Forduló Mátrix Kártya -->
+            <div class="glass-card p-5 rounded-2xl space-y-4 border border-cyan-500/30">
+                <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-800">
+                    <div>
+                        <h4 class="font-extrabold text-base text-white flex items-center gap-2">
+                            <span>🏟️</span> <span id="vSportLeagueTitle">Szerencsejáték V-Futball Liga (8 Meccs Egyszerre)</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700 font-mono font-bold" id="vSportRoundBadge">34. FORDULÓ</span>
+                        </h4>
+                        <p class="text-xs text-slate-400 mt-0.5" id="vSportRoundSummary">A fordulóban mind a 8 mérkőzés egyszerre indul. Az alábbi mátrix mutatja a 8 meccs oddsait és az AI predikciókat:</p>
+                    </div>
+                    <span class="text-xs px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-mono font-bold">🟢 8 PÁRHUZAMOS MECCS</span>
+                </div>
+
+                <!-- 8-Match Grid -->
+                <div id="vSportMatchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
         </div>
 
         <!-- Tab 5: Knowledge Base -->
@@ -826,6 +845,40 @@
                     }
                     return `<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold border shadow-sm ${style}">${label}</span>`;
                 }).join('');
+
+                // 8-Meccses Forduló Mátrix Renderelés
+                if (data.v_sport_round) {
+                    const vr = data.v_sport_round;
+                    const rTitle = document.getElementById('vSportLeagueTitle');
+                    const rBadge = document.getElementById('vSportRoundBadge');
+                    const rSum = document.getElementById('vSportRoundSummary');
+                    if (rTitle && vr.league_name) rTitle.innerText = vr.league_name;
+                    if (rBadge && vr.round_number) rBadge.innerText = `${vr.round_number}. FORDULÓ (8 MECCS)`;
+                    if (rSum && vr.round_summary) rSum.innerText = vr.round_summary;
+
+                    const grid = document.getElementById('vSportMatchesGrid');
+                    if (grid && vr.matches) {
+                        grid.innerHTML = vr.matches.map(m => `
+                            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2 hover:border-slate-700 transition shadow-md">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[10px] font-mono text-slate-400 font-bold">Meccs #${m.match_number} | Kód: <strong class="text-emerald-400 font-mono">${m.event_code}</strong></span>
+                                    <span class="text-[9px] px-2 py-0.5 rounded font-mono font-bold ${m.ai_prediction === '1' ? 'bg-cyan-950 text-cyan-300 border border-cyan-700' : (m.ai_prediction === 'X' ? 'bg-amber-950 text-amber-300 border border-amber-700' : 'bg-rose-950 text-rose-300 border border-rose-700')}">TIPP: ${m.ai_prediction} (${m.ai_confidence}%)</span>
+                                </div>
+                                <div class="flex items-center justify-between font-bold text-xs text-white">
+                                    <span class="truncate">${m.home_team}</span>
+                                    <span class="text-slate-500 text-[10px] font-mono px-2">VS</span>
+                                    <span class="truncate">${m.away_team}</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1.5 text-center text-xs font-mono pt-1">
+                                    <div class="p-1.5 rounded-lg bg-slate-900 border ${m.ai_prediction === '1' ? 'border-cyan-500 bg-cyan-950/40 text-cyan-300 font-bold' : 'border-slate-800 text-slate-400'}">1: ${m.odds_1.toFixed(2)}</div>
+                                    <div class="p-1.5 rounded-lg bg-slate-900 border ${m.ai_prediction === 'X' ? 'border-amber-500 bg-amber-950/40 text-amber-300 font-bold' : 'border-slate-800 text-slate-400'}">X: ${m.odds_x.toFixed(2)}</div>
+                                    <div class="p-1.5 rounded-lg bg-slate-900 border ${m.ai_prediction === '2' ? 'border-rose-500 bg-rose-950/40 text-rose-300 font-bold' : 'border-slate-800 text-slate-400'}">2: ${m.odds_2.toFixed(2)}</div>
+                                </div>
+                                <p class="text-[10px] text-slate-400 italic pt-1 border-t border-slate-900 leading-relaxed">${m.ai_rationale}</p>
+                            </div>
+                        `).join('');
+                    }
+                }
             } catch (e) {
                 console.error(e);
             }
