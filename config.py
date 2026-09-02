@@ -45,6 +45,8 @@ ODDS_API_KEY = os.getenv("ODDS_API_KEY", "397e4546e0a34e50f0e9c3cc3ff0e6f2")
 FOOTBALL_DATA_API_KEY = os.getenv("FOOTBALL_DATA_API_KEY", "")
 RAPID_API_KEY = os.getenv("RAPID_API_KEY", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "AQ.Ab8RN6IYy75VHP-GPmanChArDgQbD9GUxLolMMNu-lVTfdA3NA")
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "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")
+NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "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")
 
 # Autonomous Google Gemini Neural Agent Configuration
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
