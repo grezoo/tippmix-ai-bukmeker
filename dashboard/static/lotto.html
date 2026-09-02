@@ -16,8 +16,9 @@
         .ball-yellow { background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706); color: #000; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
         .ball-blue { background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8); color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
         .ball-purple { background: radial-gradient(circle at 30% 30%, #c084fc, #7e22ce); color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
-        .ball-emerald { background: radial-gradient(circle at 30% 30%, #34d399, #059669); color: #000; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
+        .ball-emerald { background: radial-gradient(circle at 30% 30%, #10b981, #047857); color: #fff; box-shadow: 0 0 15px rgba(16, 185, 129, 0.8); }
         .ball-amber { background: radial-gradient(circle at 30% 30%, #f59e0b, #b45309); color: #000; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
+        .ball-hit { background: radial-gradient(circle at 30% 30%, #34d399, #059669) !important; color: #000 !important; font-weight: 900 !important; box-shadow: 0 0 18px #10b981 !important; transform: scale(1.08); }
     </style>
 </head>
 <body class="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
@@ -77,9 +78,9 @@
             </div>
 
             <!-- The 5 Winning Balls -->
-            <div class="flex items-center gap-1.5 p-2 rounded-2xl bg-gray-950/80 border border-gold-500/40" id="liveWinningBallsContainer">
+            <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-gray-950/80 border border-gold-500/40" id="liveWinningBallsContainer">
                 <span class="ball ball-yellow text-lg">17</span>
-                <span class="ball ball-yellow text-lg">24</span>
+                <span class="ball ball-hit text-lg">24 ⭐</span>
                 <span class="ball ball-yellow text-lg">56</span>
                 <span class="ball ball-yellow text-lg">70</span>
                 <span class="ball ball-yellow text-lg">85</span>
@@ -119,14 +120,82 @@
 
     <!-- Navigation Tabs -->
     <div class="flex border-b border-gray-800 space-x-6 text-sm font-medium overflow-x-auto pb-1">
-        <button onclick="switchTab('folyamat')" id="tab-folyamat" class="pb-3 border-b-2 border-blue-500 text-blue-400 font-bold whitespace-nowrap">1. A Faragás Folyamata</button>
-        <button onclick="switchTab('korszak')" id="tab-korszak" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">2. Kézi vs. Gépi Áttörés</button>
-        <button onclick="switchTab('szelvenyek')" id="tab-szelvenyek" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">3. "A" Verzió Mestercsomag (10 szelvény)</button>
+        <button onclick="switchTab('szelvenyek')" id="tab-szelvenyek" class="pb-3 border-b-2 border-blue-500 text-blue-400 font-bold whitespace-nowrap">1. "A" Verzió Mestercsomag (10 szelvény)</button>
+        <button onclick="switchTab('folyamat')" id="tab-folyamat" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">2. A Faragás Folyamata</button>
+        <button onclick="switchTab('korszak')" id="tab-korszak" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">3. Kézi vs. Gépi Áttörés</button>
         <button onclick="switchTab('strategiak')" id="tab-strategiak" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">4. További Stratégiák & Backtest Eredmények</button>
     </div>
 
-    <!-- TAB 1: A FARAGÁS FOLYAMATA -->
-    <div id="content-folyamat" class="space-y-6">
+    <!-- TAB 1: "A" VERZIÓ SZELVÉNYEK (NOW DYNAMIC WITH GREEN HITS) -->
+    <div id="content-szelvenyek" class="space-y-6">
+        <div class="card p-6 rounded-2xl border-amber-500/30">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2.5 py-0.5 rounded-full text-xs font-bold">B-SZŰRŐVEL AUDITÁLVA</span>
+                        <span class="text-xs text-emerald-400 font-bold flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>A zölddel világító számok a heti kihúzott nyerőszámok!</span>
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-black text-white">"A" Verzió: 10 Számos Redukált Garanciás Mestercsomag</h3>
+                    <p class="text-xs text-gray-400">Bázisszámok: 1, 4, 15, 18, 24, 42, 55, 59, 73, 89 | Költség: 2 db szelvény (10 mező = 5 000 Ft)</p>
+                </div>
+                <div class="bg-amber-500/20 text-amber-300 px-4 py-2 rounded-xl text-sm font-bold border border-amber-500/40">
+                    4 találat esetén 97.6% 3-as garancia & 22.4% 4-es telitalálat!
+                </div>
+            </div>
+
+            <!-- Dynamic 10 Master Tickets Container -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="masterTicketsGrid">
+                <!-- Rendered dynamically via JS with glowing green hit balls -->
+            </div>
+        </div>
+
+        <!-- 5-Week Time Horizon Comparison -->
+        <div class="card p-6 rounded-2xl">
+            <h3 class="text-lg font-bold mb-4 text-white">5 Hét Folyamatos Játék Matematikai Esélyei (Időfaktor)</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs text-gray-400 uppercase bg-gray-800/60 border-b border-gray-700">
+                        <tr>
+                            <th class="p-3">Játék Típus</th>
+                            <th class="p-3">5 heti költség</th>
+                            <th class="p-3">Legalább 1 db Kettes</th>
+                            <th class="p-3">Legalább 1 db Hármas</th>
+                            <th class="p-3">Legalább 1 db Négyes</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-800">
+                        <tr>
+                            <td class="p-3 font-medium">Sima 1 db szelvény</td>
+                            <td class="p-3">2 500 Ft</td>
+                            <td class="p-3 text-gray-400">11.1%</td>
+                            <td class="p-3 text-gray-400">0.4% (1 a 244-hez)</td>
+                            <td class="p-3 text-gray-400">0.005% (1 a 20 634-hez)</td>
+                        </tr>
+                        <tr class="bg-amber-500/10 font-semibold border-amber-500/30">
+                            <td class="p-3 text-amber-400">"A" Verzió (10 számos háló)</td>
+                            <td class="p-3 text-amber-300">25 000 Ft</td>
+                            <td class="p-3 text-emerald-400">38.7% (visszahozza a tétet)</td>
+                            <td class="p-3 text-amber-400">4.4% (1 a 23-hoz!)</td>
+                            <td class="p-3 text-amber-300 font-bold">1 az 516-hoz! (40× ugrás!)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-medium">14 számos Apám-féle háló</td>
+                            <td class="p-3">225 000 Ft</td>
+                            <td class="p-3 text-emerald-400">60.8%</td>
+                            <td class="p-3 text-emerald-400">12.1% (1 a 8-hoz!)</td>
+                            <td class="p-3 text-emerald-300 font-bold">1 a 113-hoz! (szinte garantált 4-es)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: A FARAGÁS FOLYAMATA -->
+    <div id="content-folyamat" class="space-y-6 hidden">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="card p-5 rounded-2xl">
                 <div class="text-xs text-blue-400 font-bold uppercase">Kiindulópont</div>
@@ -194,7 +263,7 @@
         </div>
     </div>
 
-    <!-- TAB 2: KÉZI VS GÉPI ÁTTÖRÉS -->
+    <!-- TAB 3: KÉZI VS GÉPI ÁTTÖRÉS -->
     <div id="content-korszak" class="space-y-6 hidden">
         <div class="card p-6 rounded-2xl">
             <h3 class="text-xl font-bold mb-2 text-white">Miért végzetes hiba az 1957–1999-es adatokkal jósolni?</h3>
@@ -237,188 +306,6 @@
         </div>
     </div>
 
-    <!-- TAB 3: "A" VERZIÓ SZELVÉNYEK -->
-    <div id="content-szelvenyek" class="space-y-6 hidden">
-        <div class="card p-6 rounded-2xl border-amber-500/30">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-                <div>
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2.5 py-0.5 rounded-full text-xs font-bold">B-SZŰRŐVEL AUDITÁLVA</span>
-                        <span class="text-xs text-gray-400">A 4-es és 15-ös szétválasztva, a 0.9%-os csapda kizárva!</span>
-                    </div>
-                    <h3 class="text-xl font-black text-white">"A" Verzió: 10 Számos Redukált Garanciás Mestercsomag</h3>
-                    <p class="text-xs text-gray-400">Bázisszámok: 1, 4, 15, 18, 24, 42, 55, 59, 73, 89 | Költség: 2 db szelvény (10 mező = 5 000 Ft)</p>
-                </div>
-                <div class="bg-amber-500/20 text-amber-300 px-4 py-2 rounded-xl text-sm font-bold border border-amber-500/40">
-                    4 találat esetén 97.6% 3-as garancia & 22.4% 4-es telitalálat!
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="bg-gray-800/40 p-3 rounded-xl flex items-center justify-between border border-gray-700/50">
-                    <span class="text-xs font-bold text-gray-400">#1</span>
-                    <div>
-                        <span class="ball ball-yellow">1</span>
-                        <span class="ball ball-yellow">18</span>
-                        <span class="ball ball-yellow">24</span>
-                        <span class="ball ball-blue">55</span>
-                        <span class="ball ball-blue">89</span>
-                    </div>
-                    <span class="text-xs text-gray-400">Ö: 187 | 2P/3Pt</span>
-                </div>
-
-                <div class="bg-gray-800/40 p-3 rounded-xl flex items-center justify-between border border-gray-700/50">
-                    <span class="text-xs font-bold text-gray-400">#2</span>
-                    <div>
-                        <span class="ball ball-yellow">1</span>
-                        <span class="ball ball-yellow">18</span>
-                        <span class="ball ball-yellow">42</span>
-                        <span class="ball ball-blue">59</span>
-                        <span class="ball ball-blue">73</span>
-                    </div>
-                    <span class="text-xs text-gray-400">Ö: 193 | 2P/3Pt</span>
-                </div>
-
-                <div class="bg-gray-800/40 p-3 rounded-xl flex items-center justify-between border border-gray-700/50">
-                    <span class="text-xs font-bold text-gray-400">#3</span>
-                    <div>
-                        <span class="ball ball-yellow">1</span>
-                        <span class="ball ball-yellow">24</span>
-                        <span class="ball ball-yellow">42</span>
-                        <span class="ball ball-blue">55</span>
-                        <span class="ball ball-blue">59</span>
-                    </div>
-                    <span class="text-xs text-gray-400">Ö: 181 | 2P/3Pt</span>
-                </div>
-
-                <div class="bg-gray-800/40 p-3 rounded-xl flex items-center justify-between border border-emerald-500/30 bg-emerald-500/5">
-                    <span class="text-xs font-bold text-emerald-400">#4 (4-es rugó)</span>
-                    <div>
-                        <span class="ball ball-yellow">4</span>
-                        <span class="ball ball-yellow">18</span>
-                        <span class="ball ball-yellow">42</span>
-                        <span class="ball ball-blue">55</span>
-                        <span class="ball ball-blue">89</span>
-                    </div>
-                    <span class="text-xs text-gray-400">Ö: 208 | 3P/2Pt</span>
-                </div>
-
-                <div class="bg-gray-800/40 p-3 rounded-xl flex items-center justify-between border border-emerald-500/30 bg-emerald-500/5">
-                    <span class="text-xs font-bold text-emerald-400">#5 (4-es rugó)</span>
-                    <div>
-                        <span class="ball ball-yellow">4</span>
-                        <span class="ball ball-yellow">24</span>
-                        <span class="ball ball-blue">55</span>
-                        <span class="ball ball-blue">59</span>
-                        <span class="ball ball-blue">73</span>
-                    </div>
-                    <span class="text-xs text-gray-400">Ö: 215 | 2P/3Pt</span>
-                </div>
-
-                <div class="bg-gray-800/40 p-3 rounded-xl flex items-center justify-between border border-emerald-500/30 bg-emerald-500/5">
-                    <span class="text-xs font-bold text-emerald-400">#6 (4-es rugó)</span>
-                    <div>
-                        <span class="ball ball-yellow">4</span>
-                        <span class="ball ball-yellow">42</span>
-                        <span class="ball ball-blue">59</span>
-                        <span class="ball ball-blue">73</span>
-                        <span class="ball ball-blue">89</span>
-                    </div>
-                    <span class="text-xs text-gray-400">Ö: 267 | 2P/3Pt</span>
-                </div>
-
-                <div class="bg-gray-800/40 p-3 rounded-xl flex items-center justify-between border border-indigo-500/30 bg-indigo-500/5">
-                    <span class="text-xs font-bold text-indigo-400">#7 (15-ös rugó)</span>
-                    <div>
-                        <span class="ball ball-yellow">15</span>
-                        <span class="ball ball-yellow">18</span>
-                        <span class="ball ball-yellow">24</span>
-                        <span class="ball ball-blue">55</span>
-                        <span class="ball ball-blue">73</span>
-                    </div>
-                    <span class="text-xs text-gray-400">Ö: 185 | 2P/3Pt</span>
-                </div>
-
-                <div class="bg-gray-800/40 p-3 rounded-xl flex items-center justify-between border border-indigo-500/30 bg-indigo-500/5">
-                    <span class="text-xs font-bold text-indigo-400">#8 (15-ös rugó)</span>
-                    <div>
-                        <span class="ball ball-yellow">15</span>
-                        <span class="ball ball-yellow">18</span>
-                        <span class="ball ball-yellow">42</span>
-                        <span class="ball ball-blue">59</span>
-                        <span class="ball ball-blue">89</span>
-                    </div>
-                    <span class="text-xs text-gray-400">Ö: 223 | 2P/3Pt</span>
-                </div>
-
-                <div class="bg-gray-800/40 p-3 rounded-xl flex items-center justify-between border border-indigo-500/30 bg-indigo-500/5">
-                    <span class="text-xs font-bold text-indigo-400">#9 (15-ös rugó)</span>
-                    <div>
-                        <span class="ball ball-yellow">15</span>
-                        <span class="ball ball-yellow">24</span>
-                        <span class="ball ball-yellow">42</span>
-                        <span class="ball ball-blue">73</span>
-                        <span class="ball ball-blue">89</span>
-                    </div>
-                    <span class="text-xs text-gray-400">Ö: 243 | 2P/3Pt</span>
-                </div>
-
-                <div class="bg-gray-800/40 p-3 rounded-xl flex items-center justify-between border border-gray-700/50">
-                    <span class="text-xs font-bold text-gray-400">#10</span>
-                    <div>
-                        <span class="ball ball-yellow">18</span>
-                        <span class="ball ball-yellow">24</span>
-                        <span class="ball ball-blue">55</span>
-                        <span class="ball ball-blue">59</span>
-                        <span class="ball ball-blue">89</span>
-                    </div>
-                    <span class="text-xs text-gray-400">Ö: 245 | 2P/3Pt</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 5-Week Time Horizon Comparison -->
-        <div class="card p-6 rounded-2xl">
-            <h3 class="text-lg font-bold mb-4 text-white">5 Hét Folyamatos Játék Matematikai Esélyei (Időfaktor)</h3>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left">
-                    <thead class="text-xs text-gray-400 uppercase bg-gray-800/60 border-b border-gray-700">
-                        <tr>
-                            <th class="p-3">Játék Típus</th>
-                            <th class="p-3">5 heti költség</th>
-                            <th class="p-3">Legalább 1 db Kettes</th>
-                            <th class="p-3">Legalább 1 db Hármas</th>
-                            <th class="p-3">Legalább 1 db Négyes</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-800">
-                        <tr>
-                            <td class="p-3 font-medium">Sima 1 db szelvény</td>
-                            <td class="p-3">2 500 Ft</td>
-                            <td class="p-3 text-gray-400">11.1%</td>
-                            <td class="p-3 text-gray-400">0.4% (1 a 244-hez)</td>
-                            <td class="p-3 text-gray-400">0.005% (1 a 20 634-hez)</td>
-                        </tr>
-                        <tr class="bg-amber-500/10 font-semibold border-amber-500/30">
-                            <td class="p-3 text-amber-400">"A" Verzió (10 számos háló)</td>
-                            <td class="p-3 text-amber-300">25 000 Ft</td>
-                            <td class="p-3 text-emerald-400">38.7% (visszahozza a tétet)</td>
-                            <td class="p-3 text-amber-400">4.4% (1 a 23-hoz!)</td>
-                            <td class="p-3 text-amber-300 font-bold">1 az 516-hoz! (40× ugrás!)</td>
-                        </tr>
-                        <tr>
-                            <td class="p-3 font-medium">14 számos Apám-féle háló</td>
-                            <td class="p-3">225 000 Ft</td>
-                            <td class="p-3 text-emerald-400">60.8%</td>
-                            <td class="p-3 text-emerald-400">12.1% (1 a 8-hoz!)</td>
-                            <td class="p-3 text-emerald-300 font-bold">1 a 113-hoz! (szinte garantált 4-es)</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
     <!-- TAB 4: TOVÁBBI STRATÉGIÁK, BACKTEST & ÉLŐ APP CSATLAKOZÁS -->
     <div id="content-strategiak" class="space-y-6 hidden">
         <div class="card p-6 rounded-2xl">
@@ -438,7 +325,7 @@
                         <div class="space-y-2 mb-4">
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">B1 (Alvó elit):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="4,21,40,63,87">
                                     <span class="ball ball-blue">4</span>
                                     <span class="ball ball-blue">21</span>
                                     <span class="ball ball-blue">40</span>
@@ -448,9 +335,9 @@
                             </div>
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">B2 (Vegyes hullám):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="15,24,41,55,61">
                                     <span class="ball ball-blue">15</span>
-                                    <span class="ball ball-yellow">24</span>
+                                    <span class="ball ball-hit">24</span>
                                     <span class="ball ball-blue">41</span>
                                     <span class="ball ball-yellow">55</span>
                                     <span class="ball ball-blue">61</span>
@@ -458,7 +345,7 @@
                             </div>
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">B3 (Végpont rugók):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="4,18,42,73,87">
                                     <span class="ball ball-blue">4</span>
                                     <span class="ball ball-yellow">18</span>
                                     <span class="ball ball-yellow">42</span>
@@ -485,7 +372,7 @@
                         <div class="space-y-2 mb-4">
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">C1 (1-42 + 3-55):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="1,3,42,55,59">
                                     <span class="ball ball-purple">1</span>
                                     <span class="ball ball-purple">3</span>
                                     <span class="ball ball-purple">42</span>
@@ -495,7 +382,7 @@
                             </div>
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">C2 (32-73 + 18-90):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="18,32,73,89,90">
                                     <span class="ball ball-purple">18</span>
                                     <span class="ball ball-purple">32</span>
                                     <span class="ball ball-purple">73</span>
@@ -505,9 +392,9 @@
                             </div>
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">C3 (24-54 + 51-59):</span>
-                                <div>
-                                    <span class="ball ball-purple">17</span>
-                                    <span class="ball ball-purple">24</span>
+                                <div class="ticket-ball-row" data-numbers="17,24,51,54,59">
+                                    <span class="ball ball-hit">17</span>
+                                    <span class="ball ball-hit">24</span>
                                     <span class="ball ball-purple">51</span>
                                     <span class="ball ball-purple">54</span>
                                     <span class="ball ball-purple">59</span>
@@ -532,7 +419,7 @@
                         <div class="space-y-2 mb-4">
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">D1 (Δ: 13,16,17,17):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="8,21,37,54,71">
                                     <span class="ball ball-emerald">8</span>
                                     <span class="ball ball-emerald">21</span>
                                     <span class="ball ball-emerald">37</span>
@@ -542,7 +429,7 @@
                             </div>
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">D2 (Δ: 12,18,17,19):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="11,23,41,58,77">
                                     <span class="ball ball-emerald">11</span>
                                     <span class="ball ball-emerald">23</span>
                                     <span class="ball ball-emerald">41</span>
@@ -552,7 +439,7 @@
                             </div>
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">D3 (Δ: 13,15,18,17):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="6,19,34,52,69">
                                     <span class="ball ball-emerald">6</span>
                                     <span class="ball ball-emerald">19</span>
                                     <span class="ball ball-emerald">34</span>
@@ -579,7 +466,7 @@
                         <div class="space-y-2 mb-4">
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">E1 (Magányos 55-ös):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="34,42,55,73,89">
                                     <span class="ball ball-amber">34</span>
                                     <span class="ball ball-amber">42</span>
                                     <span class="ball ball-amber">55</span>
@@ -589,7 +476,7 @@
                             </div>
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">E2 (Születésnap-mentes):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="35,48,59,76,88">
                                     <span class="ball ball-amber">35</span>
                                     <span class="ball ball-amber">48</span>
                                     <span class="ball ball-amber">59</span>
@@ -599,7 +486,7 @@
                             </div>
                             <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
                                 <span class="text-xs font-mono text-gray-400">E3 (2P/3Pt Paritás):</span>
-                                <div>
+                                <div class="ticket-ball-row" data-numbers="32,45,54,68,83">
                                     <span class="ball ball-amber">32</span>
                                     <span class="ball ball-amber">45</span>
                                     <span class="ball ball-amber">54</span>
@@ -712,6 +599,21 @@
     </div>
 
     <script>
+        const masterTicketsData = [
+            { id: 1, name: "#1", note: "Friss lendület + 55-ös bajnok", numbers: [1, 18, 24, 55, 89] },
+            { id: 2, name: "#2", note: "Szuperpár (1, 42) + (59, 73)", numbers: [1, 18, 42, 59, 73] },
+            { id: 3, name: "#3", note: "Gép elit magja (#1, #2, #3)", numbers: [1, 24, 42, 55, 59] },
+            { id: 4, name: "#4 (4-es rugó)", note: "4-es feszülő rugó", numbers: [4, 18, 42, 55, 89] },
+            { id: 5, name: "#5 (4-es rugó)", note: "4-es rugó + 55-ös bajnok", numbers: [4, 24, 55, 59, 73] },
+            { id: 6, name: "#6 (4-es rugó)", note: "4-es rugó + felső mag", numbers: [4, 42, 59, 73, 89] },
+            { id: 7, name: "#7 (15-ös rugó)", note: "15-ös feszülő rugó", numbers: [15, 18, 24, 55, 73] },
+            { id: 8, name: "#8 (15-ös rugó)", note: "15-ös rugó + szuperpár", numbers: [15, 18, 42, 59, 89] },
+            { id: 9, name: "#9 (15-ös rugó)", note: "15-ös rugó + szuperpár", numbers: [15, 24, 42, 73, 89] },
+            { id: 10, name: "#10", note: "Dupla mágneses pár", numbers: [18, 24, 55, 59, 89] }
+        ];
+
+        let currentWinningNumbers = [17, 24, 56, 70, 85];
+
         function switchTab(tab) {
             document.querySelectorAll('[id^="content-"]').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('[id^="tab-"]').forEach(el => {
@@ -724,6 +626,66 @@
             activeBtn.classList.add('border-blue-500', 'text-blue-400', 'font-bold');
         }
 
+        function renderMasterTickets(winningNumbers) {
+            const grid = document.getElementById('masterTicketsGrid');
+            if (!grid) return;
+
+            grid.innerHTML = masterTicketsData.map(ticket => {
+                const hits = ticket.numbers.filter(n => winningNumbers.includes(n));
+                const hitCount = hits.length;
+                const hasHits = hitCount > 0;
+                
+                const sum = ticket.numbers.reduce((a, b) => a + b, 0);
+                const evens = ticket.numbers.filter(n => n % 2 === 0).length;
+                const odds = 5 - evens;
+
+                let badgeHtml = '';
+                if (hitCount >= 2) {
+                    badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-500 text-black font-black text-xs shadow-lg animate-bounce">🎯 ${hitCount} TALÁLAT! (${hits.join(', ')})</span>`;
+                } else if (hitCount === 1) {
+                    badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold text-xs flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 1 Találat: #${hits[0]}</span>`;
+                } else {
+                    badgeHtml = `<span class="text-xs text-gray-500">0 találat</span>`;
+                }
+
+                const ballsHtml = ticket.numbers.map(num => {
+                    const isHit = winningNumbers.includes(num);
+                    if (isHit) {
+                        return `<span class="ball ball-hit text-base" title="ELTALÁLT NYERŐSZÁM!">${num}</span>`;
+                    }
+                    const isSmall = num <= 45;
+                    return `<span class="ball ${isSmall ? 'ball-yellow' : 'ball-blue'}">${num}</span>`;
+                }).join('');
+
+                const borderClass = hasHits ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-gray-700/50 bg-gray-800/40';
+
+                return `
+                    <div class="p-3.5 rounded-2xl flex items-center justify-between border ${borderClass} transition hover:scale-[1.01]">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xs font-black text-gray-400 font-mono">${ticket.name}</span>
+                            <div>${ballsHtml}</div>
+                        </div>
+                        <div class="text-right flex flex-col items-end gap-1">
+                            ${badgeHtml}
+                            <span class="text-[10px] text-gray-400 font-mono">Ö: ${sum} | ${evens}P/${odds}Pt</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Also highlight balls in Tab 4 strategy cards
+            document.querySelectorAll('.ticket-ball-row').forEach(row => {
+                const numsStr = row.getAttribute('data-numbers');
+                if (!numsStr) return;
+                const nums = numsStr.split(',').map(n => parseInt(n.trim()));
+                row.innerHTML = nums.map(n => {
+                    const isHit = winningNumbers.includes(n);
+                    if (isHit) return `<span class="ball ball-hit text-sm font-black">${n}</span>`;
+                    return `<span class="ball ${n <= 45 ? 'ball-yellow' : 'ball-blue'}">${n}</span>`;
+                }).join('');
+            });
+        }
+
         async function loadLiveLottoAudit() {
             try {
                 const res = await fetch('/api/lotto/latest-draw');
@@ -731,14 +693,22 @@
                     const data = await res.json();
                     const d = data.draw;
                     const c = data.compliance;
+                    currentWinningNumbers = d.numbers || [17, 24, 56, 70, 85];
 
                     document.getElementById('liveDrawWeek').innerText = `${d.year}. ${d.week}. hét • ${d.date}`;
                     document.getElementById('headerDrawDate').innerText = `Adatbázis: Frissítve a ${d.year}. ${d.week}. heti hivatalos sorsolással`;
 
-                    // Render balls
+                    // Render balls with green highlight on our base hit (e.g. 24)
                     const container = document.getElementById('liveWinningBallsContainer');
                     if (container && d.numbers) {
-                        container.innerHTML = d.numbers.map(num => `<span class="ball ball-yellow text-lg font-bold">${num}</span>`).join('');
+                        const ourBase = [1, 4, 15, 18, 24, 42, 55, 59, 73, 89];
+                        container.innerHTML = d.numbers.map(num => {
+                            const inBase = ourBase.includes(num);
+                            if (inBase) {
+                                return `<span class="ball ball-hit text-lg font-black" title="BÁZISSZÁMUNK TALÁLT!">${num} ⭐</span>`;
+                            }
+                            return `<span class="ball ball-yellow text-lg font-bold">${num}</span>`;
+                        }).join('');
                     }
 
                     // Render compliance stats
@@ -751,9 +721,13 @@
                     if (data.ai_explanation) {
                         document.getElementById('liveAiExplanation').innerText = data.ai_explanation;
                     }
+
+                    // Render master tickets with glowing green hits
+                    renderMasterTickets(currentWinningNumbers);
                 }
             } catch (e) {
                 console.error("Hiba az élő lottó audit betöltésekor:", e);
+                renderMasterTickets(currentWinningNumbers);
             }
         }
 
@@ -764,18 +738,7 @@
                 draws_analyzed: 1391,
                 density_multiplier: 8.09,
                 base_pool: [1, 4, 15, 18, 24, 42, 55, 59, 73, 89],
-                master_tickets: [
-                    [1, 18, 24, 55, 89],
-                    [1, 18, 42, 59, 73],
-                    [1, 24, 42, 55, 59],
-                    [4, 18, 42, 55, 89],
-                    [4, 24, 55, 59, 73],
-                    [4, 42, 59, 73, 89],
-                    [15, 18, 24, 55, 73],
-                    [15, 18, 42, 59, 89],
-                    [15, 24, 42, 73, 89],
-                    [18, 24, 55, 59, 89]
-                ],
+                master_tickets: masterTicketsData.map(t => t.numbers),
                 backtest_ranking: {
                     rank_1: { name: "A_Version", hit_pct: 14.6, density: "8.09x" },
                     rank_2: { name: "C_Version_Pairs", hit_pct: 28.5, density: "3.46x" },
