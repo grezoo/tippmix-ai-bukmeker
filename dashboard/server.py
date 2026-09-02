@@ -522,6 +522,9 @@ async def get_catalog_matches_api(request: Request, sport: str = "all", search: 
 async def shadow_learning_audit_api(request: Request):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from auditor.shadow_learning import shadow_learner
+    return shadow_learner.audit_shadow_portfolio()
+
 @app.get("/api/lotto/latest-draw")
 async def get_lotto_latest_draw_api(request: Request):
     if not is_authenticated(request):
