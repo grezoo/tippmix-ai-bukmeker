@@ -248,6 +248,26 @@ async def get_executive_boardroom_report_api(request: Request):
     report = research_agent.generate_executive_boardroom_report(fresh_state, pending)
     return report
 
+@app.get("/api/debug-gemini")
+async def debug_gemini_api(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    import config, requests
+    key = config.GEMINI_API_KEY
+    diagnostics = {}
+    diagnostics["key_length"] = len(key)
+    diagnostics["key_preview"] = key[:10] + "..." if key else "EMPTY"
+    
+    for m in ["gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.1-flash-lite-preview"]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={key}"
+        payload = {"contents": [{"parts": [{"text": "Hello"}]}]}
+        try:
+            r = requests.post(url, json=payload, headers={"Content-Type": "application/json"}, timeout=8)
+            diagnostics[m] = {"status": r.status_code, "body": r.text[:200]}
+        except Exception as e:
+            diagnostics[m] = {"exception": str(e)}
+    return diagnostics
+
 @app.post("/api/executive-chat")
 async def executive_chat_api(request: Request):
     if not is_authenticated(request):
