@@ -522,14 +522,14 @@ async def get_catalog_matches_api(request: Request, sport: str = "all", search: 
 async def shadow_learning_audit_api(request: Request):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    from auditor.shadow_learning import shadow_learner
-@app.post("/api/sync-catalog")
-async def sync_catalog_api(request: Request):
+@app.get("/api/lotto/latest-draw")
+async def get_lotto_latest_draw_api(request: Request):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    from data_collectors.szerencsejatek_api import szerencsejatek_api
-    synced = await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 8)
-    return {"status": "SUCCESS", "synced_matches": synced, "total_in_db": db.count_shadow_matches()}
+    from data_collectors.lotto_engine import lotto_engine
+    draw = lotto_engine.fetch_latest_draw()
+    audit = lotto_engine.audit_draw_against_strategies(draw)
+    return audit
 
 @app.post("/api/explain-match-rejection")
 async def explain_match_rejection_api(request: Request, payload: dict = Body(...)):
