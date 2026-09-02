@@ -244,4 +244,107 @@ class SzerencsejatekCollector:
             })
         return results
 
+    def sync_full_szrt_catalog_to_shadow_db(self, max_pages: int = 6) -> int:
+        """
+        Fetches 500-600 real-time live events from Szerencsejatek.hu / Tippmix API,
+        calculates market vig and fair EV, and populates SQLite shadow_matches table.
+        """
+        from database.db import db
+        parsed_matches = []
+        for page in range(1, max_pages + 1):
+            payload = {"search": "", "eventTypes": ["prematch"], "pageSize": 100, "page": page}
+            try:
+                resp = requests.post(self.api_url, headers=self.headers, json=payload, timeout=10)
+                if resp.status_code == 200:
+                    events = resp.json().get("events", [])
+                    if not events:
+                        break
+                    for ev in events:
+                        event_id = str(ev.get("eventId") or "")
+                        if not event_id: continue
+                        event_name = ev.get("eventName", "")
+                        sport_name = ev.get("sportName", "Labdarúgás")
+                        comp_name = ev.get("competitionName", "") or sport_name
+                        event_date = ev.get("eventDate", "")
+                        
+                        sport_lower = sport_name.lower()
+                        sport_code = "football"
+                        if "kézilabda" in sport_lower or "handball" in sport_lower: sport_code = "handball"
+                        elif "snooker" in sport_lower: sport_code = "snooker"
+                        elif "tenisz" in sport_lower or "tennis" in sport_lower: sport_code = "tennis"
+                        elif "kosár" in sport_lower or "basket" in sport_lower: sport_code = "basketball"
+                        elif "jégkorong" in sport_lower or "hockey" in sport_lower: sport_code = "hockey"
+                        elif "baseball" in sport_lower: sport_code = "baseball"
+                        elif "e-sport" in sport_lower or "esport" in sport_lower: sport_code = "esports"
+                        elif "röplabda" in sport_lower: sport_code = "volleyball"
+                        
+                        odds_1 = 1.0
+                        odds_x = 0.0
+                        odds_2 = 1.0
+                        
+                        for mkt in ev.get("markets", []):
+                            outs = mkt.get("outcomes", [])
+                            if len(outs) == 3:
+                                odds_1 = float(outs[0].get("fixedOdds") or outs[0].get("odds") or 1.0)
+                                odds_x = float(outs[1].get("fixedOdds") or outs[1].get("odds") or 0.0)
+                                odds_2 = float(outs[2].get("fixedOdds") or outs[2].get("odds") or 1.0)
+                                break
+                            elif len(outs) == 2:
+                                odds_1 = float(outs[0].get("fixedOdds") or outs[0].get("odds") or 1.0)
+                                odds_2 = float(outs[1].get("fixedOdds") or outs[1].get("odds") or 1.0)
+                                break
+                        
+                        if odds_1 > 1.0 and odds_2 > 1.0:
+                            inv_sum = (1.0 / odds_1) + ((1.0 / odds_x) if odds_x > 1.0 else 0.0) + (1.0 / odds_2)
+                            vig_pct = round((inv_sum - 1.0) * 100, 1) if inv_sum > 1.0 else 6.5
+                            fair_p1 = (1.0 / odds_1) / inv_sum
+                            fair_px = ((1.0 / odds_x) / inv_sum) if odds_x > 1.0 else 0.0
+                            fair_p2 = (1.0 / odds_2) / inv_sum
+                            ev_pct = round((fair_p1 * odds_1 - 1.0) * 100, 1)
+                            
+                            status = "REJECTED"
+                            badge_text = "❌ ELVETVE"
+                            badge_color = "rose"
+                            rej_reason = "Bukmékeri árrés levonás, nincs tiszta +EV él."
+                            
+                            if ev_pct > 8.0:
+                                status = "SELECTED_DAILY"
+                                badge_text = f"💎 KIVÁLASZTVA (+{ev_pct}% EV)"
+                                badge_color = "emerald"
+                                rej_reason = "Pozitív várható értékű értékfogadás."
+                            elif odds_1 < 1.30:
+                                badge_text = "❌ BUKMÉKERI CSAPDA (Alacsony odds)"
+                                rej_reason = f"Túl alacsony ({odds_1:.2f}) odds, {vig_pct}% bukmékeri árrés."
+                            elif vig_pct > 10.0:
+                                badge_text = f"❌ MAGAS ÁRRÉS ({vig_pct}% Vig)"
+                                rej_reason = f"A bukméker {vig_pct}%-os levonással dolgozik ezen a piacon."
+                            
+                            parsed_matches.append({
+                                "event_code": event_id,
+                                "match_id": f"SZ_{event_id}",
+                                "match_desc": event_name,
+                                "sport": sport_code,
+                                "league": comp_name,
+                                "schedule": event_date[:16].replace("T", " ") if event_date else "Hamarosan",
+                                "odds_1": odds_1,
+                                "odds_x": odds_x,
+                                "odds_2": odds_2,
+                                "model_p_1": fair_p1,
+                                "model_p_x": fair_px,
+                                "model_p_2": fair_p2,
+                                "vig_percent": vig_pct,
+                                "ev_percent": ev_pct,
+                                "status": status,
+                                "badge_text": badge_text,
+                                "badge_color": badge_color,
+                                "rejection_summary": rej_reason
+                            })
+            except Exception as e:
+                print(f"SZRT sync error on page {page}: {e}")
+                break
+                
+        if parsed_matches:
+            return db.upsert_shadow_matches(parsed_matches)
+        return 0
+
 szerencsejatek_api = SzerencsejatekCollector()
