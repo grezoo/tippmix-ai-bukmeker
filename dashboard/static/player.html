@@ -266,7 +266,47 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- TAB 3: KINCSEM+ LÓVERSENY -->
+        <!-- TAB 3: TELJES KÍNÁLAT & MIÉRT NEM VÁLASZTOTTUK -->
+        <!-- ========================================== -->
+        <section id="tab-catalog" class="space-y-5 hidden">
+            
+            <!-- Section Header -->
+            <div class="flex items-center justify-between flex-wrap gap-2 px-1">
+                <div>
+                    <h2 class="font-serif font-black text-xl sm:text-2xl text-slate-900 tracking-wide flex items-center gap-2">
+                        <span>📚</span> TELJES NAPI KÍNÁLAT & ELVETETT MECCSEK
+                    </h2>
+                    <p class="text-xs text-slate-600 font-medium mt-0.5">
+                        Böngéssz a teljes kínálatban! Kattints bármelyik meccsre, és az AI elmagyarázza, miért nem választotta be a nyerő szelvénybe.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Search & Sport Filter Bar -->
+            <div class="champagne-glass-panel p-4 rounded-2xl space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <input type="text" id="catalogSearchInput" oninput="filterCatalogMatches()" placeholder="Keresés csapatnév, liga vagy sportág szerint (pl. Barcelona, Fradi, Kézilabda)..." class="w-full p-2.5 rounded-xl bg-white/90 border border-gold-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap text-xs font-bold" id="catalogFilterChips">
+                    <button onclick="setCatalogSportFilter('all')" class="catalog-chip active px-3 py-1.5 rounded-xl bg-slate-900 text-white transition">Összes (16)</button>
+                    <button onclick="setCatalogSportFilter('football')" class="catalog-chip px-3 py-1.5 rounded-xl bg-white border border-gold-300 text-slate-700 hover:text-slate-900 transition">⚽ Foci</button>
+                    <button onclick="setCatalogSportFilter('handball')" class="catalog-chip px-3 py-1.5 rounded-xl bg-white border border-gold-300 text-slate-700 hover:text-slate-900 transition">🤾‍♂️ Kézilabda</button>
+                    <button onclick="setCatalogSportFilter('snooker')" class="catalog-chip px-3 py-1.5 rounded-xl bg-white border border-gold-300 text-slate-700 hover:text-slate-900 transition">🎱 Snooker</button>
+                    <button onclick="setCatalogSportFilter('tennis')" class="catalog-chip px-3 py-1.5 rounded-xl bg-white border border-gold-300 text-slate-700 hover:text-slate-900 transition">🎾 Tenisz</button>
+                    <button onclick="setCatalogSportFilter('basketball')" class="catalog-chip px-3 py-1.5 rounded-xl bg-white border border-gold-300 text-slate-700 hover:text-slate-900 transition">🏀 Kosár</button>
+                </div>
+            </div>
+
+            <!-- Catalog Matches Grid -->
+            <div id="catalogMatchesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dynamic Catalog Match Cards -->
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: KINCSEM+ LÓVERSENY -->
         <!-- ========================================== -->
         <section id="tab-lovi" class="champagne-glass-panel p-6 rounded-3xl space-y-5 hidden">
             <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-gold-300/40">
