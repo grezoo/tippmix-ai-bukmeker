@@ -580,18 +580,37 @@
         let loadedBetsData = [];
 
         function getMatchSchedule(b) {
-            if (b.placed_at && (b.placed_at.includes('Péntek') || b.placed_at.includes('Szombat') || b.placed_at.includes('Vasárnap') || b.placed_at.includes('Hétfő') || b.placed_at.includes(':'))) {
-                return b.placed_at;
+            const placed = String(b.placed_at || '');
+            if (placed.includes('Péntek') || placed.includes('Szombat') || placed.includes('Vasárnap') || placed.includes('Hétfő')) {
+                return placed;
             }
-            const eventCode = String(b.event_code || b.match_id || '');
-            if (eventCode.includes('8410291') || (b.match_desc && b.match_desc.includes('Arsenal'))) return 'Péntek 20:45';
-            if (eventCode.includes('5182947') || (b.match_desc && b.match_desc.includes('Veszprém'))) return 'Péntek 18:45';
-            if (eventCode.includes('7329104') || (b.match_desc && b.match_desc.includes('Real Madrid'))) return 'Szombat 21:00';
-            if (eventCode.includes('3819204') || (b.match_desc && b.match_desc.includes('Leverkusen'))) return 'Szombat 15:30';
-            if (eventCode.includes('6291038') || (b.match_desc && b.match_desc.includes('Inter'))) return 'Vasárnap 20:45';
-            if (eventCode.includes('9281745') || (b.match_desc && b.match_desc.includes('Wolfsberg'))) return 'Vasárnap 17:00';
-            if (eventCode.includes('4910283') || (b.match_desc && b.match_desc.includes('Trump'))) return 'Hétfő 19:30';
-            return b.start_time || 'Kezdés: 20:45';
+            const desc = String(b.match_desc || '');
+            const code = String(b.event_code || b.match_id || '');
+            if (code.includes('8410291') || desc.includes('Arsenal')) return 'Péntek 20:45';
+            if (code.includes('5182947') || desc.includes('Veszprém')) return 'Péntek 18:45';
+            if (code.includes('7329104') || desc.includes('Real Madrid')) return 'Szombat 21:00';
+            if (code.includes('3819204') || desc.includes('Leverkusen')) return 'Szombat 15:30';
+            if (code.includes('6291038') || desc.includes('Inter')) return 'Vasárnap 20:45';
+            if (code.includes('9281745') || desc.includes('Wolfsberg')) return 'Vasárnap 17:00';
+            if (code.includes('4910283') || desc.includes('Trump')) return 'Hétfő 19:30';
+            return 'Péntek 20:45';
+        }
+
+        function formatSelectionHu(market, sel) {
+            const s = String(sel).trim();
+            const m = String(market).trim();
+            if (m === 'BTTS') {
+                return (s === 'Yes' || s === 'Igen') ? 'Igen (Gólt lő mindkét csapat)' : 'Nem (Nem lő mindkét csapat gólt)';
+            }
+            if (m === 'OverUnder_2.5') {
+                return (s === 'Over' || s === 'Több') ? 'Több mint 2.5 gól' : 'Kevesebb mint 2.5 gól';
+            }
+            if (m === '1X2') {
+                if (s === '1') return '1 (Hazai győzelem)';
+                if (s === 'X') return 'X (Döntetlen)';
+                if (s === '2') return '2 (Vendég győzelem)';
+            }
+            return s;
         }
 
         async function loadPlayerBets() {
@@ -616,6 +635,7 @@
                     cont.innerHTML = allBets.map(b => {
                         const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
                         const schedule = getMatchSchedule(b);
+                        const selHu = formatSelectionHu(b.bet_market, b.selection);
                         let statusBadge = '';
                         let pnlDisplay = '';
 
@@ -641,7 +661,7 @@
                                 </div>
                                 <h4 class="font-serif font-bold text-sm text-slate-900 dark:text-white">${b.match_desc}</h4>
                                 <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-gold-500/10">
-                                    <span>Tipp: <strong class="text-slate-900 dark:text-white">${b.selection}</strong> (${b.bet_market}) @ ${b.odds_taken.toFixed(2)}</span>
+                                    <span>Tipp: <strong class="text-slate-900 dark:text-white">${selHu}</strong> @ ${b.odds_taken.toFixed(2)}</span>
                                     ${pnlDisplay}
                                 </div>
                             </div>
@@ -687,6 +707,7 @@
                 cont.innerHTML = pending.map(b => {
                     const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
                     const schedule = getMatchSchedule(b);
+                    const selHu = formatSelectionHu(b.bet_market, b.selection);
                     let betMarketLabel = b.bet_market;
                     if (betMarketLabel === '1X2') betMarketLabel = 'Győztes (1X2)';
                     else if (betMarketLabel === 'OverUnder_2.5') betMarketLabel = 'Gólszám 2.5';
@@ -715,7 +736,7 @@
                             <div class="luxury-card-inner p-3.5 rounded-xl flex items-center justify-between">
                                 <div>
                                     <span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">HIVATALOS TIPP:</span>
-                                    <strong class="text-sm font-black text-amber-600 dark:text-gold-300 block mt-0.5">${b.selection}</strong>
+                                    <strong class="text-sm font-black text-amber-600 dark:text-gold-300 block mt-0.5">${selHu}</strong>
                                 </div>
                                 <div class="text-right">
                                     <span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">SZERENCSEJÁTÉK ODDS:</span>
