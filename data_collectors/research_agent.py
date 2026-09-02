@@ -14,7 +14,7 @@ from data_collectors.agent_tools import agent_toolbox
 class GeminiAutonomousAgentEngine:
     def __init__(self):
         self.api_key = config.GEMINI_API_KEY
-        self.models_to_try = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+        self.models_to_try = ["gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.1-flash-lite-preview"]
 
     def call_gemini(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 2048) -> str:
         if not self.api_key:
