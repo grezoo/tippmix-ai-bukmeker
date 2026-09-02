@@ -1,13 +1,13 @@
 {
-  "last_fetched": "2026-09-01T19:23:58.959680+00:00",
+  "last_fetched": "2026-09-02T18:53:57.043990+00:00",
   "sports_odds": [
     {
       "home_team": "Ipswich Town",
       "away_team": "Liverpool",
       "start_time": "2026-09-04T19:00:00Z",
       "sport": "EPL",
-      "odds1": 5.39,
-      "oddsX": 4.81,
+      "odds1": 5.35,
+      "oddsX": 4.83,
       "odds2": 1.55
     },
     {
@@ -15,18 +15,18 @@
       "away_team": "Bournemouth",
       "start_time": "2026-09-05T11:30:00Z",
       "sport": "EPL",
-      "odds1": 2.14,
-      "oddsX": 3.85,
-      "odds2": 3.26
+      "odds1": 2.21,
+      "oddsX": 3.76,
+      "odds2": 3.18
     },
     {
       "home_team": "Brentford",
       "away_team": "Sunderland",
       "start_time": "2026-09-05T14:00:00Z",
       "sport": "EPL",
-      "odds1": 1.65,
-      "oddsX": 4.02,
-      "odds2": 5.57
+      "odds1": 1.63,
+      "oddsX": 4.05,
+      "odds2": 5.67
     },
     {
       "home_team": "Brighton and Hove Albion",
@@ -35,7 +35,7 @@
       "sport": "EPL",
       "odds1": 1.93,
       "oddsX": 3.69,
-      "odds2": 4.05
+      "odds2": 4.06
     },
     {
       "home_team": "Manchester City",
@@ -43,8 +43,8 @@
       "start_time": "2026-09-05T14:00:00Z",
       "sport": "EPL",
       "odds1": 1.18,
-      "oddsX": 8.24,
-      "odds2": 13.46
+      "oddsX": 8.31,
+      "odds2": 13.59
     },
     {
       "home_team": "Fulham",
@@ -53,43 +53,43 @@
       "sport": "EPL",
       "odds1": 2.33,
       "oddsX": 3.5,
-      "odds2": 3.14
+      "odds2": 3.13
     },
     {
       "home_team": "Nottingham Forest",
       "away_team": "Tottenham Hotspur",
       "start_time": "2026-09-05T14:00:00Z",
       "sport": "EPL",
-      "odds1": 2.48,
-      "oddsX": 3.54,
-      "odds2": 2.88
+      "odds1": 2.44,
+      "oddsX": 3.56,
+      "odds2": 2.93
     },
     {
       "home_team": "Hull City",
       "away_team": "Aston Villa",
       "start_time": "2026-09-05T16:30:00Z",
       "sport": "EPL",
-      "odds1": 4.08,
-      "oddsX": 3.71,
-      "odds2": 1.93
+      "odds1": 4.19,
+      "oddsX": 3.73,
+      "odds2": 1.89
     },
     {
       "home_team": "Everton",
       "away_team": "Manchester United",
       "start_time": "2026-09-06T13:00:00Z",
       "sport": "EPL",
-      "odds1": 3.22,
-      "oddsX": 3.61,
-      "odds2": 2.24
+      "odds1": 3.26,
+      "oddsX": 3.63,
+      "odds2": 2.22
     },
     {
       "home_team": "Arsenal",
       "away_team": "Chelsea",
       "start_time": "2026-09-06T15:30:00Z",
       "sport": "EPL",
-      "odds1": 1.7,
-      "oddsX": 3.81,
-      "odds2": 5.35
+      "odds1": 1.73,
+      "oddsX": 3.8,
+      "odds2": 5.11
     },
     {
       "home_team": "Aston Villa",
@@ -141,7 +141,7 @@
       "away_team": "Everton",
       "start_time": "2026-09-12T16:30:00Z",
       "sport": "EPL",
-      "odds1": 1.99,
+      "odds1": 2.0,
       "oddsX": 3.6,
       "odds2": 3.67
     },
@@ -168,9 +168,9 @@
       "away_team": "Manchester City",
       "start_time": "2026-09-13T15:30:00Z",
       "sport": "EPL",
-      "odds1": 3.07,
-      "oddsX": 4.0,
-      "odds2": 2.1
+      "odds1": 3.0,
+      "oddsX": 3.97,
+      "odds2": 2.15
     },
     {
       "home_team": "Leeds United",
@@ -204,18 +204,18 @@
       "away_team": "Villarreal",
       "start_time": "2026-09-08T19:00:00Z",
       "sport": "UEFA Champions League",
-      "odds1": 1.79,
-      "oddsX": 4.03,
-      "odds2": 4.08
+      "odds1": 1.78,
+      "oddsX": 4.05,
+      "odds2": 4.09
     },
     {
       "home_team": "Real Madrid",
       "away_team": "Inter Milan",
       "start_time": "2026-09-08T19:00:00Z",
       "sport": "UEFA Champions League",
-      "odds1": 1.57,
-      "oddsX": 4.39,
-      "odds2": 5.24
+      "odds1": 1.58,
+      "oddsX": 4.35,
+      "odds2": 5.15
     },
     {
       "home_team": "Lille",
@@ -231,9 +231,9 @@
       "away_team": "Manchester City",
       "start_time": "2026-09-08T19:00:00Z",
       "sport": "UEFA Champions League",
-      "odds1": 4.25,
-      "oddsX": 3.93,
-      "odds2": 1.78
+      "odds1": 4.43,
+      "oddsX": 3.99,
+      "odds2": 1.73
     },
     {
       "home_team": "Barcelona",
@@ -249,18 +249,18 @@
       "away_team": "Viking FK",
       "start_time": "2026-09-09T16:45:00Z",
       "sport": "UEFA Champions League",
-      "odds1": 1.25,
-      "oddsX": 6.51,
-      "odds2": 9.28
+      "odds1": 1.23,
+      "oddsX": 6.67,
+      "odds2": 9.77
     },
     {
       "home_team": "Napoli",
       "away_team": "Arsenal",
       "start_time": "2026-09-09T19:00:00Z",
       "sport": "UEFA Champions League",
-      "odds1": 4.19,
-      "oddsX": 3.72,
-      "odds2": 1.83
+      "odds1": 4.33,
+      "oddsX": 3.76,
+      "odds2": 1.8
     },
     {
       "home_team": "Liverpool",
@@ -286,8 +286,8 @@
       "start_time": "2026-09-09T19:00:00Z",
       "sport": "UEFA Champions League",
       "odds1": 1.03,
-      "oddsX": 22.85,
-      "odds2": 36.19
+      "oddsX": 22.93,
+      "odds2": 36.3
     },
     {
       "home_team": "Fenerbahce",
@@ -313,8 +313,8 @@
       "start_time": "2026-09-10T19:00:00Z",
       "sport": "UEFA Champions League",
       "odds1": 1.14,
-      "oddsX": 9.33,
-      "odds2": 13.11
+      "oddsX": 9.4,
+      "odds2": 13.21
     },
     {
       "home_team": "Como",
@@ -330,9 +330,9 @@
       "away_team": "Sabah FK",
       "start_time": "2026-09-10T19:00:00Z",
       "sport": "UEFA Champions League",
-      "odds1": 1.14,
-      "oddsX": 7.89,
-      "odds2": 19.3
+      "odds1": 1.15,
+      "oddsX": 7.67,
+      "odds2": 18.41
     },
     {
       "home_team": "Slavia Praha",
@@ -348,17 +348,17 @@
       "away_team": "Celta Vigo",
       "start_time": "2026-09-03T19:00:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 1.95,
+      "odds1": 1.93,
       "oddsX": 3.64,
-      "odds2": 4.02
+      "odds2": 4.11
     },
     {
       "home_team": "Real Betis",
       "away_team": "Real Madrid",
       "start_time": "2026-09-04T19:00:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 7.28,
-      "oddsX": 5.29,
+      "odds1": 7.42,
+      "oddsX": 5.36,
       "odds2": 1.4
     },
     {
@@ -366,18 +366,18 @@
       "away_team": "Atlético Madrid",
       "start_time": "2026-09-05T14:15:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 2.87,
-      "oddsX": 3.48,
-      "odds2": 2.52
+      "odds1": 3.03,
+      "oddsX": 3.5,
+      "odds2": 2.4
     },
     {
       "home_team": "Rayo Vallecano",
       "away_team": "Real Racing Club de Santander",
       "start_time": "2026-09-05T16:30:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 2.23,
-      "oddsX": 3.53,
-      "odds2": 3.31
+      "odds1": 2.29,
+      "oddsX": 3.5,
+      "odds2": 3.21
     },
     {
       "home_team": "Villarreal",
@@ -385,16 +385,16 @@
       "start_time": "2026-09-05T19:00:00Z",
       "sport": "La Liga - Spain",
       "odds1": 1.5,
-      "oddsX": 4.74,
-      "odds2": 6.3
+      "oddsX": 4.78,
+      "odds2": 6.18
     },
     {
       "home_team": "Valencia",
       "away_team": "Barcelona",
       "start_time": "2026-09-06T14:15:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 8.93,
-      "oddsX": 6.26,
+      "odds1": 8.99,
+      "oddsX": 6.31,
       "odds2": 1.29
     },
     {
@@ -402,45 +402,45 @@
       "away_team": "CA Osasuna",
       "start_time": "2026-09-06T16:30:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 2.32,
-      "oddsX": 3.06,
-      "odds2": 3.62
+      "odds1": 2.34,
+      "oddsX": 3.04,
+      "odds2": 3.61
     },
     {
       "home_team": "Málaga",
       "away_team": "Levante",
       "start_time": "2026-09-06T16:30:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 2.47,
+      "odds1": 2.46,
       "oddsX": 3.33,
-      "odds2": 3.05
+      "odds2": 3.07
     },
     {
       "home_team": "Espanyol",
       "away_team": "Sevilla",
       "start_time": "2026-09-06T19:00:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 2.32,
-      "oddsX": 3.33,
-      "odds2": 3.3
+      "odds1": 2.27,
+      "oddsX": 3.32,
+      "odds2": 3.43
     },
     {
       "home_team": "Getafe",
       "away_team": "Celta Vigo",
       "start_time": "2026-09-07T17:00:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 2.7,
-      "oddsX": 2.87,
-      "odds2": 3.19
+      "odds1": 2.54,
+      "oddsX": 2.89,
+      "odds2": 3.41
     },
     {
       "home_team": "Elche CF",
       "away_team": "Real Sociedad",
       "start_time": "2026-09-07T19:30:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 2.96,
-      "oddsX": 3.56,
-      "odds2": 2.38
+      "odds1": 2.88,
+      "oddsX": 3.57,
+      "odds2": 2.46
     },
     {
       "home_team": "Sevilla",
@@ -456,36 +456,36 @@
       "away_team": "Alavés",
       "start_time": "2026-09-12T12:00:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 2.47,
+      "odds1": 2.4,
       "oddsX": 3.41,
-      "odds2": 2.85
+      "odds2": 2.94
     },
     {
       "home_team": "CA Osasuna",
       "away_team": "Espanyol",
       "start_time": "2026-09-12T14:15:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 1.9,
-      "oddsX": 3.57,
-      "odds2": 4.08
+      "odds1": 2.0,
+      "oddsX": 3.47,
+      "odds2": 3.8
     },
     {
       "home_team": "Athletic Bilbao",
       "away_team": "Elche CF",
       "start_time": "2026-09-12T16:30:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 1.63,
-      "oddsX": 4.15,
-      "odds2": 5.0
+      "odds1": 1.6,
+      "oddsX": 4.22,
+      "odds2": 5.2
     },
     {
       "home_team": "Real Sociedad",
       "away_team": "Atlético Madrid",
       "start_time": "2026-09-13T19:00:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 3.18,
-      "oddsX": 3.66,
-      "odds2": 2.16
+      "odds1": 3.05,
+      "oddsX": 3.64,
+      "odds2": 2.23
     },
     {
       "home_team": "Levante",
@@ -510,9 +510,9 @@
       "away_team": "Deportivo La Coruña",
       "start_time": "2026-09-13T19:00:00Z",
       "sport": "La Liga - Spain",
-      "odds1": 2.15,
-      "oddsX": 2.91,
-      "odds2": 4.15
+      "odds1": 2.2,
+      "oddsX": 2.87,
+      "odds2": 4.05
     },
     {
       "home_team": "Real Madrid",
@@ -537,9 +537,9 @@
       "away_team": "1. FC Köln",
       "start_time": "2026-09-04T18:30:00Z",
       "sport": "Bundesliga - Germany",
-      "odds1": 1.52,
-      "oddsX": 5.03,
-      "odds2": 5.5
+      "odds1": 1.54,
+      "oddsX": 4.96,
+      "odds2": 5.37
     },
     {
       "home_team": "Bayer Leverkusen",
@@ -547,8 +547,8 @@
       "start_time": "2026-09-05T13:30:00Z",
       "sport": "Bundesliga - Germany",
       "odds1": 1.46,
-      "oddsX": 5.11,
-      "odds2": 6.28
+      "oddsX": 5.15,
+      "odds2": 6.29
     },
     {
       "home_team": "TSG Hoffenheim",
@@ -564,45 +564,45 @@
       "away_team": "Elversberg",
       "start_time": "2026-09-05T13:30:00Z",
       "sport": "Bundesliga - Germany",
-      "odds1": 1.85,
+      "odds1": 1.86,
       "oddsX": 4.0,
-      "odds2": 4.05
+      "odds2": 4.04
     },
     {
       "home_team": "Werder Bremen",
       "away_team": "RB Leipzig",
       "start_time": "2026-09-05T13:30:00Z",
       "sport": "Bundesliga - Germany",
-      "odds1": 4.0,
-      "oddsX": 4.34,
-      "odds2": 1.8
+      "odds1": 4.11,
+      "oddsX": 4.36,
+      "odds2": 1.78
     },
     {
       "home_team": "SC Paderborn",
       "away_team": "SC Freiburg",
       "start_time": "2026-09-05T13:30:00Z",
       "sport": "Bundesliga - Germany",
-      "odds1": 3.45,
+      "odds1": 3.48,
       "oddsX": 3.85,
-      "odds2": 2.06
+      "odds2": 2.05
     },
     {
       "home_team": "FC Schalke 04",
       "away_team": "Bayern Munich",
       "start_time": "2026-09-05T16:30:00Z",
       "sport": "Bundesliga - Germany",
-      "odds1": 14.75,
-      "oddsX": 8.68,
-      "odds2": 1.17
+      "odds1": 15.01,
+      "oddsX": 8.83,
+      "odds2": 1.16
     },
     {
       "home_team": "Hamburger SV",
       "away_team": "FSV Mainz 05",
       "start_time": "2026-09-06T13:30:00Z",
       "sport": "Bundesliga - Germany",
-      "odds1": 3.04,
-      "oddsX": 3.62,
-      "odds2": 2.33
+      "odds1": 2.91,
+      "oddsX": 3.6,
+      "odds2": 2.43
     },
     {
       "home_team": "Eintracht Frankfurt",
@@ -637,8 +637,8 @@
       "start_time": "2026-09-12T13:30:00Z",
       "sport": "Bundesliga - Germany",
       "odds1": 1.23,
-      "oddsX": 6.87,
-      "odds2": 9.64
+      "oddsX": 6.88,
+      "odds2": 9.68
     },
     {
       "home_team": "SC Freiburg",
@@ -699,8 +699,8 @@
       "away_team": "Como",
       "start_time": "2026-09-04T18:45:00Z",
       "sport": "Serie A - Italy",
-      "odds1": 5.53,
-      "oddsX": 3.26,
+      "odds1": 5.5,
+      "oddsX": 3.25,
       "odds2": 1.83
     },
     {
@@ -709,8 +709,8 @@
       "start_time": "2026-09-05T13:00:00Z",
       "sport": "Serie A - Italy",
       "odds1": 1.92,
-      "oddsX": 3.24,
-      "odds2": 4.88
+      "oddsX": 3.25,
+      "odds2": 4.84
     },
     {
       "home_team": "Inter Milan",
@@ -718,7 +718,7 @@
       "start_time": "2026-09-05T16:00:00Z",
       "sport": "Serie A - Italy",
       "odds1": 1.66,
-      "oddsX": 3.97,
+      "oddsX": 3.96,
       "odds2": 5.52
     },
     {
@@ -726,27 +726,27 @@
       "away_team": "Atalanta BC",
       "start_time": "2026-09-05T18:45:00Z",
       "sport": "Serie A - Italy",
-      "odds1": 1.74,
-      "oddsX": 3.91,
-      "odds2": 4.87
+      "odds1": 1.73,
+      "oddsX": 3.93,
+      "odds2": 4.92
     },
     {
       "home_team": "Frosinone",
       "away_team": "Venezia",
       "start_time": "2026-09-06T13:00:00Z",
       "sport": "Serie A - Italy",
-      "odds1": 2.78,
-      "oddsX": 3.47,
-      "odds2": 2.6
+      "odds1": 2.8,
+      "oddsX": 3.46,
+      "odds2": 2.58
     },
     {
       "home_team": "Parma",
       "away_team": "Monza",
       "start_time": "2026-09-06T13:00:00Z",
       "sport": "Serie A - Italy",
-      "odds1": 2.5,
-      "oddsX": 3.14,
-      "odds2": 3.18
+      "odds1": 2.52,
+      "oddsX": 3.13,
+      "odds2": 3.16
     },
     {
       "home_team": "Bologna",
@@ -754,7 +754,7 @@
       "start_time": "2026-09-06T16:00:00Z",
       "sport": "Serie A - Italy",
       "odds1": 2.05,
-      "oddsX": 3.46,
+      "oddsX": 3.44,
       "odds2": 3.9
     },
     {
@@ -762,9 +762,9 @@
       "away_team": "AC Milan",
       "start_time": "2026-09-06T18:45:00Z",
       "sport": "Serie A - Italy",
-      "odds1": 2.09,
-      "oddsX": 3.38,
-      "odds2": 3.85
+      "odds1": 2.11,
+      "oddsX": 3.36,
+      "odds2": 3.83
     },
     {
       "home_team": "Cagliari",
@@ -773,7 +773,7 @@
       "sport": "Serie A - Italy",
       "odds1": 2.0,
       "oddsX": 3.31,
-      "odds2": 4.29
+      "odds2": 4.3
     },
     {
       "home_team": "Udinese",
@@ -789,9 +789,9 @@
       "away_team": "Fiorentina",
       "start_time": "2026-09-11T18:45:00Z",
       "sport": "Serie A - Italy",
-      "odds1": 2.72,
-      "oddsX": 3.33,
-      "odds2": 2.62
+      "odds1": 2.8,
+      "oddsX": 3.32,
+      "odds2": 2.56
     },
     {
       "home_team": "Genoa",
@@ -807,18 +807,9 @@
       "away_team": "AC Milan",
       "start_time": "2026-09-12T16:00:00Z",
       "sport": "Serie A - Italy",
-      "odds1": 3.37,
-      "oddsX": 3.19,
-      "odds2": 2.27
-    },
-    {
-      "home_team": "Sassuolo",
-      "away_team": "Juventus",
-      "start_time": "2026-09-12T16:00:00Z",
-      "sport": "Serie A - Italy",
-      "odds1": 5.5,
-      "oddsX": 4.04,
-      "odds2": 1.6
+      "odds1": 3.11,
+      "oddsX": 3.16,
+      "odds2": 2.43
     },
     {
       "home_team": "Atalanta BC",
@@ -834,9 +825,9 @@
       "away_team": "AS Roma",
       "start_time": "2026-09-13T10:30:00Z",
       "sport": "Serie A - Italy",
-      "odds1": 5.28,
-      "oddsX": 3.66,
-      "odds2": 1.69
+      "odds1": 5.47,
+      "oddsX": 3.72,
+      "odds2": 1.66
     },
     {
       "home_team": "Como",
@@ -866,6 +857,15 @@
       "odds2": 5.4
     },
     {
+      "home_team": "Sassuolo",
+      "away_team": "Juventus",
+      "start_time": "2026-09-13T18:45:00Z",
+      "sport": "Serie A - Italy",
+      "odds1": 5.5,
+      "oddsX": 4.04,
+      "odds2": 1.6
+    },
+    {
       "home_team": "Inter Milan",
       "away_team": "Udinese",
       "start_time": "2026-09-14T18:45:00Z",
@@ -875,725 +875,473 @@
       "odds2": 9.25
     },
     {
-      "home_team": "Francisco Comesana",
-      "away_team": "Flavio Cobolli",
-      "start_time": "2026-09-01T15:05:00Z",
+      "home_team": "Zachary Svajda",
+      "away_team": "Daniel Altmaier",
+      "start_time": "2026-09-02T16:37:00Z",
       "sport": "ATP US Open",
-      "odds1": 5.04,
+      "odds1": 1.15,
       "oddsX": null,
-      "odds2": 1.18
-    },
-    {
-      "home_team": "Dane Sweeny",
-      "away_team": "Corentin Moutet",
-      "start_time": "2026-09-01T18:44:00Z",
-      "sport": "ATP US Open",
-      "odds1": 4.47,
-      "oddsX": null,
-      "odds2": 1.22
-    },
-    {
-      "home_team": "Nishesh Basavareddy",
-      "away_team": "Tristan Schoolkate",
-      "start_time": "2026-09-01T18:46:36Z",
-      "sport": "ATP US Open",
-      "odds1": 1.26,
-      "oddsX": null,
-      "odds2": 3.99
-    },
-    {
-      "home_team": "Mattia Bellucci",
-      "away_team": "Zsombor Piros",
-      "start_time": "2026-09-01T18:46:43Z",
-      "sport": "ATP US Open",
-      "odds1": 1.2,
-      "oddsX": null,
-      "odds2": 4.83
-    },
-    {
-      "home_team": "Filip Misolic",
-      "away_team": "Francisco Cerundolo",
-      "start_time": "2026-09-01T18:47:00Z",
-      "sport": "ATP US Open",
-      "odds1": 7.64,
-      "oddsX": null,
-      "odds2": 1.1
-    },
-    {
-      "home_team": "Camilo Ugo Carabelli",
-      "away_team": "Jan-Lennard Struff",
-      "start_time": "2026-09-01T19:30:00Z",
-      "sport": "ATP US Open",
-      "odds1": 2.81,
-      "oddsX": null,
-      "odds2": 1.49
-    },
-    {
-      "home_team": "Juan Manuel Cerundolo",
-      "away_team": "Arthur Gea",
-      "start_time": "2026-09-01T19:55:00Z",
-      "sport": "ATP US Open",
-      "odds1": 2.21,
-      "oddsX": null,
-      "odds2": 1.74
-    },
-    {
-      "home_team": "Zizou Bergs",
-      "away_team": "Carlos Taberner",
-      "start_time": "2026-09-01T19:55:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.05,
-      "oddsX": null,
-      "odds2": 12.14
-    },
-    {
-      "home_team": "Arthur Fery",
-      "away_team": "Lorenzo Musetti",
-      "start_time": "2026-09-01T20:05:00Z",
-      "sport": "ATP US Open",
-      "odds1": 3.93,
-      "oddsX": null,
-      "odds2": 1.29
-    },
-    {
-      "home_team": "Jesper De Jong",
-      "away_team": "Francesco Passaro",
-      "start_time": "2026-09-01T20:25:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.74,
-      "oddsX": null,
-      "odds2": 2.21
-    },
-    {
-      "home_team": "Alex Molcan",
-      "away_team": "Benjamin Bonzi",
-      "start_time": "2026-09-01T21:05:00Z",
-      "sport": "ATP US Open",
-      "odds1": 2.8,
-      "oddsX": null,
-      "odds2": 1.49
-    },
-    {
-      "home_team": "Rafael Jodar",
-      "away_team": "Bu Yunchaokete",
-      "start_time": "2026-09-01T21:25:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.1,
-      "oddsX": null,
-      "odds2": 7.57
+      "odds2": 5.92
     },
     {
       "home_team": "Jan Choinski",
       "away_team": "Botic van de Zandschulp",
-      "start_time": "2026-09-01T21:35:00Z",
+      "start_time": "2026-09-02T16:38:00Z",
       "sport": "ATP US Open",
-      "odds1": 4.08,
-      "oddsX": null,
-      "odds2": 1.28
-    },
-    {
-      "home_team": "Zachary Svajda",
-      "away_team": "Daniel Altmaier",
-      "start_time": "2026-09-01T21:35:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.65,
-      "oddsX": null,
-      "odds2": 2.37
-    },
-    {
-      "home_team": "Fabian Marozsan",
-      "away_team": "Michael Zheng",
-      "start_time": "2026-09-01T21:35:00Z",
-      "sport": "ATP US Open",
-      "odds1": 2.35,
-      "oddsX": null,
-      "odds2": 1.66
-    },
-    {
-      "home_team": "Andrea Guerrieri",
-      "away_team": "Alex de Minaur",
-      "start_time": "2026-09-01T22:45:00Z",
-      "sport": "ATP US Open",
-      "odds1": 14.14,
-      "oddsX": null,
-      "odds2": 1.04
-    },
-    {
-      "home_team": "Marcos Giron",
-      "away_team": "Ignacio Buse",
-      "start_time": "2026-09-01T22:45:00Z",
-      "sport": "ATP US Open",
-      "odds1": 2.34,
-      "oddsX": null,
-      "odds2": 1.66
-    },
-    {
-      "home_team": "Adolfo Daniel Vallejo",
-      "away_team": "Gael Monfils",
-      "start_time": "2026-09-01T23:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.74,
-      "oddsX": null,
-      "odds2": 2.21
-    },
-    {
-      "home_team": "Alexander Zverev",
-      "away_team": "Lorenzo Sonego",
-      "start_time": "2026-09-02T00:10:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.06,
-      "oddsX": null,
-      "odds2": 10.66
-    },
-    {
-      "home_team": "Alexander Bublik",
-      "away_team": "Adrian Mannarino",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.29,
-      "oddsX": null,
-      "odds2": 3.97
-    },
-    {
-      "home_team": "Alexei Popyrin",
-      "away_team": "Alejandro Tabilo",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 2.16,
-      "oddsX": null,
-      "odds2": 1.77
-    },
-    {
-      "home_team": "Brandon Nakashima",
-      "away_team": "Alex Michelsen",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.49,
-      "oddsX": null,
-      "odds2": 2.81
-    },
-    {
-      "home_team": "Alexander Blockx",
-      "away_team": "Marco Trungelliti",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.2,
-      "oddsX": null,
-      "odds2": 5.16
-    },
-    {
-      "home_team": "Daniel Merida Aguilar",
-      "away_team": "Andrey Rublev",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 2.38,
-      "oddsX": null,
-      "odds2": 1.65
-    },
-    {
-      "home_team": "Jaume Munar",
-      "away_team": "Arthur Rinderknech",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 2.53,
-      "oddsX": null,
-      "odds2": 1.59
-    },
-    {
-      "home_team": "Ben Shelton",
-      "away_team": "Hubert Hurkacz",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.44,
-      "oddsX": null,
-      "odds2": 2.97
-    },
-    {
-      "home_team": "Jaime Faria",
-      "away_team": "Carlos Alcaraz",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 8.49,
-      "oddsX": null,
-      "odds2": 1.09
-    },
-    {
-      "home_team": "Luciano Darderi",
-      "away_team": "Dalibor Svrcina",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.65,
-      "oddsX": null,
-      "odds2": 2.37
-    },
-    {
-      "home_team": "Daniil Medvedev",
-      "away_team": "Sebastian Gorzny",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.04,
-      "oddsX": null,
-      "odds2": 15.12
-    },
-    {
-      "home_team": "Denis Shapovalov",
-      "away_team": "Luca Van Assche",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.78,
-      "oddsX": null,
-      "odds2": 2.16
-    },
-    {
-      "home_team": "Dino Prizmic",
-      "away_team": "Tommy Paul",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 4.99,
-      "oddsX": null,
-      "odds2": 1.21
-    },
-    {
-      "home_team": "Felix Auger-Aliassime",
-      "away_team": "Karen Khachanov",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.37,
-      "oddsX": null,
-      "odds2": 3.33
-    },
-    {
-      "home_team": "Rei Sakamoto",
-      "away_team": "Frances Tiafoe",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 4.06,
-      "oddsX": null,
-      "odds2": 1.28
-    },
-    {
-      "home_team": "Tomas Martin Etcheverry",
-      "away_team": "Jacob Fearnley",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.75,
-      "oddsX": null,
-      "odds2": 2.18
-    },
-    {
-      "home_team": "Jakub Mensik",
-      "away_team": "Jurij Rodionov",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.13,
-      "oddsX": null,
-      "odds2": 6.98
-    },
-    {
-      "home_team": "James Duckworth",
-      "away_team": "Wu Yibing",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 2.33,
-      "oddsX": null,
-      "odds2": 1.67
-    },
-    {
-      "home_team": "Jiri Lehecka",
-      "away_team": "Toby Samuel",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.36,
-      "oddsX": null,
-      "odds2": 3.45
-    },
-    {
-      "home_team": "Valentin Vacherot",
-      "away_team": "Kamil Majchrzak",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.8,
-      "oddsX": null,
-      "odds2": 2.11
-    },
-    {
-      "home_team": "Lloyd Harris",
-      "away_team": "Stefanos Tsitsipas",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 2.96,
-      "oddsX": null,
-      "odds2": 1.45
-    },
-    {
-      "home_team": "Matteo Berrettini",
-      "away_team": "Mariano Navone",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "ATP US Open",
-      "odds1": 1.53,
-      "oddsX": null,
-      "odds2": 2.66
-    },
-    {
-      "home_team": "Maria Sakkari",
-      "away_team": "Robin Montgomery",
-      "start_time": "2026-09-01T18:42:44Z",
-      "sport": "WTA US Open",
-      "odds1": 2.12,
-      "oddsX": null,
-      "odds2": 1.72
-    },
-    {
-      "home_team": "Yuliia Starodubtseva",
-      "away_team": "Ella Seidel",
-      "start_time": "2026-09-01T18:45:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.21,
-      "oddsX": null,
-      "odds2": 5.16
-    },
-    {
-      "home_team": "Lucie Havlickova",
-      "away_team": "Anna Bondár",
-      "start_time": "2026-09-01T18:45:31Z",
-      "sport": "WTA US Open",
-      "odds1": 2.06,
-      "oddsX": null,
-      "odds2": 1.81
-    },
-    {
-      "home_team": "Gabriela Knutson",
-      "away_team": "Eva Lys",
-      "start_time": "2026-09-01T18:46:30Z",
-      "sport": "WTA US Open",
-      "odds1": 2.52,
-      "oddsX": null,
-      "odds2": 1.56
-    },
-    {
-      "home_team": "Yulia Putintseva",
-      "away_team": "Belinda Bencic",
-      "start_time": "2026-09-01T18:48:48Z",
-      "sport": "WTA US Open",
-      "odds1": 9.57,
-      "oddsX": null,
-      "odds2": 1.1
-    },
-    {
-      "home_team": "Thea Frodin",
-      "away_team": "Elena Rybakina",
-      "start_time": "2026-09-01T18:50:00Z",
-      "sport": "WTA US Open",
-      "odds1": 10.99,
-      "oddsX": null,
-      "odds2": 1.07
-    },
-    {
-      "home_team": "Anastasia Potapova",
-      "away_team": "Darja Semenistaja",
-      "start_time": "2026-09-01T19:30:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.24,
-      "oddsX": null,
-      "odds2": 4.5
-    },
-    {
-      "home_team": "Mirra Andreeva",
-      "away_team": "Janice Tjen",
-      "start_time": "2026-09-01T19:30:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.13,
-      "oddsX": null,
-      "odds2": 6.74
-    },
-    {
-      "home_team": "Kaitlin Quevedo",
-      "away_team": "Elise Mertens",
-      "start_time": "2026-09-01T19:55:00Z",
-      "sport": "WTA US Open",
-      "odds1": 5.68,
-      "oddsX": null,
-      "odds2": 1.17
-    },
-    {
-      "home_team": "Oleksandra Oliynykova",
-      "away_team": "Reese Brantmeier",
-      "start_time": "2026-09-01T19:55:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.93,
-      "oddsX": null,
-      "odds2": 1.96
-    },
-    {
-      "home_team": "Daria Kasatkina",
-      "away_team": "Paula Badosa",
-      "start_time": "2026-09-01T20:05:00Z",
-      "sport": "WTA US Open",
-      "odds1": 2.06,
-      "oddsX": null,
-      "odds2": 1.84
-    },
-    {
-      "home_team": "Tatjana Maria",
-      "away_team": "Jelena Ostapenko",
-      "start_time": "2026-09-01T20:25:00Z",
-      "sport": "WTA US Open",
-      "odds1": 2.28,
-      "oddsX": null,
-      "odds2": 1.69
-    },
-    {
-      "home_team": "Darja Vidmanova",
-      "away_team": "Jessica Bouzas Maneiro",
-      "start_time": "2026-09-01T20:30:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.96,
-      "oddsX": null,
-      "odds2": 1.92
-    },
-    {
-      "home_team": "Iva Jović",
-      "away_team": "Magdalena Frech",
-      "start_time": "2026-09-01T21:25:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.32,
-      "oddsX": null,
-      "odds2": 3.68
-    },
-    {
-      "home_team": "Magda Linette",
-      "away_team": "Francesca Jones",
-      "start_time": "2026-09-01T21:35:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.94,
-      "oddsX": null,
-      "odds2": 1.94
-    },
-    {
-      "home_team": "Arantxa Rus",
-      "away_team": "Leolia Jeanjean",
-      "start_time": "2026-09-01T21:40:00Z",
-      "sport": "WTA US Open",
-      "odds1": 2.59,
-      "oddsX": null,
-      "odds2": 1.56
-    },
-    {
-      "home_team": "Nikola Bartunkova",
-      "away_team": "Mayar Sherif",
-      "start_time": "2026-09-01T22:45:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.19,
-      "oddsX": null,
-      "odds2": 5.26
-    },
-    {
-      "home_team": "Zeynep Sonmez",
-      "away_team": "Coco Gauff",
-      "start_time": "2026-09-01T23:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 12.74,
+      "odds1": 12.73,
       "oddsX": null,
       "odds2": 1.05
     },
     {
-      "home_team": "Mary Stoiana",
-      "away_team": "Alexandra Eala",
-      "start_time": "2026-09-02T00:40:00Z",
-      "sport": "WTA US Open",
-      "odds1": 4.52,
+      "home_team": "Marcos Giron",
+      "away_team": "Ignacio Buse",
+      "start_time": "2026-09-02T16:44:00Z",
+      "sport": "ATP US Open",
+      "odds1": 2.27,
       "oddsX": null,
-      "odds2": 1.24
+      "odds2": 1.66
     },
     {
-      "home_team": "Lilli Tagger",
-      "away_team": "Amanda Anisimova",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 4.9,
+      "home_team": "Ben Shelton",
+      "away_team": "Hubert Hurkacz",
+      "start_time": "2026-09-02T17:08:27Z",
+      "sport": "ATP US Open",
+      "odds1": 1.43,
       "oddsX": null,
-      "odds2": 1.21
+      "odds2": 2.9
     },
     {
-      "home_team": "Ann Li",
-      "away_team": "Donna Vekic",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.62,
+      "home_team": "Rafael Jodar",
+      "away_team": "Bu Yunchaokete",
+      "start_time": "2026-09-02T17:16:00Z",
+      "sport": "ATP US Open",
+      "odds1": 3.45,
       "oddsX": null,
-      "odds2": 2.43
+      "odds2": 1.33
     },
     {
-      "home_team": "Xinyu Wang",
-      "away_team": "Anna Kalinskaya",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 2.9,
+      "home_team": "Tomas Martin Etcheverry",
+      "away_team": "Jacob Fearnley",
+      "start_time": "2026-09-02T17:16:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.11,
       "oddsX": null,
-      "odds2": 1.46
+      "odds2": 7.43
     },
     {
-      "home_team": "Aryna Sabalenka",
-      "away_team": "Polina Iatcenko",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.02,
+      "home_team": "Andrea Guerrieri",
+      "away_team": "Alex de Minaur",
+      "start_time": "2026-09-02T18:06:19Z",
+      "sport": "ATP US Open",
+      "odds1": 35.49,
       "oddsX": null,
-      "odds2": 22.04
+      "odds2": 1.01
+    },
+    {
+      "home_team": "Fabian Marozsan",
+      "away_team": "Michael Zheng",
+      "start_time": "2026-09-02T18:27:00Z",
+      "sport": "ATP US Open",
+      "odds1": 2.0,
+      "oddsX": null,
+      "odds2": 1.84
+    },
+    {
+      "home_team": "Denis Shapovalov",
+      "away_team": "Luca Van Assche",
+      "start_time": "2026-09-02T19:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.69,
+      "oddsX": null,
+      "odds2": 2.31
+    },
+    {
+      "home_team": "James Duckworth",
+      "away_team": "Wu Yibing",
+      "start_time": "2026-09-02T19:15:00Z",
+      "sport": "ATP US Open",
+      "odds1": 2.24,
+      "oddsX": null,
+      "odds2": 1.73
+    },
+    {
+      "home_team": "Jiri Lehecka",
+      "away_team": "Toby Samuel",
+      "start_time": "2026-09-02T19:25:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.4,
+      "oddsX": null,
+      "odds2": 3.23
+    },
+    {
+      "home_team": "Matteo Berrettini",
+      "away_team": "Mariano Navone",
+      "start_time": "2026-09-02T19:25:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.61,
+      "oddsX": null,
+      "odds2": 2.48
+    },
+    {
+      "home_team": "Alexander Bublik",
+      "away_team": "Adrian Mannarino",
+      "start_time": "2026-09-02T20:20:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.3,
+      "oddsX": null,
+      "odds2": 3.93
+    },
+    {
+      "home_team": "Dino Prizmic",
+      "away_team": "Tommy Paul",
+      "start_time": "2026-09-02T20:25:00Z",
+      "sport": "ATP US Open",
+      "odds1": 5.17,
+      "oddsX": null,
+      "odds2": 1.2
+    },
+    {
+      "home_team": "Lloyd Harris",
+      "away_team": "Stefanos Tsitsipas",
+      "start_time": "2026-09-02T20:30:00Z",
+      "sport": "ATP US Open",
+      "odds1": 3.08,
+      "oddsX": null,
+      "odds2": 1.43
+    },
+    {
+      "home_team": "Valentin Vacherot",
+      "away_team": "Kamil Majchrzak",
+      "start_time": "2026-09-02T21:50:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.77,
+      "oddsX": null,
+      "odds2": 2.18
+    },
+    {
+      "home_team": "Rei Sakamoto",
+      "away_team": "Frances Tiafoe",
+      "start_time": "2026-09-02T23:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 4.03,
+      "oddsX": null,
+      "odds2": 1.29
+    },
+    {
+      "home_team": "Jaime Faria",
+      "away_team": "Carlos Alcaraz",
+      "start_time": "2026-09-03T00:10:00Z",
+      "sport": "ATP US Open",
+      "odds1": 9.18,
+      "oddsX": null,
+      "odds2": 1.08
+    },
+    {
+      "home_team": "Alexei Popyrin",
+      "away_team": "Alejandro Tabilo",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 2.27,
+      "oddsX": null,
+      "odds2": 1.71
+    },
+    {
+      "home_team": "Alexander Blockx",
+      "away_team": "Marco Trungelliti",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.2,
+      "oddsX": null,
+      "odds2": 5.2
+    },
+    {
+      "home_team": "Luciano Darderi",
+      "away_team": "Dalibor Svrcina",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.72,
+      "oddsX": null,
+      "odds2": 2.26
+    },
+    {
+      "home_team": "Dane Sweeny",
+      "away_team": "Lorenzo Musetti",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 14.17,
+      "oddsX": null,
+      "odds2": 1.04
+    },
+    {
+      "home_team": "Felix Auger-Aliassime",
+      "away_team": "Karen Khachanov",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.38,
+      "oddsX": null,
+      "odds2": 3.33
+    },
+    {
+      "home_team": "Tristan Schoolkate",
+      "away_team": "Flavio Cobolli",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 5.41,
+      "oddsX": null,
+      "odds2": 1.19
+    },
+    {
+      "home_team": "Jan-Lennard Struff",
+      "away_team": "Francisco Cerundolo",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 2.48,
+      "oddsX": null,
+      "odds2": 1.6
+    },
+    {
+      "home_team": "Jakub Mensik",
+      "away_team": "Jurij Rodionov",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.13,
+      "oddsX": null,
+      "odds2": 6.96
+    },
+    {
+      "home_team": "Taylor Fritz",
+      "away_team": "Mattia Bellucci",
+      "start_time": "2026-09-03T16:40:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.11,
+      "oddsX": null,
+      "odds2": 7.64
+    },
+    {
+      "home_team": "Gael Monfils",
+      "away_team": "Learner Tien",
+      "start_time": "2026-09-03T23:00:00Z",
+      "sport": "ATP US Open",
+      "odds1": 4.8,
+      "oddsX": null,
+      "odds2": 1.22
+    },
+    {
+      "home_team": "Alexander Zverev",
+      "away_team": "Quentin Halys",
+      "start_time": "2026-09-04T00:10:00Z",
+      "sport": "ATP US Open",
+      "odds1": 1.18,
+      "oddsX": null,
+      "odds2": 5.46
     },
     {
       "home_team": "Emma Navarro",
       "away_team": "Caty McNally",
-      "start_time": "2026-09-02T15:00:00Z",
+      "start_time": "2026-09-02T17:18:50Z",
       "sport": "WTA US Open",
-      "odds1": 1.79,
+      "odds1": 1.52,
       "oddsX": null,
-      "odds2": 2.13
-    },
-    {
-      "home_team": "Cristina Bucsa",
-      "away_team": "Himeno Sakatsume",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.47,
-      "oddsX": null,
-      "odds2": 2.85
-    },
-    {
-      "home_team": "Karolina Pliskova",
-      "away_team": "Diana Shnaider",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 4.12,
-      "oddsX": null,
-      "odds2": 1.27
-    },
-    {
-      "home_team": "Diane Parry",
-      "away_team": "Sorana Cirstea",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 3.39,
-      "oddsX": null,
-      "odds2": 1.36
-    },
-    {
-      "home_team": "Kimberly Birrell",
-      "away_team": "Ekaterina Alexandrova",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 4.55,
-      "oddsX": null,
-      "odds2": 1.24
-    },
-    {
-      "home_team": "Elina Svitolina",
-      "away_team": "Maya Joint",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.1,
-      "oddsX": null,
-      "odds2": 7.81
-    },
-    {
-      "home_team": "Harriet Dart",
-      "away_team": "Marie Bouzkova",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 5.67,
-      "oddsX": null,
-      "odds2": 1.17
-    },
-    {
-      "home_team": "Iga Swiatek",
-      "away_team": "Nadia Podoroska",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.02,
-      "oddsX": null,
-      "odds2": 23.29
-    },
-    {
-      "home_team": "Jessica Pegula",
-      "away_team": "Sofia Kenin",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.05,
-      "oddsX": null,
-      "odds2": 12.86
-    },
-    {
-      "home_team": "Oksana Selekhmeteva",
-      "away_team": "Kamilla Rakhimova",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 2.44,
-      "oddsX": null,
-      "odds2": 1.62
-    },
-    {
-      "home_team": "Katie Boulter",
-      "away_team": "Karolina Muchova",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 6.22,
-      "oddsX": null,
-      "odds2": 1.15
-    },
-    {
-      "home_team": "Naomi Osaka",
-      "away_team": "Katerina Siniakova",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 1.28,
-      "oddsX": null,
-      "odds2": 4.0
-    },
-    {
-      "home_team": "Lanlana Tararudee",
-      "away_team": "Linda Noskova",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 4.56,
-      "oddsX": null,
-      "odds2": 1.24
-    },
-    {
-      "home_team": "Mananchaya Sawangkaew",
-      "away_team": "Leylah Fernandez",
-      "start_time": "2026-09-02T15:00:00Z",
-      "sport": "WTA US Open",
-      "odds1": 3.37,
-      "oddsX": null,
-      "odds2": 1.36
+      "odds2": 2.65
     },
     {
       "home_team": "Marta Kostyuk",
       "away_team": "Sloane Stephens",
-      "start_time": "2026-09-02T15:00:00Z",
+      "start_time": "2026-09-02T17:35:43Z",
+      "sport": "WTA US Open",
+      "odds1": 1.07,
+      "oddsX": null,
+      "odds2": 13.74
+    },
+    {
+      "home_team": "Oksana Selekhmeteva",
+      "away_team": "Kamilla Rakhimova",
+      "start_time": "2026-09-02T18:49:10Z",
+      "sport": "WTA US Open",
+      "odds1": 2.7,
+      "oddsX": null,
+      "odds2": 1.53
+    },
+    {
+      "home_team": "Xinyu Wang",
+      "away_team": "Anna Kalinskaya",
+      "start_time": "2026-09-02T19:10:00Z",
+      "sport": "WTA US Open",
+      "odds1": 2.83,
+      "oddsX": null,
+      "odds2": 1.49
+    },
+    {
+      "home_team": "Katie Boulter",
+      "away_team": "Karolina Muchova",
+      "start_time": "2026-09-02T19:10:00Z",
+      "sport": "WTA US Open",
+      "odds1": 6.82,
+      "oddsX": null,
+      "odds2": 1.14
+    },
+    {
+      "home_team": "Kimberly Birrell",
+      "away_team": "Ekaterina Alexandrova",
+      "start_time": "2026-09-02T20:25:00Z",
+      "sport": "WTA US Open",
+      "odds1": 4.3,
+      "oddsX": null,
+      "odds2": 1.26
+    },
+    {
+      "home_team": "Ann Li",
+      "away_team": "Donna Vekic",
+      "start_time": "2026-09-02T20:40:00Z",
+      "sport": "WTA US Open",
+      "odds1": 1.62,
+      "oddsX": null,
+      "odds2": 2.44
+    },
+    {
+      "home_team": "Elina Svitolina",
+      "away_team": "Maya Joint",
+      "start_time": "2026-09-02T21:55:00Z",
+      "sport": "WTA US Open",
+      "odds1": 1.12,
+      "oddsX": null,
+      "odds2": 7.44
+    },
+    {
+      "home_team": "Aryna Sabalenka",
+      "away_team": "Polina Iatcenko",
+      "start_time": "2026-09-02T23:00:00Z",
+      "sport": "WTA US Open",
+      "odds1": 1.03,
+      "oddsX": null,
+      "odds2": 18.55
+    },
+    {
+      "home_team": "Lanlana Tararudee",
+      "away_team": "Linda Noskova",
+      "start_time": "2026-09-03T00:40:00Z",
+      "sport": "WTA US Open",
+      "odds1": 5.04,
+      "oddsX": null,
+      "odds2": 1.21
+    },
+    {
+      "home_team": "Lilli Tagger",
+      "away_team": "Amanda Anisimova",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "WTA US Open",
+      "odds1": 4.9,
+      "oddsX": null,
+      "odds2": 1.22
+    },
+    {
+      "home_team": "Anastasia Potapova",
+      "away_team": "Leolia Jeanjean",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "WTA US Open",
+      "odds1": 1.28,
+      "oddsX": null,
+      "odds2": 4.06
+    },
+    {
+      "home_team": "Madison Keys",
+      "away_team": "Anna Bondár",
+      "start_time": "2026-09-03T15:00:00Z",
       "sport": "WTA US Open",
       "odds1": 1.1,
       "oddsX": null,
-      "odds2": 7.7
+      "odds2": 7.8
     },
     {
-      "home_team": "Taylor Townsend",
-      "away_team": "Taylah Preston",
-      "start_time": "2026-09-02T15:00:00Z",
+      "home_team": "Cristina Bucsa",
+      "away_team": "Himeno Sakatsume",
+      "start_time": "2026-09-03T15:00:00Z",
       "sport": "WTA US Open",
-      "odds1": 1.26,
+      "odds1": 1.48,
       "oddsX": null,
-      "odds2": 4.31
+      "odds2": 2.87
     },
     {
-      "home_team": "Jasmine Paolini",
-      "away_team": "Lucrezia Stefanini",
-      "start_time": "2026-09-02T18:00:00Z",
+      "home_team": "Maria Timofeeva",
+      "away_team": "Elise Mertens",
+      "start_time": "2026-09-03T15:00:00Z",
       "sport": "WTA US Open",
-      "odds1": 1.46,
+      "odds1": 3.6,
       "oddsX": null,
-      "odds2": 2.96
+      "odds2": 1.33
+    },
+    {
+      "home_team": "Mirra Andreeva",
+      "away_team": "Eva Lys",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "WTA US Open",
+      "odds1": 1.09,
+      "oddsX": null,
+      "odds2": 8.15
+    },
+    {
+      "home_team": "Harriet Dart",
+      "away_team": "Marie Bouzkova",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "WTA US Open",
+      "odds1": 5.75,
+      "oddsX": null,
+      "odds2": 1.18
+    },
+    {
+      "home_team": "Iga Swiatek",
+      "away_team": "Nadia Podoroska",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "WTA US Open",
+      "odds1": 1.01,
+      "oddsX": null,
+      "odds2": 35.41
+    },
+    {
+      "home_team": "Maria Sakkari",
+      "away_team": "Yuliia Starodubtseva",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "WTA US Open",
+      "odds1": 1.63,
+      "oddsX": null,
+      "odds2": 2.4
+    },
+    {
+      "home_team": "Qinwen Zheng",
+      "away_team": "Yulia Putintseva",
+      "start_time": "2026-09-03T15:00:00Z",
+      "sport": "WTA US Open",
+      "odds1": 1.36,
+      "oddsX": null,
+      "odds2": 3.41
+    },
+    {
+      "home_team": "Naomi Osaka",
+      "away_team": "Katerina Siniakova",
+      "start_time": "2026-09-03T15:30:00Z",
+      "sport": "WTA US Open",
+      "odds1": 1.29,
+      "oddsX": null,
+      "odds2": 4.04
+    },
+    {
+      "home_team": "Oleksandra Oliynykova",
+      "away_team": "Alexandra Eala",
+      "start_time": "2026-09-03T16:40:00Z",
+      "sport": "WTA US Open",
+      "odds1": 7.91,
+      "oddsX": null,
+      "odds2": 1.1
+    },
+    {
+      "home_team": "Jessica Bouzas Maneiro",
+      "away_team": "Elena Rybakina",
+      "start_time": "2026-09-04T00:40:00Z",
+      "sport": "WTA US Open",
+      "odds1": 6.49,
+      "oddsX": null,
+      "odds2": 1.14
     }
   ],
-  "call_count": 40
+  "call_count": 48
 }
