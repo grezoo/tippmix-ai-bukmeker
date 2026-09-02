@@ -48,34 +48,119 @@ class DatabaseManager:
         return conn
 
     # --- Bug Reports & User Feedback ---
+    def _get_persistent_bugs_path(self):
+        from pathlib import Path
+        return Path(__file__).resolve().parent.parent / "bug_reports_persistent.json"
+
     def add_bug_report(self, description: str, title: str = "", category: str = "Általános") -> int:
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                INSERT INTO bug_reports (title, description, category, status, created_at)
-                VALUES (?, ?, ?, 'OPEN', CURRENT_TIMESTAMP)
-            """, (title or description[:40], description, category))
-            conn.commit()
-            return cursor.lastrowid
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        report_id = None
+        try:
+            with self.get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    INSERT INTO bug_reports (title, description, category, status, created_at)
+                    VALUES (?, ?, ?, 'OPEN', ?)
+                """, (title or description[:40], description, category, now_str))
+                conn.commit()
+                report_id = cursor.lastrowid
+        except Exception as e:
+            print("Error inserting bug report to SQLite:", e)
+        
+        # Dual-save to persistent JSON file
+        try:
+            p = self._get_persistent_bugs_path()
+            reports_data = []
+            if p.exists():
+                try:
+                    with open(p, "r", encoding="utf-8") as f:
+                        reports_data = json.load(f)
+                except Exception:
+                    reports_data = []
+            
+            new_id = report_id or (max([r.get("id", 0) for r in reports_data], default=0) + 1)
+            entry = {
+                "id": new_id,
+                "title": title or description[:40],
+                "description": description,
+                "category": category,
+                "status": "OPEN",
+                "created_at": now_str,
+                "resolved_at": None,
+                "resolution_notes": None
+            }
+            reports_data.insert(0, entry)
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump(reports_data, f, ensure_ascii=False, indent=2)
+            if not report_id:
+                report_id = new_id
+        except Exception as e:
+            print("Error dual-saving bug report to JSON:", e)
+        
+        return report_id or 1
 
     def get_bug_reports(self, status: str = None) -> List[Dict[str, Any]]:
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            if status:
-                cursor.execute("SELECT * FROM bug_reports WHERE status = ? ORDER BY id DESC", (status,))
-            else:
-                cursor.execute("SELECT * FROM bug_reports ORDER BY id DESC")
-            return [dict(r) for r in cursor.fetchall()]
+        # Read from SQLite first
+        sqlite_reports = []
+        try:
+            with self.get_connection() as conn:
+                cursor = conn.cursor()
+                if status:
+                    cursor.execute("SELECT * FROM bug_reports WHERE status = ? ORDER BY id DESC", (status,))
+                else:
+                    cursor.execute("SELECT * FROM bug_reports ORDER BY id DESC")
+                sqlite_reports = [dict(r) for r in cursor.fetchall()]
+        except Exception as e:
+            print("Error fetching bug reports from SQLite:", e)
+
+        # Read from persistent JSON file as fallback/merge
+        try:
+            p = self._get_persistent_bugs_path()
+            if p.exists():
+                with open(p, "r", encoding="utf-8") as f:
+                    json_reports = json.load(f)
+                
+                # Merge by ID to ensure nothing is lost
+                existing_ids = {r.get("id") for r in sqlite_reports}
+                for jr in json_reports:
+                    if jr.get("id") not in existing_ids:
+                        if status is None or jr.get("status") == status:
+                            sqlite_reports.append(jr)
+        except Exception as e:
+            print("Error reading persistent JSON bug reports:", e)
+
+        # Sort descending by id or created_at
+        sqlite_reports.sort(key=lambda x: str(x.get("id", 0)), reverse=True)
+        return sqlite_reports
 
     def resolve_bug_report(self, report_id: int, notes: str = ""):
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                UPDATE bug_reports 
-                SET status = 'RESOLVED', resolved_at = CURRENT_TIMESTAMP, resolution_notes = ?
-                WHERE id = ?
-            """, (notes, report_id))
-            conn.commit()
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        try:
+            with self.get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    UPDATE bug_reports 
+                    SET status = 'RESOLVED', resolved_at = ?, resolution_notes = ?
+                    WHERE id = ?
+                """, (now_str, notes, report_id))
+                conn.commit()
+        except Exception as e:
+            print("Error resolving bug report in SQLite:", e)
+
+        try:
+            p = self._get_persistent_bugs_path()
+            if p.exists():
+                with open(p, "r", encoding="utf-8") as f:
+                    reports_data = json.load(f)
+                for r in reports_data:
+                    if r.get("id") == report_id:
+                        r["status"] = "RESOLVED"
+                        r["resolved_at"] = now_str
+                        r["resolution_notes"] = notes
+                with open(p, "w", encoding="utf-8") as f:
+                    json.dump(reports_data, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            print("Error updating persistent JSON bug reports:", e)
 
     # --- System State, Vault & Bankroll Management ---
     def get_vault_profit(self) -> float:
