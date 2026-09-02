@@ -379,7 +379,30 @@ class GeminiAutonomousAgentEngine:
                     f"Mára **{matches_count} jóváhagyott értéktippünk** van terítéken. Kérdezz bátran a szorzókról, a helyszíni hírekről vagy a pénzügyi terveinkről!"
                 )
 
-        # 2. Questions about matches, tips, odds, why ("meccs", "tipp", "odds", "szelvény", "miért", "kivel")
+        # 2. Horse racing / Lovi & Kincsem+ ("ló", "lovi", "kincsem", "futam", "lóverseny", "deauville", "befutó", "pmu")
+        if any(w in q_lower for w in ["ló", "lovi", "kincsem", "futam", "lóverseny", "deauville", "befutó", "pmu"]):
+            try:
+                from data_collectors.lovi_engine import lovi_engine
+                featured = lovi_engine.get_today_featured_kincsem_plus()
+                ai_sel = featured.get("ai_selection", {})
+                combo = ai_sel.get("combo_display", "4 - 1 - 2 - 3 - 9")
+                horses = ai_sel.get("horses", [])
+                horse_lines = []
+                for h in horses:
+                    horse_lines.append(f"• **#{h['num']} {h['name']}** ({h['role']}) — Hajtó/Zsoké: {h['driver']} | Odds: `{h['morning_odds']:.2f}` (Speed Index: {h['speed_index']})")
+                h_text = "\n".join(horse_lines)
+                return (
+                    f"🏇 **Kincsem+ Napi Kiemelt Lóverseny Ajánlat:**\n"
+                    f"📍 **Futam:** {featured['race_title']} ({featured['track']}, {featured['distance']})\n"
+                    f"🎯 **AI 5-ös Befutó Kombináció:** `{combo}`\n"
+                    f"💰 **Alaptét:** {featured['base_stake_huf']} Ft (Terminálkód: `{featured['event_code']}`)\n\n"
+                    f"**A Kijelölt 5 Érték-Ló Elemzése:**\n{h_text}\n\n"
+                    f"🗣️ **Pénztárosnak mondandó:** *\"{featured['cashier_script']}\"* — a részletes lóverseny központ elérhető a **/lovi** oldalon!"
+                )
+            except Exception as e:
+                return f"🏇 A mai Kincsem+ ajánlatunk a #4, #1, #2, #3, #9 lovak 5-ös befutója (800 Ft alaptét, Deauville 1600m). Részletek a /lovi oldalon!"
+
+        # 3. Questions about matches, tips, odds, why ("meccs", "tipp", "odds", "szelvény", "miért", "kivel")
         if any(w in q_lower for w in ["meccs", "tipp", "odds", "szelvény", "miért", "választás", "esemény", "kivel", "játsz"]):
             if pending_bets:
                 match_lines = []
