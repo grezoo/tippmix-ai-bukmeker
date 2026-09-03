@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="hu" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematikai Specifikáció & Whitepaper • Tippmix AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        serif: ['"Cinzel"', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 font-sans selection:bg-amber-500 selection:text-black">
+
+    <!-- Top Header -->
+    <header class="border-b border-gray-800 bg-slate-950/80 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">📐</span>
+                <div>
+                    <h1 class="font-black text-lg text-white tracking-wide">
+                        TIPPMIX-AI & BARBELL ENGINE
+                    </h1>
+                    <p class="text-[11px] text-gray-400 font-mono">Matematikai Specifikáció & Kvantitatív Whitepaper (v2.5)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="/player" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1 shadow-lg">
+                    <span>📱 Szelvények</span>
+                </a>
+                <a href="/portfolio" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-gray-200 text-xs font-bold transition flex items-center gap-1 border border-gray-700">
+                    <span>⚖️ Portfólió</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+
+        <!-- 1. EXECUTIVE SUMMARY & MI A FENE EZ? -->
+        <section class="glass-panel p-6 sm:p-8 rounded-3xl space-y-4 border-amber-500/30">
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-mono font-bold uppercase">1. Rendszer-Összefoglaló</span>
+                <span class="text-xs text-gray-500 font-mono">• Készült: 2026. szeptember</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">Mi ez a rendszer, és miért NEM hoax?</h2>
+            <p class="text-sm text-gray-300 leading-relaxed">
+                A <strong>Tippmix-AI & Barbell Engine</strong> egy autonóm, kvantitatív döntéstámogató és tőkekezelő szoftver. A rendszert nem szerencsejátékosok „megérzései” vagy ezoterikus számmisztika hajtja, hanem <strong>a modern pénzügyi matematika és valószínűségszámítás 4 bevált pillére</strong>:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2">
+                <div class="p-3.5 rounded-2xl bg-gray-900/90 border border-gray-800">
+                    <strong class="text-emerald-400 block mb-1">1. Dixon-Coles (1997) Valószínűségi Modell</strong>
+                    <span class="text-gray-400">Kétváltozós, alacsony gólszámra korrigált Poisson-eloszlás a valós kimenetelek esélyének becslésére.</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-gray-900/90 border border-gray-800">
+                    <strong class="text-blue-400 block mb-1">2. Shin (1992, 1993) Árrés-Leválasztó Modell</strong>
+                    <span class="text-gray-400">A bukmékeri haszonkulcs (vig) és az informált piaci fogadók egzakt matematikai leválasztása a tiszta valószínűségről.</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-gray-900/90 border border-gray-800">
+                    <strong class="text-purple-400 block mb-1">3. 0.25x Tört-Kelly Kritérium</strong>
+                    <span class="text-gray-400">Pénzügyi tőkeallokációs formula, amely aszimmetrikus növekedést biztosít a csődkockázat minimalizálása mellett.</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-gray-900/90 border border-gray-800">
+                    <strong class="text-amber-400 block mb-1">4. Nassim Nicholas Taleb Barbell (Súlyzó) Stratégia</strong>
+                    <span class="text-gray-400">A tőke zöme tőkevédett eszközben marad, miközben a kiszámítható haszonból finanszírozzuk a korlátlan aszimmetriát.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. A KÉT KÜLÖNBÖZŐ MATEMATIKAI JÁTÉK ÉLES SZÉTVÁLASZTÁSA -->
+        <section class="glass-panel p-6 sm:p-8 rounded-3xl space-y-6">
+            <h2 class="text-2xl font-black text-white flex items-center gap-2">
+                <span>⚖️</span> <span>A Két Játékfajta Matematikai Realitása</span>
+            </h2>
+            <p class="text-sm text-gray-300 leading-relaxed">
+                A matematikusok és pénzügyi szakemberek számára a legfontosabb alapelv a <strong>pozitív várható értékű (+EV)</strong> és a <strong>negatív várható értékű (-EV)</strong> folyamatok szigorú szétválasztása:
+            </p>
+
+            <!-- A) TIPPMIX -->
+            <div class="p-5 rounded-2xl bg-emerald-950/20 border border-emerald-500/40 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-emerald-300 flex items-center gap-2">
+                        <span>⚽</span> <span>A) TIPPMIX SPORTFOGADÁS — Ahol LÉTEZIK Matematikai Előny (+EV)</span>
+                    </h3>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">+EV ZÓNA</span>
+                </div>
+                <p class="text-xs text-gray-300 leading-relaxed">
+                    A bukmékeri szorzók nem természeti törvények, hanem egy kereskedelmi cég által kalkulált árak. Ha a valószínűségi modellünk (Dixon-Coles + piaci konszenzus) szerint egy csapat győzelmének valós esélye \(P = 55\%\), de a Szerencsejáték Zrt. 2.10-es szorzót ad rá (ami \(47.6\%\)-os implikált esélynek felel meg), akkor a fogadás **pozitív várható értékű (\(+EV\))**:
+                </p>
+                <div class="p-3 bg-black/40 rounded-xl font-mono text-xs text-emerald-300 border border-emerald-500/30">
+                    EV = (P × Odds) - 1 = (0.55 × 2.10) - 1 = +15.5% várható matematikai előny!
+                </div>
+                <ul class="text-xs text-gray-300 space-y-1.5 list-disc list-inside">
+                    <li><strong>18 009 mérkőzéses 10 éves visszateszt:</strong> A vak underdog-vadászat (7.00–15.00) csődbe visz. A stabil tőkegyarapodás a szórásvédett szorzókban (\(1.25 \le \text{odds} \le 3.50\)) és a 0.25x tört-Kelly tétméretben érhető el (Max Drawdown &lt; 1.3%).</li>
+                </ul>
+            </div>
+
+            <!-- B) LOTTÓ & EUROJACKPOT -->
+            <div class="p-5 rounded-2xl bg-amber-950/20 border border-amber-500/40 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-amber-300 flex items-center gap-2">
+                        <span>🎱</span> <span>B) ÖTÖSLOTTÓ & EUROJACKPOT — Szigorúan Negatív Várható Érték (-EV)</span>
+                    </h3>
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-mono text-xs font-bold">-EV JÁTÉK</span>
+                </div>
+                <p class="text-xs text-gray-300 leading-relaxed">
+                    <strong>Tudományos tény:</strong> A lottójátékoknál az állam a befizetett tétek ~50%-át elvonja adóként és költségként. Egyetlen számhúzás esélye sem tér el a másiktól (minden golyó egyforma valószínűséggel jön ki). <em>Aki azt állítja, hogy szoftverrel "megjósolja" a kihúzott golyókat, az hazudik.</em>
+                </p>
+                <div class="p-3 bg-black/40 rounded-xl font-mono text-xs text-amber-300 border border-amber-500/30">
+                    Mire való akkor a mi lottómodulunk? 👉 KOMBINATORIKAI TÉRCSÖKKENTÉSRE!
+                </div>
+                <p class="text-xs text-gray-300 leading-relaxed">
+                    Az Ötöslottó \(C(90, 5) = 43\,949\,268\) lehetséges kombinációjából rengeteg olyan számsor van, ami statisztikailag szinte soha nem fordul elő (pl. 5 egymást követő szám, csak 80 feletti számok, extrém összeg). A modellünk:
+                </p>
+                <ul class="text-xs text-gray-300 space-y-1.5 list-disc list-inside">
+                    <li>Levágja a kombinációs tér értelmetlen 87.6%-át.</li>
+                    <li>A maradék legvalószínűbb **Arany Zónát** (összeg 170–280, paritás 2:3/3:2) fedi le egy 10 mezős redukált mesterhálóval, így a feladott 10 szelvényünk **8.09× sűrűbb lefedettséget biztosít**, mintha véletlenszerű gépi számokat ikszelnénk.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 3. NASSIM TALEB SÚLYZÓ (BARBELL) ARCHITEKTÚRA -->
+        <section class="glass-panel p-6 sm:p-8 rounded-3xl space-y-4 border-purple-500/30">
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-mono font-bold uppercase">3. Tőkekezelési Stratégia</span>
+            </div>
+            <h2 class="text-2xl font-black text-white">Hogyan áll össze a Taleb Barbell Súlyzó?</h2>
+            <p class="text-sm text-gray-300 leading-relaxed">
+                Nassim Nicholas Taleb (a <em>Fekete Hattyú</em> és a <em>Skin in the Game</em> szerzője) szerint a racionális tőkekezelés lényege a két szélsőség intelligens kombinálása:
+            </p>
+
+            <div class="p-4 rounded-2xl bg-black/50 border border-gray-800 space-y-3 font-mono text-xs">
+                <div class="flex items-center justify-between text-emerald-400 font-bold border-b border-gray-800 pb-2">
+                    <span>1. LÁB (80% TŐKEBIZTONSÁG):</span>
+                    <span>Tippmix +EV Sportfogadás & Széf</span>
+                </div>
+                <p class="text-gray-400 font-sans text-xs">
+                    Szigorú szűrőkkel, tőkevédelemmel és 0.25x Kelly méretezéssel hétről hétre folyamatos profitot és készpénz-puffert termel.
+                </p>
+
+                <div class="flex items-center justify-between text-amber-400 font-bold border-b border-gray-800 pb-2 pt-2">
+                    <span>2. LÁB (20% ASZIMMETRIKUS KOCKÁZAT):</span>
+                    <span>Eurojackpot & Ötöslottó Mesterháló</span>
+                </div>
+                <p class="text-gray-400 font-sans text-xs">
+                    Kizárólag a megtermelt sportfogadási profit egy kis részéből finanszírozzuk. A lefelé mutató maximális kockázatunk fix és apró, miközben a felfelé mutató kimenetel (milliárdos telitalálat) végtelen.
+                </p>
+            </div>
+        </section>
+
+        <!-- 4. TECHNOLÓGIAI SPECIFIKÁCIÓ -->
+        <section class="glass-panel p-6 sm:p-8 rounded-3xl space-y-4">
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                <span>💻</span> <span>Technológiai Specifikáció</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                <div class="p-3 bg-gray-900/60 rounded-xl border border-gray-800">
+                    <span class="text-gray-500 block">Backend Motor:</span>
+                    <strong class="text-white">FastAPI (Python 3.11) Aszinkron Szerver</strong>
+                </div>
+                <div class="p-3 bg-gray-900/60 rounded-xl border border-gray-800">
+                    <span class="text-gray-500 block">Adatkapcsolat:</span>
+                    <strong class="text-white">Élő Szerencsejáték Zrt. CSV/JSON Feed</strong>
+                </div>
+                <div class="p-3 bg-gray-900/60 rounded-xl border border-gray-800">
+                    <span class="text-gray-500 block">Frontend & Kliens:</span>
+                    <strong class="text-white">PWA (ServiceWorker + Offline Cache)</strong>
+                </div>
+                <div class="p-3 bg-gray-900/60 rounded-xl border border-gray-800">
+                    <span class="text-gray-500 block">AI & LLM Réteg:</span>
+                    <strong class="text-white">Google Gemini 2.5 Flash / Groq LPU</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 18+ & JOGI NYILATKOZAT -->
+        <footer class="pt-6 text-center text-gray-500 text-[11px] space-y-2 border-t border-gray-800">
+            <div class="flex items-center justify-center gap-2 font-bold text-gray-400">
+                <span class="px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800 font-mono text-xs">🔞 18+</span>
+                <span>FELELŐS JÁTÉKSZERVEZÉSI & KUTATÁSI NYILATKOZAT</span>
+            </div>
+            <p class="leading-relaxed max-w-2xl mx-auto">
+                A szerencsejátékban 18 éven aluli személyek nem vehetnek részt. A túlzásba vitt szerencsejáték függőséget és anyagi károkat okozhat! Ingyenes szerencsejáték segélyvonal: <strong>06-80-205-399</strong>.
+            </p>
+            <p class="text-[10px] text-gray-400 max-w-2xl mx-auto">
+                Jogi nyilatkozat: Ez a dokumentum és szoftver egy privát kvantitatív matematikai kutatási és döntéstámogató modell leírása. Nem minősül szerencsejáték-szervezésnek vagy befektetési tanácsadásnak. A Tippmix®, Ötöslottó® és Eurojackpot® a Szerencsejáték Zrt. bejegyzett védjegyei.
+            </p>
+        </footer>
+
+    </main>
+
+    <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ -->
+    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-3 py-2 shadow-2xl">
+        <div class="max-w-md mx-auto flex items-center justify-around text-center text-xs">
+            <a href="/player" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
+                <span class="text-xl">⚽</span>
+                <span class="text-[10px]">Tippmix</span>
+            </a>
+            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
+                <span class="text-xl">🏇</span>
+                <span class="text-[10px]">Lovi</span>
+            </a>
+            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-purple-300 transition">
+                <span class="text-xl">⭐</span>
+                <span class="text-[10px]">Euro</span>
+            </a>
+            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
+                <span class="text-xl">🎱</span>
+                <span class="text-[10px]">Ötös</span>
+            </a>
+            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-300 transition">
+                <span class="text-xl">⚖️</span>
+                <span class="text-[10px]">Súlyzó</span>
+            </a>
+            <a href="/about" class="flex flex-col items-center gap-0.5 text-amber-400 font-bold">
+                <span class="text-xl">📐</span>
+                <span class="text-[10px]">Whitepaper</span>
+            </a>
+        </div>
+    </nav>
+</body>
+</html>

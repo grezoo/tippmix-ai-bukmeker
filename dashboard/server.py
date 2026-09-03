@@ -267,6 +267,18 @@ async def serve_portfolio_view(request: Request):
     portfolio_file = STATIC_DIR / "portfolio.html"
     if portfolio_file.exists():
         return HTMLResponse(content=portfolio_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>Portfolio view loading...</h1>", headers=NO_CACHE_HEADERS)
+
+@app.api_route("/about", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/about/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/whitepaper", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/whitepaper/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def serve_about_view(request: Request):
+    about_file = STATIC_DIR / "about.html"
+    if about_file.exists():
+        return HTMLResponse(content=about_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>About specification loading...</h1>", headers=NO_CACHE_HEADERS)
+
 @app.api_route("/healthz", methods=["GET", "HEAD"])
 async def healthz():
     """Ultra-lightweight keep-alive endpoint for cron-job.org / UptimeRobot to eliminate cold starts."""
