@@ -85,6 +85,8 @@ async def nightly_batch_scheduler_worker():
             # If between 04:00 and 06:00 AM and haven't run today's morning cycle:
             if 4 <= now_local.hour <= 6 and last_daily_run_date != today_str:
                 print(f"[AUTOMATIC NIGHTLY SCHEDULER] Running daily morning analysis for {today_str} at {now_local.strftime('%H:%M:%S')}...")
+                from data_collectors.szerencsejatek_api import szerencsejatek_api
+                await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 10)
                 await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
                 last_daily_run_date = today_str
                 last_cycle_timestamp = datetime.now(timezone.utc)
@@ -93,6 +95,31 @@ async def nightly_batch_scheduler_worker():
             print(f"[AUTOMATIC NIGHTLY SCHEDULER ERROR] {e}")
             
         await asyncio.sleep(600) # Checks every 10 minutes
+
+@app.api_route("/api/nightly-sync", methods=["GET", "POST"])
+async def api_nightly_sync():
+    """
+    Dedicated endpoint called by external nightly cron (GitHub Action / cron-job) at 05:00 AM.
+    Wakes up the container, syncs SZRT 5-digit catalog, and calculates +EV bets.
+    """
+    global last_daily_run_date, last_cycle_timestamp
+    now_local = datetime.now(timezone.utc) + timedelta(hours=2)
+    today_str = now_local.strftime("%Y-%m-%d")
+    
+    from data_collectors.szerencsejatek_api import szerencsejatek_api
+    count = await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 10)
+    cycle_res = await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
+    
+    last_daily_run_date = today_str
+    last_cycle_timestamp = datetime.now(timezone.utc)
+    
+    return {
+        "status": "SUCCESS",
+        "date": today_str,
+        "matches_synced": count,
+        "cycle_result": cycle_res,
+        "timestamp": now_local.strftime("%Y-%m-%d %H:%M:%S")
+    }
 
 async def vsport_realtime_stream_worker():
     """
