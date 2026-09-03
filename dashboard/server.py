@@ -267,7 +267,24 @@ async def serve_portfolio_view(request: Request):
     portfolio_file = STATIC_DIR / "portfolio.html"
     if portfolio_file.exists():
         return HTMLResponse(content=portfolio_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
-    return HTMLResponse("<h1>Portfolio view loading...</h1>", headers=NO_CACHE_HEADERS)
+@app.api_route("/healthz", methods=["GET", "HEAD"])
+async def healthz():
+    """Ultra-lightweight keep-alive endpoint for cron-job.org / UptimeRobot to eliminate cold starts."""
+    return JSONResponse(content={"status": "ALIVE", "time": datetime.now(timezone.utc).isoformat()})
+
+@app.get("/manifest.json")
+async def serve_manifest():
+    manifest_file = STATIC_DIR / "manifest.json"
+    if manifest_file.exists():
+        return FileResponse(manifest_file, media_type="application/manifest+json")
+    return JSONResponse(status_code=404, content={"error": "Not found"})
+
+@app.get("/sw.js")
+async def serve_sw():
+    sw_file = STATIC_DIR / "sw.js"
+    if sw_file.exists():
+        return FileResponse(sw_file, media_type="application/javascript", headers={"Service-Worker-Allowed": "/"})
+    return JSONResponse(status_code=404, content={"error": "Not found"})
 
 @app.get("/api/lovi/daily-race")
 async def get_lovi_daily_race(request: Request):

@@ -4,10 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🍀 ELITE BET | FOR ALÍZ</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#059669">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Alíz App">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/53/53283.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -165,6 +171,22 @@
                 </div>
             </div>
         </header>
+
+        <!-- TOP QUICK-ACTION: LOTTÓZÓI GYORSTÁRCSÁZÓ (KASSZÁS HUD) -->
+        <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 p-3.5 rounded-2xl border-2 border-amber-400 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-left">
+                <div class="w-11 h-11 rounded-xl bg-amber-400 text-black flex items-center justify-center text-2xl shadow-lg shrink-0">
+                    🎰
+                </div>
+                <div>
+                    <h3 class="text-sm font-black uppercase tracking-wider text-amber-300">LOTTÓZÓI GYORSTÁRCSÁZÓ (KASSZÁS HUD)</h3>
+                    <p class="text-xs text-slate-300">Óriási, kontrasztos 5-jegyű kódok a lottózói pultnál 15 másodperces feladáshoz!</p>
+                </div>
+            </div>
+            <button onclick="openCashierModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-black text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 hover:scale-105 active:scale-95 shrink-0">
+                <span>⚡ Megnyitás Most</span>
+            </button>
+        </div>
 
         <!-- Navigation Tabs: Napi Szelvény / Heti Portfólió / Lovi / V-Sport / Napló -->
         <div class="grid grid-cols-2 sm:grid-cols-6 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
@@ -471,64 +493,78 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- FIXED BOTTOM TABLET NAVIGATION BAR -->
+    <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ ALÍZNAK -->
     <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-gold-300/50 px-6 py-2.5 shadow-2xl">
-        <div class="max-w-xl mx-auto flex items-center justify-around text-center text-xs font-semibold text-slate-600">
-            <button onclick="switchTab('tab-napi')" class="flex flex-col items-center gap-0.5 hover:text-gold-700 transition">
-                <span class="text-lg">🏠</span>
-                <span class="text-[10px]">Főoldal</span>
-            </button>
-            <button onclick="switchTab('tab-heti')" class="flex flex-col items-center gap-0.5 hover:text-gold-700 transition">
-                <span class="text-lg">📋</span>
-                <span class="text-[10px]">Heti</span>
-            </button>
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-3 py-2 shadow-2xl">
+        <div class="max-w-md mx-auto flex items-center justify-around text-center text-xs">
+            <a href="/player" class="flex flex-col items-center gap-0.5 text-amber-400 font-bold">
+                <span class="text-xl">⚽</span>
+                <span class="text-[10px]">Tippmix</span>
+            </a>
+            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
+                <span class="text-xl">🏇</span>
+                <span class="text-[10px]">Lovi</span>
+            </a>
             
-            <!-- Floating Center Round Clover Button -->
-            <button onclick="openCashierModal()" class="w-12 h-12 -mt-5 rounded-full bg-gradient-to-br from-emerald-600 to-teal-800 border-2 border-gold-400 text-white flex items-center justify-center text-2xl shadow-xl shadow-emerald-900/30 clover-spin hover:scale-105 active:scale-95 transition" title="Lottózói Gyorsnézet">
-                🍀
+            <!-- Floating Center Round Cashier HUD Button -->
+            <button onclick="openCashierModal()" class="w-13 h-13 -mt-5 px-3 py-1.5 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 border-2 border-white text-black flex flex-col items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition" title="Lottózói Kasszás HUD">
+                <span class="text-xl leading-none">🎰</span>
+                <span class="text-[8px] font-black uppercase tracking-tighter mt-0.5">Kassza HUD</span>
             </button>
 
-            <button onclick="switchTab('tab-lovi')" class="flex flex-col items-center gap-0.5 hover:text-gold-700 transition">
-                <span class="text-lg">🏇</span>
-                <span class="text-[10px]">Lovi</span>
-            </button>
-            <button onclick="switchTab('tab-history')" class="flex flex-col items-center gap-0.5 hover:text-gold-700 transition">
-                <span class="text-lg">📜</span>
-                <span class="text-[10px]">Napló</span>
-            </button>
+            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-purple-300 transition">
+                <span class="text-xl">⭐</span>
+                <span class="text-[10px]">Euro</span>
+            </a>
+            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
+                <span class="text-xl">🎱</span>
+                <span class="text-[10px]">Ötös</span>
+            </a>
+            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-300 transition">
+                <span class="text-xl">⚖️</span>
+                <span class="text-[10px]">Súlyzó</span>
+            </a>
         </div>
     </nav>
 
     <!-- ========================================== -->
-    <!-- LOTTÓZÓI MEGMUTATÓ KÁRTYA MODAL -->
+    <!-- LOTTÓZÓI KASSZÁS HUD MODAL (TERMINAL VIEW) -->
     <!-- ========================================== -->
-    <div id="cashierModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
-        <div class="bg-white max-w-xl w-full p-6 rounded-3xl space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl border-2 border-gold-400">
-            <div class="flex items-center justify-between pb-3 border-b border-gold-300">
+    <div id="cashierModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 z-50">
+        <div class="bg-slate-950 max-w-xl w-full p-5 sm:p-6 rounded-3xl space-y-4 max-h-[94vh] overflow-y-auto shadow-2xl border-2 border-amber-400 text-white">
+            <div class="flex items-center justify-between pb-3 border-b border-amber-500/40">
                 <div class="flex items-center gap-2">
-                    <span class="text-2xl">💳</span>
-                    <h3 class="font-serif font-black text-lg text-slate-900">
-                        LOTTÓZÓI GYORSNÉZET
-                    </h3>
+                    <span class="text-2xl">🎰</span>
+                    <div>
+                        <h3 class="font-mono font-black text-lg text-amber-300 uppercase tracking-wider">
+                            LOTTÓZÓI KASSZÁS HUD
+                        </h3>
+                        <p class="text-[11px] text-gray-400">15 másodperces pulti feladás nagyméretű kódokkal</p>
+                    </div>
                 </div>
-                <button onclick="closeCashierModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+                <button onclick="closeCashierModal()" class="text-gray-400 hover:text-white text-3xl font-bold p-1 leading-none">&times;</button>
             </div>
 
-            <div class="p-4 rounded-2xl bg-champagne-100 border border-gold-300 text-center space-y-1">
-                <span class="text-xs uppercase font-bold text-slate-600">Termináli Utasítás:</span>
-                <div id="cashierModalInstruction" class="text-base font-black text-slate-900">
+            <div class="p-4 rounded-2xl bg-black border border-emerald-500/50 text-center space-y-1">
+                <span class="text-[10px] uppercase font-bold text-emerald-400 tracking-wider">TERMINÁL PULTI UTASÍTÁS:</span>
+                <div id="cashierModalInstruction" class="text-base font-black text-white font-mono">
                     Betöltés...
                 </div>
             </div>
 
             <div id="cashierModalMatchesList" class="space-y-3">
-                <!-- Populated dynamically with large gold code boxes -->
+                <!-- Populated dynamically with large high-contrast terminal code boxes -->
             </div>
 
-            <button onclick="closeCashierModal()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-700 to-teal-800 text-white font-bold text-xs transition shadow-md">
-                Kész, Bezárás
-            </button>
+            <!-- Action Buttons: SMS/Viber Copy + Close -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-gray-800">
+                <button onclick="copyCashierHudToViber()" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 active:scale-95">
+                    <span>📱</span> <span>SMS / Viber Másolás</span>
+                </button>
+                <button onclick="closeCashierModal()" class="py-3 px-4 rounded-2xl bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold text-xs uppercase tracking-wider transition shadow-md flex items-center justify-center gap-1 active:scale-95">
+                    <span>❌</span> <span>Kész, Bezárás</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -539,6 +575,17 @@
 
     <!-- JavaScript Data Loading & Interactivity -->
     <script>
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(reg => {
+                    console.log('Alíz PWA ServiceWorker aktív:', reg.scope);
+                }).catch(err => {
+                    console.log('PWA SW regisztráció nem sikerült:', err);
+                });
+            });
+        }
+
         let dailyBetsData = [];
         let weeklyBetsData = [];
 
@@ -902,25 +949,53 @@
                 const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
                 const schedule = getMatchSchedule(b);
                 const selHu = formatSelectionHu(b.bet_market, b.selection);
+                const stake = b.stake_huf || 1500;
                 return `
-                    <div class="p-4 rounded-2xl bg-champagne-50 border border-gold-300/80 flex items-center justify-between">
-                        <div>
+                    <div class="p-4 rounded-2xl bg-black border-2 border-gray-800 hover:border-amber-400/80 flex items-center justify-between gap-3 transition">
+                        <div class="space-y-1">
                             <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold text-slate-500">Meccs #${idx+1}:</span>
-                                <span class="text-[10px] font-bold text-gold-800 font-mono">🕒 ${schedule}</span>
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">#${idx+1} MECCS:</span>
+                                <span class="text-[11px] font-bold text-amber-400 font-mono">🕒 ${schedule}</span>
                             </div>
-                            <strong class="text-base font-serif font-bold text-slate-900 block mt-0.5">${b.match_desc}</strong>
-                            <span class="text-xs text-emerald-800 font-bold mt-0.5 block">Tipp: ${selHu} @ ${b.odds_taken.toFixed(2)}</span>
+                            <strong class="text-base font-black text-white block leading-snug">${b.match_desc}</strong>
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="px-2 py-0.5 rounded-lg bg-emerald-950 border border-emerald-500/60 text-emerald-300 font-black">
+                                    TIPP: ${selHu} @ ${b.odds_taken.toFixed(2)}
+                                </span>
+                                <span class="text-gray-400 font-mono text-[11px]">Tét: ${stake.toLocaleString('hu-HU')} Ft</span>
+                            </div>
                         </div>
                         <div class="text-right shrink-0">
-                            <span class="text-[10px] text-slate-500 block uppercase font-bold">TERMINÁLKÓD</span>
-                            <div class="gold-pill-btn py-2 px-3.5 rounded-xl font-mono font-black text-lg">
+                            <span class="text-[9px] text-gray-400 block uppercase font-bold tracking-widest">TERMINÁL KÓD</span>
+                            <div class="bg-gradient-to-r from-amber-400 to-yellow-500 text-black px-3.5 py-1.5 rounded-xl font-mono font-black text-2xl tracking-wider shadow-lg">
                                 #${eventCode}
                             </div>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        function copyCashierHudToViber() {
+            const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
+            if (dataToUse.length === 0) {
+                showToast("Ma nincs aktív szelvény!");
+                return;
+            }
+
+            let msg = `🎰 SZIA ALÍZ! ITT A MAI TIPPMIX MEGOLDÓKULCS A LOTTÓZÓBA:\n\n`;
+            dataToUse.forEach((b, idx) => {
+                const code = b.event_code || 'N/A';
+                const sel = formatSelectionHu(b.bet_market, b.selection);
+                msg += `📌 #${code} | ${b.match_desc}\n`;
+                msg += `   👉 TIPP: ${sel} (@${b.odds_taken.toFixed(2)})\n\n`;
+            });
+            const totalStake = dailyStrategyData.suggested_total_stake_huf || dataToUse.reduce((acc, b) => acc + (b.stake_huf || 1500), 0);
+            msg += `💰 AJÁNLOTT ÖSSZTÉT: ${totalStake.toLocaleString('hu-HU')} Ft\n`;
+            msg += `🍀 Sok sikert a feladáshoz!`;
+
+            navigator.clipboard.writeText(msg);
+            showToast("📱 Viber / SMS szöveg sikeresen kimásolva!");
         }
 
         function closeCashierModal() {
