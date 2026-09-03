@@ -209,55 +209,67 @@ class BankrollManager:
         - 'PARLAY': All combined (low stake, exponential jackpot multiplier)
         """
         if not candidate_bets:
-            return {"strategy_type": "SINGLES", "title": "Nincs aktív meccs", "reasoning": ""}
+            return {
+                "strategy_type": "CAPITAL_PROTECTION",
+                "badge": "🛡️ TŐKEVÉDELEM (KASSA ZÁRVA)",
+                "action_title": "Ma nincs feladandó szelvény",
+                "suggested_total_stake_huf": 0.0,
+                "reasoning": "A mai napon nincs a szigorú 3.50 alatti szorzójú +EV kritériumoknak megfelelő mérkőzés. A tőke a Széfben védve pihen.",
+                "cashier_instruction": "Ma nincs feladandó szelvény (A tőke a Széfben marad)."
+            }
 
         n = len(candidate_bets)
         effective_mode = self.determine_effective_risk_mode(bankroll_state)
-        avg_ev = sum(b.get("ev_percentage", 0.0) for b in candidate_bets) / n
-        avg_prob = sum(b.get("model_probability", 0.3) for b in candidate_bets) / n
-        odds_product = 1.0
-        for b in candidate_bets:
-            odds_product *= b.get("odds_taken", 1.0)
+        total_stake = sum(b.get("stake_huf", 1000.0) for b in candidate_bets)
+        has_extreme_longshots = any(b.get("odds_taken", 1.0) >= 3.50 for b in candidate_bets)
 
-        # Check if there are extreme longshots (odds > 4.50) or high variance
-        has_extreme_longshots = any(b.get("odds_taken", 1.0) >= 4.50 for b in candidate_bets)
+        # 1 Match: Strictly SOLO
+        if n == 1:
+            b = candidate_bets[0]
+            code = b.get("event_code", "N/A")
+            return {
+                "strategy_type": "SOLO_VALUE",
+                "badge": "🎯 KIEMELT SZÓLÓ ÉRTÉKFOGADÁS",
+                "action_title": "1 db Szóló fogadás (Kötés tiltva!)",
+                "suggested_total_stake_huf": total_stake,
+                "reasoning": "Egyetlen kiemelt mérkőzés a mai kínálatból. A szórásvédelem érdekében önálló szólóként kell megjátszani.",
+                "cashier_instruction": f"1 db SZÓLÓ fogadás (#{code}), Tét: {total_stake:,.0f} Ft (Kötés tilos!)"
+            }
 
-        # 1. If Conservative or Drawdown or Extreme Longshots -> Strictly SINGLES
-        if effective_mode == "conservative" or n < 3 or has_extreme_longshots:
-            total_stake = sum(b.get("stake_huf", 1000.0) for b in candidate_bets)
-            reason = "Tőkevédelmi fegyelem: Az AI a mérkőzések szigorúan külön-külön megjátszását rendeli el (a kötés tilos) a kockázat minimalizálására."
-            if has_extreme_longshots:
-                reason = "Magas szorzójú értékfogadások: Mivel a csomagban magas (4.50+ feletti) oddsú meccs található, a matematikai szórásvédelem miatt a kötés TILOS, a meccseket szigorúan önállóan kell feladni!"
+        # 2 Matches or Conservative mode or Longshots: Strictly SINGLES
+        if effective_mode == "conservative" or n == 2 or has_extreme_longshots:
             return {
                 "strategy_type": "SINGLES",
-                "badge": "🛡️ SZIGORÚAN ÖNÁLLÓAN (KÖTÉS TILOS!)",
-                "action_title": "Minden meccset külön sorban adj fel!",
+                "badge": "🛡️ SZÓLÓ FOGADÁSOK (KÖTÉS TILOS!)",
+                "action_title": "Minden meccset külön-külön adj fel!",
                 "suggested_total_stake_huf": total_stake,
-                "reasoning": reason,
-                "cashier_instruction": "A pénztárosnak: 'Kérem a meccseket külön-külön szelvényen/sorban feladni!'"
+                "reasoning": "Tőkevédelmi fegyelem: Az AI a mérkőzések szigorúan külön-külön megjátszását rendeli el (a kötés tilos) a szórás minimalizálására.",
+                "cashier_instruction": "A pénztárosnak: 'Kérem a meccseket külön-külön szólóban feladni!'"
             }
 
         # 2. If balanced/aggressive with 3-4 matches -> SYSTEM COMBO (1 error tolerated!)
+        avg_ev = sum(b.get("ev_percentage", 0.0) for b in candidate_bets) / n
+        avg_prob = sum(b.get("model_probability", 0.3) for b in candidate_bets) / n
         k = max(2, n - 1)
-        base_combo_stake = 500.0
+        base_combo_stake = 300.0
         
         # Calculate combinations count
         import math
         combo_count = math.comb(n, k)
         total_combo_stake = combo_count * base_combo_stake
 
-        if avg_ev >= 20.0 and avg_prob >= 0.22:
-            return {
-                "strategy_type": "SYSTEM_COMBO",
-                "badge": f"🎯 {k}/{n} RENDSZERKÖTÉS (1 HIBA BELEFÉR!)",
-                "action_title": f"Add fel {k}/{n} Rendszerkombinációban! ({combo_count} oszlop)",
-                "suggested_total_stake_huf": total_combo_stake,
-                "combo_formula": f"{k}/{n} Kombináció",
-                "reasoning": f"Kvantitatív Értékmaximalizálás: Az átlagos +{avg_ev:.1f}% EV és a kiegyensúlyozott esélyek miatt az AI a {k}/{n} rendszerkötést választotta, ahol 1 meccs elbukása esetén is garantált a profit.",
-                "cashier_instruction": f"A pénztárosnak: 'Kérem {k}/{n}-es kombinációban, {base_combo_stake:,.0f} Ft alaptéttel (összesen {total_combo_stake:,.0f} Ft)!'"
-            }
-
-        # 3. Default to SINGLES
+        strat_type = "SYSTEM_3_4" if (n == 4 and k == 3) else "SYSTEM_COMBO"
+        return {
+            "strategy_type": strat_type,
+            "badge": f"🎯 {k}/{n} RENDSZERKÖTÉS (1 HIBA BELEFÉR!)",
+            "action_title": f"Add fel {k}/{n} Rendszerkombinációban! ({combo_count} oszlop)",
+            "suggested_total_stake_huf": total_combo_stake,
+            "combo_formula": f"{k}/{n} Kombináció",
+            "leg_count": n,
+            "min_kotes": k,
+            "reasoning": f"Kvantitatív Értékmaximalizálás: Az átlagos +{avg_ev:.1f}% EV és a szórásvédelem miatt az AI a {k}/{n} rendszerkötést választotta, ahol 1 hiba esetén is nyerő a szelvény.",
+            "cashier_instruction": f"A pénztárosnak: 'Kérem {k}/{n}-es kombinációban, {base_combo_stake:,.0f} Ft alaptéttel (összesen {total_combo_stake:,.0f} Ft)!'"
+        }
         total_stake = sum(b.get("stake_huf", 1000.0) for b in candidate_bets)
         return {
             "strategy_type": "SINGLES",
