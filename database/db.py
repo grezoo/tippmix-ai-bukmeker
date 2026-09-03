@@ -67,7 +67,7 @@ class DatabaseManager:
         except Exception as e:
             print("Error inserting bug report to SQLite:", e)
         
-        # Dual-save to persistent JSON file
+        # Triple-save: SQLite + JSON + plain text log file
         try:
             p = self._get_persistent_bugs_path()
             reports_data = []
@@ -92,10 +92,16 @@ class DatabaseManager:
             reports_data.insert(0, entry)
             with open(p, "w", encoding="utf-8") as f:
                 json.dump(reports_data, f, ensure_ascii=False, indent=2)
+            
+            # Plain text log append
+            log_path = p.parent / "bug_reports_log.txt"
+            with open(log_path, "a", encoding="utf-8") as lf:
+                lf.write(f"\n[{now_str}] #{new_id} [{category}] {title or description[:40]}\n{description}\n" + "-"*50 + "\n")
+
             if not report_id:
                 report_id = new_id
         except Exception as e:
-            print("Error dual-saving bug report to JSON:", e)
+            print("Error saving bug report to persistent files:", e)
         
         return report_id or 1
 
@@ -412,30 +418,6 @@ class DatabaseManager:
                 ORDER BY v.id DESC
             """)
             rows = [dict(row) for row in cursor.fetchall()]
-            if not rows:
-                clean_bets = [
-                    ('SZ_8410291', '8410291', 'Arsenal - Chelsea', 'football', 'Angol Premier League', '1X2', '1', 1.85, 0.62, 0.54, 14.8, 3000, 5550, 'Arsenal otthon kimagasló xG dominanciával bír, a vendég Chelsea védelmi rotációra kényszerül.', 'DIAMOND ARBITRAGE | +14.8% EV'),
-                    ('SZ_5182947', '5182947', 'Telekom Veszprém - PSG Handball', 'handball', 'Férfi Kézilabda Bajnokok Ligája', 'Hendikep (-2.5)', '1 (-2.5)', 1.90, 0.58, 0.52, 10.2, 3000, 5700, 'Kézilabda BL horgony: Veszprém Aréna katlan, a PSG nélkülözi a kezdő kapusát.', 'GOLD CONSENSUS | +10.2% EV'),
-                    ('SZ_7329104', '7329104', 'Real Madrid - Sevilla', 'football', 'Spanyol La Liga', '1X2', '1', 1.55, 0.72, 0.64, 12.5, 3500, 5425, 'A Real Madrid a Bernabéuban 90%-os hazai győzelmi aránnyal bír a Sevilla ellen.', 'GOLD CONSENSUS | +12.5% EV'),
-                    ('SZ_6291038', '6291038', 'Inter Milan - Atalanta', 'football', 'Olasz Serie A', 'BTTS', 'Yes', 1.72, 0.65, 0.58, 11.8, 3000, 5160, 'Az Atalanta minden idegenbeli meccsén betalál, az Inter támadósora szintén stabil.', 'SILVER STABLE | +11.8% EV')
-                ]
-                for b in clean_bets:
-                    cursor.execute("""
-                        INSERT INTO virtual_bets (
-                            match_id, event_code, match_desc, sport, league, bet_market, selection,
-                            odds_taken, model_probability, market_vig_free_prob, ev_percentage,
-                            stake_huf, potential_payout_huf, status, rationale, math_reasoning, risk_mode
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, 'auto')
-                    """, b)
-                conn.commit()
-                cursor.execute("""
-                    SELECT v.*, COALESCE(m.start_time, v.placed_at) AS start_time
-                    FROM virtual_bets v
-                    LEFT JOIN matches m ON v.match_id = m.id
-                    WHERE v.status = 'PENDING'
-                    ORDER BY v.id DESC
-                """)
-                rows = [dict(row) for row in cursor.fetchall()]
             return rows
 
     def settle_bet(self, bet_id: int, status: str, profit_loss_huf: float, final_score: Optional[str] = None):
