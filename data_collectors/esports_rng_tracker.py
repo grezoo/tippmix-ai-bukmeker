@@ -191,7 +191,29 @@ class EsportsRngTracker:
             chi2_float, p_val_float = 0.0, 1.0
 
         is_statistically_anomalous = bool(p_val_float < config.RNG_SIGNIFICANCE_ALPHA)
-        trend_direction = "MEAN_REVERTING" if streak_len >= 4 else "BALANCED_RANDOM"
+        
+        if streak_len >= 4:
+            trend_direction = "MEAN_REVERTING"
+            outcome_names = {"1": "Hazai (1)", "X": "Döntetlen (X)", "2": "Vendég (2)"}
+            rec_text = (
+                f"Széria-anomália a(z) {arena['name']} asztalon: {streak_len} egymást követő '{outcome_names.get(last_outcome, last_outcome)}' győzelem. "
+                f"A modell szóráskiegyenlítődést (Mean Reversion) valószínűsít."
+            )
+        elif is_statistically_anomalous:
+            trend_direction = "SKEWED_DISTRIBUTION"
+            if total_outcomes > 0:
+                p1 = (freq_1 / total_outcomes) * 100
+                px = (freq_x / total_outcomes) * 100
+                p2 = (freq_2 / total_outcomes) * 100
+                rec_text = (
+                    f"Gyakorisági anomália (p = {p_val_float:.4f}): A kimenetelek aránya szignifikánsan eltér a normáltól "
+                    f"(1: {p1:.0f}%, X: {px:.0f}%, 2: {p2:.0f}%). Értéktöbblet az alulreprezentált ágon."
+                )
+            else:
+                rec_text = f"Gyakorisági anomália észlelve (p = {p_val_float:.4f})."
+        else:
+            trend_direction = "BALANCED_RANDOM"
+            rec_text = f"A(z) {arena['name']} asztal kimenetel-eloszlása a normál Gauss-véletlen tartományban mozog."
 
         return {
             "window_size": int(n),
@@ -199,14 +221,9 @@ class EsportsRngTracker:
             "streak_length": int(streak_len),
             "chi2_statistic": round(chi2_float, 4),
             "p_value": round(p_val_float, 4),
-            "is_anomaly": is_statistically_anomalous,
+            "is_anomaly": is_statistically_anomalous or streak_len >= 4,
             "trend_type": trend_direction,
-            "wave_recommendation": (
-                f"Hullám-anomália észlelve a(z) {arena['name']} asztalon: {streak_len} egymást követő '{last_outcome}' kimenetel. "
-                f"A virtuális eloszlás kiegyenlítődést (Mean Reversion) mutat."
-                if is_statistically_anomalous or streak_len >= 4 else
-                f"A(z) {arena['name']} asztal kimenetel-eloszlása normál véletlen tartományban van."
-            )
+            "wave_recommendation": rec_text
         }
 
 esports_rng_tracker = EsportsRngTracker()
