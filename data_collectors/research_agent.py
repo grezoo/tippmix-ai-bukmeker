@@ -187,9 +187,9 @@ class GeminiAutonomousAgentEngine:
                     pass
 
         ceo_report = {
-            "name": "Google Gemini 3.5 (Vezérigazgató / CIO)",
-            "title": "Vezérigazgató & Főstratéga (Chief Investment Officer)",
-            "avatar": "👑",
+            "name": "Stratégiai & Piaci Elemző Modul",
+            "title": "Értékfogadás Szűrés & Esélykalkuláció",
+            "avatar": "📈",
             "badge_color": "bg-emerald-950 text-emerald-300 border-emerald-800",
             "kpi_metric": ceo_data["kpi_metric"],
             "kpi_value": ceo_data["kpi_value"],
@@ -199,9 +199,9 @@ class GeminiAutonomousAgentEngine:
         }
 
         cro_report = {
-            "name": "Gemini Kvantitatív Kockázatelemző (CRO)",
-            "title": "Főkockázati & Kvantitatív Elemző (Chief Risk Officer)",
-            "avatar": "🧠",
+            "name": "Kvantitatív Kockázatkezelő Modul",
+            "title": "Tőkeallokáció & Tört-Kelly Kontroll",
+            "avatar": "🛡️",
             "badge_color": "bg-purple-950 text-purple-300 border-purple-800",
             "kpi_metric": cro_data["kpi_metric"],
             "kpi_value": cro_data["kpi_value"],
@@ -211,44 +211,44 @@ class GeminiAutonomousAgentEngine:
         }
 
         cco_report = {
-            "name": "Gemini Szakmai Tolmács & Minőségellenőr (CCO)",
-            "title": "Szakmai Tolmács & Minőségellenőr (Lead Communicator & Auditor)",
-            "avatar": "✍️",
+            "name": "Szelvény & Terminál Ellenőrző Modul",
+            "title": "5-jegyű Sorszámok & Feladási Szabályok",
+            "avatar": "🎟️",
             "badge_color": "bg-cyan-950 text-cyan-300 border-cyan-800",
             "kpi_metric": cco_data["kpi_metric"],
             "kpi_value": cco_data["kpi_value"],
             "today_action": cco_data["today_action"],
             "adaptation_learning": cco_data["adaptation_learning"],
-            "status": "🔵 TERMINÁL JÓVÁHAGYVA"
+            "status": "🔵 5-JEGYŰ KÓDOK JÓVÁHAGYVA"
         }
 
         hypotheses = [
             {
                 "id": "THESIS_1",
-                "title": "🔬 1. Kísérlet: Kereszt-Sport Szinergia & Volatilitás-Simítás",
+                "title": "📊 1. Stratégia: Kereszt-Sport Szinergia & Volatilitás-Simítás",
                 "status": "🟡 AKTÍV TESZTELÉS",
-                "description": "Nagy bizonyosságú kézilabda/snooker horgonyok (Herning-Ikast, O'Sullivan) kombinálása magas +EV-s focival a tőkevisszaesés (drawdown) minimalizálására.",
+                "description": "Nagy bizonyosságú kézilabda és tenisz horgonyok kombinálása magas +EV-s labdarúgással a tőkevisszaesés (drawdown) minimalizálására.",
                 "target_metric": "Max Drawdown < 12% és Win Rate >= 65%"
             },
             {
                 "id": "THESIS_2",
-                "title": "🔬 2. Kísérlet: A Nép Csapdája (Public Herd Bias Arbitrázs)",
+                "title": "📊 2. Stratégia: Lakossági Torzítás Kihasználása (Public Herd Bias)",
                 "status": "🔵 KÉSZENLÉTBEN",
-                "description": "A magyar közönség által agyontett favoritok ellenében mesterségesen túlfizetett hendikep és X2 szorzók szisztematikus megjátszása.",
-                "target_metric": "ROI >= +8.5% alulértékelt underdog piacokon"
+                "description": "A lakosság által túlfizetett favoritok ellenében a nemzetközileg alulértékelt szorzók szisztematikus megjátszása.",
+                "target_metric": "ROI >= +8.5% alulértékelt piacokon"
             },
             {
                 "id": "THESIS_3",
-                "title": "🔬 3. Kísérlet: A Döntetlen-Klaszter Modell (Draw Density)",
+                "title": "📊 3. Stratégia: Döntetlen-Klaszter Modell (Draw Density)",
                 "status": "🔵 KÉSZENLÉTBEN",
-                "description": "Alacsony várható gólszámú (xG < 2.0) másodosztályú ligák szisztematikus 3.00+ szorzójú döntetlenjeinek kiaknázása.",
+                "description": "Alacsony várható gólszámú ligák szisztematikus 3.00+ szorzójú döntetlenjeinek kiaknázása.",
                 "target_metric": "+10.0% feletti tiszta várható érték (+EV)"
             },
             {
                 "id": "THESIS_4",
-                "title": "🔬 4. Kísérlet: Meteorológiai & Pályasokk Késleltetés",
+                "title": "📊 4. Stratégia: Meteorológiai & Pályasokk Korrekció",
                 "status": "🔵 KÉSZENLÉTBEN",
-                "description": "Élő időjárási radaron észlelt esőzés/vihar beépítése a gólszám-modellbe még az SZRT szorzók korrekciója előtt.",
+                "description": "Élő időjárási radaron észlelt esőzés beépítése a gólszám-modellbe még a lottózói szorzók módosítása előtt.",
                 "target_metric": "Under 2.5 találati arány >= 70%"
             }
         ]
@@ -258,9 +258,9 @@ class GeminiAutonomousAgentEngine:
             "owner_summary": owner_summary,
             "employees": [ceo_report, cro_report, cco_report],
             "current_summit_experiment": {
-                "name": "🏔️ 1. Fázisú Csúcstámadás: Kereszt-Sport Volatilitás-Kontroll",
-                "rationale": "A foci szórását kiegyensúlyozzuk stabil kézilabda és snooker horgonyokkal, miközben az Alaptáborból (100k) az 1-es Tábor (150k) felé haladunk.",
-                "status": "🟡 ÉLŐ GYAKORLÁS ALATT"
+                "name": "🛡️ Kereszt-Sport Szórásvédelem (Foci + Kézilabda/Tenisz Horgonyok)",
+                "rationale": "A labdarúgás magasabb szórását stabilabb kézilabda és tenisz horgonyokkal ellensúlyozzuk a tőkevisszaesés (drawdown) minimalizálására.",
+                "status": "🟢 ÉLŐ TESZTELÉS ALATT"
             },
             "hypotheses": hypotheses
         }
