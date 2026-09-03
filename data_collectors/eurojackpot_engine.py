@@ -33,9 +33,9 @@ class EurojackpotAuditEngine:
                         euro_numbers = sorted([int(e) for e in row[-2:]])
                         
                         # Payouts
-                        payout_1_2 = row[25] + " Ft" if len(row) > 25 else "3 725 Ft"
-                        payout_2_1 = row[27] + " Ft" if len(row) > 27 else "3 725 Ft"
-                        payout_2_2 = row[21] + " Ft" if len(row) > 21 else "7 830 Ft"
+                        payout_1_2 = (row[25] if "Ft" in row[25] else row[25] + " Ft") if len(row) > 25 else "3 725 Ft"
+                        payout_2_1 = (row[27] if "Ft" in row[27] else row[27] + " Ft") if len(row) > 27 else "3 725 Ft"
+                        payout_2_2 = (row[21] if "Ft" in row[21] else row[21] + " Ft") if len(row) > 21 else "7 830 Ft"
 
                         return {
                             "status": "SUCCESS",
