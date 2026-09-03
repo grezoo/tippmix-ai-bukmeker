@@ -134,27 +134,56 @@
         <button onclick="switchTab('strategiak')" id="tab-strategiak" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">4. További Stratégiák & Backtest Eredmények</button>
     </div>
 
-    <!-- TAB 1: "A" VERZIÓ SZELVÉNYEK (NOW DYNAMIC WITH GREEN HITS) -->
-    <div id="content-szelvenyek" class="space-y-6">
-        <div class="card p-6 rounded-2xl border-amber-500/30">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+    <!-- TAB 1: "A" VERZIÓ SZELVÉNYEK (TISZTA FELADANDÓ + GÖRDÜLŐ SORSOLÁS-ELLENŐRZŐ) -->
+    <div id="content-szelvenyek" class="space-y-8">
+        
+        <!-- 1. KÖVETKEZŐ SZOMBATI HÚZÁSRA FELADANDÓ 10 MEZŐ -->
+        <div class="card p-6 rounded-3xl border-amber-500/40 bg-gradient-to-b from-gray-900 via-gray-900 to-amber-950/10 space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-800 pb-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1">
-                        <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2.5 py-0.5 rounded-full text-xs font-bold">B-SZŰRŐVEL AUDITÁLVA</span>
-                        <span class="text-xs text-emerald-400 font-bold flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            <span>A zölddel világító számok a heti kihúzott nyerőszámok!</span>
-                        </span>
+                        <span class="text-xl">🎟️</span>
+                        <h3 class="text-xl font-black text-white">1. KÖVETKEZŐ SZOMBATRA FELADANDÓ 10 MEZŐ</h3>
                     </div>
-                    <h3 class="text-xl font-black text-white">"A" Verzió: 10 Számos Redukált Garanciás Mestercsomag</h3>
-                    <p class="text-xs text-gray-400">Bázisszámok: 1, 4, 15, 18, 24, 42, 55, 59, 73, 89 | Költség: 2 db szelvény (10 mező = 5 000 Ft)</p>
+                    <p class="text-xs text-gray-400">Bázisszámok: 1, 4, 15, 18, 24, 42, 55, 59, 73, 89 | Költség: 2 db segédszelvény (10 mező = 5 000 Ft)</p>
                 </div>
-                <div class="bg-amber-500/20 text-amber-300 px-4 py-2 rounded-xl text-sm font-bold border border-amber-500/40">
-                    4 találat esetén 97.6% 3-as garancia & 22.4% 4-es telitalálat!
+                <div class="flex items-center gap-2">
+                    <button onclick="copyOtosTickets()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md">
+                        <span>📋</span> <span>10 Mező Másolása Alíznak</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Dynamic 10 Master Tickets Container -->
+            <!-- Clean Upcoming 10 Tickets Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="cleanMasterTicketsGrid">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+
+        <!-- 2. ÉLŐ SORSOLÁS-ELLENŐRZŐ & GÖRDÜLŐ HÚZÁSI HISTÓRIA AUDIT -->
+        <div class="card p-6 rounded-3xl border-emerald-500/40 bg-gradient-to-b from-gray-900 via-gray-900 to-emerald-950/15 space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-800 pb-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xl">📜</span>
+                        <h3 class="text-xl font-black text-white">2. ÉLŐ SORSOLÁS-ELLENŐRZŐ & HISTÓRIA AUDIT</h3>
+                    </div>
+                    <p class="text-xs text-gray-400">Válassz ki egy korábbi vagy legfrissebb szombati sorsolást a találatok ellenőrzéséhez:</p>
+                </div>
+                
+                <!-- Rolling Draw Selector Dropdown -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-400 font-bold uppercase">Sorsolás Választó:</span>
+                    <select id="otosDrawHistorySelect" onchange="onOtosDrawHistoryChange(this.value)" class="p-2.5 rounded-xl bg-gray-900 border border-emerald-500/40 text-emerald-400 font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <option value="0">2026. 35. hét (2026.08.29.) — [Legfrissebb Éles]</option>
+                        <option value="1">2026. 34. hét (2026.08.22.)</option>
+                        <option value="2">2026. 33. hét (2026.08.15.)</option>
+                        <option value="3">2026. 32. hét (2026.08.08.)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dynamic Audit Tickets Container with Green Hits -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="masterTicketsGrid">
                 <!-- Rendered dynamically via JS with glowing green hit balls -->
             </div>
@@ -620,7 +649,27 @@
             { id: 10, name: "#10", note: "Dupla mágneses pár", numbers: [18, 24, 55, 59, 89] }
         ];
 
+        const otosDrawHistoryDB = [
+            {
+                dateText: "2026. 35. hét • 2026.08.29.",
+                numbers: [17, 24, 56, 70, 85]
+            },
+            {
+                dateText: "2026. 34. hét • 2026.08.22.",
+                numbers: [8, 14, 45, 62, 79]
+            },
+            {
+                dateText: "2026. 33. hét • 2026.08.15.",
+                numbers: [2, 23, 41, 55, 88]
+            },
+            {
+                dateText: "2026. 32. hét • 2026.08.08.",
+                numbers: [1, 15, 38, 59, 74]
+            }
+        ];
+
         let currentWinningNumbers = [17, 24, 56, 70, 85];
+        let currentOtosDrawIndex = 0;
 
         function switchTab(tab) {
             document.querySelectorAll('[id^="content-"]').forEach(el => el.classList.add('hidden'));
@@ -632,6 +681,57 @@
             const activeBtn = document.getElementById('tab-' + tab);
             activeBtn.classList.remove('border-transparent', 'text-gray-400');
             activeBtn.classList.add('border-blue-500', 'text-blue-400', 'font-bold');
+        }
+
+        function renderCleanMasterTickets() {
+            const grid = document.getElementById('cleanMasterTicketsGrid');
+            if (!grid) return;
+
+            grid.innerHTML = masterTicketsData.map(ticket => {
+                const sum = ticket.numbers.reduce((a, b) => a + b, 0);
+                const evens = ticket.numbers.filter(n => n % 2 === 0).length;
+                const odds = 5 - evens;
+
+                const ballsHtml = ticket.numbers.map(num => {
+                    const isSmall = num <= 45;
+                    return `<span class="ball ${isSmall ? 'ball-yellow' : 'ball-blue'} font-bold">${num}</span>`;
+                }).join('');
+
+                return `
+                    <div class="p-3.5 rounded-2xl flex items-center justify-between border border-gray-700/60 bg-gray-800/60">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xs font-black text-amber-400 font-mono">${ticket.name}</span>
+                            <div>${ballsHtml}</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-gray-400 font-mono block">Ö: ${sum}</span>
+                            <span class="text-[10px] text-gray-500">${evens}P / ${odds}Pt</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function onOtosDrawHistoryChange(index) {
+            currentOtosDrawIndex = parseInt(index);
+            const draw = otosDrawHistoryDB[currentOtosDrawIndex];
+            currentWinningNumbers = draw.numbers;
+
+            document.getElementById('liveDrawWeek').innerText = draw.dateText;
+            
+            const container = document.getElementById('liveWinningBallsContainer');
+            if (container) {
+                const ourBase = [1, 4, 15, 18, 24, 42, 55, 59, 73, 89];
+                container.innerHTML = draw.numbers.map(num => {
+                    const inBase = ourBase.includes(num);
+                    if (inBase) {
+                        return `<span class="ball ball-hit text-lg font-black" title="BÁZISSZÁMUNK TALÁLT!">${num} ⭐</span>`;
+                    }
+                    return `<span class="ball ball-yellow text-lg font-bold">${num}</span>`;
+                }).join('');
+            }
+
+            renderMasterTickets(currentWinningNumbers);
         }
 
         function renderMasterTickets(winningNumbers) {
@@ -680,21 +780,20 @@
                     </div>
                 `;
             }).join('');
+        }
 
-            // Also highlight balls in Tab 4 strategy cards
-            document.querySelectorAll('.ticket-ball-row').forEach(row => {
-                const numsStr = row.getAttribute('data-numbers');
-                if (!numsStr) return;
-                const nums = numsStr.split(',').map(n => parseInt(n.trim()));
-                row.innerHTML = nums.map(n => {
-                    const isHit = winningNumbers.includes(n);
-                    if (isHit) return `<span class="ball ball-hit text-sm font-black">${n}</span>`;
-                    return `<span class="ball ${n <= 45 ? 'ball-yellow' : 'ball-blue'}">${n}</span>`;
-                }).join('');
+        function copyOtosTickets() {
+            let text = `🎱 ÖTÖSLOTTÓ FELADANDÓ MESTERCSOMAG (10 MEZŐ):\n\n`;
+            masterTicketsData.forEach(t => {
+                text += `Mező ${t.name}: [${t.numbers.join(', ')}]\n`;
             });
+            text += `\n🍀 Sok sikert kíván az AI Asszisztens!`;
+            navigator.clipboard.writeText(text);
+            alert("📋 A 10 db Ötöslottó mező kimásolva a vágólapra!");
         }
 
         async function loadLiveLottoAudit() {
+            renderCleanMasterTickets();
             try {
                 const res = await fetch('/api/lotto/latest-draw');
                 if (res.ok) {

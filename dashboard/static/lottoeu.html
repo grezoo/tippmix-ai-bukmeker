@@ -172,57 +172,33 @@
         </div>
     </div>
 
-    <!-- TAB 1 (FŐOLDAL): ÉLŐ SORSOLÁS-ELLENŐRZŐ & CSOMAGOK -->
-    <div id="content-csomagok" class="space-y-6">
+    <!-- TAB 1 (FŐOLDAL): FELADANDÓ SZELVÉNYEK & ÉLŐ SORSOLÁS-ELLENŐRZŐ -->
+    <div id="content-csomagok" class="space-y-8">
         
-        <!-- LIVE DRAW RESULT CARD -->
-        <div class="card p-6 rounded-2xl border-emerald-500/40 bg-gradient-to-r from-emerald-950/20 via-gray-900 to-gray-900">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <!-- 1. KÖVETKEZŐ HÚZÁSRA FELADANDÓ SZELVÉNYEK (TISZTA LOTTÓZÓI NÉZET) -->
+        <div class="card p-6 rounded-3xl border-amber-500/40 bg-gradient-to-b from-gray-900 via-gray-900 to-amber-950/10 space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-800 pb-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Hivatalos Legfrissebb Sorsolás</span>
-                        <span class="text-xs text-gray-400 font-mono" id="liveDrawTextHeader">2026. 36. hét (Kedd, 2026.09.01.)</span>
+                        <span class="text-xl">🎟️</span>
+                        <h3 class="text-xl font-black text-white">1. KÖVETKEZŐ HÚZÁSRA FELADANDÓ SZELVÉNYEK</h3>
                     </div>
-                    <div class="text-lg font-bold text-white flex items-center gap-3 mt-2" id="liveDrawBallsContainer">
-                        <span>Kihúzott Főszámok:</span>
-                        <div class="inline-flex">
-                            <span class="ball ball-yellow font-black">9</span>
-                            <span class="ball ball-yellow font-black">14</span>
-                            <span class="ball ball-yellow font-black">35</span>
-                            <span class="ball ball-yellow font-black">43</span>
-                            <span class="ball ball-yellow font-black">50</span>
-                        </div>
-                        <span class="text-gray-500 font-bold">|</span>
-                        <span>Euro:</span>
-                        <div class="inline-flex">
-                            <span class="ball ball-euro font-black">3</span>
-                            <span class="ball ball-euro font-black">7</span>
-                        </div>
+                    <p class="text-xs text-gray-400">Válaszd ki a csomagodat, töltsd ki a lottózóban, vagy másold ki egy kattintással:</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div class="flex gap-1.5 bg-gray-900 p-1.5 rounded-xl border border-gray-700">
+                        <button onclick="selectPackage('start')" id="btn-pkg-start" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-gray-400 hover:text-white">1. START (2 mező)</button>
+                        <button onclick="selectPackage('optimum')" id="btn-pkg-optimum" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-gray-400 hover:text-white">2. OPTIMUM (5 mező)</button>
+                        <button onclick="selectPackage('pro')" id="btn-pkg-pro" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all bg-amber-500 text-black shadow-lg">3. PRO MESTER (10 mező)</button>
                     </div>
-                </div>
-                <div id="live-win-badge" class="p-3 px-5 rounded-xl border bg-gray-800 text-center">
-                    <!-- Dynamic Live Win Banner -->
-                </div>
-            </div>
-        </div>
-
-        <!-- PACKAGE SELECTOR -->
-        <div class="card p-6 rounded-2xl border-amber-500/30">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-                <div>
-                    <h3 class="text-xl font-black text-white">Választható Stratégiai Csomagok (Döntési Mátrix)</h3>
-                    <p class="text-xs text-gray-400">Az eltalált számok zöld fénnyel kiemelkednek a szelvényeken!</p>
-                </div>
-                <div class="flex gap-2 bg-gray-900/80 p-1.5 rounded-xl border border-gray-700">
-                    <button onclick="selectPackage('start')" id="btn-pkg-start" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-gray-400 hover:text-white">1. START (2 mező)</button>
-                    <button onclick="selectPackage('optimum')" id="btn-pkg-optimum" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-gray-400 hover:text-white">2. OPTIMUM (5 mező)</button>
-                    <button onclick="selectPackage('pro')" id="btn-pkg-pro" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all bg-amber-500 text-black shadow-lg">3. PRO MESTER (10 mező)</button>
+                    <button onclick="copyEuroTickets()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md">
+                        <span>📋</span> <span>Másolás</span>
+                    </button>
                 </div>
             </div>
 
             <!-- Package Cards Summary -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Card 1 -->
                 <div onclick="selectPackage('start')" id="card-pkg-start" class="p-4 rounded-xl border border-gray-700/60 bg-gray-800/40 cursor-pointer hover:border-amber-500/50 transition-all">
                     <div class="flex justify-between items-start">
@@ -257,10 +233,68 @@
                 </div>
             </div>
 
-            <!-- Dynamic Tickets Display Area -->
-            <div id="tickets-container" class="space-y-3 mb-8">
-                <!-- Rendered dynamically by JS with hit highlighting -->
+            <!-- Clean Upcoming Playable Tickets Container -->
+            <div id="cleanTicketsContainer" class="space-y-3">
+                <!-- Rendered dynamically by JS without crossout distraction -->
             </div>
+        </div>
+
+        <!-- 2. ÉLŐ SORSOLÁS-ELLENŐRZŐ & GÖRDÜLŐ HÚZÁSI HISTÓRIA AUDIT -->
+        <div class="card p-6 rounded-3xl border-emerald-500/40 bg-gradient-to-b from-gray-900 via-gray-900 to-emerald-950/15 space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-800 pb-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xl">📜</span>
+                        <h3 class="text-xl font-black text-white">2. ÉLŐ SORSOLÁS-ELLENŐRZŐ & HISTÓRIA AUDIT</h3>
+                    </div>
+                    <p class="text-xs text-gray-400">Válassz ki egy korábbi vagy legfrissebb sorsolást, és a rendszer zöld fénnyel kiemeli a találataidat:</p>
+                </div>
+                
+                <!-- Rolling Draw Selector Dropdown -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-400 font-bold uppercase">Sorsolás Választó:</span>
+                    <select id="drawHistorySelect" onchange="onDrawHistoryChange(this.value)" class="p-2.5 rounded-xl bg-gray-900 border border-emerald-500/40 text-emerald-400 font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <option value="0">2026.09.01. (Kedd, 36. hét) — [Legfrissebb Éles]</option>
+                        <option value="1">2026.08.28. (Péntek, 35. hét)</option>
+                        <option value="2">2026.08.25. (Kedd, 35. hét)</option>
+                        <option value="3">2026.08.21. (Péntek, 34. hét)</option>
+                        <option value="4">2026.08.18. (Kedd, 34. hét)</option>
+                        <option value="5">2026.08.14. (Péntek, 33. hét)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Draw Result Banner -->
+            <div class="p-5 rounded-2xl border border-gray-700 bg-gray-800/60 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block font-mono" id="auditDrawDateText">2026. 36. hét (Kedd, 2026.09.01.)</span>
+                    <div class="text-lg font-bold text-white flex items-center gap-3 mt-1.5" id="liveDrawBallsContainer">
+                        <span>Kihúzott Főszámok:</span>
+                        <div class="inline-flex">
+                            <span class="ball ball-yellow font-black">9</span>
+                            <span class="ball ball-yellow font-black">14</span>
+                            <span class="ball ball-yellow font-black">35</span>
+                            <span class="ball ball-yellow font-black">43</span>
+                            <span class="ball ball-yellow font-black">50</span>
+                        </div>
+                        <span class="text-gray-500 font-bold">|</span>
+                        <span>Euro:</span>
+                        <div class="inline-flex">
+                            <span class="ball ball-euro font-black">3</span>
+                            <span class="ball ball-euro font-black">7</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="live-win-badge" class="p-3 px-5 rounded-xl border bg-gray-800 text-center">
+                    <!-- Dynamic Live Win Banner -->
+                </div>
+            </div>
+
+            <!-- Highlighted Hits Tickets Container -->
+            <div id="auditTicketsContainer" class="space-y-3">
+                <!-- Populated dynamically with glowing green hits -->
+            </div>
+        </div>
 
             <!-- IDŐFAKTOR & TARTÁSI HORIZONT CARD -->
             <div class="border-t border-gray-800 pt-6">
@@ -601,36 +635,116 @@
             }
         };
 
+        const drawHistoryDB = [
+            {
+                dateText: "2026. 36. hét (Kedd, 2026.09.01.)",
+                main: [9, 14, 35, 43, 50],
+                euro: [3, 7]
+            },
+            {
+                dateText: "2026. 35. hét (Péntek, 2026.08.28.)",
+                main: [23, 34, 39, 45, 49],
+                euro: [1, 4]
+            },
+            {
+                dateText: "2026. 35. hét (Kedd, 2026.08.25.)",
+                main: [4, 5, 7, 48, 50],
+                euro: [4, 5]
+            },
+            {
+                dateText: "2026. 34. hét (Péntek, 2026.08.21.)",
+                main: [25, 35, 45, 46, 50],
+                euro: [4, 8]
+            },
+            {
+                dateText: "2026. 34. hét (Kedd, 2026.08.18.)",
+                main: [15, 22, 24, 34, 42],
+                euro: [4, 7]
+            },
+            {
+                dateText: "2026. 33. hét (Péntek, 2026.08.14.)",
+                main: [5, 26, 28, 30, 40],
+                euro: [3, 6]
+            }
+        ];
+
+        let currentActivePkg = 'pro';
+        let currentDrawIndex = 0;
+
         function selectPackage(pkgKey) {
+            currentActivePkg = pkgKey;
             ['start', 'optimum', 'pro'].forEach(k => {
                 const btn = document.getElementById('btn-pkg-' + k);
                 const card = document.getElementById('card-pkg-' + k);
-                btn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-gray-400 hover:text-white';
-                card.className = 'p-4 rounded-xl border border-gray-700/60 bg-gray-800/40 cursor-pointer hover:border-amber-500/50 transition-all';
+                if (btn) btn.className = (k === pkgKey) ? 'px-3 py-1.5 text-xs font-bold rounded-lg transition-all bg-amber-500 text-black shadow-lg' : 'px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-gray-400 hover:text-white';
+                if (card) card.className = (k === pkgKey) ? 'p-4 rounded-xl border border-amber-500/80 bg-amber-500/10 cursor-pointer transition-all glow' : 'p-4 rounded-xl border border-gray-700/60 bg-gray-800/40 cursor-pointer hover:border-amber-500/50 transition-all';
             });
-            const activeBtn = document.getElementById('btn-pkg-' + pkgKey);
-            const activeCard = document.getElementById('card-pkg-' + pkgKey);
-            activeBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg transition-all bg-amber-500 text-black shadow-lg';
-            activeCard.className = 'p-4 rounded-xl border border-amber-500/80 bg-amber-500/10 cursor-pointer transition-all glow';
 
-            const pkg = packageData[pkgKey];
-            const container = document.getElementById('tickets-container');
-            const winBanner = document.getElementById('live-win-badge');
+            renderCleanTickets();
+            renderAuditTickets();
+        }
+
+        function renderCleanTickets() {
+            const pkg = packageData[currentActivePkg];
+            const container = document.getElementById('cleanTicketsContainer');
+            if (!container) return;
+
+            container.innerHTML = `
+                <div class="mb-3 p-3 bg-gray-900/70 rounded-xl border border-gray-700 text-xs flex justify-between items-center">
+                    <div><strong class="text-white">${pkg.title}:</strong> <span class="text-gray-400">${pkg.desc}</span></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${pkg.tickets.map(t => `
+                        <div class="p-3 rounded-xl flex items-center justify-between border border-gray-700/60 bg-gray-800/60">
+                            <span class="text-xs font-bold text-amber-400 font-mono">#${t.id}</span>
+                            <div class="flex items-center">
+                                ${t.main.map(n => `<span class="ball ball-yellow font-bold">${n}</span>`).join('')}
+                                <span class="mx-2 text-gray-500 font-bold">|</span>
+                                ${t.euro.map(e => `<span class="ball ball-euro font-bold">${e}</span>`).join('')}
+                            </div>
+                            <span class="text-xs text-gray-400 font-mono">Ö:${t.sum}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function onDrawHistoryChange(index) {
+            currentDrawIndex = parseInt(index);
+            const draw = drawHistoryDB[currentDrawIndex];
             
+            document.getElementById('auditDrawDateText').innerText = draw.dateText;
+            document.getElementById('liveDrawBallsContainer').innerHTML = `
+                <span>Kihúzott Főszámok:</span>
+                <div class="inline-flex">
+                    ${draw.main.map(n => `<span class="ball ball-yellow font-black">${n}</span>`).join('')}
+                </div>
+                <span class="text-gray-500 font-bold">|</span>
+                <span>Euro:</span>
+                <div class="inline-flex">
+                    ${draw.euro.map(e => `<span class="ball ball-euro font-black">${e}</span>`).join('')}
+                </div>
+            `;
+
+            renderAuditTickets();
+        }
+
+        function renderAuditTickets() {
+            const pkg = packageData[currentActivePkg];
+            const draw = drawHistoryDB[currentDrawIndex];
+            const container = document.getElementById('auditTicketsContainer');
+            const winBanner = document.getElementById('live-win-badge');
+            if (!container) return;
+
             let totalWins = 0;
             let bestWinTier = "";
             let bestWinPayout = "";
 
-            let html = `
-                <div class="mb-4 p-3 bg-gray-900/60 rounded-xl border border-gray-700 text-xs flex justify-between items-center">
-                    <div><strong class="text-white">${pkg.title}:</strong> <span class="text-gray-400">${pkg.desc}</span></div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            `;
+            let html = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">`;
 
             pkg.tickets.forEach(t => {
-                const hitM = t.main.filter(n => latestWinning.main.includes(n));
-                const hitE = t.euro.filter(e => latestWinning.euro.includes(e));
+                const hitM = t.main.filter(n => draw.main.includes(n));
+                const hitE = t.euro.filter(e => draw.euro.includes(e));
                 
                 let isWinner = false;
                 let tierText = "";
@@ -646,8 +760,8 @@
                 else if (hitM.length === 2 && hitE.length === 2) { isWinner = true; tierText = "VIII. (2+2)"; payText = "~10e Ft"; }
                 else if (hitM.length === 3 && hitE.length === 1) { isWinner = true; tierText = "IX. (3+1)"; payText = "~8e Ft"; }
                 else if (hitM.length === 3 && hitE.length === 0) { isWinner = true; tierText = "X. (3+0)"; payText = "~6.8e Ft"; }
-                else if (hitM.length === 1 && hitE.length === 2) { isWinner = true; tierText = "XI. (1+2)"; payText = "~5.1e Ft"; }
-                else if (hitM.length === 2 && hitE.length === 1) { isWinner = true; tierText = "XII. (2+1)"; payText = "~3.9e Ft"; }
+                else if (hitM.length === 1 && hitE.length === 2) { isWinner = true; tierText = "XI. (1+2)"; payText = "3 725 Ft"; }
+                else if (hitM.length === 2 && hitE.length === 1) { isWinner = true; tierText = "XII. (2+1)"; payText = "3 725 Ft"; }
 
                 if (isWinner) {
                     totalWins++;
@@ -665,12 +779,12 @@
                         </div>
                         <div class="flex items-center">
                             ${t.main.map(n => {
-                                const isHit = latestWinning.main.includes(n);
+                                const isHit = draw.main.includes(n);
                                 return `<span class="ball ball-yellow ${isHit ? 'ball-hit' : ''}">${n}</span>`;
                             }).join('')}
                             <span class="mx-2 text-gray-600 font-bold">|</span>
                             ${t.euro.map(e => {
-                                const isHit = latestWinning.euro.includes(e);
+                                const isHit = draw.euro.includes(e);
                                 return `<span class="ball ball-euro ${isHit ? 'ball-hit' : ''}">${e}</span>`;
                             }).join('')}
                         </div>
@@ -681,24 +795,38 @@
                     </div>
                 `;
             });
+
             html += `</div>`;
             container.innerHTML = html;
 
-            if (totalWins > 0) {
-                winBanner.className = "p-3 px-5 rounded-xl border border-emerald-500 bg-emerald-500/20 text-center glow-win";
-                winBanner.innerHTML = `
-                    <div class="text-xs text-emerald-300 font-bold uppercase">Élő Eredmény: NYERTES!</div>
-                    <div class="text-lg font-black text-emerald-400">${totalWins} db nyertes szelvény (${bestWinTier})</div>
-                    <div class="text-xs text-white mt-0.5">Várható kifizetés: ${bestWinPayout}</div>
-                `;
-            } else {
-                winBanner.className = "p-3 px-5 rounded-xl border border-gray-700 bg-gray-800 text-center";
-                winBanner.innerHTML = `
-                    <div class="text-xs text-gray-400 font-bold uppercase">Élő Eredmény</div>
-                    <div class="text-sm font-bold text-gray-300">0 db közvetlen nyertes szelvény</div>
-                    <div class="text-xs text-gray-500 mt-0.5">Rész-találatok a szelvényeken kiemelve</div>
-                `;
+            if (winBanner) {
+                if (totalWins > 0) {
+                    winBanner.className = "p-3 px-5 rounded-xl border border-emerald-500 bg-emerald-500/20 text-center glow-win";
+                    winBanner.innerHTML = `
+                        <div class="text-xs text-emerald-400 font-bold uppercase tracking-wider">🎉 SIKERES TALÁLAT!</div>
+                        <div class="text-lg font-black text-white mt-0.5">${totalWins} db Nyertes Szelvény (${bestWinTier})</div>
+                        <div class="text-xs text-emerald-300 font-bold">Hivatalos kifizetés: ${bestWinPayout}</div>
+                    `;
+                } else {
+                    winBanner.className = "p-3 px-5 rounded-xl border border-gray-700 bg-gray-800/60 text-center";
+                    winBanner.innerHTML = `
+                        <div class="text-xs text-gray-400 font-bold uppercase tracking-wider">Audit Eredmény</div>
+                        <div class="text-sm font-bold text-gray-300 mt-0.5">0 fizető találat</div>
+                        <div class="text-[10px] text-gray-500">A következő sorsoláson folytatjuk!</div>
+                    `;
+                }
             }
+        }
+
+        function copyEuroTickets() {
+            const pkg = packageData[currentActivePkg];
+            let text = `⭐ EUROJACKPOT FELADANDÓ SZELVÉNYEK (${pkg.title}):\n\n`;
+            pkg.tickets.forEach(t => {
+                text += `Mező #${t.id}: [${t.main.join(', ')}] | Euro: [${t.euro.join(', ')}]\n`;
+            });
+            text += `\n🍀 Sok sikert kíván az AI Asszisztens!`;
+            navigator.clipboard.writeText(text);
+            alert("📋 Az Eurojackpot szelvények kimásolva a vágólapra!");
         }
 
         function switchTab(tab) {

@@ -13,7 +13,10 @@
         .card { background: rgba(17, 24, 39, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); }
         .badge-gold { background: linear-gradient(135deg, #eab308, #ca8a04); color: #000; font-weight: 700; }
         .badge-emerald { background: linear-gradient(135deg, #10b981, #047857); color: #fff; font-weight: 700; }
-        input[type=range] { accent-color: #10b981; }
+        .ball { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; margin: 1px; }
+        .ball-yellow { background: radial-gradient(circle at 30% 30%, #facc15, #ca8a04); color: #000; }
+        .ball-euro { background: radial-gradient(circle at 30% 30%, #a855f7, #6b21a8); color: #fff; border: 1px solid #c084fc; }
+        .ball-green { background: radial-gradient(circle at 30% 30%, #34d399, #059669); color: #000; }
     </style>
 </head>
 <body class="p-4 md:p-8 max-w-7xl mx-auto space-y-8">
@@ -196,7 +199,7 @@
                 <h2 class="text-xl font-black text-white flex items-center gap-2">
                     <span>💡</span> <span>2. Intelligens Csomag & Portfólió Mix Ajánlatok</span>
                 </h2>
-                <p class="text-xs text-gray-400">Válassz a 3 optimalizált előfizetés-szerű mix közül, vagy állítsd be egyedileg a csúszkákkal:</p>
+                <p class="text-xs text-gray-400">Válassz a 3 optimalizált előfizetés-szerű mix közül (a feladandó szelvények azonnal átállnak alatta):</p>
             </div>
             <div class="flex gap-2 bg-gray-900 p-1.5 rounded-xl border border-gray-700 flex-wrap">
                 <button onclick="applyPredefinedMix('A')" id="btnMixA" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition">
@@ -218,7 +221,7 @@
             <div class="space-y-3 lg:col-span-2">
                 <div class="p-4 rounded-2xl bg-gray-900/80 border border-gray-800 space-y-3">
                     <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center justify-between">
-                        <span>A Kiválasztott Mix Heti Részletezése:</span>
+                        <span>A Kiválasztott Mix Heti Költségkerete:</span>
                         <span id="currentMixName" class="text-white font-bold font-mono">Optimális Önellátó Mix</span>
                     </h3>
 
@@ -297,12 +300,33 @@
             </div>
 
         </div>
+
+        <!-- 3. DYNAMIC TICKETS & SLIPS TO PLAY FOR THIS SPECIFIC CHOSEN MIX -->
+        <div class="border-t border-gray-800 pt-6 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                    <h3 class="text-lg font-black text-white flex items-center gap-2">
+                        <span>🎟️</span> <span>A Kiválasztott Mixhez Tartozó Feladandó Szelvények (Amit a Lottózóban meg kell tenned)</span>
+                    </h3>
+                    <p class="text-xs text-gray-400">A fenti gombokkal váltva a feladandó szelvények, mezők és kódok pontosan igazodnak a csomagodhoz:</p>
+                </div>
+                <button onclick="copyFullPortfolioTipsheet()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md">
+                    <span>📋</span> <span>Teljes Szelvénycsomag Másolása Alíznak</span>
+                </button>
+            </div>
+
+            <!-- Dynamic Tickets Container -->
+            <div id="mixSlipsDisplayContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Rendered dynamically by JS -->
+            </div>
+        </div>
+
     </section>
 
-    <!-- 3. A TŐKE-RECIRKULÁCIÓS CIKLUS 4 SZABÁLYA -->
+    <!-- 4. A TŐKE-RECIRKULÁCIÓS CIKLUS 4 SZABÁLYA -->
     <section class="card p-6 rounded-3xl border-emerald-500/30 space-y-4">
         <h2 class="text-xl font-black text-white flex items-center gap-2">
-            <span>🔄</span> <span>3. A Szigorú „Tőke-Recirkulációs Ciklus” 4 Aranyszabálya</span>
+            <span>🔄</span> <span>4. A Szigorú „Tőke-Recirkulációs Ciklus” 4 Aranyszabálya</span>
         </h2>
         <p class="text-xs text-gray-400">Hogyan válik a rendszer önellátóvá ahelyett, hogy elfolyna a pénz?</p>
 
@@ -334,29 +358,59 @@
         </div>
     </section>
 
-    <!-- 4. TALEB BARBELL (SÚLYZÓ) GRAFIKON -->
-    <section class="card p-6 rounded-3xl border-gray-800 space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-                <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                    <span>📈</span> <span>4. A Nassim Taleb-féle Súlyzó (Barbell) Aszimmetria Görbéje</span>
-                </h2>
-                <p class="text-xs text-gray-400">Biztonságos tőkeképzés bal oldalon vs. Korlátlan milliárdos kimenetel jobb oldalon (Középső zóna kizárva)</p>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold">Matematikai Él</span>
-        </div>
-        
-        <div class="relative h-64">
-            <canvas id="barbellChart"></canvas>
-        </div>
-    </section>
+    <!-- Floating Toast -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl text-xs font-bold hidden z-50 transition border border-gold-400">
+        Sikeresen kimásolva a vágólapra!
+    </div>
 
     <script>
+        const euroTicketsDB = {
+            start: [
+                { id: 1, main: [7, 11, 16, 27, 42], euro: [7, 8], sum: 103 },
+                { id: 2, main: [9, 16, 27, 32, 45], euro: [6, 12], sum: 129 }
+            ],
+            optimum: [
+                { id: "A", main: [7, 11, 16, 27, 42], euro: [7, 8], sum: 103 },
+                { id: "B", main: [7, 11, 26, 32, 45], euro: [6, 12], sum: 121 },
+                { id: "C", main: [7, 16, 26, 42, 45], euro: [3, 5], sum: 136 },
+                { id: "D", main: [11, 16, 27, 32, 42], euro: [1, 5], sum: 128 },
+                { id: "E", main: [7, 26, 27, 32, 45], euro: [3, 9], sum: 137 }
+            ],
+            pro: [
+                { id: 1, main: [7, 9, 26, 37, 42], euro: [7, 8], sum: 121 },
+                { id: 2, main: [7, 11, 16, 27, 42], euro: [6, 12], sum: 103 },
+                { id: 3, main: [7, 11, 16, 32, 45], euro: [3, 5], sum: 111 },
+                { id: 4, main: [7, 11, 26, 27, 32], euro: [1, 5], sum: 103 },
+                { id: 5, main: [7, 16, 26, 42, 45], euro: [3, 9], sum: 136 },
+                { id: 6, main: [7, 16, 32, 37, 42], euro: [2, 11], sum: 134 },
+                { id: 7, main: [9, 11, 26, 32, 37], euro: [3, 7], sum: 115 },
+                { id: 8, main: [9, 11, 32, 42, 45], euro: [5, 10], sum: 139 },
+                { id: 9, main: [9, 16, 27, 32, 37], euro: [7, 12], sum: 121 },
+                { id: 10, main: [9, 16, 27, 42, 45], euro: [2, 3], sum: 139 }
+            ]
+        };
+
+        const otosTicketsDB = [
+            { id: 1, nums: [7, 17, 24, 56, 85], sum: 189 },
+            { id: 2, nums: [11, 17, 34, 70, 85], sum: 217 },
+            { id: 3, nums: [11, 24, 45, 56, 70], sum: 206 },
+            { id: 4, nums: [7, 34, 45, 70, 85], sum: 241 },
+            { id: 5, nums: [17, 24, 34, 45, 56], sum: 176 },
+            { id: 6, nums: [7, 11, 24, 34, 85], sum: 161 },
+            { id: 7, nums: [7, 17, 45, 56, 70], sum: 195 },
+            { id: 8, nums: [11, 34, 56, 70, 85], sum: 256 },
+            { id: 9, nums: [7, 11, 17, 24, 45], sum: 104 },
+            { id: 10, nums: [24, 34, 45, 56, 85], sum: 244 }
+        ];
+
+        let liveWeeklyTippmixData = null;
+
         const mixConfigs = {
             A: {
                 name: "Takarékos / Fegyelmezett Mix",
                 tippmixStake: 2100,
-                tippmixDesc: "Heti 1 db tőkevédett szelvény (#05545 vagy heti 5/7)",
+                tippmixDesc: "Heti 1 db tőkevédett szelvény (Szóló / 5/7)",
+                euroKey: "start",
                 euroPkg: "START",
                 euroDesc: "START Csomag (2 mező, 15.5% fizetési ráta)",
                 euroCost: 2400,
@@ -369,6 +423,7 @@
                 name: "Optimális Önellátó Mix ⭐ (Ajánlott)",
                 tippmixStake: 2100,
                 tippmixDesc: "Heti 5/7-es rendszerkötés (2 hiba belefér!)",
+                euroKey: "optimum",
                 euroPkg: "OPTIMUM",
                 euroDesc: "OPTIMUM Csomag (1 teljes szelvény: A-E mező, 22.0% fizetési ráta)",
                 euroCost: 6000,
@@ -381,6 +436,7 @@
                 name: "Csúcsragadozó / Maximális Aszimmetria Mix",
                 tippmixStake: 3000,
                 tippmixDesc: "Heti 5/7-es rendszerkötés + Napi kiemelt szólók",
+                euroKey: "pro",
                 euroPkg: "PRO MESTER",
                 euroDesc: "PRO MESTER Csomag (2 teljes szelvény: 10 mező, 31.3% fizetési ráta!)",
                 euroCost: 12000,
@@ -392,6 +448,13 @@
         };
 
         let currentActiveMix = 'B';
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => { t.classList.add('hidden'); }, 3000);
+        }
 
         function applyPredefinedMix(mixKey) {
             currentActiveMix = mixKey;
@@ -425,6 +488,126 @@
             document.getElementById('budgetNetWeekly').innerText = `~${netWeekly.toLocaleString('hu-HU')} Ft / hét`;
             document.getElementById('budgetNetMonthly').innerText = `(Havi nettó saját kiadás: ~${netMonthly.toLocaleString('hu-HU')} Ft)`;
             document.getElementById('mixExplanation').innerText = cfg.explanation;
+
+            renderActionableSlipsForMix(mixKey);
+        }
+
+        function renderActionableSlipsForMix(mixKey) {
+            const cfg = mixConfigs[mixKey];
+            const container = document.getElementById('mixSlipsDisplayContainer');
+            if (!container) return;
+
+            const euroTickets = euroTicketsDB[cfg.euroKey] || [];
+            
+            let tippmixHtml = '';
+            if (liveWeeklyTippmixData && liveWeeklyTippmixData.bets && liveWeeklyTippmixData.bets.length > 0) {
+                tippmixHtml = liveWeeklyTippmixData.bets.map((b, idx) => `
+                    <div class="p-2.5 rounded-xl bg-gray-800/80 border border-gray-700 flex items-center justify-between text-xs">
+                        <div>
+                            <span class="text-[10px] font-mono text-amber-400 font-bold">#${b.event_code || 'SZ'}</span>
+                            <strong class="text-white block mt-0.5">${b.match_desc}</strong>
+                        </div>
+                        <div class="text-right font-mono">
+                            <span class="text-emerald-400 font-bold block">Tipp: ${b.selection}</span>
+                            <span class="text-gray-400 text-[10px]">@ ${Number(b.odds_taken || 1).toFixed(2)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                tippmixHtml = `
+                    <div class="p-3 rounded-xl bg-gray-800/60 border border-gray-700 text-xs text-gray-300">
+                        1 db Szóló Értékfogadás (#05545 | 3.20x odds) vagy 5/7-es heti kombináció (${cfg.tippmixStake.toLocaleString('hu-HU')} Ft).
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <!-- 1. TIPPMIX FELADANDÓ SZELVÉNY -->
+                <div class="card p-5 rounded-2xl border-emerald-500/40 bg-gradient-to-b from-emerald-950/20 to-gray-900 space-y-3">
+                    <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">⚽</span>
+                            <strong class="text-white text-sm">1. TIPPMIX SZELVÉNY (ÖSSZTÉT: ${cfg.tippmixStake.toLocaleString('hu-HU')} FT)</strong>
+                        </div>
+                        <a href="/player" class="text-xs text-emerald-400 hover:text-emerald-300 font-bold">Megnyitás ➔</a>
+                    </div>
+                    <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        ${tippmixHtml}
+                    </div>
+                </div>
+
+                <!-- 2. EUROJACKPOT FELADANDÓ SZELVÉNYEK -->
+                <div class="card p-5 rounded-2xl border-purple-500/40 bg-gradient-to-b from-purple-950/20 to-gray-900 space-y-3">
+                    <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">⭐</span>
+                            <strong class="text-white text-sm">2. EUROJACKPOT: ${cfg.euroPkg} (${cfg.euroCost.toLocaleString('hu-HU')} FT)</strong>
+                        </div>
+                        <a href="/lottoeu" class="text-xs text-purple-300 hover:text-purple-200 font-bold">Megnyitás ➔</a>
+                    </div>
+                    <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        ${euroTickets.map(t => `
+                            <div class="p-2.5 rounded-xl bg-gray-800/80 border border-gray-700 flex items-center justify-between">
+                                <span class="text-xs font-bold text-purple-300 font-mono">#${t.id}</span>
+                                <div class="flex items-center">
+                                    ${t.main.map(n => `<span class="ball ball-yellow font-bold">${n}</span>`).join('')}
+                                    <span class="mx-1 text-gray-500 font-bold">|</span>
+                                    ${t.euro.map(e => `<span class="ball ball-euro font-bold">${e}</span>`).join('')}
+                                </div>
+                                <span class="text-[10px] text-gray-400 font-mono">Ö:${t.sum}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 3. ÖTÖSLOTTÓ FELADANDÓ SZELVÉNYEK -->
+                <div class="card p-5 rounded-2xl border-amber-500/40 bg-gradient-to-b from-amber-950/20 to-gray-900 space-y-3 md:col-span-2">
+                    <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🎱</span>
+                            <strong class="text-white text-sm">3. ÖTÖSLOTTÓ: 10 MEZŐS MESTERHÁLÓ (5 000 FT)</strong>
+                        </div>
+                        <a href="/lotto" class="text-xs text-amber-400 hover:text-amber-300 font-bold">Megnyitás ➔</a>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+                        ${otosTicketsDB.map(t => `
+                            <div class="p-2 rounded-xl bg-gray-800/80 border border-gray-700 flex items-center justify-between">
+                                <span class="text-xs font-bold text-amber-400 font-mono">#${t.id}</span>
+                                <div class="flex items-center">
+                                    ${t.nums.map(n => `<span class="ball ball-yellow font-bold">${n}</span>`).join('')}
+                                </div>
+                                <span class="text-[10px] text-gray-400 font-mono">Ö:${t.sum}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function copyFullPortfolioTipsheet() {
+            const cfg = mixConfigs[currentActiveMix];
+            const euroTickets = euroTicketsDB[cfg.euroKey] || [];
+            
+            let text = `🏛️ ALÍZ HETI SÚLYZÓ (BARBELL) SZELVÉNYCSOMAG (${cfg.name.toUpperCase()})\n`;
+            text += `Összes heti költségkeret: ${ (cfg.tippmixStake + cfg.euroCost + cfg.otosCost).toLocaleString('hu-HU') } Ft\n\n`;
+            
+            text += `1. ⚽ TIPPMIX SPORTFOGADÁS (Tét: ${cfg.tippmixStake.toLocaleString('hu-HU')} Ft):\n`;
+            text += `   • ${cfg.tippmixDesc}\n\n`;
+
+            text += `2. ⭐ EUROJACKPOT ${cfg.euroPkg} (${euroTickets.length} mező = ${cfg.euroCost.toLocaleString('hu-HU')} Ft):\n`;
+            euroTickets.forEach(t => {
+                text += `   Mező #${t.id}: [${t.main.join(', ')}] | Euro: [${t.euro.join(', ')}]\n`;
+            });
+            text += `\n`;
+
+            text += `3. 🎱 ÖTÖSLOTTÓ MESTERHÁLÓ (10 mező = 5 000 Ft):\n`;
+            otosTicketsDB.forEach(t => {
+                text += `   Mező #${t.id}: [${t.nums.join(', ')}]\n`;
+            });
+            text += `\n🍀 Sikeres játékot és stabil tőkegyarapodást kíván az AI Asszisztens!`;
+
+            navigator.clipboard.writeText(text);
+            showToast("📋 A teljes heti szelvénycsomag kimásolva a vágólapra!");
         }
 
         async function loadLiveSystemData() {
@@ -432,6 +615,7 @@
                 // Fetch live weekly slip data
                 const resWeekly = await fetch('/api/player-bets?package_type=weekly');
                 const dataWeekly = await resWeekly.json();
+                liveWeeklyTippmixData = dataWeekly;
                 const weeklyBets = dataWeekly.bets || [];
                 const strat = dataWeekly.strategy_decision || {};
 
@@ -449,65 +633,17 @@
                 if (dataBankroll && dataBankroll.bankroll_huf) {
                     document.getElementById('liveBankrollDisplay').innerText = `${Number(dataBankroll.bankroll_huf).toLocaleString('hu-HU')} Ft`;
                 }
+
+                renderActionableSlipsForMix(currentActiveMix);
             } catch (e) {
                 console.log("Live stats loaded with defaults.");
+                renderActionableSlipsForMix(currentActiveMix);
             }
         }
 
         window.addEventListener('load', () => {
             applyPredefinedMix('B');
             loadLiveSystemData();
-
-            const ctx = document.getElementById('barbellChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Max Veszteség (Fix)', 'Nullszaldó (Recirkuláció)', 'Kis Nyeremények (Puffer)', 'Közepes Nyeremények', 'Pozitív Fekete Hattyú (Milliárdok)'],
-                    datasets: [{
-                        label: 'Taleb Súlyzó PnL & Aszimmetria Görbe',
-                        data: [-13100, 0, 15000, 250000, 3500000000],
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                        borderWidth: 3,
-                        fill: true,
-                        tension: 0.3,
-                        pointBackgroundColor: ['#ef4444', '#94a3b8', '#38bdf8', '#a855f7', '#f59e0b'],
-                        pointRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            type: 'symlog',
-                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                            ticks: {
-                                color: '#94a3b8',
-                                callback: function(value) {
-                                    if (value >= 1000000000) return (value / 1000000000) + ' Mrd Ft';
-                                    if (value >= 1000) return (value / 1000) + 'e Ft';
-                                    return value + ' Ft';
-                                }
-                            }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#94a3b8' }
-                        }
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return 'Kimenetel: ' + context.parsed.y.toLocaleString('hu-HU') + ' Ft';
-                                }
-                            }
-                        }
-                    }
-                }
-            });
         });
     </script>
 </body>
