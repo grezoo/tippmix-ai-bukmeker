@@ -428,13 +428,13 @@
         <div class="concierge-gold-banner rounded-3xl p-5 text-white shadow-xl space-y-3">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <span class="text-xl">🍀</span>
+                    <span class="text-xl">🤖</span>
                     <h3 class="font-serif font-black text-sm tracking-widest uppercase">
-                        AI CONCIERGE
+                        AI ASSZISZTENS
                     </h3>
                 </div>
                 <button onclick="toggleConciergeChat()" class="text-white/80 hover:text-white text-xs font-bold bg-black/15 px-3 py-1 rounded-full">
-                    <span id="conciergeToggleIcon">💬 Csevegés Megnyitása ▲</span>
+                    <span id="conciergeToggleIcon">💬 Kérdezz az AI Asszisztenstől ▲</span>
                 </button>
             </div>
 
@@ -442,7 +442,7 @@
             <div class="bg-white/95 text-slate-900 p-4 rounded-2xl shadow-inner text-xs leading-relaxed space-y-1">
                 <strong class="text-gold-700 font-serif font-bold block">Kedves Alíz!</strong>
                 <p id="conciergeGreetingText" class="text-slate-800">
-                    A mai 4 kiemelt meccset és a hétvégi 7-es nagyszelvényt előkészítettem a lottózói feladáshoz. Miben segíthetek a szorzókkal vagy a Kincsem+ futammal kapcsolatban?
+                    A mai tőkevédett szelvényt és a heti alternatív nagyszelvényt előkészítettem a lottózói feladáshoz. Miben segíthetek a mérkőzésekkel vagy a szorzókkal kapcsolatban?
                 </p>
             </div>
 
@@ -953,7 +953,7 @@
             log.scrollTop = log.scrollHeight;
 
             const loadingId = 'loadingMsg_' + Date.now();
-            log.innerHTML += `<div id="${loadingId}" class="text-left text-white/70 bg-black/25 p-2.5 rounded-xl italic"><strong>🍀 AI Concierge:</strong> Elemzés folyamatban... ⏳</div>`;
+            log.innerHTML += `<div id="${loadingId}" class="text-left text-white/70 bg-black/25 p-2.5 rounded-xl italic"><strong>🤖 AI Asszisztens:</strong> Elemzés folyamatban... ⏳</div>`;
             log.scrollTop = log.scrollHeight;
 
             try {
@@ -966,7 +966,7 @@
                 const reply = data.answer || data.response || 'Nincs válasz.';
                 const loadEl = document.getElementById(loadingId);
                 if (loadEl) {
-                    loadEl.outerHTML = `<div class="text-left text-white bg-black/30 p-3 rounded-2xl leading-relaxed"><strong>🍀 AI Concierge:</strong> ${reply}</div>`;
+                    loadEl.outerHTML = `<div class="text-left text-white bg-black/30 p-3 rounded-2xl leading-relaxed"><strong>🤖 AI Asszisztens:</strong> ${reply}</div>`;
                 }
             } catch (e) {
                 const loadEl = document.getElementById(loadingId);
