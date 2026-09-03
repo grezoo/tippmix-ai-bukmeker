@@ -525,14 +525,15 @@ async def get_knowledge_base(request: Request):
     return {"knowledge_base": kb}
 
 @app.get("/api/rng-analytics")
-async def get_rng_analytics(request: Request):
+async def get_rng_analytics(request: Request, arena: str = "v_football"):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    v_round = esports_rng_tracker.get_current_v_sport_round()
+    v_round = esports_rng_tracker.get_current_v_sport_round(arena_key=arena)
     return {
         "v_sport_round": v_round,
         "rng_analysis": v_round["macro_anomaly"],
-        "recent_buffer": v_round["recent_buffer"]
+        "recent_buffer": v_round["recent_buffer"],
+        "available_arenas": v_round.get("available_arenas", [])
     }
 
 @app.post("/api/run-cycle")

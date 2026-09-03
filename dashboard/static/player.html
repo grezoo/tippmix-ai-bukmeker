@@ -578,20 +578,9 @@
         }
 
         function getMatchSchedule(b) {
-            const placed = String(b.placed_at || '');
-            if (placed.includes('Péntek') || placed.includes('Szombat') || placed.includes('Vasárnap') || placed.includes('Hétfő')) {
-                return placed;
-            }
-            const desc = String(b.match_desc || '');
-            const code = String(b.event_code || b.match_id || '');
-            if (code.includes('8410291') || desc.includes('Arsenal')) return 'Péntek 20:45';
-            if (code.includes('5182947') || desc.includes('Veszprém')) return 'Péntek 18:45';
-            if (code.includes('7329104') || desc.includes('Real Madrid')) return 'Szombat 21:00';
-            if (code.includes('3819204') || desc.includes('Leverkusen')) return 'Szombat 15:30';
-            if (code.includes('6291038') || desc.includes('Inter')) return 'Vasárnap 20:45';
-            if (code.includes('9281745') || desc.includes('Wolfsberg')) return 'Vasárnap 17:00';
-            if (code.includes('4910283') || desc.includes('Trump')) return 'Hétfő 19:30';
-            return 'Péntek 20:45';
+            if (b.start_time) return b.start_time;
+            if (b.placed_at) return b.placed_at;
+            return 'Hamarosan';
         }
 
         function getSportIcon(b, leagueParam, descParam) {

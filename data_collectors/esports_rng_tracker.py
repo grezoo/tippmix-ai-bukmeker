@@ -29,25 +29,55 @@ V_TEAMS = [
 
 class EsportsRngTracker:
     def __init__(self):
-        self.history_buffer = []
-        self.round_number = 34
+        self.arenas = {
+            "v_football": {
+                "id": "v_football",
+                "name": "⚽ Szerencsejáték V-Futball Liga (8 egyidejű meccs)",
+                "buffer": [],
+                "round_number": 34
+            },
+            "ebasket": {
+                "id": "ebasket",
+                "name": "🏀 NBA 2K eBasket Aréna (10 perces negyedek)",
+                "buffer": [],
+                "round_number": 12
+            },
+            "etennis": {
+                "id": "etennis",
+                "name": "🎾 eTenisz Grand Slam Bajnokság (Szett formátum)",
+                "buffer": [],
+                "round_number": 8
+            }
+        }
         self._seed_initial_history()
 
     def _seed_initial_history(self):
-        outcomes = ["1", "X", "2"]
+        outcomes_football = ["1", "X", "2"]
+        outcomes_2way = ["1", "2"]
+        
         for _ in range(config.RNG_ANOMALY_WINDOW):
-            self.history_buffer.append(random.choice(outcomes))
+            self.arenas["v_football"]["buffer"].append(random.choice(outcomes_football))
+            self.arenas["ebasket"]["buffer"].append(random.choice(outcomes_2way))
+            self.arenas["etennis"]["buffer"].append(random.choice(outcomes_2way))
 
-    def record_outcome(self, outcome: str):
-        self.history_buffer.append(outcome)
-        if len(self.history_buffer) > 200:
-            self.history_buffer.pop(0)
+    def record_outcome(self, outcome: str, arena_key: str = "v_football"):
+        if arena_key in self.arenas:
+            buf = self.arenas[arena_key]["buffer"]
+            buf.append(outcome)
+            if len(buf) > 200:
+                buf.pop(0)
 
-    def get_current_v_sport_round(self) -> Dict[str, Any]:
+    def get_current_v_sport_round(self, arena_key: str = "v_football") -> Dict[str, Any]:
         """
-        Generates the live 8-match concurrent round (Forduló) for Szerencsejáték Zrt. V-Liga.
-        All 8 matches play simultaneously in the round.
+        Returns the live round data and independent wave analysis for the selected virtual arena.
         """
+        if arena_key not in self.arenas:
+            arena_key = "v_football"
+            
+        arena = self.arenas[arena_key]
+        round_num = arena["round_number"]
+        history_buf = arena["buffer"]
+
         matches = []
         pairs = [
             (V_TEAMS[0], V_TEAMS[1]),
@@ -66,18 +96,29 @@ class EsportsRngTracker:
 
         for i, (home, away) in enumerate(pairs, 1):
             pwr_diff = home["pwr"] - away["pwr"]
-            if pwr_diff > 3:
-                odds_1, odds_x, odds_2 = 1.75, 3.40, 4.20
-                pred = "1"
-                conf = 72
-            elif pwr_diff < -3:
-                odds_1, odds_x, odds_2 = 3.90, 3.30, 1.85
-                pred = "2"
-                conf = 68
-            else:
-                odds_1, odds_x, odds_2 = 2.45, 3.10, 2.70
-                pred = "X" if i % 3 == 0 else ("1" if i % 2 == 0 else "2")
-                conf = 64
+            if arena_key == "v_football":
+                if pwr_diff > 3:
+                    odds_1, odds_x, odds_2 = 1.75, 3.40, 4.20
+                    pred = "1"
+                    conf = 72
+                elif pwr_diff < -3:
+                    odds_1, odds_x, odds_2 = 3.90, 3.30, 1.85
+                    pred = "2"
+                    conf = 68
+                else:
+                    odds_1, odds_x, odds_2 = 2.45, 3.10, 2.70
+                    pred = "X" if i % 3 == 0 else ("1" if i % 2 == 0 else "2")
+                    conf = 64
+            else: # 2-way sports (eBasket, eTennis)
+                odds_x = 0.0
+                if pwr_diff >= 0:
+                    odds_1, odds_2 = 1.65, 2.25
+                    pred = "1"
+                    conf = 70
+                else:
+                    odds_1, odds_2 = 2.30, 1.60
+                    pred = "2"
+                    conf = 66
 
             if pred == "1": expected_1 += 1
             elif pred == "X": expected_x += 1
@@ -85,7 +126,7 @@ class EsportsRngTracker:
 
             matches.append({
                 "match_number": i,
-                "event_code": f"V{self.round_number}0{i}",
+                "event_code": f"V{round_num}0{i}",
                 "home_team": home["name"],
                 "away_team": away["name"],
                 "home_form": home["form"],
@@ -98,21 +139,26 @@ class EsportsRngTracker:
                 "ai_rationale": f"{home['name']} ({home['form']}) vs {away['name']} ({away['form']}). AI érték: {pred} ({conf}% konfidencia)."
             })
 
-        macro_analysis = self.analyze_rng_anomalies({"round": self.round_number})
+        macro_analysis = self.analyze_rng_anomalies(arena_key)
         
         return {
-            "league_name": "Szerencsejáték V-Futball Liga (Virtuális Bajnokság)",
-            "round_number": self.round_number,
-            "status": "FOGADÁS NYITVA (8 MECCS EGYSZERRE)",
-            "concurrent_matches_count": 8,
+            "selected_arena": arena_key,
+            "available_arenas": [
+                {"id": k, "name": v["name"]} for k, v in self.arenas.items()
+            ],
+            "league_name": arena["name"],
+            "round_number": round_num,
+            "status": "FOGADÁS NYITVA",
+            "concurrent_matches_count": len(matches),
             "round_summary": f"A forduló 8 szimultán mérkőzéséből a modell {expected_1} Hazai (1), {expected_x} Döntetlen (X) és {expected_2} Vendég (2) kimenetelt valószínűsít.",
             "macro_anomaly": macro_analysis,
             "matches": matches,
-            "recent_buffer": self.history_buffer[-30:]
+            "recent_buffer": history_buf[-25:]
         }
 
-    def analyze_rng_anomalies(self, event_data: Dict[str, Any]) -> Dict[str, Any]:
-        recent = self.history_buffer[-config.RNG_ANOMALY_WINDOW:]
+    def analyze_rng_anomalies(self, arena_key: str = "v_football") -> Dict[str, Any]:
+        arena = self.arenas.get(arena_key, self.arenas["v_football"])
+        recent = arena["buffer"][-config.RNG_ANOMALY_WINDOW:]
         n = len(recent)
         if n == 0:
             return {"status": "INSUFFICIENT_DATA"}
@@ -120,7 +166,7 @@ class EsportsRngTracker:
         freq_1 = int(recent.count("1"))
         freq_x = int(recent.count("X"))
         freq_2 = int(recent.count("2"))
-        total_1x2 = freq_1 + freq_x + freq_2
+        total_outcomes = freq_1 + freq_x + freq_2
 
         last_outcome = str(recent[-1])
         streak_len = 0
@@ -130,8 +176,12 @@ class EsportsRngTracker:
             else:
                 break
 
-        observed = [freq_1, max(1, freq_x), freq_2]
-        expected = [total_1x2 * 0.42, total_1x2 * 0.26, total_1x2 * 0.32] if total_1x2 > 5 else [1.0, 1.0, 1.0]
+        if arena_key == "v_football":
+            observed = [freq_1, max(1, freq_x), freq_2]
+            expected = [total_outcomes * 0.42, total_outcomes * 0.26, total_outcomes * 0.32] if total_outcomes > 5 else [1.0, 1.0, 1.0]
+        else:
+            observed = [freq_1, freq_2]
+            expected = [total_outcomes * 0.52, total_outcomes * 0.48] if total_outcomes > 5 else [1.0, 1.0]
         
         try:
             chi2_stat, p_val = stats.chisquare(f_obs=observed, f_exp=expected)
@@ -152,10 +202,10 @@ class EsportsRngTracker:
             "is_anomaly": is_statistically_anomalous,
             "trend_type": trend_direction,
             "wave_recommendation": (
-                f"Hullám-anomália észlelve: {streak_len} egymást követő '{last_outcome}' kimenetel a korábbi fordulókban. "
+                f"Hullám-anomália észlelve a(z) {arena['name']} asztalon: {streak_len} egymást követő '{last_outcome}' kimenetel. "
                 f"A virtuális eloszlás kiegyenlítődést (Mean Reversion) mutat."
                 if is_statistically_anomalous or streak_len >= 4 else
-                "A virtuális meccsek kimenetel-eloszlása normál Gauss-eloszlású."
+                f"A(z) {arena['name']} asztal kimenetel-eloszlása normál véletlen tartományban van."
             )
         }
 
