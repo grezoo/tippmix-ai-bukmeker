@@ -156,8 +156,10 @@ class EsportsRngTracker:
             "recent_buffer": history_buf[-25:]
         }
 
-    def analyze_rng_anomalies(self, arena_key: str = "v_football") -> Dict[str, Any]:
-        arena = self.arenas.get(arena_key, self.arenas["v_football"])
+    def analyze_rng_anomalies(self, arena_key: Any = "v_football") -> Dict[str, Any]:
+        if not isinstance(arena_key, str) or arena_key not in self.arenas:
+            arena_key = "v_football"
+        arena = self.arenas[arena_key]
         recent = arena["buffer"][-config.RNG_ANOMALY_WINDOW:]
         n = len(recent)
         if n == 0:
