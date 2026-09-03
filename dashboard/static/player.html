@@ -192,7 +192,7 @@
                         NAPI SZELVÉNY
                     </h2>
                     <p class="text-xs text-slate-600 font-medium mt-0.5" id="napiSubtitle">
-                        4 Kiemelt Mérkőzés • 3/4-es Rendszerkombináció (1 hiba belefér!)
+                        Kiemelt Matematikai Értékfogadások • Tőkevédett Modell
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
@@ -208,20 +208,20 @@
             <!-- Strategy & Combination Bar -->
             <div class="champagne-glass-panel p-4 rounded-2xl flex items-center justify-between flex-wrap gap-3">
                 <div class="flex items-center gap-3">
-                    <span class="text-2xl">🛡️</span>
+                    <span id="napiStrategyIcon" class="text-2xl">🛡️</span>
                     <div>
                         <strong class="text-slate-900 block text-xs font-bold">HIVATALOS LOTTÓZÓI UTASÍTÁS:</strong>
-                        <span class="text-sm font-black text-gold-700">3/4-es kombináció a 4 mérkőzésre, alaptét 300 Ft (Össztét: 1 200 Ft)</span>
+                        <span id="napiInstructionText" class="text-sm font-black text-gold-700">Betöltés...</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-3 text-xs font-mono">
                     <div class="p-2 px-3 rounded-xl bg-white border border-gold-300 text-center">
-                        <span class="text-[10px] text-slate-500 block">Egybeszorzott Odds:</span>
-                        <strong class="text-sm font-bold text-slate-900" id="napiOddsProduct">9.37x</strong>
+                        <span class="text-[10px] text-slate-500 block" id="napiOddsLabel">Eredő / Szelvény Odds:</span>
+                        <strong class="text-sm font-bold text-slate-900" id="napiOddsProduct">-</strong>
                     </div>
                     <div class="p-2 px-3 rounded-xl bg-white border border-gold-300 text-center">
-                        <span class="text-[10px] text-slate-500 block">3/4 Kombináció Max:</span>
-                        <strong class="text-sm font-bold text-emerald-700" id="napiComboPayout">6 240 Ft</strong>
+                        <span class="text-[10px] text-slate-500 block" id="napiPayoutLabel">Várható Max Nyeremény:</span>
+                        <strong class="text-sm font-bold text-emerald-700" id="napiComboPayout">-</strong>
                     </div>
                 </div>
             </div>
@@ -509,8 +509,8 @@
 
             <div class="p-4 rounded-2xl bg-champagne-100 border border-gold-300 text-center space-y-1">
                 <span class="text-xs uppercase font-bold text-slate-600">Termináli Utasítás:</span>
-                <div class="text-base font-black text-slate-900">
-                    3/4-es kombináció a 4 mérkőzésre, alaptét 300 Ft (Össztét: 1 200 Ft)
+                <div id="cashierModalInstruction" class="text-base font-black text-slate-900">
+                    Betöltés...
                 </div>
             </div>
 
@@ -689,7 +689,6 @@
                     <div class="flex items-center justify-center gap-2 text-xs text-gold-600">
                         <span>🍀</span> <span>${sportIcon}</span> <span>🏆</span> <span>✨</span>
                     </div>
-
                     <!-- 3 Odds Boxes: Highlight the AI selection -->
                     <div class="p-2.5 rounded-2xl bg-champagne-50 border border-gold-300/40 text-xs">
                         <div class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Hivatalos AI Tipp:</div>
@@ -705,16 +704,68 @@
             `;
         }
 
+        let dailyStrategyData = {};
+
         async function loadAllBets() {
             try {
                 // Load Daily Bets
                 const resDaily = await fetch('/api/player-bets?package_type=daily');
                 const dataDaily = await resDaily.json();
                 dailyBetsData = dataDaily.bets || [];
+                dailyStrategyData = dataDaily.strategy_decision || {};
 
                 const dailyGrid = document.getElementById('napiMatchesGrid');
                 if (dailyGrid) {
-                    dailyGrid.innerHTML = dailyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx)).join('');
+                    if (dailyBetsData.length === 0) {
+                        dailyGrid.innerHTML = `
+                            <div class="col-span-1 sm:col-span-2 lg:col-span-4 p-8 text-center bg-white/70 rounded-3xl border border-amber-300">
+                                <span class="text-3xl block mb-2">🛡️</span>
+                                <h3 class="font-serif font-black text-slate-900 text-lg">A mai napon a tőke a Széfben védve pihen</h3>
+                                <p class="text-xs text-slate-600 mt-1 max-w-md mx-auto leading-relaxed">
+                                    A mai lottózói kínálatban nem találtunk szigorú 3.50 alatti szorzójú matematikai előnnyel (+EV) bíró mérkőzést. 
+                                    A tőkevédelmi szabályzat szerint ilyenkor a kassza zárva marad!
+                                </p>
+                            </div>
+                        `;
+                    } else {
+                        dailyGrid.innerHTML = dailyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx)).join('');
+                    }
+                }
+
+                // Update Daily Header and Instruction Cards Dynamically
+                const subtitleEl = document.getElementById('napiSubtitle');
+                const instructionEl = document.getElementById('napiInstructionText');
+                const oddsProdEl = document.getElementById('napiOddsProduct');
+                const comboPayoutEl = document.getElementById('napiComboPayout');
+                const payoutLabelEl = document.getElementById('napiPayoutLabel');
+                const oddsLabelEl = document.getElementById('napiOddsLabel');
+
+                if (dailyBetsData.length === 0) {
+                    if (subtitleEl) subtitleEl.innerText = '🛡️ Tőkevédelem • Ma nincs kockáztatott tőke';
+                    if (instructionEl) instructionEl.innerText = 'Ma nincs feladandó szelvény (Tőke a Széfben)';
+                    if (oddsProdEl) oddsProdEl.innerText = '-';
+                    if (comboPayoutEl) comboPayoutEl.innerText = '0 Ft';
+                } else if (dailyBetsData.length === 1) {
+                    const b = dailyBetsData[0];
+                    const stake = b.stake_huf || 1500;
+                    const payout = Math.round(stake * b.odds_taken);
+                    if (subtitleEl) subtitleEl.innerText = '1 Kiemelt Szóló Értékfogadás (Kötés tiltva!)';
+                    if (instructionEl) instructionEl.innerText = `1 db SZÓLÓ fogadás (#${b.event_code}), Tét: ${stake.toLocaleString()} Ft`;
+                    if (oddsLabelEl) oddsLabelEl.innerText = 'Mérkőzés Odds:';
+                    if (oddsProdEl) oddsProdEl.innerText = `${b.odds_taken.toFixed(2)}x`;
+                    if (payoutLabelEl) payoutLabelEl.innerText = 'Várható Nyeremény:';
+                    if (comboPayoutEl) comboPayoutEl.innerText = `${payout.toLocaleString()} Ft`;
+                } else {
+                    const oddsProd = dailyBetsData.reduce((acc, b) => acc * Number(b.odds_taken || 1), 1);
+                    const totalStake = dailyStrategyData.suggested_total_stake_huf || dailyBetsData.reduce((acc, b) => acc + (b.stake_huf || 0), 0);
+                    const maxPayout = dailyStrategyData.max_potential_payout_huf || Math.round(totalStake * oddsProd);
+                    
+                    if (subtitleEl) subtitleEl.innerText = `${dailyBetsData.length} Kiemelt Mérkőzés • ${dailyStrategyData.badge || 'Tőkevédett Csomag'}`;
+                    if (instructionEl) instructionEl.innerText = dailyStrategyData.cashier_instruction || `${dailyBetsData.length} mérkőzéses kombináció, Össztét: ${totalStake.toLocaleString()} Ft`;
+                    if (oddsLabelEl) oddsLabelEl.innerText = 'Egybeszorzott Odds:';
+                    if (oddsProdEl) oddsProdEl.innerText = `${oddsProd.toFixed(2)}x`;
+                    if (payoutLabelEl) payoutLabelEl.innerText = 'Várható Max Nyeremény:';
+                    if (comboPayoutEl) comboPayoutEl.innerText = `${maxPayout.toLocaleString()} Ft`;
                 }
 
                 // Load Weekly Bets
@@ -730,8 +781,6 @@
                 console.error(e);
             }
         }
-
-
 
         async function loadVsportData() {
             const container = document.getElementById('vsportCardsGrid');
@@ -823,6 +872,23 @@
 
             const list = document.getElementById('cashierModalMatchesList');
             const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
+            const instructionModalEl = document.getElementById('cashierModalInstruction');
+
+            if (dataToUse.length === 0) {
+                if (instructionModalEl) instructionModalEl.innerText = 'Ma nincs feladandó szelvény (A tőke a Széfben marad)';
+                list.innerHTML = `<div class="p-6 text-center text-slate-500 font-medium">Nincs aktív szelvény mára.</div>`;
+                return;
+            }
+
+            if (dataToUse.length === 1) {
+                const b = dataToUse[0];
+                const stake = b.stake_huf || 1500;
+                if (instructionModalEl) instructionModalEl.innerText = `1 db SZÓLÓ fogadás (#${b.event_code}), Ajánlott tét: ${stake.toLocaleString()} Ft (Össztét: ${stake.toLocaleString()} Ft)`;
+            } else {
+                if (instructionModalEl) {
+                    instructionModalEl.innerText = dailyStrategyData.cashier_instruction || `${dataToUse.length} mérkőzéses kombináció (Össztét: ${dailyStrategyData.suggested_total_stake_huf || 1200} Ft)`;
+                }
+            }
 
             list.innerHTML = dataToUse.map((b, idx) => {
                 const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
