@@ -1,0 +1,41 @@
+{
+  "engine": "GitHub Actions Serverless Runner (Ubuntu 2 vCPU / 7 GB RAM)",
+  "generated_at": "2026-09-03 21:39:53",
+  "date": "2026-09-03",
+  "execution_time_seconds": 3.322,
+  "matches_synced_count": 997,
+  "bankroll_status": {
+    "current_bankroll_huf": 100000.0,
+    "free_capital_huf": 98327.0,
+    "vault_profit_huf": 0.0
+  },
+  "cycle_status": "SUCCESS",
+  "pending_bets_count": 1,
+  "pending_bets": [
+    {
+      "id": 153,
+      "match_id": "SZ_5442839",
+      "match_desc": "B. van de Zandschulp vs A. De Minaur",
+      "sport": "tennis",
+      "league": "US Open, férfi egyes",
+      "bet_market": "1X2",
+      "selection": "1",
+      "odds_taken": 3.2,
+      "model_probability": 0.3585,
+      "market_vig_free_prob": 0.3585,
+      "ev_percentage": 14.72,
+      "stake_huf": 1673.0,
+      "potential_payout_huf": 5353.6,
+      "status": "PENDING",
+      "profit_loss_huf": 0.0,
+      "rationale": "Szilárd matematikai előny: A számított fair odds lényegesen alacsonyabb a bukmékeri ajánlatnál.",
+      "math_reasoning": "💎 GYÉMÁNT (PIACI ARBITRÁZS / ROLEX) | +14.7% EV",
+      "risk_mode": "balanced",
+      "placed_at": "2026-09-03 19:39:56",
+      "settled_at": null,
+      "event_code": "05545",
+      "final_score": null,
+      "start_time": "2026-09-03T22:30:00+02:00"
+    }
+  ]
+}
