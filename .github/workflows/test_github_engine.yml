@@ -1,0 +1,35 @@
+name: Test GitHub Serverless Engine Benchmark
+
+on:
+  push:
+    paths:
+      - 'scripts/github_nightly_engine.py'
+      - '.github/workflows/test_github_engine.yml'
+  workflow_dispatch:
+
+jobs:
+  run_engine_benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests scipy numpy pydantic fastapi uvicorn beautifulsoup4
+
+      - name: Execute Serverless Calculation Engine
+        run: |
+          python scripts/github_nightly_engine.py
+
+      - name: Upload Daily Slate Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-slate-verified
+          path: daily_slate_verified.json
