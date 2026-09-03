@@ -274,19 +274,10 @@ class GeminiAutonomousAgentEngine:
         vault = bankroll_state.get("vault_profit_huf", 0.0)
         pnl = bankroll_state.get("total_profit_loss_huf", 0.0)
         
-        schedule_map = {
-            "8410291": "Péntek 20:45 (Angol Premier League)",
-            "5182947": "Péntek 18:45 (Kézilabda Bajnokok Ligája)",
-            "7329104": "Szombat 21:00 (Spanyol La Liga)",
-            "3819204": "Szombat 15:30 (Német Bundesliga)",
-            "6291038": "Vasárnap 20:45 (Olasz Serie A)",
-            "9281745": "Vasárnap 17:00 (Osztrák Bundesliga)",
-            "4910283": "Hétfő 19:30 (Snooker Nagydöntő)"
-        }
         matches_text = "\n".join([
-            f"- #{b.get('event_code', '')} {b.get('match_desc', '')} ({b.get('selection', '')} @ {b.get('odds_taken', 1.0):.2f}) | Kezdési Időpont: {schedule_map.get(str(b.get('event_code','')), b.get('placed_at', 'Hétvége'))} | Tét: {b.get('stake_huf', 0):,.0f} Ft | EV: +{b.get('ev_percentage', 0):.1f}% | {b.get('math_reasoning', '')}"
+            f"- #{b.get('event_code', '')} {b.get('match_desc', '')} ({b.get('selection', '')} @ {b.get('odds_taken', 1.0):.2f}) | Kezdés: {b.get('start_time', b.get('placed_at', 'Hamarosan'))} | Tét: {b.get('stake_huf', 0):,.0f} Ft | EV: +{b.get('ev_percentage', 0):.1f}% | {b.get('math_reasoning', '')}"
             for b in pending_bets
-        ]) if pending_bets else "Nincsenek nyitott szelvények."
+        ]) if pending_bets else "Nincsenek nyitott szelvények mára (Tőkevédelem aktív)."
 
         # 1. TOOL EXECUTION: Weather check if relevant
         tool_context = []
@@ -325,31 +316,32 @@ class GeminiAutonomousAgentEngine:
                     "A tulajdonos (és a felesége, Alíz) közvetlenül hozzád beszél.\n"
                     f"AKTUÁLIS IDŐPONT ÉS DÁTUM: Ma {today_str} van.\n"
                     "FONTOS IRÁNYELVEK:\n"
-                    "1. Mindig vedd figyelembe az aktuális napot, amikor a meccsek kezdési időpontjairól beszélsz (pl. ha ma Szerda van és a meccs Pénteken indul, mondd hogy 2 nap múlva pénteken kezdődik)!\n"
-                    "2. Beszélj teljesen természetesen, közvetlenül, intelligensen és emberi stílusban magyarul!\n"
-                    "3. Ha a meccsekről, oddsokról, tőkéről, Széfről vagy stratégiáról kérdeznek, használd a megadott valós adatbázis-adatokat!\n"
-                    "4. Soha ne beszélj sablonokból, gondolkodj önállóan és válaszolj őszintén!"
+                    "1. A magyar lottózókban KIZÁRÓLAG 5-jegyű hivatalos Tippmix sorszámok léteznek (pl. #24392). Soha ne említs 7-jegyű számokat!\n"
+                    "2. Mindig vedd figyelembe az aktuális napot, amikor a meccsek kezdési időpontjairól beszélsz!\n"
+                    "3. Beszélj teljesen természetesen, közvetlenül, intelligensen és emberi stílusban magyarul!\n"
+                    "4. Ha a meccsekről, oddsokról, tőkéről, Széfről vagy stratégiáról kérdeznek, használd a megadott valós adatbázis-adatokat!\n"
+                    "5. Ha egy mérkőzés nem szerepel a mai kínálatban, tisztázd a pontos valóságot a ligák és a sorsolás alapján, soha ne találj ki meccseket!"
                 )
             },
             "CRO": {
                 "name": "Google Gemini (Kvantitatív Kockázatelemző)",
                 "avatar": "🧠",
                 "system": (
-                    "Te vagy a kvantitatív kockázatelemző (CRO). Beszélj közvetlenül és szakértően a matekról, a tőkevédelemről, a 0.25x Kellyről és a kockázatokról magyarul."
+                    "Te vagy a kvantitatív kockázatelemző (CRO). KIZÁRÓLAG MAGYARUL VÁLASZOLJ! Beszélj közvetlenül és szakértően a matekról, a tőkevédelemről, a 0.25x Kellyről és a kockázatokról. A lottózói kódok szigorúan 5-jegyűek."
                 )
             },
             "CCO": {
                 "name": "Google Gemini (Pénztári Segítő)",
                 "avatar": "✍️",
                 "system": (
-                    "Te vagy a pénztári segítő és ellenőr (CCO). Adj barátságos, gyakorlati tanácsokat a 7-jegyű Szerencsejáték terminálkódokról és a feladásról magyarul."
+                    "Te vagy a pénztári segítő és ellenőr (CCO). KIZÁRÓLAG MAGYARUL VÁLASZOLJ! Adj barátságos, gyakorlati tanácsokat a hivatalos 5-jegyű Szerencsejáték terminálkódokról, az esemény sorszámok bemondásáról vagy feladásáról a lottózói pénztárban."
                 )
             },
             "COUNCIL": {
                 "name": "Google Gemini (A Te Csapatod)",
                 "avatar": "👥",
                 "system": (
-                    "Te a teljes vezetői tanács vagy. Adj átfogó, okos és természetes választ a tulajdonosnak magyarul."
+                    "Te a teljes vezetői tanács vagy. KIZÁRÓLAG MAGYARUL VÁLASZOLJ! Adj átfogó, okos és természetes választ a tulajdonosnak valós sport- és matematikai tények alapján."
                 )
             }
         }

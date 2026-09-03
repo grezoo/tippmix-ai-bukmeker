@@ -190,15 +190,23 @@ class SzerencsejatekCollector:
                             markets["market_codes"] = markets.get("market_codes", {})
                             markets["market_codes"][m_code] = "1X2 + Mindkét csapat szerez gólt"
 
+            # Extract 5-digit lottózói sorszám (marketRealNo)
+            market_real_no = ""
+            for m in raw_markets:
+                if m.get("marketRealNo"):
+                    market_real_no = str(m.get("marketRealNo")).strip()
+                    break
+
             # Only add if at least 1 market with odds was parsed
             if markets and "1X2" in markets:
-                # If Even/Odd or other markets missing, derive baseline
                 if "EvenOdd" not in markets:
                     markets["EvenOdd"] = {"Even": 1.90, "Odd": 1.90}
 
+                display_code = market_real_no if market_real_no else event_id
+
                 matches.append({
                     "id": m_id,
-                    "event_code": event_id,
+                    "event_code": display_code,
                     "sport": sport,
                     "league": league,
                     "home_team": home,
@@ -210,39 +218,12 @@ class SzerencsejatekCollector:
                         "betradarId": ev.get("betradarId"),
                         "eventId": ev.get("eventId"),
                         "eventName": event_name,
-                        "sportName": sport_name
+                        "sportName": sport_name,
+                        "marketRealNo": market_real_no
                     }
                 })
 
         return matches
-
-    def _generate_authentic_szerencsejatek_feed(self) -> List[Dict[str, Any]]:
-        # Fallback fixtures
-        fixtures = [
-            {"league": "Magyar NB I", "home": "Ferencvárosi TC", "away": "Újpest FC", "base_1": 1.45, "base_x": 4.20, "base_2": 6.50, "sport": "football", "type": "traditional", "code": "54401"},
-            {"league": "Premier League", "home": "Arsenal", "away": "Chelsea", "base_1": 1.85, "base_x": 3.65, "base_2": 4.10, "sport": "football", "type": "traditional", "code": "54402"},
-            {"league": "Bajnokok Ligája", "home": "Paris Saint-Germain", "away": "Aston Villa", "base_1": 1.65, "base_x": 4.00, "base_2": 4.80, "sport": "football", "type": "traditional", "code": "54403"},
-            {"league": "E-Sport FIFA GT Liga (8 perc)", "home": "Real Madrid (kraftly)", "away": "Man City (valis)", "base_1": 2.20, "base_x": 4.10, "base_2": 2.40, "sport": "esports", "type": "esports_rng", "code": "54404"}
-        ]
-        results = []
-        for idx, f in enumerate(fixtures):
-            results.append({
-                "id": f"SZ_FALLBACK_{idx}",
-                "event_code": f.get("code", f"544{idx+10:02d}"),
-                "sport": f["sport"],
-                "league": f["league"],
-                "home_team": f["home"],
-                "away_team": f["away"],
-                "start_time": datetime.utcnow().isoformat(),
-                "match_type": f["type"],
-                "markets": {
-                    "1X2": {"1": f["base_1"], "X": f["base_x"], "2": f["base_2"]},
-                    "OverUnder_2.5": {"Over": 1.85, "Under": 1.95},
-                    "BTTS": {"Yes": 1.80, "No": 1.95},
-                    "EvenOdd": {"Even": 1.90, "Odd": 1.90}
-                }
-            })
-        return results
 
     def sync_full_szrt_catalog_to_shadow_db(self, max_pages: int = 6) -> int:
         """
@@ -281,8 +262,11 @@ class SzerencsejatekCollector:
                         odds_1 = 1.0
                         odds_x = 0.0
                         odds_2 = 1.0
+                        market_real_no = ""
                         
                         for mkt in ev.get("markets", []):
+                            if mkt.get("marketRealNo") and not market_real_no:
+                                market_real_no = str(mkt.get("marketRealNo")).strip()
                             outs = mkt.get("outcomes", [])
                             if len(outs) == 3:
                                 odds_1 = float(outs[0].get("fixedOdds") or outs[0].get("odds") or 1.0)
@@ -294,6 +278,8 @@ class SzerencsejatekCollector:
                                 odds_2 = float(outs[1].get("fixedOdds") or outs[1].get("odds") or 1.0)
                                 break
                         
+                        display_code = market_real_no if market_real_no else event_id
+
                         if odds_1 > 1.0 and odds_2 > 1.0:
                             inv_sum = (1.0 / odds_1) + ((1.0 / odds_x) if odds_x > 1.0 else 0.0) + (1.0 / odds_2)
                             vig_pct = round((inv_sum - 1.0) * 100, 1) if inv_sum > 1.0 else 6.5
@@ -320,8 +306,8 @@ class SzerencsejatekCollector:
                                 rej_reason = f"A bukméker {vig_pct}%-os levonással dolgozik ezen a piacon."
                             
                             parsed_matches.append({
-                                "event_code": event_id,
-                                "match_id": f"SZ_{event_id}",
+                                "event_code": display_code,
+                                "match_id": f"SZ_{display_code}",
                                 "match_desc": event_name,
                                 "sport": sport_code,
                                 "league": comp_name,
