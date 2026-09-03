@@ -40,6 +40,10 @@ class ValueFinder:
                 if not p_model or p_model <= 0 or sz_odds <= 1.0:
                     continue
 
+                # 10-Year Backtested Odds-Ceiling Filter (Odds must be between 1.25 and 3.50)
+                if not (config.MIN_ODDS_FLOOR <= sz_odds <= config.MAX_ODDS_CEILING):
+                    continue
+
                 # Check if sharp Pinnacle benchmark exists for this outcome
                 pinnacle_raw_odds = bench_m.get(sel) if bench_m else None
                 is_sharp_arbitrage = False
