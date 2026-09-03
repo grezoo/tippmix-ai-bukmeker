@@ -65,15 +65,15 @@
 
     <!-- Navigation Tabs -->
     <div class="flex border-b border-gray-800 mb-8 space-x-4 md:space-x-6 text-sm font-medium overflow-x-auto">
-        <button onclick="switchTab('folyamat')" id="tab-folyamat" class="pb-3 border-b-2 border-amber-500 text-amber-400 font-bold whitespace-nowrap">1. A Faragás Folyamata</button>
-        <button onclick="switchTab('korszak')" id="tab-korszak" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">2. A 2022-es Korszakváltás</button>
-        <button onclick="switchTab('csomagok')" id="tab-csomagok" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">3. Élő Sorsolás-Ellenőrző & Csomagok</button>
+        <button onclick="switchTab('csomagok')" id="tab-csomagok" class="pb-3 border-b-2 border-amber-500 text-amber-400 font-bold whitespace-nowrap">1. Élő Sorsolás-Ellenőrző & Csomagok (Főoldal)</button>
+        <button onclick="switchTab('folyamat')" id="tab-folyamat" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">2. A Faragás Folyamata</button>
+        <button onclick="switchTab('korszak')" id="tab-korszak" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">3. A 2022-es Korszakváltás</button>
         <button onclick="switchTab('nyeroosztalyok')" id="tab-nyeroosztalyok" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">4. A 12 Nyerőosztály & Euro-Kombinatorika</button>
-        <button onclick="switchTab('backtest')" id="tab-backtest" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">5. Visszateszt & Élő App</button>
+        <button onclick="switchTab('backtest')" id="tab-backtest" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">5. Visszateszt & Elemzés</button>
     </div>
 
-    <!-- TAB 1: A FARAGÁS FOLYAMATA -->
-    <div id="content-folyamat" class="space-y-6">
+    <!-- TAB 1 (Eredetileg TAB 1): A FARAGÁS FOLYAMATA -->
+    <div id="content-folyamat" class="space-y-6 hidden">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="card p-5 rounded-2xl">
                 <div class="text-xs text-amber-400 font-bold uppercase">5/50 Kiindulópont</div>
@@ -172,8 +172,8 @@
         </div>
     </div>
 
-    <!-- TAB 3: ÉLŐ SORSOLÁS-ELLENŐRZŐ & CSOMAGOK -->
-    <div id="content-csomagok" class="space-y-6 hidden">
+    <!-- TAB 1 (FŐOLDAL): ÉLŐ SORSOLÁS-ELLENŐRZŐ & CSOMAGOK -->
+    <div id="content-csomagok" class="space-y-6">
         
         <!-- LIVE DRAW RESULT CARD -->
         <div class="card p-6 rounded-2xl border-emerald-500/40 bg-gradient-to-r from-emerald-950/20 via-gray-900 to-gray-900">
