@@ -243,6 +243,18 @@ async def serve_lotto_view(request: Request):
         return HTMLResponse(content=lotto_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
     return HTMLResponse("<h1>Lotto view loading...</h1>", headers=NO_CACHE_HEADERS)
 
+@app.api_route("/lottoeu", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/lottoeu/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/eurojackpot", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/eurojackpot/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def serve_lottoeu_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/lottoeu")
+    lottoeu_file = STATIC_DIR / "lottoeu.html"
+    if lottoeu_file.exists():
+        return HTMLResponse(content=lottoeu_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>Eurojackpot view loading...</h1>", headers=NO_CACHE_HEADERS)
+
 @app.get("/api/lovi/daily-race")
 async def get_lovi_daily_race(request: Request):
     if not is_authenticated(request):
