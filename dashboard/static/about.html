@@ -178,21 +178,29 @@
                 <span>💻</span> <span>Technológiai Specifikáció</span>
             </h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
-                <div class="p-3 bg-gray-900/60 rounded-xl border border-gray-800">
+                <div class="p-3.5 bg-gray-900/60 rounded-2xl border border-gray-800">
                     <span class="text-gray-500 block">Backend Motor:</span>
                     <strong class="text-white">FastAPI (Python 3.11) Aszinkron Szerver</strong>
                 </div>
-                <div class="p-3 bg-gray-900/60 rounded-xl border border-gray-800">
-                    <span class="text-gray-500 block">Adatkapcsolat:</span>
-                    <strong class="text-white">Élő Szerencsejáték Zrt. CSV/JSON Feed</strong>
+                <div class="p-3.5 bg-gray-900/60 rounded-2xl border border-emerald-500/40 bg-emerald-950/20">
+                    <span class="text-emerald-400 font-bold block">🌙 Éjjeli Autonóm Motor (04:00–06:00):</span>
+                    <strong class="text-white">Automatikus lezárás, SZRT katalógus-szinkron, MLSZ/TheSportsDB hírszűrés & reggeli szelvényzárolás (06:00)</strong>
                 </div>
-                <div class="p-3 bg-gray-900/60 rounded-xl border border-gray-800">
+                <div class="p-3.5 bg-gray-900/60 rounded-2xl border border-gray-800">
+                    <span class="text-gray-500 block">Adatkapcsolat & Hírszerzés:</span>
+                    <strong class="text-white">Élő Szerencsejáték Zrt. CSV/JSON Feed + The Odds API + MLSZ Adatbank</strong>
+                </div>
+                <div class="p-3.5 bg-gray-900/60 rounded-2xl border border-gray-800">
                     <span class="text-gray-500 block">Frontend & Kliens:</span>
-                    <strong class="text-white">PWA (ServiceWorker + Offline Cache)</strong>
+                    <strong class="text-white">PWA (ServiceWorker + Offline Cache & Kasszás HUD)</strong>
                 </div>
-                <div class="p-3 bg-gray-900/60 rounded-xl border border-gray-800">
+                <div class="p-3.5 bg-gray-900/60 rounded-2xl border border-gray-800">
                     <span class="text-gray-500 block">AI & LLM Réteg:</span>
-                    <strong class="text-white">Google Gemini 2.5 Flash / Groq LPU</strong>
+                    <strong class="text-white">Google Gemini 2.5 Flash / Groq LPU (Naponta 1x éjjel + igény szerinti kérdések)</strong>
+                </div>
+                <div class="p-3.5 bg-gray-900/60 rounded-2xl border border-gray-800">
+                    <span class="text-gray-500 block">Infrastruktúra & Rendelkezésre állás:</span>
+                    <strong class="text-white">Render Cloud + /healthz 10 perces Daemon (24/7 aktív, nulla cold start)</strong>
                 </div>
             </div>
         </section>
