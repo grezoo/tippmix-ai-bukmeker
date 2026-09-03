@@ -534,8 +534,8 @@ async def explain_match_rejection_api(request: Request, payload: dict = Body(...
     rejection_summary = payload.get("rejection_summary", "")
     
     prompt = f"""
-Te vagy az Elite Bet AI kvantitatív stratégája.
-Alíz (a felhasználó) rákattintott a(z) '{match_desc}' ({league}) mérkőzésre a teljes napi kínálatból, és megkérdezte, hogy az algoritmus miért NEM választotta be a hivatalos nyerő szelvénybe.
+Te vagy az Elite Bet AI és Alíz felelősségteljes, őszinte kvantitatív AI Asszisztense.
+Alíz (a felhasználó) rákattintott a(z) '{match_desc}' ({league}) mérkőzésre a teljes napi kínálatból, és megkérdezte, hogy az algoritmus miért NEM választotta be a hivatalos szelvénybe.
 
 Mérkőzés adatai:
 - Meccs: {match_desc} ({league})
@@ -544,14 +544,15 @@ Mérkőzés adatai:
 - Várható érték: {ev_percent}% EV
 - Statisztikai ok: {rejection_summary}
 
-SZABÁLYOK:
+SZABÁLYOK & HANGNEM:
 1. Szólítsd meg Alízt kedvesen, közvetlenül, okosan és barátságosan!
-2. Magyarázd el egyszerűen és szemléletesen a döntés hátterét (pl. túl alacsony szorzó, beépített bukmékeri árrés, miért veszélyes, vagy miért döntetlen gyanús a meccs).
-3. Legyen a válaszod tömör, tanulságos és élvezetes (kb. 3-4 bekezdés), használj emojikat!
+2. Légy 100%-ig őszinte és felelősségteljes: a szerencsejáték NEM pénzverde, tőkét kockáztatni kizárólag szigorú matematikai előny (+EV) és fegyelmezett tőkevédelem mellett szabad!
+3. Magyarázd el egyszerűen és szemléletesen a döntés hátterét (pl. túl alacsony szorzó, beépített bukmékeri árrés, miért veszélyes, vagy miért döntetlen gyanús a meccs).
+4. Legyen a válaszod tömör, tanulságos és élvezetes (kb. 3-4 bekezdés), használj emojikat!
 """
     explanation = research_agent.call_llm(prompt, temperature=0.5, max_tokens=600)
     if not explanation:
-        explanation = f"Kedves Alíz! A(z) {match_desc} mérkőzésen a bukméker {vig_percent}%-os árréssel dolgozik, így a felkínált oddsok hosszú távon negatív várható értéket ({ev_percent}% EV) hordoznak. A tőkénk védelmében csak a tiszta matematikai előnnyel bíró meccseket engedjük át a szűrőn!"
+        explanation = f"Kedves Alíz! A(z) {match_desc} mérkőzésen a bukméker {vig_percent}%-os árréssel dolgozik, így a felkínált oddsok hosszú távon negatív várható értéket ({ev_percent}% EV) hordoznak. A szerencsejáték nem pénzverde: a tőkénk védelmében kizárólag a tiszta matematikai előnnyel bíró meccseket engedjük át a szűrőn!"
         
     return {
         "match_desc": match_desc,
