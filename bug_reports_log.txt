@@ -2,3 +2,7 @@
 [2026-09-03 19:37:23] #10 [Teszt / Audit] Automata Teszt Észrevétel
 Ez egy automatikusan generált teszt hibajegy a perzisztencia ellenőrzésére.
 --------------------------------------------------
+
+[2026-09-03 21:50:20] #11 [INTEGRATION_TEST] QA Teszt Hibajegy
+Automatikus rendszer-integritási minőségbiztosítási próba
+--------------------------------------------------
