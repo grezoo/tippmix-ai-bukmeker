@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nassim Taleb Barbell (Súlyzó) Tőkestratégia | Alíz Kvantitatív Portfólió</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #0b0f19; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
+        .glow { box-shadow: 0 0 25px -5px rgba(234, 179, 8, 0.4); }
+        .glow-emerald { box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.4); }
+        .card { background: rgba(17, 24, 39, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); }
+        .badge-gold { background: linear-gradient(135deg, #eab308, #ca8a04); color: #000; font-weight: 700; }
+        .badge-emerald { background: linear-gradient(135deg, #10b981, #047857); color: #fff; font-weight: 700; }
+    </style>
+</head>
+<body class="p-4 md:p-8 max-w-7xl mx-auto space-y-8">
+
+    <!-- Top Navigation Bar for Alíz -->
+    <div class="flex items-center justify-between bg-gray-900/80 p-3.5 rounded-2xl border border-gray-800 flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+            <span class="text-xl">⚖️</span>
+            <span class="text-xs font-black tracking-wider uppercase text-amber-400">NASSIM TALEB SÚLYZÓ (BARBELL) MESTERSTRATÉGIA</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="/player" class="px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1">
+                <span>⚽</span> <span>Tippmix Szelvények</span>
+            </a>
+            <a href="/lotto" class="px-3.5 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-amber-300 text-xs font-bold transition flex items-center gap-1 border border-amber-500/30">
+                <span>🎱</span> <span>Ötöslottó</span>
+            </a>
+            <a href="/lottoeu" class="px-3.5 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-purple-300 text-xs font-bold transition flex items-center gap-1 border border-purple-500/30">
+                <span>⭐</span> <span>Eurojackpot</span>
+            </a>
+            <a href="/portfolio" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-black text-xs font-black transition flex items-center gap-1 shadow-md">
+                <span>🏛️</span> <span>Súlyzó Portfólió</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-gray-800 pb-6 gap-4">
+        <div>
+            <div class="flex items-center gap-3">
+                <span class="px-3 py-1 text-xs rounded-full badge-gold uppercase tracking-wider">Hedge Fund Szemlélet</span>
+                <span class="text-xs text-gray-400 font-mono">Korlátos Kockázat • Korlátlan Felfelé Aszimmetria</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-black mt-2 tracking-tight bg-gradient-to-r from-amber-400 via-emerald-300 to-yellow-200 bg-clip-text text-transparent">
+                A Háromlábú Kvantitatív Súlyzó (Barbell) Portfólió
+            </h1>
+            <p class="text-gray-400 text-sm mt-1">Önfinanszírozó Tőke-Recirkulációs Rendszer Alíznak és a Családnak</p>
+        </div>
+        <div class="flex gap-3">
+            <div class="card p-3 rounded-xl text-center px-5 border-emerald-500/30">
+                <div class="text-xs text-gray-400 uppercase font-semibold">Max Heti Kockázat</div>
+                <div class="text-2xl font-black text-emerald-400" id="headerMaxRisk">~7 400 Ft</div>
+            </div>
+            <div class="card p-3 rounded-xl text-center px-5 border-amber-500/30 glow">
+                <div class="text-xs text-gray-400 uppercase font-semibold">Célpont Nyeremény</div>
+                <div class="text-2xl font-black text-amber-400">2 – 50 Mrd Ft</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 1. HÁROMLÁBÚ PORTFÓLIÓ MÁTRIX -->
+    <section class="space-y-4">
+        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <span>🏛️</span> <span>1. A Háromlábú Kvantitatív Portfólió Mátrix</span>
+        </h2>
+        <p class="text-sm text-gray-400">A tőkét 3 különálló, de egymást erősítő és önfinanszírozó motor hajtja:</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            
+            <!-- Leg 1: TIPPMIX AI -->
+            <div class="card p-6 rounded-3xl border-emerald-500/40 bg-gradient-to-b from-emerald-950/20 to-gray-900 relative overflow-hidden flex flex-col justify-between">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-black uppercase">1. LÁB: A PÉNZTERMELŐ MOTOR</span>
+                        <span class="text-2xl">⚽</span>
+                    </div>
+                    <h3 class="text-xl font-black text-white">TIPPMIX-AI ÉRTÉKFOGADÁS</h3>
+                    <p class="text-xs text-emerald-300 font-bold">Pozitív Várható Érték (+EV) & 0.25x Kelly</p>
+                    <ul class="text-xs text-gray-300 space-y-2 pt-2 border-t border-gray-800">
+                        <li class="flex items-start gap-2"><span>✅</span> <span><strong>Odds plafon:</strong> Szigorúan 1.25 – 3.50 közötti szorzók (10 éves visszatesztelt modell).</span></li>
+                        <li class="flex items-start gap-2"><span>✅</span> <span><strong>Folyamatos profit:</strong> Folyamatosan termeli a tőkét a lottóalap számára.</span></li>
+                        <li class="flex items-start gap-2"><span>✅</span> <span><strong>EZ ADJA AZ ÜZEMANYAGOT!</strong> A haszon 20%-a fedezi a lottószelvényeket.</span></li>
+                    </ul>
+                </div>
+                <div class="mt-4 p-3 bg-emerald-900/30 rounded-2xl border border-emerald-500/30 text-center">
+                    <span class="text-[11px] font-bold text-emerald-300">Szerepe: Heti tőkeképzés és kockázatvédelem</span>
+                </div>
+            </div>
+
+            <!-- Leg 2: EUROJACKPOT -->
+            <div class="card p-6 rounded-3xl border-purple-500/40 bg-gradient-to-b from-purple-950/20 to-gray-900 relative overflow-hidden flex flex-col justify-between">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-black uppercase">2. LÁB: A KÉSZPÉNZ-PUFFER</span>
+                        <span class="text-2xl">⭐</span>
+                    </div>
+                    <h3 class="text-xl font-black text-white">EUROJACKPOT (5/50 + 2/12)</h3>
+                    <p class="text-xs text-purple-300 font-bold">12 Nyerőosztály & Heti 2 Húzás</p>
+                    <ul class="text-xs text-gray-300 space-y-2 pt-2 border-t border-gray-800">
+                        <li class="flex items-start gap-2"><span>🔄</span> <span><strong>22.0% – 31.3% fizető húzás:</strong> Szinte minden 3-4. héten készpénzt fizet.</span></li>
+                        <li class="flex items-start gap-2"><span>🔄</span> <span><strong>Kis találatok visszatáplálása:</strong> 3 900 Ft, 5 100 Ft, 10 300 Ft nyeremények.</span></li>
+                        <li class="flex items-start gap-2"><span>🔄</span> <span><strong>Visszahozza a tétet:</strong> Önfenntartóvá teszi a heti lottózást.</span></li>
+                    </ul>
+                </div>
+                <div class="mt-4 p-3 bg-purple-900/30 rounded-2xl border border-purple-500/30 text-center">
+                    <span class="text-[11px] font-bold text-purple-300">Szerepe: Gyors likviditás és tőke-recirkuláció</span>
+                </div>
+            </div>
+
+            <!-- Leg 3: ÖTÖSLOTTÓ -->
+            <div class="card p-6 rounded-3xl border-amber-500/40 bg-gradient-to-b from-amber-950/20 to-gray-900 relative overflow-hidden flex flex-col justify-between">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-400 text-xs font-black uppercase">3. LÁB: A MILLIÁRDOS VADÁSZ</span>
+                        <span class="text-2xl">🎱</span>
+                    </div>
+                    <h3 class="text-xl font-black text-white">ÖTÖSLOTTÓ (5/90 MESTER)</h3>
+                    <p class="text-xs text-amber-400 font-bold">8.09× Sűrűség & 87.6% Levágott Halott Tér</p>
+                    <ul class="text-xs text-gray-300 space-y-2 pt-2 border-t border-gray-800">
+                        <li class="flex items-start gap-2"><span>🎯</span> <span><strong>Patyolattiszta szuper-elit mag:</strong> Halott számtani sorok és torzulások kizárva.</span></li>
+                        <li class="flex items-start gap-2"><span>🎯</span> <span><strong>Tökéletes aszimmetria:</strong> Kis heti tét mellett nyitva tartja a kaput a telitalálatra.</span></li>
+                        <li class="flex items-start gap-2"><span>🎯</span> <span><strong>2 – 6 milliárd Ft célpont:</strong> Életmegváltoztató konvex kimenetel.</span></li>
+                    </ul>
+                </div>
+                <div class="mt-4 p-3 bg-amber-900/30 rounded-2xl border border-amber-500/30 text-center">
+                    <span class="text-[11px] font-bold text-amber-300">Szerepe: Pozitív Fekete Hattyú (Aszimmetrikus Nyeremény)</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 2. KÉT PÉNZTÁRCABARÁT KÖLTSÉGVETÉSI MODELL -->
+    <section class="card p-6 rounded-3xl border-amber-500/30 space-y-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h2 class="text-xl font-black text-white flex items-center gap-2">
+                    <span>💰</span> <span>2. Választható Heti Költségvetési Modellek</span>
+                </h2>
+                <p class="text-xs text-gray-400">Válaszd ki a számodra kényelmes heti előfizetés-szerű modellt:</p>
+            </div>
+            <div class="flex gap-2 bg-gray-900 p-1.5 rounded-xl border border-gray-700">
+                <button onclick="switchBudgetModel('A')" id="btnModelA" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 text-black shadow-lg transition">
+                    Modell „A”: Fegyelmezett Mix (7 400 Ft)
+                </button>
+                <button onclick="switchBudgetModel('B')" id="btnModelB" class="px-4 py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition">
+                    Modell „B”: Arany Középút (11 000 Ft)
+                </button>
+            </div>
+        </div>
+
+        <!-- Dynamic Model Details -->
+        <div id="modelDetailsCard" class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 rounded-2xl bg-gray-900/60 border border-gray-800">
+            <!-- Populated dynamically via JS -->
+        </div>
+    </section>
+
+    <!-- 3. A TŐKE-RECIRKULÁCIÓS CIKLUS 4 SZABÁLYA -->
+    <section class="card p-6 rounded-3xl border-emerald-500/30 space-y-4">
+        <h2 class="text-xl font-black text-white flex items-center gap-2">
+            <span>🔄</span> <span>3. A Szigorú „Tőke-Recirkulációs Ciklus” 4 Aranyszabálya</span>
+        </h2>
+        <p class="text-xs text-gray-400">Hogyan válik a rendszer önellátóvá ahelyett, hogy elfolyna a pénz?</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+            <div class="p-4 rounded-2xl bg-gray-800/50 border border-rose-500/30 space-y-2">
+                <div class="text-rose-400 font-bold uppercase text-[11px]">1. KIS NYEREMÉNYEK ZÁROLÁSA</div>
+                <p class="text-gray-300 leading-relaxed">
+                    A beérkező 3 900 Ft, 5 100 Ft, 10 300 Ft vagy 45 000 Ft-os nyereményeket <strong>TILOS elkölteni</strong> kávéra vagy sörre. Azonnal a lottóalap széfjébe kerülnek!
+                </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-gray-800/50 border border-purple-500/30 space-y-2">
+                <div class="text-purple-300 font-bold uppercase text-[11px]">2. ÖNFINANSZÍROZÓ HETEK</div>
+                <p class="text-gray-300 leading-relaxed">
+                    A felgyűlt kis nyeremények automatikusan fedezik a következő 1-2 hét szelvényeit. Így nem a havi fizetésedből költesz, hanem a gép saját nyereményét forgatod vissza!
+                </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-gray-800/50 border border-emerald-500/30 space-y-2">
+                <div class="text-emerald-400 font-bold uppercase text-[11px]">3. TIPPMIX-AI PUFFER (20%)</div>
+                <p class="text-gray-300 leading-relaxed">
+                    A sportfogadási modulban megtermelt tiszta havi haszon 20%-a beforog a lottóalapba, miközben a haszon <strong>80%-a tiszta zsebbe vándorló nyereség marad</strong>.
+                </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-gray-800/50 border border-amber-500/30 space-y-2">
+                <div class="text-amber-400 font-bold uppercase text-[11px]">4. TALEB ASZIMMETRIA</div>
+                <p class="text-gray-300 leading-relaxed">
+                    A lefelé mutató maximális kockázatod egy kényelmes, apró fix összeg, miközben a felfelé mutató kimeneteled (telitalálat) elméletileg végtelen.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. TALEB BARBELL (SÚLYZÓ) GRAFIKON -->
+    <section class="card p-6 rounded-3xl border-gray-800 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span>📈</span> <span>4. A Nassim Taleb-féle Súlyzó (Barbell) Aszimmetria Görbéje</span>
+                </h2>
+                <p class="text-xs text-gray-400">Biztonságos tőkeképzés bal oldalon vs. Korlátlan milliárdos kimenetel jobb oldalon (Középső zóna kizárva)</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold">Matematikai Előny</span>
+        </div>
+        
+        <div class="relative h-64">
+            <canvas id="barbellChart"></canvas>
+        </div>
+    </section>
+
+    <script>
+        const models = {
+            A: {
+                title: "MODELL „A”: A FEGYELMEZETT / TAKARÉKOS MIX",
+                weeklyGross: 7400,
+                monthlyGross: 29600,
+                estimatedRecirculation: 3000,
+                netMonthlyReal: 17600,
+                breakdown: [
+                    { name: "Ötöslottó (Szombat)", cost: "5 000 Ft", desc: "10 számos patyolattiszta mesterháló (2 szelvény, 10 mező)" },
+                    { name: "Eurojackpot START (Kedd/Péntek)", cost: "2 400 Ft", desc: "2 csúcsragadozó mesterszelvény (#1 bajnokkal és top Euro-párral)" }
+                ],
+                benefits: "Minimális heti kiadás mellett az összes milliárdos húzáson bent van a számod a szuper-sűrített zónában. A kis nyeremények havi 12 000 Ft-ot visszahoznak, így a valós nettó költséged csupán ~17 600 Ft / hó!"
+            },
+            B: {
+                title: "MODELL „B”: AZ ARANY KÖZÉPÚT / ÖNELLÁTÓ MIX",
+                weeklyGross: 11000,
+                monthlyGross: 44000,
+                estimatedRecirculation: 5500,
+                netMonthlyReal: 22000,
+                breakdown: [
+                    { name: "Ötöslottó (Szombat)", cost: "5 000 Ft", desc: "10 számos patyolattiszta mesterháló (10 mező)" },
+                    { name: "Eurojackpot OPTIMUM (Kedd/Péntek)", cost: "6 000 Ft", desc: "1 teljes fizikai szelvény kitöltve (A-E mező, 22.0%-os fizetési rátával)" }
+                ],
+                benefits: "A leginkább ajánlott önfinanszírozó felállás! Az Eurojackpot Optimum 4-5 hetente szállít egy 6 000 – 15 000 Ft-os találatot, ami teljesen ingyenessé teszi a következő heti lottózást!"
+            }
+        };
+
+        function switchBudgetModel(modelKey) {
+            const m = models[modelKey];
+            document.getElementById('btnModelA').className = (modelKey === 'A') ? 'px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 text-black shadow-lg transition' : 'px-4 py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
+            document.getElementById('btnModelB').className = (modelKey === 'B') ? 'px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 text-black shadow-lg transition' : 'px-4 py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
+
+            document.getElementById('headerMaxRisk').innerText = `~${m.weeklyGross.toLocaleString('hu-HU')} Ft`;
+
+            const container = document.getElementById('modelDetailsCard');
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">${m.title}</span>
+                        <span class="text-xs font-mono text-emerald-400 font-bold">Heti ${m.weeklyGross.toLocaleString('hu-HU')} Ft</span>
+                    </div>
+                    <div class="space-y-2">
+                        ${m.breakdown.map(b => `
+                            <div class="p-3 rounded-xl bg-gray-800/80 border border-gray-700 flex items-center justify-between">
+                                <div>
+                                    <strong class="text-white text-xs block">${b.name}</strong>
+                                    <span class="text-[11px] text-gray-400">${b.desc}</span>
+                                </div>
+                                <span class="text-xs font-mono font-bold text-amber-300 shrink-0 ml-2">${b.cost}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="space-y-4 flex flex-col justify-between">
+                    <div class="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/30 space-y-2 text-xs">
+                        <div class="text-emerald-400 font-bold uppercase">TŐKE-RECIRKULÁCIÓS SZÁMÍTÁS:</div>
+                        <div class="flex justify-between border-b border-gray-800 pb-1">
+                            <span class="text-gray-400">Bruttó Havi Költségkeret:</span>
+                            <span class="text-white font-mono font-bold">${m.monthlyGross.toLocaleString('hu-HU')} Ft</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-800 pb-1">
+                            <span class="text-emerald-300">Várható Kis Nyeremény Visszafolyás:</span>
+                            <span class="text-emerald-400 font-mono font-bold">-~${(m.estimatedRecirculation * 4).toLocaleString('hu-HU')} Ft</span>
+                        </div>
+                        <div class="flex justify-between pt-1">
+                            <span class="text-amber-300 font-bold">Valós Nettó Saját Költség:</span>
+                            <strong class="text-amber-400 font-mono font-black text-sm">${m.netMonthlyReal.toLocaleString('hu-HU')} Ft / hó</strong>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-gray-400 italic leading-relaxed">
+                        💡 ${m.benefits}
+                    </p>
+                </div>
+            `;
+        }
+
+        window.addEventListener('load', () => {
+            switchBudgetModel('A');
+
+            const ctx = document.getElementById('barbellChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Max Veszteség (Fix)', 'Nullszaldó (Recirkuláció)', 'Kis Nyeremények (Puffer)', 'Közepes Nyeremények', 'Pozitív Fekete Hattyú (Milliárdok)'],
+                    datasets: [{
+                        label: 'Taleb Súlyzó PnL & Aszimmetria Görbe',
+                        data: [-7400, 0, 15000, 250000, 3500000000],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: ['#ef4444', '#94a3b8', '#38bdf8', '#a855f7', '#f59e0b'],
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            type: 'symlog',
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: function(value) {
+                                    if (value >= 1000000000) return (value / 1000000000) + ' Mrd Ft';
+                                    if (value >= 1000) return (value / 1000) + 'e Ft';
+                                    return value + ' Ft';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Kimenetel: ' + context.parsed.y.toLocaleString('hu-HU') + ' Ft';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

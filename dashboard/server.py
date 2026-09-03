@@ -255,6 +255,20 @@ async def serve_lottoeu_view(request: Request):
         return HTMLResponse(content=lottoeu_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
     return HTMLResponse("<h1>Eurojackpot view loading...</h1>", headers=NO_CACHE_HEADERS)
 
+@app.api_route("/portfolio", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/portfolio/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/barbell", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/barbell/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/tokealap", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/tokealap/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def serve_portfolio_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/portfolio")
+    portfolio_file = STATIC_DIR / "portfolio.html"
+    if portfolio_file.exists():
+        return HTMLResponse(content=portfolio_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>Portfolio view loading...</h1>", headers=NO_CACHE_HEADERS)
+
 @app.get("/api/lovi/daily-race")
 async def get_lovi_daily_race(request: Request):
     if not is_authenticated(request):
