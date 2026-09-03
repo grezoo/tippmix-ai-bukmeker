@@ -182,9 +182,9 @@
                     <div class="flex items-center gap-2 mb-1">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Hivatalos Legfrissebb Sorsolás</span>
-                        <span class="text-xs text-gray-400 font-mono">2026. 36. hét (Kedd, 2026.09.01.)</span>
+                        <span class="text-xs text-gray-400 font-mono" id="liveDrawTextHeader">2026. 36. hét (Kedd, 2026.09.01.)</span>
                     </div>
-                    <div class="text-lg font-bold text-white flex items-center gap-3 mt-2">
+                    <div class="text-lg font-bold text-white flex items-center gap-3 mt-2" id="liveDrawBallsContainer">
                         <span>Kihúzott Főszámok:</span>
                         <div class="inline-flex">
                             <span class="ball ball-yellow font-black">9</span>
@@ -522,12 +522,46 @@
     </div>
 
     <script>
-        const latestWinning = {
+        let latestWinning = {
             date: "2026.09.01.",
             drawText: "2026. 36. hét (Kedd, 2026.09.01.)",
             main: [9, 14, 35, 43, 50],
             euro: [3, 7]
         };
+
+        async function fetchLiveEuroDraw() {
+            try {
+                const res = await fetch('/api/lottoeu/latest-draw');
+                const data = await res.json();
+                if (data && data.main_numbers && data.main_numbers.length === 5) {
+                    latestWinning.date = data.date;
+                    latestWinning.drawText = data.draw_text;
+                    latestWinning.main = data.main_numbers;
+                    latestWinning.euro = data.euro_numbers;
+                    
+                    const drawTextEl = document.getElementById('liveDrawTextHeader');
+                    if (drawTextEl) drawTextEl.innerText = data.draw_text;
+
+                    const ballsContainer = document.getElementById('liveDrawBallsContainer');
+                    if (ballsContainer) {
+                        ballsContainer.innerHTML = `
+                            <span>Kihúzott Főszámok:</span>
+                            <div class="inline-flex">
+                                ${data.main_numbers.map(n => `<span class="ball ball-yellow font-black">${n}</span>`).join('')}
+                            </div>
+                            <span class="text-gray-500 font-bold">|</span>
+                            <span>Euro:</span>
+                            <div class="inline-flex">
+                                ${data.euro_numbers.map(e => `<span class="ball ball-euro font-black">${e}</span>`).join('')}
+                            </div>
+                        `;
+                    }
+                    selectPackage('pro');
+                }
+            } catch (e) {
+                console.log("Cached fallback loaded.");
+            }
+        }
 
         const packageData = {
             start: {
@@ -703,6 +737,7 @@
         }
 
         window.addEventListener('load', () => {
+            fetchLiveEuroDraw();
             selectPackage('pro');
             const ctx = document.getElementById('reductionChart').getContext('2d');
             new Chart(ctx, {

@@ -493,6 +493,14 @@ async def get_lotto_latest_draw_api(request: Request):
     audit = lotto_engine.audit_draw_against_strategies(draw)
     return audit
 
+@app.get("/api/lottoeu/latest-draw")
+async def get_lottoeu_latest_draw_api(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from data_collectors.eurojackpot_engine import eurojackpot_engine
+    draw = eurojackpot_engine.fetch_latest_draw()
+    return draw
+
 @app.post("/api/explain-match-rejection")
 async def explain_match_rejection_api(request: Request, payload: dict = Body(...)):
     if not is_authenticated(request):
