@@ -116,6 +116,11 @@ async def vsport_realtime_stream_worker():
 async def startup_prewarm():
     try:
         from data_collectors.szerencsejatek_api import szerencsejatek_api
+        with db.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM shadow_matches WHERE LENGTH(event_code) != 5 OR event_code LIKE 'SZ_%'")
+            cursor.execute("DELETE FROM virtual_bets WHERE LENGTH(event_code) != 5 OR event_code LIKE 'SZ_%'")
+            conn.commit()
         await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 6)
         await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
     except Exception as e:

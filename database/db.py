@@ -563,7 +563,7 @@ class DatabaseManager:
     def get_shadow_matches(self, sport: str = "all", search: str = "", limit: int = 500) -> List[Dict[str, Any]]:
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            query = "SELECT * FROM shadow_matches WHERE 1=1"
+            query = "SELECT * FROM shadow_matches WHERE LENGTH(event_code) = 5"
             params = []
             if sport and sport.lower() != "all":
                 query += " AND LOWER(sport) = ?"
