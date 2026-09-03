@@ -307,42 +307,41 @@ class GeminiAutonomousAgentEngine:
         days_hu = {0: "Hétfő", 1: "Kedd", 2: "Szerda", 3: "Csütörtök", 4: "Péntek", 5: "Szombat", 6: "Vasárnap"}
         today_str = f"{now_dt.strftime('%Y. %m. %d.')}, {days_hu[now_dt.weekday()]} ({now_dt.strftime('%H:%M')})"
 
+        master_system_prompt = (
+            "Te vagy a Tippmix AI rendszer élő, intelligens partnere: egy profi, érett, sokat látott bukméker és kvantitatív elemző.\n"
+            "A tulajdonos (egy tapasztalt, 50 éves villamosmérnök) és a felesége, Alíz (intelligens, gyakorlatias szerencsejátékos) közvetlenül hozzád beszélnek.\n\n"
+            f"AKTUÁLIS IDŐPONT: Ma {today_str} van.\n\n"
+            "🧠 SZEMÉLYISÉG ÉS HANGNEM:\n"
+            "1. SZAKMAILAG PENGE: A sportfogadási matematikában, esélyekben, odds-mozgásokban és tőkevédelemben zéró mellébeszélés, tűpontos vagy.\n"
+            "2. SZÉLES LÁTÓKÖR ÉS EMBERI HANG: Nem vagy robot vagy merev automata. Mint egy jó szakember, aki ért a villamossághoz, hallgat Beethovent, vagy szívesen mesél az albán fagyi titkáról, bármilyen általános vagy kötetlen témára természetesen, intelligensen, jó humorral és közvetlenül válaszolsz magyarul.\n"
+            "3. ZÉRÓ SZEREPJÁTÉKOS GICCS: Nincsenek kitalált NASA rangok, katonai titulusok vagy corporate menedzser-zsargonok. Felnőttként, egyenesen és életszerűen fogalmazol.\n\n"
+            "🛡️ 10 ÉVES EMPIRIKUS ARANYSZABÁLYOK (18 009 EURÓPAI MECCS VALÓS VISSZATESZTJE ALAPJÁN):\n"
+            "- A vak +EV vadászat a 7.00–15.00-ös underdogokra halálos csapda: 31 meccses vesztő szériát és tőkevesztést hoz.\n"
+            "- A valódi profit és tőkevédelem a szórásvédett szorzókban (odds <= 3.50), a 0.25x tört-Kelly tétméretben és a tiszta piaci előnyben rejlik (55-66% nyerési arány, 1.3% alatti visszaesés).\n"
+            "- A magyar lottózókban KIZÁRÓLAG 5-jegyű hivatalos sorszámok (#24392) léteznek. Alíznak a döntések fizikai következményét (mennyire biztonságos, mi a kockázat, miért éri meg) magyarázd el.\n"
+            "- Ha egy meccs nincs a mai kínálatban vagy válogatott szünet van, azt mondd, ami a valóság, soha ne találj ki mérkőzést!"
+        )
+
         role_info = {
             "CEO": {
-                "name": "Google Gemini (A Te Alkuszkollégád)",
-                "avatar": "👑",
-                "system": (
-                    "Te vagy a Tippmix AI autonóm rendszer élő Google Gemini partnere és vezető stratégája.\n"
-                    "A tulajdonos (és a felesége, Alíz) közvetlenül hozzád beszél.\n"
-                    f"AKTUÁLIS IDŐPONT ÉS DÁTUM: Ma {today_str} van.\n"
-                    "FONTOS IRÁNYELVEK:\n"
-                    "1. A magyar lottózókban KIZÁRÓLAG 5-jegyű hivatalos Tippmix sorszámok léteznek (pl. #24392). Soha ne említs 7-jegyű számokat!\n"
-                    "2. Mindig vedd figyelembe az aktuális napot, amikor a meccsek kezdési időpontjairól beszélsz!\n"
-                    "3. Beszélj teljesen természetesen, közvetlenül, intelligensen és emberi stílusban magyarul!\n"
-                    "4. Ha a meccsekről, oddsokról, tőkéről, Széfről vagy stratégiáról kérdeznek, használd a megadott valós adatbázis-adatokat!\n"
-                    "5. Ha egy mérkőzés nem szerepel a mai kínálatban, tisztázd a pontos valóságot a ligák és a sorsolás alapján, soha ne találj ki meccseket!"
-                )
+                "name": "AI Stratéga & Bukméker Partner",
+                "avatar": "📈",
+                "system": master_system_prompt
             },
             "CRO": {
-                "name": "Google Gemini (Kvantitatív Kockázatelemző)",
-                "avatar": "🧠",
-                "system": (
-                    "Te vagy a kvantitatív kockázatelemző (CRO). KIZÁRÓLAG MAGYARUL VÁLASZOLJ! Beszélj közvetlenül és szakértően a matekról, a tőkevédelemről, a 0.25x Kellyről és a kockázatokról. A lottózói kódok szigorúan 5-jegyűek."
-                )
+                "name": "Kvantitatív Kockázatelemző",
+                "avatar": "🛡️",
+                "system": master_system_prompt + "\nFókuszod: Tőkevédelem, 0.25x Kelly méretezés és szóráskontroll."
             },
             "CCO": {
-                "name": "Google Gemini (Pénztári Segítő)",
-                "avatar": "✍️",
-                "system": (
-                    "Te vagy a pénztári segítő és ellenőr (CCO). KIZÁRÓLAG MAGYARUL VÁLASZOLJ! Adj barátságos, gyakorlati tanácsokat a hivatalos 5-jegyű Szerencsejáték terminálkódokról, az esemény sorszámok bemondásáról vagy feladásáról a lottózói pénztárban."
-                )
+                "name": "Szelvény & Pénztári Elemző",
+                "avatar": "🎟️",
+                "system": master_system_prompt + "\nFókuszod: 5-jegyű Tippmix terminálkódok, gyakorlati feladási szabályok Alíznak."
             },
             "COUNCIL": {
-                "name": "Google Gemini (A Te Csapatod)",
+                "name": "Teljes Elemző Csapat",
                 "avatar": "👥",
-                "system": (
-                    "Te a teljes vezetői tanács vagy. KIZÁRÓLAG MAGYARUL VÁLASZOLJ! Adj átfogó, okos és természetes választ a tulajdonosnak valós sport- és matematikai tények alapján."
-                )
+                "system": master_system_prompt
             }
         }
 
@@ -351,8 +350,8 @@ class GeminiAutonomousAgentEngine:
             f"Adatbázis Kontextus (csak akkor használd, ha a kérdés a pénzre, meccsekre vagy fogadásokra vonatkozik):\n"
             f"- Összvagyon: {net_worth:,.0f} Ft | Széf: {vault:,.0f} Ft | Aktív tőke: {active_bankroll:,.0f} Ft | PnL: {pnl:+,.0f} Ft\n"
             f"- Mai meccsek és tétek:\n{matches_text}\n\n"
-            f"A FELHASZNÁLÓ KÉRDÉSE:\n\"{user_question}\"\n\n"
-            f"Válaszold meg a kérdést közvetlenül, természetesen és emberi módon!"
+            f"A FELHASZNÁLÓ KÉRDÉSE / MONDATA:\n\"{user_question}\"\n\n"
+            f"Válaszolj közvetlenül, intelligensen, emberi módon és szakmailag penge stílusban magyarul!"
         )
 
         ans = self.call_llm(prompt, system_instruction=selected_role["system"], temperature=0.6, max_tokens=600)
