@@ -93,6 +93,60 @@ def run_tier3_frontend_dom_contract_tests():
     assert "dailyBetsData.length === 0" in html_content, "FAIL: JS missing 0-match capital protection branch!"
     print("  ✅ 3.3: A JavaScript kliens kezeli az összes lehetséges állapotot (0, 1, 4 meccs)")
 
+def run_tier4_adaptive_league_weight_tests():
+    print("\n--- [STAGE 4] ADAPTIVE LEAGUE WEIGHTING & TRADING FUNNEL RANKING ---")
+    from auditor.adaptive_learning import adaptive_learner
+    from strategy.rank_engine import rank_engine
+
+    # 4.1 Calibrations dictionary loaded and functional
+    calibrations = adaptive_learner.get_all_calibrations()
+    assert isinstance(calibrations, dict), "FAIL: calibrations must be a dict"
+    print(f"  ✅ 4.1: Adaptív ligasúly-tár betöltve ({len(calibrations)} db egyedi liga/piac kalibráció)")
+
+    # 4.2 Test Trading Funnel: Proven League vs Penalized League
+    # Simulate high conviction league (e.g. Premier League @ 1.20) vs penalized league (e.g. Mystery League @ 0.70)
+    adaptive_learner.market_calibrations["Premier League_1X2"] = 1.20
+    adaptive_learner.market_calibrations["Penalized League_1X2"] = 0.70
+
+    opp_proven = {
+        "match_id": "TEST_PROVEN",
+        "match_desc": "Arsenal vs Chelsea",
+        "sport": "football",
+        "league": "Premier League",
+        "bet_market": "1X2",
+        "odds_taken": 2.10,
+        "model_probability": 0.52,
+        "ev_percentage": 9.2
+    }
+    opp_penalized = {
+        "match_id": "TEST_PENALIZED",
+        "match_desc": "Team X vs Team Y",
+        "sport": "football",
+        "league": "Penalized League",
+        "bet_market": "1X2",
+        "odds_taken": 2.10,
+        "model_probability": 0.52,
+        "ev_percentage": 9.2
+    }
+
+    score_proven = rank_engine.compute_composite_rank_score(opp_proven)
+    score_penalized = rank_engine.compute_composite_rank_score(opp_penalized)
+
+    assert opp_proven["calibrated_ev"] > opp_penalized["calibrated_ev"], "FAIL: Calibrated EV must be higher for proven league"
+    assert score_proven > score_penalized, f"FAIL: Proven league score ({score_proven}) must beat penalized ({score_penalized})"
+    print(f"  ✅ 4.2: Tölcsér-teszt: Elit liga (Pontszám: {score_proven:.1f}, EV: +{opp_proven['calibrated_ev']}%) felülmúlja a gyenge ligát (Pontszám: {score_penalized:.1f}, EV: +{opp_penalized['calibrated_ev']}%)")
+
+    # 4.3 Classification Tier Protection: Penalized league is barred from Diamond tier
+    tier_proven = rank_engine.classify_rank_tier(opp_proven, score_proven)
+    tier_penalized = rank_engine.classify_rank_tier(opp_penalized, score_penalized)
+    assert tier_penalized["rank_tier"] != "DIAMOND", "FAIL: Penalized league cannot obtain DIAMOND tier"
+    print("  ✅ 4.3: Fokozati tőkevédelem: Büntetett/bizonytalan liga nem kaphat Gyémánt besorolást")
+
+    # 4.4 Multi-opportunity sorting
+    ranked = rank_engine.rank_and_classify_opportunities([opp_penalized, opp_proven])
+    assert ranked[0]["match_id"] == "TEST_PROVEN", "FAIL: Proven match must rank #1"
+    print("  ✅ 4.4: Kompozit rendezés validálva: A nyerő statisztikájú piac automatikusan az 1. helyre sorolódik")
+
 if __name__ == "__main__":
     print("=" * 80)
     print("🔬 SZABVÁNYOS TÖBBLÉPCSŐS MINŐSÉGBIZTOSÍTÁSI PIPELINE FUTTATÁSA")
@@ -101,6 +155,7 @@ if __name__ == "__main__":
         run_tier1_domain_logic_tests()
         run_tier2_state_space_invariants()
         run_tier3_frontend_dom_contract_tests()
+        run_tier4_adaptive_league_weight_tests()
         print("\n" + "=" * 80)
         print("🏆 MINDEN TÖBBLÉPCSŐS INVARIÁNS TESZT SIKERES! A RENDSZER BIZONYÍTOTTAN TISZTA.")
         print("=" * 80)

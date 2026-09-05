@@ -212,6 +212,14 @@ class SettlementEngine:
             total_pnl = sum(r["profit_loss_huf"] for r in settled_reports)
             db.record_bankroll_snapshot("BETS_SETTLED", f"Elszámolva {len(settled_reports)} szelvény ({won_count} nyert, PnL: {total_pnl:+,.0f} Ft).")
 
+            # Feed settled bets immediately into Adaptive Machine Learning & Dynamic League Calibrations
+            from auditor.adaptive_learning import adaptive_learner
+            for r in settled_reports:
+                try:
+                    adaptive_learner.analyze_and_learn_from_settlement(r)
+                except Exception as e:
+                    print(f"Error updating adaptive learner for settled bet {r.get('bet_id')}: {e}")
+
         return settled_reports
 
 settlement_engine = SettlementEngine()

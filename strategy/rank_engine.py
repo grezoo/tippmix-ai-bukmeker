@@ -11,14 +11,24 @@ class MultiVariableRankEngine:
 
     def compute_composite_rank_score(self, opp: Dict[str, Any]) -> float:
         """
-        Computes multi-variable AI rank score:
-        Score = (EV_percent * 0.40) + (Model_Prob * 100 * 0.35) + (Odds_Taken_Weight * 0.15) + (League_Reliability * 0.10)
+        Computes multi-variable AI rank score incorporating dynamic league weighting:
+        1. Dynamic League Multiplier from AdaptiveLearner (historical empirical yield)
+        2. Calibrated EV = ev * league_mult
+        3. Composite Score = (Calibrated_EV * 0.45) + (Model_Prob * 100 * 0.35) + (Odds_Score * 0.10) + Sport_Bonus + League_Conviction
         """
         ev = opp.get("ev_percentage", 0.0)
         prob = opp.get("model_probability", 0.30)
         odds = opp.get("odds_taken", 2.0)
         sport = (opp.get("sport") or "football").lower()
         league = opp.get("league", "")
+        market = opp.get("bet_market", "1X2")
+
+        # Dynamic league calibration from Adaptive Machine Learning
+        try:
+            from auditor.adaptive_learning import adaptive_learner
+            league_mult = adaptive_learner.get_market_multiplier(league, market)
+        except Exception:
+            league_mult = 1.0
 
         # Sport & League reliability factor
         sport_bonus = 5.0 if sport in ("football", "foci") else (3.0 if sport in ("tennis", "tenisz") else 0.0)
@@ -26,20 +36,30 @@ class MultiVariableRankEngine:
         # Longshot damping
         odds_score = min(20.0, odds * 3.5) if odds <= 3.5 else max(5.0, 30.0 / odds)
 
-        composite_score = (ev * 0.45) + (prob * 100.0 * 0.35) + (odds_score * 0.10) + sport_bonus
+        # Calibrated EV & League Conviction Score
+        calibrated_ev = ev * league_mult
+        league_bonus = (league_mult - 1.0) * 20.0  # e.g. +5.0 score for 1.25x, -5.0 score for 0.75x
+
+        composite_score = (calibrated_ev * 0.45) + (prob * 100.0 * 0.35) + (odds_score * 0.10) + sport_bonus + league_bonus
+        
+        opp["calibrated_ev"] = round(calibrated_ev, 2)
+        opp["league_multiplier"] = round(league_mult, 2)
         return round(composite_score, 2)
 
     def classify_rank_tier(self, opp: Dict[str, Any], composite_score: float) -> Dict[str, str]:
         """
-        Classifies an opportunity into an absolute tier based on its multi-variable composite score and metrics.
+        Classifies an opportunity into an absolute tier based on its multi-variable composite score,
+        calibrated EV, dynamic league weight, and risk metrics.
         """
-        ev = opp.get("ev_percentage", 0.0)
+        ev = opp.get("calibrated_ev", opp.get("ev_percentage", 0.0))
         prob = opp.get("model_probability", 0.30)
         odds = opp.get("odds_taken", 2.0)
+        league_mult = opp.get("league_multiplier", 1.0)
 
         # 💎 DIAMOND TIER: True Sharp Arbitrage / High-Value Mispricing (Odds > Fair Odds Pinnacle)
+        # Must also have healthy league multiplier (>= 0.90) to avoid false positives in penalized leagues
         is_arbitrage = opp.get("is_sharp_arbitrage", False)
-        if is_arbitrage or (ev >= 12.0 and prob >= 0.28 and odds <= 4.0):
+        if (is_arbitrage or (ev >= 11.0 and prob >= 0.28 and odds <= 4.0)) and league_mult >= 0.90:
             return {
                 "rank_tier": "DIAMOND",
                 "tier_name": "GYÉMÁNT",
@@ -50,8 +70,8 @@ class MultiVariableRankEngine:
                 "border_color": "border-cyan-500/50"
             }
 
-        # 🥇 GOLD TIER: Strong Multi-Factor Statistical Model Consensus (EV >= 7.0%)
-        elif ev >= 7.0 and prob >= 0.22:
+        # 🥇 GOLD TIER: Strong Multi-Factor Statistical Model Consensus (Calibrated EV >= 6.5%, League >= 0.85)
+        elif ev >= 6.5 and prob >= 0.22 and league_mult >= 0.85:
             return {
                 "rank_tier": "GOLD",
                 "tier_name": "ARANY",
@@ -62,7 +82,7 @@ class MultiVariableRankEngine:
                 "border_color": "border-amber-500/50"
             }
 
-        # 🥈 SILVER TIER: Solid Balanced Value Edge (3.0% <= EV < 7.0%)
+        # 🥈 SILVER TIER: Solid Balanced Value Edge (3.0% <= EV < 6.5%)
         elif ev >= 3.0:
             return {
                 "rank_tier": "SILVER",
