@@ -76,11 +76,14 @@ class QuantitativeFormulaLibrary:
         model_prob: float,
         odds: float,
         kelly_fraction: float = 0.25,
-        floor_multiplier: float = 0.80
+        floor_multiplier: float = 0.80,
+        league: str = "Global",
+        market: str = "1X2"
     ) -> Dict[str, Any]:
         """
         Constant Proportion Portfolio Insurance (CPPI) + Fractional Kelly Staking Formula.
         Guarantees that active bankroll never breaks below the safety floor (Cushion protection).
+        Incorporates dynamic league calibrations and high odds variance damping.
         """
         floor_capital = active_bankroll * floor_multiplier
         cushion = max(0.0, active_bankroll - floor_capital)
@@ -88,6 +91,14 @@ class QuantitativeFormulaLibrary:
         b = odds - 1.0
         p = model_prob
         q = 1.0 - p
+
+        # EV Sanity Cap: If raw EV exceeds +18%, clamp effective probability for Kelly calculation
+        # to prevent model anomalies / data noise from blowing up single bet size!
+        implied_ev = (b * p - q)
+        if implied_ev > 0.18:
+            p = min(p, 1.18 / odds)
+            q = 1.0 - p
+
         raw_kelly = (b * p - q) / b
 
         if raw_kelly <= 0 or cushion <= 500.0:
@@ -96,10 +107,19 @@ class QuantitativeFormulaLibrary:
         target_fraction = min(0.05, raw_kelly * kelly_fraction)
         stake_huf = round(min(cushion * 0.25, active_bankroll * target_fraction))
         
-        # High Odds Variance Damping: smooth down bets with odds > 3.50
-        if odds > 3.50:
-            damping = max(0.30, 2.0 / math.sqrt(odds))
+        # High Odds Variance Damping: for odds > 2.80, damp down stake to avoid heavy drawdowns
+        if odds > 2.80:
+            damping = max(0.40, 2.0 / math.sqrt(odds))
             stake_huf = round(stake_huf * damping)
+
+        # Dynamic league & market multiplier from Adaptive Machine Learning
+        league_mult = 1.0
+        try:
+            from auditor.adaptive_learning import adaptive_learner
+            league_mult = adaptive_learner.get_market_multiplier(league, market)
+            stake_huf = round(stake_huf * league_mult)
+        except Exception:
+            league_mult = 1.0
 
         # Szigorú Abszolút Tétplafon (Hard Stake Ceiling) a tőke védelmében
         # 1 millió Ft alatt max 5 000 Ft / szelvény, felette max 10 000 Ft!
@@ -109,6 +129,7 @@ class QuantitativeFormulaLibrary:
         return {
             "stake_huf": float(stake_huf),
             "kelly_fraction": target_fraction,
+            "league_multiplier": league_mult,
             "cushion_huf": cushion,
             "safety_floor_huf": floor_capital,
             "max_stake_cap_huf": max_stake_cap

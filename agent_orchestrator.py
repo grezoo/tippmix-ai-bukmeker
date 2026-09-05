@@ -159,7 +159,9 @@ class AgentOrchestrator:
                     active_bankroll=active_bankroll,
                     model_prob=opp["model_probability"],
                     odds=opp["odds_taken"],
-                    kelly_fraction=config.KELLY_FRACTION_MAP.get(current_risk_mode, 0.25)
+                    kelly_fraction=config.KELLY_FRACTION_MAP.get(current_risk_mode, 0.25),
+                    league=opp.get("league", "Global"),
+                    market=opp.get("bet_market", "1X2")
                 )
 
                 stake_huf = stake_calc["stake_huf"]
