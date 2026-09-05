@@ -16,28 +16,28 @@ class GeminiAutonomousAgentEngine:
         self.gemini_key = config.GEMINI_API_KEY
         self.groq_key = getattr(config, "GROQ_API_KEY", "")
         self.github_token = getattr(config, "GITHUB_TOKEN", "")
-        self.gemini_models = ["gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.1-flash-lite-preview"]
+        self.gemini_models = ["gemma-4-26b-a4b-it", "gemma-4-31b-it", "gemini-flash-latest", "gemini-2.5-flash-lite"]
 
-    def call_llm(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 2048) -> str:
+    def call_llm(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 2500) -> str:
         """
         Multi-Provider Failover Chain:
-        1. Primary: Google Gemini 2.5 Flash
-        2. Secondary: Groq LPU (Ultra-Fast 0.2s)
-        3. Tertiary: GitHub Models / DeepSeek
+        1. Primary: Google Generative AI (Gemma 4 / Gemini Flash)
+        2. Secondary: Groq LPU (Ultra-Fast 0.2s Qwen 3.6 / GPT-OSS)
+        3. Tertiary: Deterministic Math Fallback
         """
-        # 1. Próbáljuk a Gemini-t
+        # 1. Próbáljuk a Google-t
         gemini_res = self.call_gemini(prompt, system_instruction, temperature, max_tokens)
         if gemini_res:
             return gemini_res
 
-        # 2. Ha a Gemini nem válaszol, azonnal átváltunk a villámgyors Groq-ra
+        # 2. Ha a Google nem válaszol, azonnal átváltunk a villámgyors Groq-ra
         groq_res = self.call_groq(prompt, system_instruction, temperature, max_tokens)
         if groq_res:
             return groq_res
 
         return ""
 
-    def call_gemini(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 2048) -> str:
+    def call_gemini(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 2500) -> str:
         if not self.gemini_key:
             return ""
         
@@ -64,7 +64,7 @@ class GeminiAutonomousAgentEngine:
                 continue
         return ""
 
-    def call_groq(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 1000) -> str:
+    def call_groq(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 2500) -> str:
         if not self.groq_key:
             return ""
         url = "https://api.groq.com/openai/v1/chat/completions"
@@ -74,10 +74,10 @@ class GeminiAutonomousAgentEngine:
             messages.append({"role": "system", "content": system_instruction})
         messages.append({"role": "user", "content": prompt})
 
-        for m in ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"]:
+        for m in ["qwen/qwen3.6-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]:
             payload = {"model": m, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
             try:
-                resp = requests.post(url, headers=headers, json=payload, timeout=6)
+                resp = requests.post(url, headers=headers, json=payload, timeout=8)
                 if resp.status_code == 200:
                     data = resp.json()
                     choices = data.get("choices", [])
@@ -483,12 +483,109 @@ class GeminiAutonomousAgentEngine:
         if not opportunities:
             return {"approved_tickets": [], "strategy": "SYSTEM_3_4", "executive_summary": "Nincsenek elérhető értékfogadások mára."}
 
+        # 1. Ténylegesen beolvassuk a múltbeli hibákat és sikereket az SQLite tudásbázisból
+        kb_entries = db.get_knowledge_base()
+        recent_kb = kb_entries[:8]
+        kb_summary_lines = []
+        for kb in recent_kb:
+            cat = kb.get("category", "INFO")
+            league = kb.get("league_or_market", "Global")
+            fname = kb.get("factor_name", "")
+            desc = kb.get("description", "")
+            items = kb.get("itemized_points")
+            if isinstance(items, str):
+                try:
+                    items = json.loads(items)
+                except Exception:
+                    items = [items]
+            items_str = "; ".join(items[:2]) if isinstance(items, list) else str(items)
+            kb_summary_lines.append(f"- [{cat}] ({league}) {fname}: {desc[:120]} [Tanulság: {items_str[:120]}]")
+        
+        kb_context_text = "\n".join(kb_summary_lines) if kb_summary_lines else "Nincsenek korábbi hibajegyek az adatbázisban."
+
+        # 2. Formázzuk a mai meccsek listáját
+        opp_lines = []
+        for opp in opportunities[:8]:
+            m_id = opp.get("match_id")
+            code = opp.get("event_code", m_id)
+            desc = opp.get("match_desc", "N/A")
+            sport = opp.get("sport", "football")
+            league = opp.get("league", "N/A")
+            odds = opp.get("odds_taken", 1.0)
+            prob = opp.get("model_probability", 0.5)
+            ev = opp.get("ev_percentage", 0.0)
+            cal_ev = opp.get("calibrated_ev", ev)
+            l_mult = opp.get("league_multiplier", 1.0)
+            tier = opp.get("rank_tier", "SILVER")
+            opp_lines.append(
+                f"- ID: {m_id} | Kód: #{code} | {desc} | Sport: {sport} | Liga: {league} | "
+                f"Odds: {odds:.2f} | Modell: {prob*100:.1f}% | Nyers EV: +{ev:.1f}% | Kalibrált EV: +{cal_ev:.1f}% | "
+                f"Ligasúly: {l_mult:.2f}x | Fokozat: {tier}"
+            )
+        opps_context_text = "\n".join(opp_lines)
+
+        prompt = (
+            f"Te vagy a vezető kvantitatív kockázati elemző és portfólió-menedzser.\n"
+            f"Feladatod, hogy a mai jelölt mérkőzéseket kritikusan értékeld az adatbázisunkban tárolt MÚLTBELI HIBÁK ÉS SIKERES TANULSÁGOK fényében.\n\n"
+            f"MÚLTBELI TAPASZTALATOK ÉS HIBAFAKTOROK (KNOWLEDGE BASE):\n{kb_context_text}\n\n"
+            f"MAI JELÖLT MÉRKŐZÉSEK:\n{opps_context_text}\n\n"
+            f"SZABÁLYOK:\n"
+            f"1. Vess össze minden mai meccset a múltbeli hibafaktorokkal (pl. bréklabda-variancia, underdog-csapda, magas bukmékeri árrés).\n"
+            f"2. Ha egy meccs kockázata a múltbeli hibák alapján indokolatlanul magas, visszadobhatod (vétó).\n"
+            f"3. Válaszd ki a legjobb, tőkevédelmi szempontból legstabilabb meccseket (maximum 4 db).\n"
+            f"4. KIZÁRÓLAG az alábbi nyers JSON formátumot add vissza, mindenféle bevezető vagy magyarázó szöveg nélkül:\n"
+            f"{{\n"
+            f'  "approved_match_ids": ["ID1", "ID2"],\n'
+            f'  "rejected_matches": [{{"match_id": "ID", "veto_reason": "Rövid indoklás"}}],\n'
+            f'  "strategy": "SOLO_VALUE",\n'
+            f'  "executive_summary": "Rövid szakmai összefoglaló magyarul",\n'
+            f'  "ai_learning_critique": "Hogyan alkalmaztad a múltbeli tanulságokat a mai meccsekre"\n'
+            f"}}"
+        )
+
+        llm_response = self.call_llm(prompt, temperature=0.1, max_tokens=2500)
+        if llm_response:
+            try:
+                # 1. Tisztítás: Reasoning modellek <think>...</think> blokkjának levágása
+                cleaned = re.sub(r"<think>.*?</think>", "", llm_response, flags=re.DOTALL).strip()
+                if "```json" in cleaned:
+                    cleaned = cleaned.split("```json")[1].split("```")[0].strip()
+                elif "```" in cleaned:
+                    cleaned = cleaned.split("```")[1].split("```")[0].strip()
+                
+                # 2. Legkülső JSON kapcsos zárójelek kinyerése
+                m = re.search(r"(\{.*\})", cleaned, re.DOTALL)
+                if m:
+                    cleaned = m.group(1).strip()
+
+                parsed = json.loads(cleaned)
+                
+                appr_ids = set(parsed.get("approved_match_ids", []))
+                approved_opps = [o for o in opportunities if o.get("match_id") in appr_ids]
+                
+                if approved_opps:
+                    for opp in approved_opps:
+                        opp["gemini_reviewed"] = True
+                    return {
+                        "approved_tickets": approved_opps,
+                        "strategy": parsed.get("strategy", "SYSTEM_3_4" if len(approved_opps) >= 4 else "SOLO_VALUE"),
+                        "executive_summary": parsed.get("executive_summary", f"Gemini által jóváhagyott {len(approved_opps)} db szelvény."),
+                        "ai_learning_critique": parsed.get("ai_learning_critique", "A múltbeli tanulságok alapján jóváhagyva."),
+                        "rejected_matches": parsed.get("rejected_matches", []),
+                        "council_status": "GEMINI_COUNCIL_APPROVED"
+                    }
+            except Exception as e:
+                print(f"Notice: JSON parsing failed on Gemini ticket response: {e}")
+
+        # Transzparens determinisztikus matematikai fallback, ha nincs LLM válasz
         selected_opportunities = opportunities[:4]
         return {
             "approved_tickets": selected_opportunities,
-            "strategy": "SYSTEM_3_4" if len(selected_opportunities) >= 4 else "SINGLES",
-            "executive_summary": f"Napi {len(selected_opportunities)}-es Értékalapú Portfólió a Google Gemini kvantitatív felügyelete mellett.",
-            "council_status": "VALIDATED_AND_CEMENTED"
+            "strategy": "SYSTEM_3_4" if len(selected_opportunities) >= 4 else "SOLO_VALUE",
+            "executive_summary": f"Napi {len(selected_opportunities)}-es Értékalapú Portfólió determinisztikus matematikai rangsorolással.",
+            "ai_learning_critique": "Determinisztikus matematikai szűrés aktív ligasúlyozással (LLM fallback).",
+            "rejected_matches": [],
+            "council_status": "DETERMINISTIC_FALLBACK"
         }
 
     def batch_analyze_opportunities(self, opportunities: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
