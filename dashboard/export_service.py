@@ -203,30 +203,46 @@ class ExportService:
         if not all_pending:
             return f"🤖 Tippmix AI Szelvény ({now_str})\nJelenleg nincs aktív meccs az algoritmusban.\n\n#tippmix #sportfogadás #AI"
 
+        is_weekly = (package_type == "weekly")
         from strategy.bankroll_manager import bankroll_manager
         fresh_state = db.get_current_bankroll_summary()
-        strat = bankroll_manager.determine_slip_strategy(fresh_state, all_pending)
+        
+        if is_weekly:
+            raw_weekly = db.get_shadow_matches(sport="all", limit=50)
+            valid_weekly = [m for m in raw_weekly if m.get("event_code") and len(str(m.get("event_code")).strip()) == 5][:5]
+            pending = valid_weekly if valid_weekly else all_pending[:5]
+            badge_title = "Heti Nagyszelvény (5/7)"
+        else:
+            pending = all_pending[:4]
+            badge_title = "Napi Értékszelvény (+EV)"
 
-        pending = all_pending[:4] if package_type == "daily" else all_pending[:6]
-        header = f"🤖 Tippmix AI ({now_str}) • {strat.get('badge', 'Napi Szelvény')}\n"
+        header = f"🤖 Tippmix AI ({now_str}) • {badge_title}\n"
 
         match_lines = []
-        for p in pending[:3]:  # Top 3 matches to keep under 280 chars
+        for p in pending[:4]:
             code = p.get("event_code") or str(p.get("match_id", "")).replace("SZ_", "")
-            desc = p['match_desc']
+            desc = p.get('match_desc') or f"{p.get('home_team', '')}-{p.get('away_team', '')}"
             if " vs " in desc:
                 parts = desc.split(" vs ")
-                p1 = parts[0].split()[-1][:8]
-                p2 = parts[1].split()[-1][:8]
+                p1 = parts[0].split()[-1][:7]
+                p2 = parts[1].split()[-1][:7]
+                short_desc = f"{p1}-{p2}"
+            elif " - " in desc:
+                parts = desc.split(" - ")
+                p1 = parts[0].split()[-1][:7]
+                p2 = parts[1].split()[-1][:7]
                 short_desc = f"{p1}-{p2}"
             else:
                 short_desc = desc[:14]
-            match_lines.append(f"▫️ #{code} {short_desc} ➔ {p['selection']} @ {p['odds_taken']:.2f}")
+            
+            sel = p.get("selection") or ("1" if p.get("odds_1", 1.0) <= p.get("odds_2", 99.0) else "2")
+            odds = p.get("odds_taken") or (p.get("odds_1") if sel == "1" else p.get("odds_2", 1.5))
+            match_lines.append(f"📌 #{code} {short_desc} 👉 {sel} (@{float(odds):.2f})")
 
         body = "\n".join(match_lines)
-        footer = "\n\n🍀 Matematikai +EV Modell\n#tippmix #sportfogadás #tipp"
-
-        full_tweet = f"{header}\n{body}{footer}"
+        link = "🔗 https://tippmix-ai-bukmeker.onrender.com/player"
+        tags = "#tippmix #sportfogadás #tipp #szelvény"
+        full_tweet = f"{header}{body}\n\n{link}\n{tags}"
         return full_tweet[:280]
 
     def generate_twitter_card_image(self, package_type: str = "daily") -> str:

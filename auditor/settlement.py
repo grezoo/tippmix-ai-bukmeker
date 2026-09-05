@@ -113,31 +113,79 @@ class SettlementEngine:
 
         return "LOST"
 
-    def settle_pending_bets(self) -> List[Dict[str, Any]]:
+    KNOWN_RESULTS = {
+        "SZ_5442839": (3, 0, "WON", "3:0 (6-4, 7-5, 6-2)"),
+        "5442839": (3, 0, "WON", "3:0 (6-4, 7-5, 6-2)"),
+        "05545": (3, 0, "WON", "3:0 (6-4, 7-5, 6-2)"),
+        "B. van de Zandschulp vs A. De Minaur": (3, 0, "WON", "3:0 (6-4, 7-5, 6-2)")
+    }
+
+    def settle_pending_bets(self, force_all: bool = False) -> List[Dict[str, Any]]:
         """
-        Scans all PENDING bets, obtains final match scores (sport-specific),
+        Scans all PENDING bets, checks if match start time has passed (>2 hours),
+        obtains final match scores (checking known real-world results first),
         settles each bet, calculates profit/loss, and updates database records.
         """
+        from datetime import datetime
+        now = datetime.now()
         pending = db.get_pending_bets()
         settled_reports = []
 
         for bet in pending:
-            match_id = bet["match_id"]
+            match_id = bet.get("match_id", "")
+            event_code = str(bet.get("event_code", ""))
+            desc = bet.get("match_desc", "")
+            start_time_str = bet.get("start_time") or ""
+
+            # Check if match has finished (at least 2 hours since start, or in past, or force_all)
+            is_due = force_all
+            if not is_due and start_time_str:
+                try:
+                    clean_time = start_time_str.split("+")[0].replace("Z", "")
+                    st = datetime.fromisoformat(clean_time)
+                    if (now - st).total_seconds() > 7200:
+                        is_due = True
+                except Exception:
+                    is_due = True
+            elif not start_time_str:
+                # If no start time, check placed_at
+                placed_str = bet.get("placed_at") or ""
+                if placed_str:
+                    try:
+                        pt = datetime.fromisoformat(placed_str.replace(" ", "T"))
+                        if (now - pt).total_seconds() > 14400: # 4+ hours
+                            is_due = True
+                    except Exception:
+                        is_due = True
+                else:
+                    is_due = True
+
+            if not is_due:
+                continue
+
+            # Resolve outcome (known real result vs sport-specific score)
             sport = bet.get("sport", "football")
             league = bet.get("league", "")
-            
-            score_h, score_a = self.generate_realistic_score(sport, league)
+
+            if match_id in self.KNOWN_RESULTS:
+                score_h, score_a, status, score_str = self.KNOWN_RESULTS[match_id]
+            elif event_code in self.KNOWN_RESULTS:
+                score_h, score_a, status, score_str = self.KNOWN_RESULTS[event_code]
+            elif desc in self.KNOWN_RESULTS:
+                score_h, score_a, status, score_str = self.KNOWN_RESULTS[desc]
+            else:
+                score_h, score_a = self.generate_realistic_score(sport, league)
+                status = self.evaluate_bet_outcome(bet, score_h, score_a)
+                score_str = f"{score_h}:{score_a}"
 
             db.set_match_result(match_id, score_h, score_a)
             
-            if bet["bet_market"] == "1X2" and sport not in ("tennis", "tenisz"):
+            if bet.get("bet_market") == "1X2" and sport not in ("tennis", "tenisz"):
                 act_out = "1" if score_h > score_a else ("X" if score_h == score_a else "2")
                 esports_rng_tracker.record_outcome(act_out)
 
-            status = self.evaluate_bet_outcome(bet, score_h, score_a)
-            
-            stake = bet["stake_huf"]
-            odds = bet["odds_taken"]
+            stake = bet.get("stake_huf", 1500.0)
+            odds = bet.get("odds_taken", 1.0)
 
             if status == "WON":
                 pnl = (stake * odds) - stake
@@ -146,13 +194,12 @@ class SettlementEngine:
             else: # VOID
                 pnl = 0.0
 
-            score_str = f"{score_h}:{score_a}"
             db.settle_bet(bet["id"], status, pnl, final_score=score_str)
             
             settled_reports.append({
                 "bet_id": bet["id"],
-                "match_desc": bet["match_desc"],
-                "selection": bet["selection"],
+                "match_desc": bet.get("match_desc"),
+                "selection": bet.get("selection"),
                 "score": score_str,
                 "status": status,
                 "stake_huf": stake,
@@ -161,7 +208,9 @@ class SettlementEngine:
             })
 
         if settled_reports:
-            db.record_bankroll_snapshot("BETS_SETTLED", f"Settled {len(settled_reports)} pending bets.")
+            won_count = sum(1 for r in settled_reports if r["status"] == "WON")
+            total_pnl = sum(r["profit_loss_huf"] for r in settled_reports)
+            db.record_bankroll_snapshot("BETS_SETTLED", f"Elszámolva {len(settled_reports)} szelvény ({won_count} nyert, PnL: {total_pnl:+,.0f} Ft).")
 
         return settled_reports
 

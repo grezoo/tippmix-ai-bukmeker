@@ -230,6 +230,9 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
+                    <button onclick="shareOnTwitter('daily')" class="px-3 py-1.5 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm" title="Megosztás Twitteren / X-en">
+                        <span>𝕏</span> <span class="hidden sm:inline">Twitter</span>
+                    </button>
                     <button onclick="openCashierModal()" class="px-3.5 py-1.5 rounded-xl gold-pill-btn text-xs font-black flex items-center gap-1.5 transition">
                         <span>💳</span> <span>Lottózói Megmutató</span>
                     </button>
@@ -280,9 +283,14 @@
                         Hétfőtől Vasárnapig érvényes heti játékforma • 5/7-es Rendszerkötés (2 hiba belefér!)
                     </p>
                 </div>
-                <button onclick="copyTipsheet('weekly')" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm">
-                    <span>📋</span> <span>Heti Szelvény Másolása</span>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="shareOnTwitter('weekly')" class="px-3 py-1.5 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm" title="Heti Megosztás Twitteren / X-en">
+                        <span>𝕏</span> <span class="hidden sm:inline">Twitter</span>
+                    </button>
+                    <button onclick="copyTipsheet('weekly')" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm">
+                        <span>📋</span> <span>Heti Szelvény Másolása</span>
+                    </button>
+                </div>
             </div>
 
             <div class="champagne-glass-panel p-4 rounded-2xl flex items-center justify-between flex-wrap gap-3">
@@ -447,7 +455,13 @@
                         <p class="text-xs text-slate-600">
                             A lezárt és nyitott szelvények hivatalos elszámolása és eredményei
                         </p>
-                    </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="settleAndRefreshHistory()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs shadow transition flex items-center gap-1.5" title="Befejezett meccsek lezárása és nyeremények jóváírása">
+                        <span>⚡</span> <span>Eredmények Elszámolása</span>
+                    </button>
+                    <button onclick="loadHistoryData()" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition flex items-center gap-1">
+                        <span>🔄</span> <span>Frissítés</span>
+                    </button>
                 </div>
             </div>
 
@@ -1032,6 +1046,34 @@
                 showToast(`📋 ${pkg === 'daily' ? 'Napi' : 'Heti'} szelvénycsomag kimásolva a vágólapra!`);
             } catch (e) {
                 console.error(e);
+            }
+        }
+
+        async function settleAndRefreshHistory() {
+            showToast("⚡ Meccseredmények elszámolása folyamatban...");
+            try {
+                const res = await fetch('/api/settle-bets?force=true', { method: 'POST' });
+                const data = await res.json();
+                await loadHistoryData();
+                await loadDashboardData();
+                showToast(`✅ Eredmények elszámolva (${data.settled_count || 0} db szelvény frissítve)!`);
+            } catch (e) {
+                console.error(e);
+                showToast("Hiba történt az elszámolás során.");
+            }
+        }
+
+        async function shareOnTwitter(pkg = 'daily') {
+            try {
+                const res = await fetch(`/api/export/twitter-text?package_type=${pkg}`);
+                const data = await res.json();
+                const text = data.tweet_text || '';
+                const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+                window.open(tweetUrl, '_blank');
+                showToast(`𝕏 ${pkg === 'daily' ? 'Napi' : 'Heti'} Twitter poszt megnyitva!`);
+            } catch (e) {
+                console.error(e);
+                showToast("Hiba a Twitter poszt generálásakor.");
             }
         }
 
