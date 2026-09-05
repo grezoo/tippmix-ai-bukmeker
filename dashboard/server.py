@@ -50,6 +50,14 @@ def is_authenticated(request: Request) -> bool:
 async def ensure_fresh_cycle_if_stale_async(max_age_minutes: int = 180):
     global last_cycle_timestamp
     now = datetime.now(timezone.utc)
+    
+    # 0. Automatikus szelvényelszámolás a befejezett meccsekre
+    try:
+        from auditor.settlement import settlement_engine
+        await asyncio.to_thread(settlement_engine.settle_pending_bets, False)
+    except Exception as e:
+        print(f"[SETTLEMENT ERROR] {e}")
+
     pending = db.get_pending_bets()
     needs_refresh = False
     
@@ -85,6 +93,8 @@ async def nightly_batch_scheduler_worker():
             # If between 04:00 and 06:00 AM and haven't run today's morning cycle:
             if 4 <= now_local.hour <= 6 and last_daily_run_date != today_str:
                 print(f"[AUTOMATIC NIGHTLY SCHEDULER] Running daily morning analysis for {today_str} at {now_local.strftime('%H:%M:%S')}...")
+                from auditor.settlement import settlement_engine
+                await asyncio.to_thread(settlement_engine.settle_pending_bets, True)
                 from data_collectors.szerencsejatek_api import szerencsejatek_api
                 await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 10)
                 await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
@@ -106,6 +116,9 @@ async def api_nightly_sync():
     now_local = datetime.now(timezone.utc) + timedelta(hours=2)
     today_str = now_local.strftime("%Y-%m-%d")
     
+    from auditor.settlement import settlement_engine
+    settled_reports = await asyncio.to_thread(settlement_engine.settle_pending_bets, True)
+    
     from data_collectors.szerencsejatek_api import szerencsejatek_api
     count = await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 10)
     cycle_res = await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
@@ -116,6 +129,7 @@ async def api_nightly_sync():
     return {
         "status": "SUCCESS",
         "date": today_str,
+        "settled_count": len(settled_reports),
         "matches_synced": count,
         "cycle_result": cycle_res,
         "timestamp": now_local.strftime("%Y-%m-%d %H:%M:%S")
@@ -598,8 +612,27 @@ async def get_summary(request: Request):
 async def get_bets(request: Request, limit: int = 200):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    try:
+        from auditor.settlement import settlement_engine
+        await asyncio.to_thread(settlement_engine.settle_pending_bets, False)
+    except Exception:
+        pass
     bets = db.get_all_bets(limit=limit)
     return {"bets": bets}
+
+@app.api_route("/api/settle-bets", methods=["GET", "POST"])
+async def api_settle_bets(request: Request, force: bool = False):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from auditor.settlement import settlement_engine
+    reports = await asyncio.to_thread(settlement_engine.settle_pending_bets, force)
+    summary = db.get_current_bankroll_summary()
+    return {
+        "status": "SUCCESS",
+        "settled_count": len(reports),
+        "reports": reports,
+        "bankroll_summary": summary
+    }
 
 @app.get("/api/findings")
 async def get_findings(request: Request):

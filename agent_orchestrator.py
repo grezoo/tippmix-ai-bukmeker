@@ -33,6 +33,15 @@ class AgentOrchestrator:
         cycle_log = []
         cycle_log.append(f"⏱️ [CIKLUS INDÍTVA] Időbélyeg: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 
+        # Stage 0: Automatikus elszámolás (befejezett, korábbi meccsek lezárása)
+        try:
+            from auditor.settlement import settlement_engine
+            settled = settlement_engine.settle_pending_bets()
+            if settled:
+                cycle_log.append(f"🏁 [AUTOMATIKUS ELSZÁMOLÁS] {len(settled)} db befejezett korábbi szelvény lezárva és a nyeremények jóváírva.")
+        except Exception as e:
+            cycle_log.append(f"⚠️ [ELSZÁMOLÁSI MEGJEGYZÉS] {e}")
+
         # Stage 1: Live Scraping from Szerencsejáték.hu
         matches = szerencsejatek_api.fetch_live_and_upcoming_matches()
         cycle_log.append(f"📡 [SZERENCSEJÁTÉK API] {len(matches)} élő esemény sikeresen beolvasva.")
