@@ -121,7 +121,14 @@ class AgentOrchestrator:
         if proven_opportunities:
             try:
                 council_decision = research_agent.evaluate_and_orchestrate_daily_tickets(proven_opportunities, bankroll_state)
-                cycle_log.append(f"👑 [GOOGLE GEMINI AGENT] Jóváhagyta és validálta a Napi Szelvénycsomagot ({len(proven_opportunities)} db valódi értékű meccs).")
+                appr_count = len(council_decision.get("approved_tickets", []))
+                status = council_decision.get("council_status", "VALIDATED")
+                cycle_log.append(f"👑 [DÖNTÉSHOZÓ KONSZÍLIUM ({status})] {appr_count} db meccs jóváhagyva a portfólióba.")
+                if council_decision.get("ai_learning_critique"):
+                    cycle_log.append(f"🧠 [TUDÁSBÁZIS-SZŰRÉS] {council_decision['ai_learning_critique']}")
+                if council_decision.get("rejected_matches"):
+                    for rej in council_decision["rejected_matches"]:
+                        cycle_log.append(f"🛑 [VÉTÓ] Meccs {rej.get('match_id')}: {rej.get('veto_reason')}")
             except Exception as e:
                 cycle_log.append(f"⚠️ [AGENT FALLBACK] Helyi matematikai döntéshozó aktiválva: {e}")
         else:
