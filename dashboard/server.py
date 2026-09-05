@@ -646,7 +646,11 @@ async def get_knowledge_base(request: Request):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     kb = db.get_knowledge_base()
-    return {"knowledge_base": kb}
+    from auditor.adaptive_learning import adaptive_learner
+    return {
+        "knowledge_base": kb,
+        "market_calibrations": adaptive_learner.get_all_calibrations()
+    }
 
 @app.get("/api/rng-analytics")
 async def get_rng_analytics(request: Request, arena: str = "v_football"):

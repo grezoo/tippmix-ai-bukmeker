@@ -107,9 +107,15 @@ class AgentOrchestrator:
         golds = sum(1 for o in ranked_opportunities if o.get("rank_tier") == "GOLD")
         cycle_log.append(f"💎 [AI RANGSOROLÁS] {diamonds} db Gyémánt, {golds} db Arany fokozatú meccs beazonosítva.")
 
+        # Log active dynamic calibrations if any
+        calibrated_opps = [o for o in ranked_opportunities if o.get("league_multiplier", 1.0) != 1.0]
+        if calibrated_opps:
+            cal_summary = ", ".join(f"{o.get('league')}: {o.get('league_multiplier')}x" for o in calibrated_opps[:3])
+            cycle_log.append(f"📈 [ADAPTÍV LIGASÚLYOZÁS] Kalibrált ligák a kínálatban: {cal_summary}")
+
         # Stage 3: Google Gemini Autonomous Dealmaker Agent Validation
         # Adaptív Szelvényszám: Minden valódi értékű meccs (Gyémánt, Arany, Ezüst) bekerülhet
-        proven_opportunities = [o for o in ranked_opportunities if o.get("rank_tier") in ("DIAMOND", "GOLD", "SILVER") and o.get("ev_percentage", 0) >= 3.0]
+        proven_opportunities = [o for o in ranked_opportunities if o.get("rank_tier") in ("DIAMOND", "GOLD", "SILVER") and o.get("calibrated_ev", o.get("ev_percentage", 0)) >= 3.0]
         
         council_decision = {"approved_tickets": proven_opportunities, "strategy": "VALUE_PORTFOLIO"}
         if proven_opportunities:
@@ -165,7 +171,7 @@ class AgentOrchestrator:
                         "ev_percentage": opp["ev_percentage"],
                         "stake_huf": stake_huf,
                         "rationale": opp.get("rationale", "Kvantitatív értékfogadás."),
-                        "math_reasoning": f"{opp.get('tier_badge', 'Értékfogadás')} | +{opp['ev_percentage']:.1f}% EV",
+                        "math_reasoning": f"{opp.get('tier_badge', 'Értékfogadás')} | +{opp.get('calibrated_ev', opp['ev_percentage']):.1f}% EV" + (f" (Ligasúly: {opp['league_multiplier']:.2f}x)" if opp.get("league_multiplier", 1.0) != 1.0 else ""),
                         "risk_mode": current_risk_mode
                     })
                     existing_match_ids.add(opp["match_id"])

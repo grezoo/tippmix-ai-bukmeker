@@ -9,6 +9,19 @@ from models.elo_rating import elo_engine
 class AdaptiveLearner:
     def __init__(self):
         self.market_calibrations: Dict[str, float] = {}  # Dynamic weight multiplier per league/market
+        self._load_calibrations_from_db()
+
+    def _load_calibrations_from_db(self):
+        """Loads and computes dynamic league/market weights from historical knowledge base."""
+        try:
+            kb_entries = db.get_knowledge_base()
+            for entry in reversed(kb_entries):
+                target = entry.get("league_or_market", "Global")
+                delta = float(entry.get("statistical_weight_delta", 0.0) or 0.0)
+                current = self.market_calibrations.get(target, 1.0)
+                self.market_calibrations[target] = round(max(0.60, min(1.40, current + delta)), 3)
+        except Exception as e:
+            print(f"Notice: Could not load market calibrations from db: {e}")
 
     def analyze_and_learn_from_settlement(self, settled_report: Dict[str, Any]):
         """
@@ -20,11 +33,11 @@ class AdaptiveLearner:
         status = settled_report["status"]
         score = settled_report["score"]
         match_desc = settled_report["match_desc"]
-        market = bet["bet_market"]
-        sel = bet["selection"]
-        odds = bet["odds_taken"]
-        model_p = bet["model_probability"]
-        ev = bet["ev_percentage"]
+        market = bet.get("bet_market", "1X2")
+        sel = bet.get("selection", "")
+        odds = bet.get("odds_taken", 1.0)
+        model_p = bet.get("model_probability", 0.5)
+        ev = bet.get("ev_percentage", 0.0)
         league = bet.get("league", "Global")
         sport = (bet.get("sport") or "football").lower()
         market_key = f"{league}_{market}"
@@ -48,10 +61,11 @@ class AdaptiveLearner:
                 f"Tőkemenedzsment: A Kelly-alapú tétméretezés optimálisan maximalizálta a hozamot minimális kockázat mellett."
             ]
             
-            self.market_calibrations[market_key] = min(1.30, self.market_calibrations.get(market_key, 1.0) + 0.05)
+            self.market_calibrations[market_key] = round(min(1.35, self.market_calibrations.get(market_key, 1.0) + 0.05), 3)
+            self.market_calibrations[league] = round(min(1.35, self.market_calibrations.get(league, 1.0) + 0.05), 3)
             
             db.add_knowledge_factor({
-                "bet_id": bet["id"],
+                "bet_id": bet.get("id"),
                 "category": "SUCCESS_FACTOR",
                 "factor_name": factor_name,
                 "description": description,
@@ -107,10 +121,11 @@ class AdaptiveLearner:
                 ])
 
             # Apply protective downward calibration
-            self.market_calibrations[market_key] = max(0.60, self.market_calibrations.get(market_key, 1.0) - 0.10)
+            self.market_calibrations[market_key] = round(max(0.60, self.market_calibrations.get(market_key, 1.0) - 0.10), 3)
+            self.market_calibrations[league] = round(max(0.60, self.market_calibrations.get(league, 1.0) - 0.10), 3)
 
             db.add_knowledge_factor({
-                "bet_id": bet["id"],
+                "bet_id": bet.get("id"),
                 "category": "FAILURE_FACTOR",
                 "factor_name": factor_name,
                 "description": description,
@@ -119,9 +134,24 @@ class AdaptiveLearner:
                 "statistical_weight_delta": -0.10
             })
 
-    def get_market_multiplier(self, league: str, market: str) -> float:
+    def get_market_multiplier(self, league: str, market: str = "1X2") -> float:
         market_key = f"{league}_{market}"
-        return self.market_calibrations.get(market_key, 1.0)
+        if market_key in self.market_calibrations:
+            return self.market_calibrations[market_key]
+        if league in self.market_calibrations:
+            return self.market_calibrations[league]
+        
+        # Substring / partial matching for league names (e.g. "US Open" in "US Open Férfi Egyes")
+        if league:
+            l_low = league.lower()
+            for k, v in self.market_calibrations.items():
+                if k and (k.lower() in l_low or l_low in k.lower()):
+                    return v
+
+        return 1.0
+
+    def get_all_calibrations(self) -> Dict[str, float]:
+        return dict(self.market_calibrations)
 
     def run_adaptive_calibration(self):
         """
