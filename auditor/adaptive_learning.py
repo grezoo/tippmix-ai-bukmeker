@@ -10,6 +10,7 @@ class AdaptiveLearner:
     def __init__(self):
         self.market_calibrations: Dict[str, float] = {}  # Dynamic weight multiplier per league/market
         self._load_calibrations_from_db()
+        self.sync_historical_settled_bets_to_kb()
 
     def _load_calibrations_from_db(self):
         """Loads and computes dynamic league/market weights from historical knowledge base."""
@@ -22,6 +23,38 @@ class AdaptiveLearner:
                 self.market_calibrations[target] = round(max(0.60, min(1.40, current + delta)), 3)
         except Exception as e:
             print(f"Notice: Could not load market calibrations from db: {e}")
+
+    def sync_historical_settled_bets_to_kb(self):
+        """
+        Scans all settled bets in the database.
+        If a settled bet does not yet have a corresponding entry in learning_knowledge_base,
+        it automatically performs post-match diagnostics and updates market calibrations.
+        """
+        try:
+            all_bets = db.get_all_bets(limit=500)
+            settled = [b for b in all_bets if b.get("status") in ("WON", "LOST")]
+            if not settled:
+                return
+
+            kb_entries = db.get_knowledge_base()
+            known_bet_ids = {e.get("bet_id") for e in kb_entries if e.get("bet_id")}
+
+            for bet in settled:
+                if bet.get("id") not in known_bet_ids:
+                    report = {
+                        "bet_id": bet["id"],
+                        "match_desc": bet.get("match_desc", ""),
+                        "selection": bet.get("selection", ""),
+                        "score": bet.get("final_score", "Befejezett"),
+                        "status": bet.get("status"),
+                        "stake_huf": bet.get("stake_huf", 0),
+                        "profit_loss_huf": bet.get("profit_loss_huf", 0),
+                        "bet_data": bet
+                    }
+                    self.analyze_and_learn_from_settlement(report)
+                    known_bet_ids.add(bet["id"])
+        except Exception as e:
+            print(f"Notice: Could not sync historical settled bets to KB: {e}")
 
     def analyze_and_learn_from_settlement(self, settled_report: Dict[str, Any]):
         """
