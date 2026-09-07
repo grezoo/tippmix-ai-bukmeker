@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS virtual_bets (
     rationale TEXT,
     math_reasoning TEXT,
     risk_mode TEXT DEFAULT 'auto',
+    confirmed_by_user INTEGER DEFAULT 0,
     placed_at TEXT DEFAULT CURRENT_TIMESTAMP,
     settled_at TEXT,
     FOREIGN KEY(match_id) REFERENCES matches(id)
