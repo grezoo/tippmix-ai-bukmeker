@@ -13,7 +13,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap&family=Pinyon+Script&family=Great+Vibes" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -83,6 +83,13 @@
             background: linear-gradient(135deg, #E2B96D 0%, #C89544 100%);
             color: #FFFFFF;
         }
+    
+        .font-calligraphy { font-family: 'Pinyon Script', 'Great Vibes', cursive; }
+        .gold-metallic-text {
+            background: linear-gradient(135deg, #92400e 0%, #d97706 42%, #b45309 72%, #78350f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
     </style>
 </head>
 <body class="min-h-screen pb-24">
@@ -91,7 +98,16 @@
     <header class="border-b border-gold-300/40 bg-white/85 backdrop-blur-md sticky top-0 z-40">
         <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <span class="text-3xl">🏇</span>
+                <a href="/player" class="flex flex-col items-start mr-2 group cursor-pointer">
+                    <span class="font-calligraphy text-2xl sm:text-3xl font-normal gold-metallic-text leading-none group-hover:scale-105 transition">
+                        Elite / Bet
+                    </span>
+                    <span class="text-[9px] font-serif tracking-[0.22em] text-gold-800 font-bold uppercase mt-0.5">
+                        ALÍZ SZIGNATÚRA
+                    </span>
+                </a>
+                <span class="text-2xl opacity-60 font-thin text-gold-400">|</span>
+                <span class="text-2xl">🏇</span>
                 <div>
                     <h1 class="font-serif font-black text-lg text-slate-900 tracking-wide flex items-center gap-2">
                         <span>LOVI & KINCSEM+</span>

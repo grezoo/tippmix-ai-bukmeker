@@ -20,7 +20,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Pinyon+Script&family=Great+Vibes&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -29,6 +29,7 @@
                         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
                         serif: ['"Cinzel"', 'Georgia', 'serif'],
                         glamour: ['"Playfair Display"', '"Didot"', 'Georgia', 'serif'],
+                    calligraphy: ['"Pinyon Script"', '"Great Vibes"', 'cursive'],
                         mono: ['"JetBrains Mono"', 'monospace']
                     },
                     colors: {
@@ -120,6 +121,15 @@
         .clover-spin:hover {
             transform: rotate(25deg) scale(1.15);
         }
+    
+        .font-calligraphy {
+            font-family: 'Pinyon Script', 'Great Vibes', cursive;
+        }
+        .gold-metallic-text {
+            background: linear-gradient(135deg, #92400e 0%, #d97706 42%, #b45309 72%, #78350f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
     </style>
 </head>
 <body class="pb-28 font-sans antialiased selection:bg-gold-400 selection:text-white relative overflow-x-hidden">
@@ -159,17 +169,17 @@
                 </button>
             </div>
 
-            <!-- Center Brand Logo: Glamour ELITE/BET • ALÍZ -->
-            <div class="text-center group cursor-default">
-                <div class="flex items-center justify-center gap-1.5">
-                    <span class="font-glamour font-black text-2xl sm:text-3xl tracking-[0.20em] text-slate-950 uppercase drop-shadow-sm">
-                        ELITE<span class="text-gold-500 font-light mx-0.5">/</span>BET
-                    </span>
+            <!-- Center Brand Logo: Kurflis Elite / Bet & Alíz Szignatúra -->
+            <a href="/player" class="text-center group cursor-pointer flex flex-col items-center justify-center">
+                <div class="font-calligraphy text-4xl sm:text-5xl font-normal tracking-wide gold-metallic-text leading-tight select-none drop-shadow-sm group-hover:scale-105 transition duration-300 py-0.5">
+                    Elite <span class="text-gold-500/80 font-light text-2xl sm:text-3xl mx-0.5">/</span> Bet
                 </div>
-                <div class="text-[11px] font-glamour italic tracking-[0.38em] text-gold-700 font-bold uppercase mt-0.5">
-                    • ALÍZ •
+                <div class="text-[10px] sm:text-[11px] font-serif tracking-[0.32em] text-gold-800 font-bold uppercase -mt-1 flex items-center justify-center gap-2">
+                    <span class="w-4 sm:w-6 h-[1px] bg-gold-400/80 inline-block"></span>
+                    <span>ALÍZ SZIGNATÚRA</span>
+                    <span class="w-4 sm:w-6 h-[1px] bg-gold-400/80 inline-block"></span>
                 </div>
-            </div>
+            </a>
 
             <!-- Right Status Badge -->
             <div class="flex items-center gap-2">
