@@ -198,7 +198,28 @@
         </div>
 
         <!-- Navigation Tabs: Napi Szelvény / Heti Portfólió / Lovi / V-Sport / Napló / 10 Éves Igazság -->
-        <div class="grid grid-cols-2 sm:grid-cols-7 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
+        
+        <!-- ========================================== -->
+        <!-- BREAKING NEWS TICKER / HÍRSZALAG -->
+        <!-- ========================================== -->
+        <div onclick="switchTab('tab-ujsag')" class="champagne-glass-panel p-2.5 sm:p-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer hover:border-gold-400 hover:shadow-md transition group border border-gold-300 shadow-sm" title="Kattints az Újság / Sportmagazin megnyitásához!">
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-white font-glamour uppercase tracking-wider text-[10px] font-black flex items-center gap-1">
+                    <span>📰</span> <span>HÍRFOLYAM</span>
+                </span>
+            </div>
+            <div class="overflow-hidden whitespace-nowrap flex-1 text-xs font-semibold text-slate-800" id="breakingNewsTickerContainer">
+                <span id="breakingNewsTickerText" class="inline-block transition-all duration-300">
+                    🔴 Friss MLSZ, NB1 és nemzetközi sporthírek betöltése...
+                </span>
+            </div>
+            <div class="shrink-0 flex items-center gap-1 text-xs font-bold text-gold-700 group-hover:translate-x-1 transition font-serif">
+                <span class="hidden sm:inline">Újság Megnyitása</span> <span>➔</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
             <button onclick="switchTab('tab-napi')" id="btnTabNapi" class="py-2 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-800 to-teal-900 text-white shadow-md flex items-center justify-center gap-1 transition">
                 <span>🌞</span> <span>Napi Szelvény</span>
             </button>
@@ -207,6 +228,9 @@
             </button>
             <button onclick="switchTab('tab-catalog')" id="btnTabCatalog" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition bg-amber-50/60 border border-amber-200">
                 <span>📚</span> <span>Teljes Kínálat</span>
+            </button>
+            <button onclick="switchTab('tab-ujsag')" id="btnTabUjsag" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition bg-white/70 border border-gold-300/80">
+                <span>📰</span> <span>Újság</span>
             </button>
             <button onclick="switchTab('tab-lovi')" id="btnTabLovi" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
                 <span>🏇</span> <span>Lovi</span>
@@ -488,6 +512,58 @@
         </section>
 
         <!-- ========================================== -->
+        
+        <!-- ========================================== -->
+        <!-- TAB: ÚJSÁG (ELITE GAZETTE • SPORTMAGAZIN) -->
+        <!-- ========================================== -->
+        <section id="tab-ujsag" class="space-y-6 hidden">
+            <!-- Gazette Header -->
+            <div class="champagne-glass-panel p-6 sm:p-8 rounded-3xl border border-gold-300 shadow-sm space-y-4 text-center relative overflow-hidden">
+                <div class="flex items-center justify-between border-b border-gold-300/40 pb-3 text-[11px] font-mono text-slate-500 flex-wrap gap-2">
+                    <span class="uppercase tracking-wider font-bold">Nemzetközi & Hazai Sportkiadás</span>
+                    <span class="font-bold text-gold-700 uppercase tracking-widest" id="ujsagDateText">2026. Szeptember</span>
+                    <span class="uppercase tracking-wider font-bold">Szerkeszti: Alíz Elemzői Stáb</span>
+                </div>
+                
+                <div class="py-2">
+                    <h1 class="font-glamour font-black text-3xl sm:text-5xl text-slate-950 tracking-[0.16em] uppercase drop-shadow-sm">
+                        ELITE GAZETTE
+                    </h1>
+                    <div class="text-[11px] font-glamour italic tracking-[0.38em] text-gold-700 font-bold uppercase mt-1">
+                        • ALÍZ SPORTMAGAZIN & HÁTTÉRELEMZÉSEK •
+                    </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">
+                    Hivatalos MLSZ határozatok, NB1 események, Premier League és Bajnokok Ligája sérülésjelentések, valamint mély matematikai sportfogadási tanulmányok egy helyen.
+                </p>
+
+                <!-- Category Filters -->
+                <div class="flex items-center justify-center gap-2 flex-wrap pt-2">
+                    <button onclick="filterUjsag('all')" id="filter-all" class="px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold shadow-md transition font-serif">
+                        Összes Cikk
+                    </button>
+                    <button onclick="filterUjsag('magyar_foci')" id="filter-magyar_foci" class="px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif">
+                        🇭🇺 MLSZ & NB1
+                    </button>
+                    <button onclick="filterUjsag('nemzetkozi')" id="filter-nemzetkozi" class="px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif">
+                        🌍 Nemzetközi Topfoci
+                    </button>
+                    <button onclick="filterUjsag('kvant')" id="filter-kvant" class="px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif">
+                        🧠 Kvantitatív Műhely & xG
+                    </button>
+                </div>
+            </div>
+
+            <!-- News Grid Container -->
+            <div id="ujsagArticlesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="col-span-full text-center py-12 text-slate-500 font-medium">
+                    Hírek és szakmai cikkek betöltése...
+                </div>
+            </div>
+        </section>
+
+
         <!-- BOTTOM AI CONCIERGE BANNER (Like in the Mockup!) -->
         <!-- ========================================== -->
         <div class="concierge-gold-banner rounded-3xl p-5 text-white shadow-xl space-y-3">
@@ -548,13 +624,13 @@
     <!-- ========================================== -->
     <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ ALÍZNAK -->
     <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-3 py-2 shadow-2xl">
+    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-gold-300/60 shadow-2xl px-3 py-2">
         <div class="max-w-md mx-auto flex items-center justify-around text-center text-xs">
-            <a href="/player" class="flex flex-col items-center gap-0.5 text-amber-400 font-bold">
+            <a href="/player" class="flex flex-col items-center gap-0.5 text-gold-700 font-bold">
                 <span class="text-xl">⚽</span>
                 <span class="text-[10px]">Tippmix</span>
             </a>
-            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
+            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-900 transition">
                 <span class="text-xl">🏇</span>
                 <span class="text-[10px]">Lovi</span>
             </a>
@@ -565,15 +641,15 @@
                 <span class="text-[8px] font-black uppercase tracking-tighter mt-0.5">Kassza HUD</span>
             </button>
 
-            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-purple-300 transition">
+            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-purple-700 transition">
                 <span class="text-xl">⭐</span>
                 <span class="text-[10px]">Euro</span>
             </a>
-            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
+            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-amber-800 transition">
                 <span class="text-xl">🎱</span>
                 <span class="text-[10px]">Ötös</span>
             </a>
-            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-300 transition">
+            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-emerald-800 transition">
                 <span class="text-xl">⚖️</span>
                 <span class="text-[10px]">Súlyzó</span>
             </a>
@@ -657,7 +733,7 @@
         }
 
         function switchTab(tabId) {
-            const tabs = ['tab-napi', 'tab-heti', 'tab-catalog', 'tab-lovi', 'tab-vsport', 'tab-history'];
+            const tabs = ['tab-napi', 'tab-heti', 'tab-catalog', 'tab-ujsag', 'tab-lovi', 'tab-vsport', 'tab-history'];
             tabs.forEach(t => {
                 const el = document.getElementById(t);
                 if (el) el.classList.add('hidden');
@@ -669,6 +745,7 @@
                 'tab-napi': 'btnTabNapi',
                 'tab-heti': 'btnTabHeti',
                 'tab-catalog': 'btnTabCatalog',
+                'tab-ujsag': 'btnTabUjsag',
                 'tab-lovi': 'btnTabLovi',
                 'tab-vsport': 'btnTabVsport',
                 'tab-history': 'btnTabHistory'
@@ -681,6 +758,7 @@
                 if (btn) btn.className = (k === tabId) ? activeClass : inactiveClass;
             });
 
+            if (tabId === 'tab-ujsag') loadNewsFeed();
             if (tabId === 'tab-catalog') {
                 if (typeof catalogMatchesData !== 'undefined' && catalogMatchesData.length > 0) {
                     renderCatalogMatches();
@@ -1086,7 +1164,134 @@
                 const data = await res.json();
                 if (res.ok && data.status === 'SUCCESS') {
                     showToast("🎉 Siker! A szelvény rögzítve az éles portfólióba!");
-                    await loadAllBets();
+                    await 
+        // ==========================================
+        // 📰 SPORTMAGAZIN & HÍRFOLYAM (ELITE GAZETTE)
+        // ==========================================
+        let newsFeedData = null;
+        let newsTickerInterval = null;
+        let currentTickerIndex = 0;
+        let currentUjsagFilter = 'all';
+
+        async function loadNewsFeed() {
+            try {
+                if (!newsFeedData) {
+                    const res = await fetch('/api/news-feed');
+                    if (res.ok) {
+                        newsFeedData = await res.json();
+                    }
+                }
+                if (newsFeedData) {
+                    startNewsTicker(newsFeedData.ticker || []);
+                    renderUjsagArticles(currentUjsagFilter);
+                }
+            } catch (e) {
+                console.log('News feed fetch error:', e);
+            }
+        }
+
+        function startNewsTicker(tickerList) {
+            if (!tickerList || tickerList.length === 0) return;
+            if (newsTickerInterval) clearInterval(newsTickerInterval);
+            
+            const el = document.getElementById('breakingNewsTickerText');
+            if (!el) return;
+
+            el.innerText = tickerList[0];
+            currentTickerIndex = 0;
+
+            newsTickerInterval = setInterval(() => {
+                currentTickerIndex = (currentTickerIndex + 1) % tickerList.length;
+                el.style.opacity = '0';
+                setTimeout(() => {
+                    el.innerText = tickerList[currentTickerIndex];
+                    el.style.opacity = '1';
+                }, 300);
+            }, 4500);
+        }
+
+        function filterUjsag(cat) {
+            currentUjsagFilter = cat;
+            ['all', 'magyar_foci', 'nemzetkozi', 'kvant'].forEach(k => {
+                const btn = document.getElementById('filter-' + k);
+                if (btn) {
+                    btn.className = (k === cat)
+                        ? 'px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold shadow-md transition font-serif'
+                        : 'px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif';
+                }
+            });
+            renderUjsagArticles(cat);
+        }
+
+        function renderUjsagArticles(cat) {
+            const container = document.getElementById('ujsagArticlesContainer');
+            if (!container || !newsFeedData) return;
+
+            let articles = [];
+            if (cat === 'all') {
+                articles = newsFeedData.all_articles || [];
+            } else if (cat === 'magyar_foci') {
+                articles = newsFeedData.magyar_foci || [];
+            } else if (cat === 'nemzetkozi') {
+                articles = newsFeedData.nemzetkozi || [];
+            } else if (cat === 'kvant') {
+                articles = newsFeedData.kvant_olvasmanyok || [];
+            }
+
+            if (articles.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-medium">Ebben a rovatban jelenleg nincsenek új cikkek.</div>`;
+                return;
+            }
+
+            container.innerHTML = articles.map(art => {
+                const badgeColorClass = (art.badge_color === 'emerald') 
+                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                    : (art.badge_color === 'rose')
+                    ? 'bg-rose-100 text-rose-900 border-rose-300'
+                    : (art.badge_color === 'purple')
+                    ? 'bg-purple-100 text-purple-900 border-purple-300'
+                    : (art.badge_color === 'blue')
+                    ? 'bg-blue-100 text-blue-900 border-blue-300'
+                    : 'bg-amber-100 text-amber-900 border-amber-300';
+
+                return `
+                    <article class="champagne-glass-panel p-5 rounded-3xl border border-gold-300/80 shadow-sm flex flex-col justify-between hover:border-gold-400 hover:shadow-md transition group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                                <span class="px-2.5 py-0.5 rounded-full border font-mono font-bold ${badgeColorClass}">
+                                    ${art.badge || art.category}
+                                </span>
+                                <span class="text-slate-400 font-mono text-[10px]">
+                                    ${art.pub_date || 'Friss'}
+                                </span>
+                            </div>
+
+                            <h3 class="font-serif font-bold text-base text-slate-950 leading-snug group-hover:text-gold-700 transition">
+                                <a href="${art.link}" target="_blank" rel="noopener noreferrer">
+                                    ${art.title}
+                                </a>
+                            </h3>
+
+                            <p class="text-xs text-slate-600 leading-relaxed line-clamp-4">
+                                ${art.summary}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 mt-4 border-t border-gold-200/60 flex items-center justify-between text-xs">
+                            <span class="font-mono text-[11px] text-slate-500 font-medium">
+                                Forrás: <strong>${art.source}</strong>
+                            </span>
+                            <a href="${art.link}" target="_blank" rel="noopener noreferrer" class="font-serif font-bold text-gold-700 group-hover:translate-x-0.5 transition flex items-center gap-1">
+                                <span>Cikk olvasása</span> <span>➔</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        loadAllBets();
+        loadNewsFeed();
                     await loadHistoryData();
                 } else {
                     showToast(data.message || "Hiba történt a rögzítéskor.");
@@ -1123,7 +1328,134 @@
                     });
                 }
                 showToast("🎉 Minden meccs sikeresen rögzítve az éles játékba!");
-                await loadAllBets();
+                await 
+        // ==========================================
+        // 📰 SPORTMAGAZIN & HÍRFOLYAM (ELITE GAZETTE)
+        // ==========================================
+        let newsFeedData = null;
+        let newsTickerInterval = null;
+        let currentTickerIndex = 0;
+        let currentUjsagFilter = 'all';
+
+        async function loadNewsFeed() {
+            try {
+                if (!newsFeedData) {
+                    const res = await fetch('/api/news-feed');
+                    if (res.ok) {
+                        newsFeedData = await res.json();
+                    }
+                }
+                if (newsFeedData) {
+                    startNewsTicker(newsFeedData.ticker || []);
+                    renderUjsagArticles(currentUjsagFilter);
+                }
+            } catch (e) {
+                console.log('News feed fetch error:', e);
+            }
+        }
+
+        function startNewsTicker(tickerList) {
+            if (!tickerList || tickerList.length === 0) return;
+            if (newsTickerInterval) clearInterval(newsTickerInterval);
+            
+            const el = document.getElementById('breakingNewsTickerText');
+            if (!el) return;
+
+            el.innerText = tickerList[0];
+            currentTickerIndex = 0;
+
+            newsTickerInterval = setInterval(() => {
+                currentTickerIndex = (currentTickerIndex + 1) % tickerList.length;
+                el.style.opacity = '0';
+                setTimeout(() => {
+                    el.innerText = tickerList[currentTickerIndex];
+                    el.style.opacity = '1';
+                }, 300);
+            }, 4500);
+        }
+
+        function filterUjsag(cat) {
+            currentUjsagFilter = cat;
+            ['all', 'magyar_foci', 'nemzetkozi', 'kvant'].forEach(k => {
+                const btn = document.getElementById('filter-' + k);
+                if (btn) {
+                    btn.className = (k === cat)
+                        ? 'px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold shadow-md transition font-serif'
+                        : 'px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif';
+                }
+            });
+            renderUjsagArticles(cat);
+        }
+
+        function renderUjsagArticles(cat) {
+            const container = document.getElementById('ujsagArticlesContainer');
+            if (!container || !newsFeedData) return;
+
+            let articles = [];
+            if (cat === 'all') {
+                articles = newsFeedData.all_articles || [];
+            } else if (cat === 'magyar_foci') {
+                articles = newsFeedData.magyar_foci || [];
+            } else if (cat === 'nemzetkozi') {
+                articles = newsFeedData.nemzetkozi || [];
+            } else if (cat === 'kvant') {
+                articles = newsFeedData.kvant_olvasmanyok || [];
+            }
+
+            if (articles.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-medium">Ebben a rovatban jelenleg nincsenek új cikkek.</div>`;
+                return;
+            }
+
+            container.innerHTML = articles.map(art => {
+                const badgeColorClass = (art.badge_color === 'emerald') 
+                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                    : (art.badge_color === 'rose')
+                    ? 'bg-rose-100 text-rose-900 border-rose-300'
+                    : (art.badge_color === 'purple')
+                    ? 'bg-purple-100 text-purple-900 border-purple-300'
+                    : (art.badge_color === 'blue')
+                    ? 'bg-blue-100 text-blue-900 border-blue-300'
+                    : 'bg-amber-100 text-amber-900 border-amber-300';
+
+                return `
+                    <article class="champagne-glass-panel p-5 rounded-3xl border border-gold-300/80 shadow-sm flex flex-col justify-between hover:border-gold-400 hover:shadow-md transition group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                                <span class="px-2.5 py-0.5 rounded-full border font-mono font-bold ${badgeColorClass}">
+                                    ${art.badge || art.category}
+                                </span>
+                                <span class="text-slate-400 font-mono text-[10px]">
+                                    ${art.pub_date || 'Friss'}
+                                </span>
+                            </div>
+
+                            <h3 class="font-serif font-bold text-base text-slate-950 leading-snug group-hover:text-gold-700 transition">
+                                <a href="${art.link}" target="_blank" rel="noopener noreferrer">
+                                    ${art.title}
+                                </a>
+                            </h3>
+
+                            <p class="text-xs text-slate-600 leading-relaxed line-clamp-4">
+                                ${art.summary}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 mt-4 border-t border-gold-200/60 flex items-center justify-between text-xs">
+                            <span class="font-mono text-[11px] text-slate-500 font-medium">
+                                Forrás: <strong>${art.source}</strong>
+                            </span>
+                            <a href="${art.link}" target="_blank" rel="noopener noreferrer" class="font-serif font-bold text-gold-700 group-hover:translate-x-0.5 transition flex items-center gap-1">
+                                <span>Cikk olvasása</span> <span>➔</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        loadAllBets();
+        loadNewsFeed();
                 await loadHistoryData();
                 openCashierModal();
             } catch (e) {
@@ -1529,7 +1861,134 @@
             document.getElementById('catalogExplainerModal').classList.add('hidden');
         }
 
+        
+        // ==========================================
+        // 📰 SPORTMAGAZIN & HÍRFOLYAM (ELITE GAZETTE)
+        // ==========================================
+        let newsFeedData = null;
+        let newsTickerInterval = null;
+        let currentTickerIndex = 0;
+        let currentUjsagFilter = 'all';
+
+        async function loadNewsFeed() {
+            try {
+                if (!newsFeedData) {
+                    const res = await fetch('/api/news-feed');
+                    if (res.ok) {
+                        newsFeedData = await res.json();
+                    }
+                }
+                if (newsFeedData) {
+                    startNewsTicker(newsFeedData.ticker || []);
+                    renderUjsagArticles(currentUjsagFilter);
+                }
+            } catch (e) {
+                console.log('News feed fetch error:', e);
+            }
+        }
+
+        function startNewsTicker(tickerList) {
+            if (!tickerList || tickerList.length === 0) return;
+            if (newsTickerInterval) clearInterval(newsTickerInterval);
+            
+            const el = document.getElementById('breakingNewsTickerText');
+            if (!el) return;
+
+            el.innerText = tickerList[0];
+            currentTickerIndex = 0;
+
+            newsTickerInterval = setInterval(() => {
+                currentTickerIndex = (currentTickerIndex + 1) % tickerList.length;
+                el.style.opacity = '0';
+                setTimeout(() => {
+                    el.innerText = tickerList[currentTickerIndex];
+                    el.style.opacity = '1';
+                }, 300);
+            }, 4500);
+        }
+
+        function filterUjsag(cat) {
+            currentUjsagFilter = cat;
+            ['all', 'magyar_foci', 'nemzetkozi', 'kvant'].forEach(k => {
+                const btn = document.getElementById('filter-' + k);
+                if (btn) {
+                    btn.className = (k === cat)
+                        ? 'px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold shadow-md transition font-serif'
+                        : 'px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif';
+                }
+            });
+            renderUjsagArticles(cat);
+        }
+
+        function renderUjsagArticles(cat) {
+            const container = document.getElementById('ujsagArticlesContainer');
+            if (!container || !newsFeedData) return;
+
+            let articles = [];
+            if (cat === 'all') {
+                articles = newsFeedData.all_articles || [];
+            } else if (cat === 'magyar_foci') {
+                articles = newsFeedData.magyar_foci || [];
+            } else if (cat === 'nemzetkozi') {
+                articles = newsFeedData.nemzetkozi || [];
+            } else if (cat === 'kvant') {
+                articles = newsFeedData.kvant_olvasmanyok || [];
+            }
+
+            if (articles.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-medium">Ebben a rovatban jelenleg nincsenek új cikkek.</div>`;
+                return;
+            }
+
+            container.innerHTML = articles.map(art => {
+                const badgeColorClass = (art.badge_color === 'emerald') 
+                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                    : (art.badge_color === 'rose')
+                    ? 'bg-rose-100 text-rose-900 border-rose-300'
+                    : (art.badge_color === 'purple')
+                    ? 'bg-purple-100 text-purple-900 border-purple-300'
+                    : (art.badge_color === 'blue')
+                    ? 'bg-blue-100 text-blue-900 border-blue-300'
+                    : 'bg-amber-100 text-amber-900 border-amber-300';
+
+                return `
+                    <article class="champagne-glass-panel p-5 rounded-3xl border border-gold-300/80 shadow-sm flex flex-col justify-between hover:border-gold-400 hover:shadow-md transition group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                                <span class="px-2.5 py-0.5 rounded-full border font-mono font-bold ${badgeColorClass}">
+                                    ${art.badge || art.category}
+                                </span>
+                                <span class="text-slate-400 font-mono text-[10px]">
+                                    ${art.pub_date || 'Friss'}
+                                </span>
+                            </div>
+
+                            <h3 class="font-serif font-bold text-base text-slate-950 leading-snug group-hover:text-gold-700 transition">
+                                <a href="${art.link}" target="_blank" rel="noopener noreferrer">
+                                    ${art.title}
+                                </a>
+                            </h3>
+
+                            <p class="text-xs text-slate-600 leading-relaxed line-clamp-4">
+                                ${art.summary}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 mt-4 border-t border-gold-200/60 flex items-center justify-between text-xs">
+                            <span class="font-mono text-[11px] text-slate-500 font-medium">
+                                Forrás: <strong>${art.source}</strong>
+                            </span>
+                            <a href="${art.link}" target="_blank" rel="noopener noreferrer" class="font-serif font-bold text-gold-700 group-hover:translate-x-0.5 transition flex items-center gap-1">
+                                <span>Cikk olvasása</span> <span>➔</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
         loadAllBets();
+        loadNewsFeed();
     </script>
     <!-- ========================================== -->
     <!-- AI REJECTION EXPLAINER MODAL -->
