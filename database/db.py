@@ -28,10 +28,22 @@ class DatabaseManager:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN confirmed_by_user INTEGER DEFAULT 0")
                     cursor.execute("UPDATE virtual_bets SET confirmed_by_user = 1 WHERE status IN ('WON', 'LOST', 'VOID')")
                 
-                # Delete any unconfirmed bets (such as automated Getafe, Arisz, Petrojet)
-                cursor.execute("DELETE FROM virtual_bets WHERE event_code IN ('54487', '29801', '30858') OR ((confirmed_by_user = 0 OR confirmed_by_user IS NULL) AND status = 'PENDING')")
-                # Ensure Tikhonova is PENDING until actual tonight match finishes
-                cursor.execute("UPDATE virtual_bets SET status = 'PENDING', profit_loss_huf = 0.0, final_score = NULL, settled_at = NULL, confirmed_by_user = 1 WHERE event_code = '04487'")
+                # Clean slate reset: start fresh from 100,000 HUF for live Alíz betting
+                cursor.execute("CREATE TABLE IF NOT EXISTS system_state (key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+                cursor.execute("SELECT value FROM system_state WHERE key = 'clean_slate_2026_09_07'")
+                clean_row = cursor.fetchone()
+                if not clean_row:
+                    cursor.execute("DELETE FROM virtual_bets")
+                    cursor.execute("DELETE FROM bankroll_history")
+                    cursor.execute("""
+                        INSERT INTO bankroll_history (
+                            bankroll_huf, free_capital_huf, locked_capital_huf,
+                            total_pnl_huf, roi_percentage, drawdown_percentage,
+                            event_type, notes, timestamp
+                        ) VALUES (100000.0, 100000.0, 0.0, 0.0, 0.0, 0.0, 'CLEAN_SLATE_RESET', 'Tiszta lap indítás: 100 000 Ft éles alaptőke Alíznak.', CURRENT_TIMESTAMP)
+                    """)
+                    cursor.execute("INSERT INTO system_state (key, value, updated_at) VALUES ('clean_slate_2026_09_07', 'DONE', CURRENT_TIMESTAMP)")
+                    conn.commit()
                 
                 # Bug reports table for user feedback and error tracking
                 cursor.execute("""
