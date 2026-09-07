@@ -14,7 +14,7 @@ class ValueFinder:
         sz_markets: Dict[str, Any],
         fair_probabilities: Dict[str, Dict[str, float]],
         bench_markets: Dict[str, Any] = None,
-        min_ev_threshold: float = 0.025
+        min_ev_threshold: float = 0.050
     ) -> List[Dict[str, Any]]:
         """
         Scans available betting markets for mathematical edge (+EV).

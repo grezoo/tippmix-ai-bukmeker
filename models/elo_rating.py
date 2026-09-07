@@ -1,4 +1,4 @@
-﻿"""
+"""
 Elo and Team Power Rating Engine
 """
 import math
@@ -42,7 +42,27 @@ class EloRatingEngine:
         
         lambda_h = max(0.40, base_home_goals + goal_shift)
         mu_a = max(0.35, base_away_goals - (goal_shift * 0.75))
-        
         return round(lambda_h, 3), round(mu_a, 3)
+
+    def update_rating(self, home_team: str, away_team: str, score_h: int, score_a: int):
+        """
+        Updates Elo ratings of both teams based on actual match outcome (Standard Arpad Elo).
+        """
+        r_h = self.get_rating(home_team)
+        r_a = self.get_rating(away_team)
+        
+        dr = (r_h + self.home_advantage) - r_a
+        we_h = 1.0 / (1.0 + math.pow(10.0, -dr / 400.0))
+        we_a = 1.0 - we_h
+        
+        if score_h > score_a:
+            w_h, w_a = 1.0, 0.0
+        elif score_h == score_a:
+            w_h, w_a = 0.5, 0.5
+        else:
+            w_h, w_a = 0.0, 1.0
+            
+        self.ratings[home_team] = round(r_h + self.k_factor * (w_h - we_h), 2)
+        self.ratings[away_team] = round(r_a + self.k_factor * (w_a - we_a), 2)
 
 elo_engine = EloRatingEngine()

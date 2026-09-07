@@ -463,15 +463,47 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
     from strategy.bankroll_manager import bankroll_manager
 
     if package_type == "weekly":
-        # Dynamic weekly slate from real shadow_matches across upcoming days
-        all_shadow = db.get_shadow_matches(sport="all", limit=100)
-        weekly_shadow = [
-            m for m in all_shadow 
-            if m.get("event_code") and len(str(m.get("event_code")).strip()) == 5
-        ][:7]
+        now_local = datetime.now(timezone.utc) + timedelta(hours=2)
+        now_str = now_local.strftime("%Y-%m-%d %H:%M")
+        
+        # Purge expired past matches from shadow_matches
+        try:
+            with db.get_connection() as conn:
+                c = conn.cursor()
+                c.execute("DELETE FROM shadow_matches WHERE schedule IS NOT NULL AND LENGTH(schedule) >= 10 AND schedule < ?", (now_str[:10],))
+                conn.commit()
+        except Exception:
+            pass
+
+        # Dynamic weekly slate from real upcoming shadow_matches across upcoming days
+        all_shadow = db.get_shadow_matches(sport="all", limit=500)
+        valid_upcoming = []
+        for m in all_shadow:
+            code = str(m.get("event_code") or "").strip()
+            if len(code) != 5 or not code.isdigit():
+                continue
+            sched = str(m.get("schedule") or "")
+            if len(sched) >= 10 and sched[:16] < now_str[:16]:
+                continue
+            valid_upcoming.append(m)
+
+        if len(valid_upcoming) < 7:
+            from data_collectors.szerencsejatek_api import szerencsejatek_api
+            await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 6)
+            all_shadow = db.get_shadow_matches(sport="all", limit=500)
+            valid_upcoming = [
+                m for m in all_shadow 
+                if len(str(m.get("event_code") or "").strip()) == 5 
+                and (len(str(m.get("schedule") or "")) < 10 or str(m.get("schedule") or "")[:16] >= now_str[:16])
+            ]
+        
+        valid_upcoming.sort(key=lambda x: float(x.get("ev_percent") or 0.0), reverse=True)
+        weekly_shadow = valid_upcoming[:7]
+        
         weekly_bets = []
         for idx, m in enumerate(weekly_shadow):
             chosen_odds = m.get("odds_1") if m.get("odds_1", 1.0) <= m.get("odds_2", 99.0) else m.get("odds_2")
+            ev_val = float(m.get("ev_percent") or 0.0)
             weekly_bets.append({
                 "id": f"W{idx+1}",
                 "match_id": m.get("match_id"),
@@ -485,7 +517,7 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
                 "odds_taken": chosen_odds,
                 "model_probability": m.get("model_p_1", 0.5),
                 "market_vig_free_prob": round(1.0 / (1.0 + m.get("vig_percent", 6.0)/100.0), 2),
-                "ev_percentage": m.get("ev_percent", 5.0),
+                "ev_percentage": ev_val,
                 "stake_huf": 300,
                 "potential_payout_huf": round(300 * chosen_odds),
                 "rationale": f"Heti portfólió elem: {m.get('league')} valós mérkőzés (#{m.get('event_code')}).",

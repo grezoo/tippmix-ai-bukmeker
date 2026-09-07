@@ -723,17 +723,22 @@
         }
 
         function getRankingBadge(b, idx) {
-            const ev = Number(b.ev_percentage || 0).toFixed(1);
-            if (idx === 0 || ev >= 14.0) {
-                return `<span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 border border-blue-300 text-[10px] font-black font-mono shadow-sm">💎 GYÉMÁNT #1 (+${ev}% EV)</span>`;
+            const evNum = Number(b.ev_percentage || 0);
+            if (evNum > 0) {
+                const ev = `+${evNum.toFixed(1)}`;
+                if (idx === 0 || evNum >= 14.0) {
+                    return `<span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 border border-blue-300 text-[10px] font-black font-mono shadow-sm">💎 GYÉMÁNT #1 (${ev}% EV)</span>`;
+                }
+                if (idx === 1 || evNum >= 12.0) {
+                    return `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-gold-400 text-[10px] font-black font-mono shadow-sm">🥇 ARANY #2 (${ev}% EV)</span>`;
+                }
+                if (idx === 2 || evNum >= 11.0) {
+                    return `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-300 text-[10px] font-black font-mono shadow-sm">🥈 EZÜST #3 (${ev}% EV)</span>`;
+                }
+                return `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black font-mono shadow-sm">🥉 BRONZ (${ev}% EV)</span>`;
+            } else {
+                return `<span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-300 text-[10px] font-black font-mono shadow-sm">👑 HETI RANGADÓ #${idx+1}</span>`;
             }
-            if (idx === 1 || ev >= 12.0) {
-                return `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-gold-400 text-[10px] font-black font-mono shadow-sm">🥇 ARANY #2 (+${ev}% EV)</span>`;
-            }
-            if (idx === 2 || ev >= 11.0) {
-                return `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-300 text-[10px] font-black font-mono shadow-sm">🥈 EZÜST #3 (+${ev}% EV)</span>`;
-            }
-            return `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black font-mono shadow-sm">🥉 BRONZ (+${ev}% EV)</span>`;
         }
 
         function formatSelectionHu(market, sel) {
