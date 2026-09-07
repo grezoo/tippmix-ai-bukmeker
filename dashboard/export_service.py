@@ -133,7 +133,7 @@ class ExportService:
         now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
 
         text = f"""
-# 📊 Kvantitatív Sportfogadási és Könyvvizsgálói Jelentés
+# 📊 Kvantitatív Sportfogadási Jelentés
 **Dátum:** {now_str} | **Portfólió Kezelő:** Autonóm AI Bukméker Ügynök
 
 ---
@@ -352,7 +352,7 @@ class ExportService:
 
         # Footer
         draw.line([(50, height - 45), (width - 50, height - 45)], fill="#1e293b", width=1)
-        draw.text((50, height - 35), "⚡ Generálva az Autonóm AI Bukméker & Könyvvizsgáló által • Nem minősül pénzügyi tanácsadásnak", fill="#64748b", font=font_footer)
+        draw.text((50, height - 35), "⚡ Generálva az Autonóm AI Bukméker által • Nem minősül pénzügyi tanácsadásnak", fill="#64748b", font=font_footer)
         draw.text((width - 250, height - 35), "Twitter / X: @grezoo", fill="#38bdf8", font=font_footer)
 
         out_path = self.export_dir / "twitter_slip.png"
