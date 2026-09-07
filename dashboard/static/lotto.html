@@ -77,10 +77,10 @@
         .badge-gold { background: linear-gradient(135deg, #E2B96D, #C89544); color: #FFFFFF; font-weight: 800; }
         .ball { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; margin: 2px; font-family: 'JetBrains Mono', monospace; }
         .ball-yellow { background: radial-gradient(circle at 30% 30%, #FDE68A, #D97706); color: #1e1b18; box-shadow: 0 3px 6px rgba(180,130,50,0.4); border: 1px solid #F59E0B; }
-        .ball-blue { background: radial-gradient(circle at 30% 30%, #93C5FD, #1D4ED8); color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.3); }
-        .ball-purple { background: radial-gradient(circle at 30% 30%, #D8B4FE, #7E22CE); color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.3); }
-        .ball-emerald { background: radial-gradient(circle at 30% 30%, #6EE7B7, #047857); color: #fff; box-shadow: 0 0 15px rgba(16, 185, 129, 0.6); }
-        .ball-amber { background: radial-gradient(circle at 30% 30%, #FCD34D, #B45309); color: #1e1b18; box-shadow: 0 3px 6px rgba(180,130,50,0.4); }
+        .ball-blue { background: radial-gradient(circle at 30% 30%, #93C5FD, #2563EB); color: #fff; box-shadow: 0 2px 5px rgba(37,99,235,0.35); border: 1px solid #3B82F6; }
+        .ball-purple { background: radial-gradient(circle at 30% 30%, #D8B4FE, #7E22CE); color: #fff; box-shadow: 0 2px 5px rgba(126,34,206,0.35); border: 1px solid #C084FC; }
+        .ball-emerald { background: radial-gradient(circle at 30% 30%, #34D399, #059669); color: #fff; box-shadow: 0 2px 5px rgba(5,150,105,0.4); border: 1px solid #10B981; }
+        .ball-amber { background: radial-gradient(circle at 30% 30%, #FDE68A, #D97706); color: #1e1b18; box-shadow: 0 2px 5px rgba(180,130,50,0.35); border: 1px solid #F59E0B; }
         .ball-hit { background: radial-gradient(circle at 30% 30%, #34D399, #059669) !important; color: #fff !important; font-weight: 900 !important; box-shadow: 0 0 18px #10b981 !important; transform: scale(1.08); }
     </style>
 </head>
@@ -204,14 +204,14 @@
     <div id="content-szelvenyek" class="space-y-8">
         
         <!-- 1. KÖVETKEZŐ SZOMBATI HÚZÁSRA FELADANDÓ 10 MEZŐ -->
-        <div class="card p-6 rounded-3xl border-amber-500/40 bg-gradient-to-b from-gray-900 via-gray-900 to-amber-950/10 space-y-6">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-800 pb-4">
+        <div class="card p-6 rounded-3xl border-gold-300 bg-white/90 space-y-6 shadow-sm">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gold-200 pb-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1">
                         <span class="text-xl">🎟️</span>
-                        <h3 class="text-xl font-black text-white">1. KÖVETKEZŐ SZOMBATRA FELADANDÓ 10 MEZŐ</h3>
+                        <h3 class="text-xl font-black text-slate-900">1. KÖVETKEZŐ SZOMBATRA FELADANDÓ 10 MEZŐ</h3>
                     </div>
-                    <p class="text-xs text-gray-400">Bázisszámok: 1, 4, 15, 18, 24, 42, 55, 59, 73, 89 | Költség: 2 db segédszelvény (10 mező = 5 000 Ft)</p>
+                    <p class="text-xs text-slate-600 font-medium">Bázisszámok: 1, 4, 15, 18, 24, 42, 55, 59, 73, 89 | Költség: 2 db segédszelvény (10 mező = 5 000 Ft)</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="copyOtosTickets()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md">
@@ -227,20 +227,20 @@
         </div>
 
         <!-- 2. ÉLŐ SORSOLÁS-ELLENŐRZŐ & GÖRDÜLŐ HÚZÁSI HISTÓRIA AUDIT -->
-        <div class="card p-6 rounded-3xl border-emerald-500/40 bg-gradient-to-b from-gray-900 via-gray-900 to-emerald-950/15 space-y-6">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-800 pb-4">
+        <div class="card p-6 rounded-3xl border-emerald-300 bg-white/90 space-y-6 shadow-sm">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gold-200 pb-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1">
                         <span class="text-xl">📜</span>
-                        <h3 class="text-xl font-black text-white">2. ÉLŐ SORSOLÁS-ELLENŐRZŐ & HISTÓRIA AUDIT</h3>
+                        <h3 class="text-xl font-black text-slate-900">2. ÉLŐ SORSOLÁS-ELLENŐRZŐ & HISTÓRIA AUDIT</h3>
                     </div>
-                    <p class="text-xs text-gray-400">Válassz ki egy korábbi vagy legfrissebb szombati sorsolást a találatok ellenőrzéséhez:</p>
+                    <p class="text-xs text-slate-600 font-medium">Válassz ki egy korábbi vagy legfrissebb szombati sorsolást a találatok ellenőrzéséhez:</p>
                 </div>
                 
                 <!-- Rolling Draw Selector Dropdown -->
                 <div class="flex items-center gap-2">
-                    <span class="text-xs text-gray-400 font-bold uppercase">Sorsolás Választó:</span>
-                    <select id="otosDrawHistorySelect" onchange="onOtosDrawHistoryChange(this.value)" class="p-2.5 rounded-xl bg-gray-900 border border-emerald-500/40 text-emerald-400 font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                    <span class="text-xs text-slate-600 font-bold uppercase font-mono">Sorsolás Választó:</span>
+                    <select id="otosDrawHistorySelect" onchange="onOtosDrawHistoryChange(this.value)" class="p-2.5 rounded-xl bg-white border border-gold-300 text-slate-900 font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-gold-400 shadow-sm">
                         <option value="0">2026. 35. hét (2026.08.29.) — [Legfrissebb Éles]</option>
                         <option value="1">2026. 34. hét (2026.08.22.)</option>
                         <option value="2">2026. 33. hét (2026.08.15.)</option>
@@ -257,10 +257,10 @@
 
         <!-- 5-Week Time Horizon Comparison -->
         <div class="card p-6 rounded-2xl">
-            <h3 class="text-lg font-bold mb-4 text-white">5 Hét Folyamatos Játék Matematikai Esélyei (Időfaktor)</h3>
+            <h3 class="text-lg font-serif font-black mb-4 text-slate-900">5 Hét Folyamatos Játék Matematikai Esélyei (Időfaktor)</h3>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left">
-                    <thead class="text-xs text-gray-400 uppercase bg-gray-800/60 border-b border-gray-700">
+                    <thead class="text-xs text-slate-700 uppercase bg-champagne-100 border-b border-gold-300 font-mono font-bold">
                         <tr>
                             <th class="p-3">Játék Típus</th>
                             <th class="p-3">5 heti költség</th>
@@ -269,27 +269,27 @@
                             <th class="p-3">Legalább 1 db Négyes</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-800">
+                    <tbody class="divide-y divide-gold-200">
                         <tr>
                             <td class="p-3 font-medium">Sima 1 db szelvény</td>
                             <td class="p-3">2 500 Ft</td>
-                            <td class="p-3 text-gray-400">11.1%</td>
-                            <td class="p-3 text-gray-400">0.4% (1 a 244-hez)</td>
-                            <td class="p-3 text-gray-400">0.005% (1 a 20 634-hez)</td>
+                            <td class="p-3 text-slate-600 font-medium">11.1%</td>
+                            <td class="p-3 text-slate-600 font-medium">0.4% (1 a 244-hez)</td>
+                            <td class="p-3 text-slate-600 font-medium">0.005% (1 a 20 634-hez)</td>
                         </tr>
                         <tr class="bg-amber-500/10 font-semibold border-amber-500/30">
                             <td class="p-3 text-amber-400">"A" Verzió (10 számos háló)</td>
                             <td class="p-3 text-amber-300">25 000 Ft</td>
-                            <td class="p-3 text-emerald-400">38.7% (visszahozza a tétet)</td>
-                            <td class="p-3 text-amber-400">4.4% (1 a 23-hoz!)</td>
-                            <td class="p-3 text-amber-300 font-bold">1 az 516-hoz! (40× ugrás!)</td>
+                            <td class="p-3 text-emerald-700 font-bold">38.7% (visszahozza a tétet)</td>
+                            <td class="p-3 text-amber-800 font-bold">4.4% (1 a 23-hoz!)</td>
+                            <td class="p-3 text-amber-900 font-black">1 az 516-hoz! (40× ugrás!)</td>
                         </tr>
                         <tr>
                             <td class="p-3 font-medium">14 számos Apám-féle háló</td>
                             <td class="p-3">225 000 Ft</td>
-                            <td class="p-3 text-emerald-400">60.8%</td>
-                            <td class="p-3 text-emerald-400">12.1% (1 a 8-hoz!)</td>
-                            <td class="p-3 text-emerald-300 font-bold">1 a 113-hoz! (szinte garantált 4-es)</td>
+                            <td class="p-3 text-emerald-700 font-bold">60.8%</td>
+                            <td class="p-3 text-emerald-700 font-bold">12.1% (1 a 8-hoz!)</td>
+                            <td class="p-3 text-emerald-800 font-black">1 a 113-hoz! (szinte garantált 4-es)</td>
                         </tr>
                     </tbody>
                 </table>
@@ -302,30 +302,30 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="card p-5 rounded-2xl">
                 <div class="text-xs text-blue-400 font-bold uppercase">Kiindulópont</div>
-                <div class="text-3xl font-extrabold mt-1 text-white">43 949 268</div>
-                <div class="text-xs text-gray-400 mt-2">Elméleti kombinációk száma (90-ből 5 visszatevés nélkül). 100% vak véletlen.</div>
+                <div class="text-3xl font-black mt-1 text-slate-900 font-mono">43 949 268</div>
+                <div class="text-xs text-slate-600 mt-2">Elméleti kombinációk száma (90-ből 5 visszatevés nélkül). 100% vak véletlen.</div>
             </div>
             <div class="card p-5 rounded-2xl">
                 <div class="text-xs text-emerald-400 font-bold uppercase">1. Halott Minták</div>
-                <div class="text-3xl font-extrabold mt-1 text-emerald-400">-56 708</div>
-                <div class="text-xs text-gray-400 mt-2">70 év alatt 0-szor előfordult 5-ös számtani sorok, 1 dekádba esők, korábbi nyertesek.</div>
+                <div class="text-3xl font-black mt-1 text-emerald-700 font-mono">-56 708</div>
+                <div class="text-xs text-slate-600 mt-2">70 év alatt 0-szor előfordult 5-ös számtani sorok, 1 dekádba esők, korábbi nyertesek.</div>
             </div>
             <div class="card p-5 rounded-2xl">
                 <div class="text-xs text-indigo-400 font-bold uppercase">2. Arany Mag-zóna</div>
-                <div class="text-3xl font-extrabold mt-1 text-indigo-400">-28 millió</div>
-                <div class="text-xs text-gray-400 mt-2">Szigorú 2:3 paritás, 2:3 kicsi/nagy, összegcentrum és 3-as szomszédok kizárása (+175%).</div>
+                <div class="text-3xl font-black mt-1 text-indigo-800 font-mono">-28 millió</div>
+                <div class="text-xs text-slate-600 mt-2">Szigorú 2:3 paritás, 2:3 kicsi/nagy, összegcentrum és 3-as szomszédok kizárása (+175%).</div>
             </div>
             <div class="card p-5 rounded-2xl border-amber-500/30 glow">
                 <div class="text-xs text-amber-400 font-bold uppercase">3. Végső Szuper-Elit</div>
-                <div class="text-3xl font-extrabold mt-1 text-amber-400">5 430 723</div>
-                <div class="text-xs text-gray-400 mt-2">`(2,1,1,1,0)` zónastruktúra + 15-ös dinamikus pozíciós magzónák (+709.3% sűrűség!).</div>
+                <div class="text-3xl font-black mt-1 text-amber-800 font-mono">5 430 723</div>
+                <div class="text-xs text-slate-600 mt-2">`(2,1,1,1,0)` zónastruktúra + 15-ös dinamikus pozíciós magzónák (+709.3% sűrűség!).</div>
             </div>
         </div>
 
         <div class="card p-6 rounded-2xl">
-            <h3 class="text-lg font-bold mb-4 text-white flex items-center justify-between">
+            <h3 class="text-lg font-serif font-black mb-4 text-slate-900 flex items-center justify-between">
                 <span>A Kombinatorikai Mező Faragása Lépésről Lépésre</span>
-                <span class="text-xs text-gray-400 font-normal">Kiszűrt kombinációk aránya</span>
+                <span class="text-xs text-slate-600 font-normal">Kiszűrt kombinációk aránya</span>
             </h3>
             <div class="relative h-64">
                 <canvas id="reductionChart"></canvas>
@@ -334,34 +334,14 @@
 
         <!-- 5 Positional Boundaries Section -->
         <div class="card p-6 rounded-2xl">
-            <h3 class="text-lg font-bold mb-3 text-white">Az 5 Dinamikus Pozíciós Magzóna (A gép 15-ös lépésköze)</h3>
-            <p class="text-sm text-gray-400 mb-4">Amikor a gép kihúzza a számokat és növekvő sorrendbe rakjuk őket, mindegyiknek pontos természetes élettere van:</p>
+            <h3 class="text-lg font-serif font-black mb-3 text-slate-900">Az 5 Dinamikus Pozíciós Magzóna (A gép 15-ös lépésköze)</h3>
+            <p class="text-sm text-slate-600 mb-4">Amikor a gép kihúzza a számokat és növekvő sorrendbe rakjuk őket, mindegyiknek pontos természetes élettere van:</p>
             <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-center">
-                <div class="bg-gray-800/60 p-4 rounded-xl border border-gray-700">
-                    <div class="text-xs text-blue-400 font-bold">1. SZÁM (x1)</div>
-                    <div class="text-xl font-bold my-1 text-white">[2 — 32]</div>
-                    <div class="text-xs text-gray-400">Átlag: 14.3</div>
-                </div>
-                <div class="bg-gray-800/60 p-4 rounded-xl border border-gray-700">
-                    <div class="text-xs text-blue-400 font-bold">2. SZÁM (x2)</div>
-                    <div class="text-xl font-bold my-1 text-white">[11 — 52]</div>
-                    <div class="text-xs text-gray-400">Átlag: 29.1</div>
-                </div>
-                <div class="bg-gray-800/60 p-4 rounded-xl border border-amber-500/40 bg-amber-500/5">
-                    <div class="text-xs text-amber-400 font-bold">3. SZÁM (Centrum)</div>
-                    <div class="text-xl font-bold my-1 text-amber-300">[24 — 66]</div>
-                    <div class="text-xs text-gray-400">Átlag: 44.6 (90 közepe!)</div>
-                </div>
-                <div class="bg-gray-800/60 p-4 rounded-xl border border-gray-700">
-                    <div class="text-xs text-blue-400 font-bold">4. SZÁM (x4)</div>
-                    <div class="text-xl font-bold my-1 text-white">[38 — 79]</div>
-                    <div class="text-xs text-gray-400">Átlag: 59.7</div>
-                </div>
-                <div class="bg-gray-800/60 p-4 rounded-xl border border-gray-700">
-                    <div class="text-xs text-blue-400 font-bold">5. SZÁM (x5)</div>
-                    <div class="text-xl font-bold my-1 text-white">[56 — 89]</div>
-                    <div class="text-xs text-gray-400">Átlag: 74.7</div>
-                </div>
+                <div class="bg-white/90 p-4 rounded-xl border border-gold-300 shadow-sm text-center"><div class="text-xs text-blue-700 font-bold font-mono">1. SZÁM (x1)</div><div class="text-xl font-black my-1 text-slate-900 font-mono">[2 — 32]</div><div class="text-xs text-slate-500">Átlag: 14.3</div></div>
+                <div class="bg-white/90 p-4 rounded-xl border border-gold-300 shadow-sm text-center"><div class="text-xs text-blue-700 font-bold font-mono">2. SZÁM (x2)</div><div class="text-xl font-black my-1 text-slate-900 font-mono">[11 — 52]</div><div class="text-xs text-slate-500">Átlag: 29.1</div></div>
+                <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-300 shadow-sm text-center"><div class="text-xs text-amber-800 font-bold font-mono">3. SZÁM (Centrum)</div><div class="text-xl font-black my-1 text-amber-900 font-mono">[24 — 66]</div><div class="text-xs text-amber-700">Átlag: 44.6 (90 közepe!)</div></div>
+                <div class="bg-white/90 p-4 rounded-xl border border-gold-300 shadow-sm text-center"><div class="text-xs text-blue-700 font-bold font-mono">4. SZÁM (x4)</div><div class="text-xl font-black my-1 text-slate-900 font-mono">[38 — 79]</div><div class="text-xs text-slate-500">Átlag: 59.7</div></div>
+                <div class="bg-white/90 p-4 rounded-xl border border-gold-300 shadow-sm text-center"><div class="text-xs text-blue-700 font-bold font-mono">5. SZÁM (x5)</div><div class="text-xl font-black my-1 text-slate-900 font-mono">[56 — 89]</div><div class="text-xs text-slate-500">Átlag: 74.7</div></div>
             </div>
         </div>
     </div>
@@ -369,41 +349,41 @@
     <!-- TAB 3: KÉZI VS GÉPI ÁTTÖRÉS -->
     <div id="content-korszak" class="space-y-6 hidden">
         <div class="card p-6 rounded-2xl">
-            <h3 class="text-xl font-bold mb-2 text-white">Miért végzetes hiba az 1957–1999-es adatokkal jósolni?</h3>
-            <p class="text-sm text-gray-300 mb-6">
+            <h3 class="text-xl font-serif font-black mb-2 text-slate-900">Miért végzetes hiba az 1957–1999-es adatokkal jósolni?</h3>
+            <p class="text-sm text-slate-600 mb-6">
                 A felhasználói kérdés nyomán lefolytatott törvényszéki vizsgálat igazolta: <strong class="text-amber-400">a kézi és a modern gépi húzások statisztikailag szignifikánsan eltérnek</strong> (t-teszt: p=0.0095). A régi korszak favoritjai mára kihunytak.
             </p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="bg-gray-800/50 p-5 rounded-xl border border-red-500/20">
-                    <div class="text-sm font-bold text-red-400 mb-2 flex items-center gap-2">
+                <div class="bg-rose-50/70 p-5 rounded-2xl border border-rose-200 shadow-sm text-slate-800">
+                    <div class="text-sm font-bold text-rose-800 mb-2 flex items-center gap-2">
                         <span>⚠️ A Régi Kézi Korszak Királyai (1957–1999)</span>
                     </div>
-                    <p class="text-xs text-gray-400 mb-4">Ezeket a számokat a '60-as és '70-es években húzták kézzel, a mai gépen visszaestek:</p>
+                    <p class="text-xs text-slate-600 mb-4">Ezeket a számokat a '60-as és '70-es években húzták kézzel, a mai gépen visszaestek:</p>
                     <div class="space-y-2 text-sm">
-                        <div class="flex justify-between border-b border-gray-700 pb-1"><span>Szám 77:</span> <span class="font-bold text-gray-300">151x régen ➔ Gépen: átlag alatti</span></div>
-                        <div class="flex justify-between border-b border-gray-700 pb-1"><span>Szám 29:</span> <span class="font-bold text-gray-300">150x régen ➔ Gépen: átlag alatti</span></div>
-                        <div class="flex justify-between border-b border-gray-700 pb-1"><span>Szám 75:</span> <span class="font-bold text-gray-300">149x régen ➔ Gépen: visszaesett</span></div>
-                        <div class="flex justify-between border-b border-gray-700 pb-1"><span>Szám 86:</span> <span class="font-bold text-gray-300">148x régen ➔ Gépen: visszaesett</span></div>
+                        <div class="flex justify-between border-b border-gold-200 pb-1"><span>Szám 77:</span> <span class="font-bold text-slate-900 font-bold">151x régen ➔ Gépen: átlag alatti</span></div>
+                        <div class="flex justify-between border-b border-gold-200 pb-1"><span>Szám 29:</span> <span class="font-bold text-slate-900 font-bold">150x régen ➔ Gépen: átlag alatti</span></div>
+                        <div class="flex justify-between border-b border-gold-200 pb-1"><span>Szám 75:</span> <span class="font-bold text-slate-900 font-bold">149x régen ➔ Gépen: visszaesett</span></div>
+                        <div class="flex justify-between border-b border-gold-200 pb-1"><span>Szám 86:</span> <span class="font-bold text-slate-900 font-bold">148x régen ➔ Gépen: visszaesett</span></div>
                     </div>
                 </div>
 
-                <div class="bg-gray-800/50 p-5 rounded-xl border border-emerald-500/20">
-                    <div class="text-sm font-bold text-emerald-400 mb-2 flex items-center gap-2">
+                <div class="bg-emerald-50/70 p-5 rounded-2xl border border-emerald-200 shadow-sm text-slate-800">
+                    <div class="text-sm font-bold text-emerald-800 mb-2 flex items-center gap-2">
                         <span>🚀 A Modern Gép Valódi Kedvencei (2000–2026)</span>
                     </div>
-                    <p class="text-xs text-gray-400 mb-4">Az aerodinamikai légbefúvásos gép fizikai kedvencei:</p>
+                    <p class="text-xs text-slate-600 mb-4">Az aerodinamikai légbefúvásos gép fizikai kedvencei:</p>
                     <div class="space-y-2 text-sm">
-                        <div class="flex justify-between border-b border-gray-700 pb-1"><span>Szám 55:</span> <span class="font-bold text-emerald-400">104x (#1 abszolút bajnok a gépnél!)</span></div>
-                        <div class="flex justify-between border-b border-gray-700 pb-1"><span>Szám 1:</span> <span class="font-bold text-emerald-400">103x (#2 bajnok, óriási lendület)</span></div>
-                        <div class="flex justify-between border-b border-gray-700 pb-1"><span>Szám 4:</span> <span class="font-bold text-emerald-400">103x (#3 bajnok, 50 hete feszülő rugó!)</span></div>
-                        <div class="flex justify-between border-b border-gray-700 pb-1"><span>Szám 15:</span> <span class="font-bold text-emerald-400">100x (#4 bajnok, 46 hete feszülő rugó!)</span></div>
+                        <div class="flex justify-between border-b border-gold-200 pb-1"><span>Szám 55:</span> <span class="font-bold text-emerald-800 font-black">104x (#1 abszolút bajnok a gépnél!)</span></div>
+                        <div class="flex justify-between border-b border-gold-200 pb-1"><span>Szám 1:</span> <span class="font-bold text-emerald-800 font-black">103x (#2 bajnok, óriási lendület)</span></div>
+                        <div class="flex justify-between border-b border-gold-200 pb-1"><span>Szám 4:</span> <span class="font-bold text-emerald-800 font-black">103x (#3 bajnok, 50 hete feszülő rugó!)</span></div>
+                        <div class="flex justify-between border-b border-gold-200 pb-1"><span>Szám 15:</span> <span class="font-bold text-emerald-800 font-black">100x (#4 bajnok, 46 hete feszülő rugó!)</span></div>
                     </div>
                 </div>
             </div>
 
             <!-- Skandi Proof -->
-            <div class="mt-6 bg-blue-950/30 p-4 rounded-xl border border-blue-500/30 text-xs text-blue-200">
+            <div class="mt-6 bg-champagne-50 p-4 rounded-xl border border-gold-300 text-xs text-slate-700 shadow-sm">
                 <strong>A független A/B teszt bizonyítéka (Skandináv lottó):</strong> 1 404 héten keresztül sorsoltak ugyanazon a napon gépi és kézi számokat. A korreláció: <strong>r = -0.134</strong>. Nulla kapcsolat van köztük — a gép fizikai aerodinamikája teljesen más számokat emel ki, mint az emberi kéz!
             </div>
         </div>
@@ -412,22 +392,22 @@
     <!-- TAB 4: TOVÁBBI STRATÉGIÁK, BACKTEST & ÉLŐ APP CSATLAKOZÁS -->
     <div id="content-strategiak" class="space-y-6 hidden">
         <div class="card p-6 rounded-2xl">
-            <h3 class="text-xl font-bold mb-3 text-white">További Matematikai Stratégiák & Konkrét Generált Szelvényeik</h3>
-            <p class="text-sm text-gray-400 mb-6">Minden egyes stratégia saját matematikai logikájára optimalizált szelvénycsomagok:</p>
+            <h3 class="text-xl font-serif font-black mb-3 text-slate-900">További Matematikai Stratégiák & Konkrét Generált Szelvényeik</h3>
+            <p class="text-sm text-slate-600 mb-6">Minden egyes stratégia saját matematikai logikájára optimalizált szelvénycsomagok:</p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <!-- STRATÉGIA B -->
-                <div class="bg-gray-800/50 p-5 rounded-2xl border border-blue-500/30 flex flex-col justify-between">
+                <div class="card p-5 rounded-2xl border border-blue-300 bg-gradient-to-b from-blue-50/40 to-white shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <div class="text-blue-400 font-bold text-base">"B" Verzió: Tiszta Megfeszített Rugó</div>
-                            <span class="text-xs bg-blue-500/20 text-blue-300 px-2.5 py-0.5 rounded-full font-bold">+220% sűrűség</span>
+                            <div class="text-blue-900 font-serif font-black text-base">"B" Verzió: Tiszta Megfeszített Rugó</div>
+                            <span class="text-xs bg-blue-100 text-blue-900 px-2.5 py-0.5 rounded-full font-bold font-mono">+220% sűrűség</span>
                         </div>
-                        <p class="text-xs text-gray-300 mb-4">A gép leginkább alvó számaira (40–70 hét késés) épített szelvények:</p>
+                        <p class="text-xs text-slate-600 mb-4">A gép leginkább alvó számaira (40–70 hét késés) épített szelvények:</p>
                         
                         <div class="space-y-2 mb-4">
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">B1 (Alvó elit):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">B1 (Alvó elit):</span>
                                 <div class="ticket-ball-row" data-numbers="4,21,40,63,87">
                                     <span class="ball ball-blue">4</span>
                                     <span class="ball ball-blue">21</span>
@@ -436,8 +416,8 @@
                                     <span class="ball ball-blue">87</span>
                                 </div>
                             </div>
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">B2 (Vegyes hullám):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">B2 (Vegyes hullám):</span>
                                 <div class="ticket-ball-row" data-numbers="15,24,41,55,61">
                                     <span class="ball ball-blue">15</span>
                                     <span class="ball ball-hit">24</span>
@@ -446,8 +426,8 @@
                                     <span class="ball ball-blue">61</span>
                                 </div>
                             </div>
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">B3 (Végpont rugók):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">B3 (Végpont rugók):</span>
                                 <div class="ticket-ball-row" data-numbers="4,18,42,73,87">
                                     <span class="ball ball-blue">4</span>
                                     <span class="ball ball-yellow">18</span>
@@ -458,23 +438,23 @@
                             </div>
                         </div>
                     </div>
-                    <div class="text-xs text-blue-300/80 bg-blue-950/40 p-2.5 rounded-xl border border-blue-800/40">
+                    <div class="text-xs text-blue-900 bg-blue-50 p-2.5 rounded-xl border border-blue-200">
                         <strong>Logika:</strong> A Poisson-késés kiegyenlítődése (50-68 hete nem húzott favoritok visszatérése).
                     </div>
                 </div>
 
                 <!-- STRATÉGIA C -->
-                <div class="bg-gray-800/50 p-5 rounded-2xl border border-purple-500/30 flex flex-col justify-between">
+                <div class="card p-5 rounded-2xl border border-purple-300 bg-gradient-to-b from-purple-50/40 to-white shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <div class="text-purple-400 font-bold text-base">"C" Verzió: Hálózati Mágneses Gráf</div>
-                            <span class="text-xs bg-purple-500/20 text-purple-300 px-2.5 py-0.5 rounded-full font-bold">+450% sűrűség</span>
+                            <div class="text-purple-900 font-serif font-black text-base">"C" Verzió: Hálózati Mágneses Gráf</div>
+                            <span class="text-xs bg-purple-100 text-purple-900 px-2.5 py-0.5 rounded-full font-bold font-mono">+450% sűrűség</span>
                         </div>
-                        <p class="text-xs text-gray-300 mb-4">A gép 1 391 húzása alatt egymást leginkább vonzó számpárok (klikkek):</p>
+                        <p class="text-xs text-slate-600 mb-4">A gép 1 391 húzása alatt egymást leginkább vonzó számpárok (klikkek):</p>
                         
                         <div class="space-y-2 mb-4">
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">C1 (1-42 + 3-55):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">C1 (1-42 + 3-55):</span>
                                 <div class="ticket-ball-row" data-numbers="1,3,42,55,59">
                                     <span class="ball ball-purple">1</span>
                                     <span class="ball ball-purple">3</span>
@@ -483,8 +463,8 @@
                                     <span class="ball ball-purple">59</span>
                                 </div>
                             </div>
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">C2 (32-73 + 18-90):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">C2 (32-73 + 18-90):</span>
                                 <div class="ticket-ball-row" data-numbers="18,32,73,89,90">
                                     <span class="ball ball-purple">18</span>
                                     <span class="ball ball-purple">32</span>
@@ -493,8 +473,8 @@
                                     <span class="ball ball-purple">90</span>
                                 </div>
                             </div>
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">C3 (24-54 + 51-59):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">C3 (24-54 + 51-59):</span>
                                 <div class="ticket-ball-row" data-numbers="17,24,51,54,59">
                                     <span class="ball ball-hit">17</span>
                                     <span class="ball ball-hit">24</span>
@@ -505,23 +485,23 @@
                             </div>
                         </div>
                     </div>
-                    <div class="text-xs text-purple-300/80 bg-purple-950/40 p-2.5 rounded-xl border border-purple-800/40">
+                    <div class="text-xs text-purple-900 bg-purple-50 p-2.5 rounded-xl border border-purple-200">
                         <strong>Logika:</strong> Zárt páros klikkek. Ha az egyik szám felugrik a turbulenciában, a párja magával rántódik.
                     </div>
                 </div>
 
                 <!-- STRATÉGIA D -->
-                <div class="bg-gray-800/50 p-5 rounded-2xl border border-emerald-500/30 flex flex-col justify-between">
+                <div class="card p-5 rounded-2xl border border-emerald-300 bg-gradient-to-b from-emerald-50/40 to-white shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <div class="text-emerald-400 font-bold text-base">"D" Verzió: Delta-Lottó Rendszer</div>
-                            <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full font-bold">Kiegyensúlyozott ugrások</span>
+                            <div class="text-emerald-900 font-serif font-black text-base">"D" Verzió: Delta-Lottó Rendszer</div>
+                            <span class="text-xs bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full font-bold font-mono">Kiegyensúlyozott ugrások</span>
                         </div>
-                        <p class="text-xs text-gray-300 mb-4">A szomszédos számok közti optimális távolságokra (deltákra: 12–17) épülő sorok:</p>
+                        <p class="text-xs text-slate-600 mb-4">A szomszédos számok közti optimális távolságokra (deltákra: 12–17) épülő sorok:</p>
                         
                         <div class="space-y-2 mb-4">
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">D1 (Δ: 13,16,17,17):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">D1 (Δ: 13,16,17,17):</span>
                                 <div class="ticket-ball-row" data-numbers="8,21,37,54,71">
                                     <span class="ball ball-emerald">8</span>
                                     <span class="ball ball-emerald">21</span>
@@ -530,8 +510,8 @@
                                     <span class="ball ball-emerald">71</span>
                                 </div>
                             </div>
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">D2 (Δ: 12,18,17,19):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">D2 (Δ: 12,18,17,19):</span>
                                 <div class="ticket-ball-row" data-numbers="11,23,41,58,77">
                                     <span class="ball ball-emerald">11</span>
                                     <span class="ball ball-emerald">23</span>
@@ -540,8 +520,8 @@
                                     <span class="ball ball-emerald">77</span>
                                 </div>
                             </div>
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">D3 (Δ: 13,15,18,17):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">D3 (Δ: 13,15,18,17):</span>
                                 <div class="ticket-ball-row" data-numbers="6,19,34,52,69">
                                     <span class="ball ball-emerald">6</span>
                                     <span class="ball ball-emerald">19</span>
@@ -552,23 +532,23 @@
                             </div>
                         </div>
                     </div>
-                    <div class="text-xs text-emerald-300/80 bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-800/40">
+                    <div class="text-xs text-emerald-900 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
                         <strong>Logika:</strong> A számok nem torlódnak és nincsenek óriási lyukak köztük; a lépésközök a gép mediánját követik.
                     </div>
                 </div>
 
                 <!-- STRATÉGIA E -->
-                <div class="bg-gray-800/50 p-5 rounded-2xl border border-amber-500/30 flex flex-col justify-between">
+                <div class="card p-5 rounded-2xl border border-amber-300 bg-gradient-to-b from-amber-50/40 to-white shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <div class="text-amber-400 font-bold text-base">"E" Verzió: Piac-Aszimmetria (Milliárdos Magány)</div>
-                            <span class="text-xs bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full font-bold">100% Egyéni Jackpot</span>
+                            <div class="text-amber-900 font-serif font-black text-base">"E" Verzió: Piac-Aszimmetria (Milliárdos Magány)</div>
+                            <span class="text-xs bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full font-bold font-mono">100% Egyéni Jackpot</span>
                         </div>
-                        <p class="text-xs text-gray-300 mb-4">Minden szám szigorúan 32 feletti (kizárva a születésnapokat játszó tömeget):</p>
+                        <p class="text-xs text-slate-600 mb-4">Minden szám szigorúan 32 feletti (kizárva a születésnapokat játszó tömeget):</p>
                         
                         <div class="space-y-2 mb-4">
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">E1 (Magányos 55-ös):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">E1 (Magányos 55-ös):</span>
                                 <div class="ticket-ball-row" data-numbers="34,42,55,73,89">
                                     <span class="ball ball-amber">34</span>
                                     <span class="ball ball-amber">42</span>
@@ -577,8 +557,8 @@
                                     <span class="ball ball-amber">89</span>
                                 </div>
                             </div>
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">E2 (Születésnap-mentes):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">E2 (Születésnap-mentes):</span>
                                 <div class="ticket-ball-row" data-numbers="35,48,59,76,88">
                                     <span class="ball ball-amber">35</span>
                                     <span class="ball ball-amber">48</span>
@@ -587,8 +567,8 @@
                                     <span class="ball ball-amber">88</span>
                                 </div>
                             </div>
-                            <div class="bg-gray-900/60 p-2.5 rounded-xl flex items-center justify-between border border-gray-700/60">
-                                <span class="text-xs font-mono text-gray-400">E3 (2P/3Pt Paritás):</span>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">E3 (2P/3Pt Paritás):</span>
                                 <div class="ticket-ball-row" data-numbers="32,45,54,68,83">
                                     <span class="ball ball-amber">32</span>
                                     <span class="ball ball-amber">45</span>
@@ -599,25 +579,25 @@
                             </div>
                         </div>
                     </div>
-                    <div class="text-xs text-amber-300/80 bg-amber-950/40 p-2.5 rounded-xl border border-amber-800/40">
+                    <div class="text-xs text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
                         <strong>Logika:</strong> Telitalálat esetén kizárt az osztott nyeremény; a teljes többmilliárdos jackpotot egyedül viszed haza.
                     </div>
                 </div>
             </div>
 
             <!-- BACKTEST / CROSS-CHECK STATISZTIKA -->
-            <div class="border-t border-gray-800 pt-6 mb-8">
+            <div class="border-t border-gold-200 pt-6 mb-8">
                 <div class="flex items-center gap-3 mb-3">
                     <span class="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider">Tudományos Visszateszt</span>
-                    <h4 class="text-lg font-bold text-white">Statisztikai Krossz-Ellenőrzés Mind az 1 391 Gépi Húzáson (2000–2026)</h4>
+                    <h4 class="text-lg font-serif font-black text-slate-900">Statisztikai Krossz-Ellenőrzés Mind az 1 391 Gépi Húzáson (2000–2026)</h4>
                 </div>
-                <p class="text-sm text-gray-400 mb-4">
+                <p class="text-sm text-slate-600 mb-4">
                     Lefuttattuk az összes stratégiát a valós múltbéli gépi húzásokon. Az eredmény megmutatja, melyik elmélet működött a legjobban a valóságban:
                 </p>
 
                 <div class="overflow-x-auto mb-4">
                     <table class="w-full text-sm text-left">
-                        <thead class="text-xs text-gray-400 uppercase bg-gray-800/60 border-b border-gray-700">
+                        <thead class="text-xs text-slate-700 uppercase bg-champagne-100 border-b border-gold-300 font-mono font-bold">
                             <tr>
                                 <th class="p-3">Helyezés</th>
                                 <th class="p-3">Stratégia</th>
@@ -626,7 +606,7 @@
                                 <th class="p-3">Matematikai Hatékonyság</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-800">
+                        <tbody class="divide-y divide-gold-200">
                             <tr class="bg-amber-500/10 border-amber-500/30 font-semibold">
                                 <td class="p-3 text-amber-400">🥇 1. Helyezett</td>
                                 <td class="p-3 text-white font-bold">„A” Verzió (Arany Mag + Pozíciók)</td>
@@ -636,30 +616,30 @@
                             </tr>
                             <tr>
                                 <td class="p-3 text-purple-400 font-medium">🥈 2. Helyezett</td>
-                                <td class="p-3 text-gray-200">„C” Verzió (Hálózati Mágneses Párok)</td>
+                                <td class="p-3 text-slate-900 font-bold">„C” Verzió (Hálózati Mágneses Párok)</td>
                                 <td class="p-3 text-purple-400 font-bold">397 húzás</td>
                                 <td class="p-3 text-purple-300 font-bold">28.5%</td>
                                 <td class="p-3 text-gray-300">🔥 A LEGGYAKORIBB! Minden 3. héten kint volt legalább 1 mágneses pár. Kettesekre/hármasokra csúcs.</td>
                             </tr>
                             <tr>
                                 <td class="p-3 text-blue-400 font-medium">🥉 3. Helyezett</td>
-                                <td class="p-3 text-gray-200">„B” Verzió (Megfeszített Rugók)</td>
+                                <td class="p-3 text-slate-900 font-bold">„B” Verzió (Megfeszített Rugók)</td>
                                 <td class="p-3 text-blue-400 font-bold">345 húzás</td>
                                 <td class="p-3 text-blue-300 font-bold">24.8%</td>
                                 <td class="p-3 text-gray-300">⚠️ Csak akkor működött, ha 1-2 alvót tettek fel. Csupa alvó számmal a sikeresség 0.9%-ra zuhant!</td>
                             </tr>
                             <tr>
-                                <td class="p-3 text-gray-400 font-medium">4. Helyezett</td>
-                                <td class="p-3 text-gray-200">„E” Verzió (Piac-Aszimmetria, mind >31)</td>
-                                <td class="p-3 text-gray-400">140 húzás</td>
-                                <td class="p-3 text-gray-400">10.1%</td>
-                                <td class="p-3 text-gray-400">💰 Minden 10. héten jött be, de akkor mindig rekordösszegű egyéni jackpotot fizetett.</td>
+                                <td class="p-3 text-slate-600 font-medium">4. Helyezett</td>
+                                <td class="p-3 text-slate-900 font-bold">„E” Verzió (Piac-Aszimmetria, mind >31)</td>
+                                <td class="p-3 text-slate-600">140 húzás</td>
+                                <td class="p-3 text-slate-600">10.1%</td>
+                                <td class="p-3 text-slate-600">💰 Minden 10. héten jött be, de akkor mindig rekordösszegű egyéni jackpotot fizetett.</td>
                             </tr>
                             <tr>
-                                <td class="p-3 text-gray-500 font-medium">5. Helyezett</td>
-                                <td class="p-3 text-gray-400">„D” Verzió (Delta Lépésközök)</td>
-                                <td class="p-3 text-gray-500">130 húzás</td>
-                                <td class="p-3 text-gray-500">9.3%</td>
+                                <td class="p-3 text-slate-500 font-medium">5. Helyezett</td>
+                                <td class="p-3 text-slate-600">„D” Verzió (Delta Lépésközök)</td>
+                                <td class="p-3 text-slate-500">130 húzás</td>
+                                <td class="p-3 text-slate-500">9.3%</td>
                                 <td class="p-3 text-red-400/80">❌ Túl merev szabály: a valós húzások 90.7%-a kiesett belőle.</td>
                             </tr>
                         </tbody>
@@ -668,15 +648,15 @@
             </div>
 
             <!-- APPLIKÁCIÓS CSATLAKOZÓ & TIPPMIX HÍD PANEL -->
-            <div class="bg-gradient-to-r from-blue-950/40 via-indigo-950/40 to-purple-950/40 p-6 rounded-2xl border border-blue-500/30">
+            <div class="card bg-gradient-to-r from-champagne-50 via-white to-champagne-50 p-6 rounded-2xl border border-gold-300 shadow-sm">
                 <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
                     <div>
                         <div class="flex items-center gap-2 mb-1">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                             <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Élő Rendszerkapcsolat Készenlétben</span>
                         </div>
-                        <h4 class="text-lg font-black text-white">Csatlakozási Híd: Új Húzások Figyelése & Tippmix Elemző Rendszer</h4>
-                        <p class="text-xs text-gray-400">Ez a matematikai motor és adatbázis elő van készítve a heti automatikus húzásfigyelő és Tippmix modulok fogadására.</p>
+                        <h4 class="text-lg font-serif font-black text-slate-900">Csatlakozási Híd: Új Húzások Figyelése & Tippmix Elemző Rendszer</h4>
+                        <p class="text-xs text-slate-600">Ez a matematikai motor és adatbázis elő van készítve a heti automatikus húzásfigyelő és Tippmix modulok fogadására.</p>
                     </div>
                     <button onclick="exportSystemJSON()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-lg transition-all flex items-center gap-2">
                         <span>📥 JSON Adathíd Export</span>
@@ -684,17 +664,17 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                    <div class="bg-gray-900/70 p-3.5 rounded-xl border border-gray-800">
-                        <div class="font-bold text-blue-300 mb-1">1. Heti Húzás-Monitoring</div>
-                        <div class="text-gray-400">A Szerencsejáték Zrt. szombat esti gépi sorsolásának automatikus beolvasása, késési mutatók (gaps) azonnali újraszámolása.</div>
+                    <div class="bg-white/90 p-3.5 rounded-xl border border-gold-200 shadow-sm">
+                        <div class="font-bold text-blue-800 mb-1 font-mono">1. Heti Húzás-Monitoring</div>
+                        <div class="text-slate-600">A Szerencsejáték Zrt. szombat esti gépi sorsolásának automatikus beolvasása, késési mutatók (gaps) azonnali újraszámolása.</div>
                     </div>
-                    <div class="bg-gray-900/70 p-3.5 rounded-xl border border-gray-800">
-                        <div class="font-bold text-purple-300 mb-1">2. Tippmix Stratégiai Párhuzam</div>
-                        <div class="text-gray-400">Ugyanez a Poisson-eloszlás és a piac-aszimmetria alkalmazható a Tippmix odds-torzulásaira és a döntetlen-szorzók értékére.</div>
+                    <div class="bg-white/90 p-3.5 rounded-xl border border-gold-200 shadow-sm">
+                        <div class="font-bold text-purple-800 mb-1 font-mono">2. Tippmix Stratégiai Párhuzam</div>
+                        <div class="text-slate-600">Ugyanez a Poisson-eloszlás és a piac-aszimmetria alkalmazható a Tippmix odds-torzulásaira és a döntetlen-szorzók értékére.</div>
                     </div>
-                    <div class="bg-gray-900/70 p-3.5 rounded-xl border border-gray-800">
-                        <div class="font-bold text-amber-300 mb-1">3. Automata Szelvényfrissítő</div>
-                        <div class="text-gray-400">Amint egy feszülő rugó (pl. a 4-es) kihúzásra kerül, a motor azonnal átáll a következő legérettebb alvó favorit beépítésére.</div>
+                    <div class="bg-white/90 p-3.5 rounded-xl border border-gold-200 shadow-sm">
+                        <div class="font-bold text-amber-800 mb-1 font-mono">3. Automata Szelvényfrissítő</div>
+                        <div class="text-slate-600">Amint egy feszülő rugó (pl. a 4-es) kihúzásra kerül, a motor azonnal átáll a következő legérettebb alvó favorit beépítésére.</div>
                     </div>
                 </div>
             </div>
@@ -702,8 +682,8 @@
     </div>
 
     <!-- FELELŐS JÁTÉKSZERVEZÉS, JOGI NYILATKOZAT & COPYRIGHT (LIZA) -->
-    <footer class="pt-6 pb-20 text-center text-gray-500 text-[11px] space-y-2 border-t border-gray-800/60 max-w-4xl mx-auto px-4">
-        <div class="flex items-center justify-center gap-2 font-bold text-gray-400 flex-wrap">
+    <footer class="pt-6 pb-20 text-center text-slate-500 text-[11px] space-y-2 border-t border-gold-300/40 max-w-4xl mx-auto px-4">
+        <div class="flex items-center justify-center gap-2 font-bold text-slate-600 flex-wrap">
             <span class="px-2 py-0.5 rounded bg-rose-950/80 text-rose-400 border border-rose-800 font-mono text-xs">🔞 18+</span>
             <span>FELELŐS JÁTÉKSZERVEZÉS & KOCKÁZATI TÁJÉKOZTATÓ</span>
             <span class="text-gray-600">•</span>
@@ -712,7 +692,7 @@
         <p class="leading-relaxed max-w-2xl mx-auto">
             A szerencsejátékban 18 éven aluli személyek nem vehetnek részt. A túlzásba vitt szerencsejáték mentális függőséget és súlyos anyagi károkat okozhat! Mindig csak akkora összeget kockáztass, amelynek elvesztése nem befolyásolja a megélhetésedet. Ingyenesen hívható szerencsejáték segélyvonal: <strong>06-80-205-399</strong>.
         </p>
-        <p class="text-[10px] text-gray-400 leading-normal max-w-2xl mx-auto">
+        <p class="text-[10px] text-slate-600 leading-normal max-w-2xl mx-auto">
             Jogi nyilatkozat: Ez az alkalmazás egy privát matematikai kombinatorikai és döntéstámogató kvantitatív modell. Nem szervez szerencsejátékot, nem fogad el téteket és nem garantál nyereményt. Az Ötöslottó® a Szerencsejáték Zrt. bejegyzett védjegye.
         </p>
         <div class="pt-2 text-xs font-mono font-bold text-amber-400/90 tracking-wider">
@@ -720,33 +700,7 @@
         </div>
     </footer>
 
-    <!-- ========================================== -->
-    <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ ALÍZNAK -->
-    <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-3 py-2 shadow-2xl">
-        <div class="max-w-md mx-auto flex items-center justify-around text-center text-xs">
-            <a href="/player" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
-                <span class="text-xl">⚽</span>
-                <span class="text-[10px]">Tippmix</span>
-            </a>
-            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
-                <span class="text-xl">🏇</span>
-                <span class="text-[10px]">Lovi</span>
-            </a>
-            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-purple-300 transition">
-                <span class="text-xl">⭐</span>
-                <span class="text-[10px]">Euro</span>
-            </a>
-            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-amber-400 font-bold">
-                <span class="text-xl">🎱</span>
-                <span class="text-[10px]">Ötös</span>
-            </a>
-            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-300 transition">
-                <span class="text-xl">⚖️</span>
-                <span class="text-[10px]">Súlyzó</span>
-            </a>
-        </div>
-    </nav>
+    
 
     <script>
         const masterTicketsData = [
@@ -788,11 +742,11 @@
             document.querySelectorAll('[id^="content-"]').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('[id^="tab-"]').forEach(el => {
                 el.classList.remove('border-blue-500', 'text-blue-400', 'font-bold');
-                el.classList.add('border-transparent', 'text-gray-400');
+                el.classList.add('border-transparent', 'text-slate-600');
             });
             document.getElementById('content-' + tab).classList.remove('hidden');
             const activeBtn = document.getElementById('tab-' + tab);
-            activeBtn.classList.remove('border-transparent', 'text-gray-400');
+            activeBtn.classList.remove('border-transparent', 'text-slate-600');
             activeBtn.classList.add('border-blue-500', 'text-blue-400', 'font-bold');
         }
 
@@ -811,14 +765,14 @@
                 }).join('');
 
                 return `
-                    <div class="p-3.5 rounded-2xl flex items-center justify-between border border-gray-700/60 bg-gray-800/60">
+                    <div class="p-3.5 rounded-2xl flex items-center justify-between border border-gold-300 bg-white shadow-sm">
                         <div class="flex items-center gap-2.5">
-                            <span class="text-xs font-black text-amber-400 font-mono">${ticket.name}</span>
+                            <span class="text-xs font-black text-amber-800 font-mono">${ticket.name}</span>
                             <div>${ballsHtml}</div>
                         </div>
                         <div class="text-right">
-                            <span class="text-[10px] text-gray-400 font-mono block">Ö: ${sum}</span>
-                            <span class="text-[10px] text-gray-500">${evens}P / ${odds}Pt</span>
+                            <span class="text-[10px] text-slate-600 font-mono block">Ö: ${sum}</span>
+                            <span class="text-[10px] text-slate-500">${evens}P / ${odds}Pt</span>
                         </div>
                     </div>
                 `;
@@ -866,7 +820,7 @@
                 } else if (hitCount === 1) {
                     badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold text-xs flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 1 Találat: #${hits[0]}</span>`;
                 } else {
-                    badgeHtml = `<span class="text-xs text-gray-500">0 találat</span>`;
+                    badgeHtml = `<span class="text-xs text-slate-500">0 találat</span>`;
                 }
 
                 const ballsHtml = ticket.numbers.map(num => {
@@ -878,17 +832,17 @@
                     return `<span class="ball ${isSmall ? 'ball-yellow' : 'ball-blue'}">${num}</span>`;
                 }).join('');
 
-                const borderClass = hasHits ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-gray-700/50 bg-gray-800/40';
+                const borderClass = hasHits ? 'border-emerald-400 bg-emerald-50/80 shadow-sm' : 'border-gold-300 bg-white shadow-sm';
 
                 return `
                     <div class="p-3.5 rounded-2xl flex items-center justify-between border ${borderClass} transition hover:scale-[1.01]">
                         <div class="flex items-center gap-2.5">
-                            <span class="text-xs font-black text-gray-400 font-mono">${ticket.name}</span>
+                            <span class="text-xs font-black text-slate-600 font-mono">${ticket.name}</span>
                             <div>${ballsHtml}</div>
                         </div>
                         <div class="text-right flex flex-col items-end gap-1">
                             ${badgeHtml}
-                            <span class="text-[10px] text-gray-400 font-mono">Ö: ${sum} | ${evens}P/${odds}Pt</span>
+                            <span class="text-[10px] text-slate-600 font-mono">Ö: ${sum} | ${evens}P/${odds}Pt</span>
                         </div>
                     </div>
                 `;
@@ -1033,11 +987,11 @@
     <!-- ========================================== -->
     <nav class="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-gold-300/60 shadow-2xl">
         <div class="max-w-md mx-auto px-4 py-2.5 flex items-center justify-between text-xs font-bold">
-            <a href="/player" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-slate-900 transition">
+            <a href="/player" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-slate-900 transition">
                 <span class="text-xl">⚽</span>
                 <span class="text-[10px]">Tippmix</span>
             </a>
-            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-slate-900 transition">
+            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-slate-900 transition">
                 <span class="text-xl">🏇</span>
                 <span class="text-[10px]">Lovi</span>
             </a>
@@ -1047,7 +1001,7 @@
                 <span class="text-[7px] font-black uppercase tracking-tighter mt-0.5">Kassza</span>
             </a>
 
-            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-purple-600 transition">
+            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-purple-600 transition">
                 <span class="text-xl">⭐</span>
                 <span class="text-[10px]">Euro</span>
             </a>
@@ -1055,7 +1009,7 @@
                 <span class="text-xl">🎱</span>
                 <span class="text-[10px]">Ötös</span>
             </a>
-            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-600 transition">
+            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-emerald-600 transition">
                 <span class="text-xl">⚖️</span>
                 <span class="text-[10px]">Súlyzó</span>
             </a>
