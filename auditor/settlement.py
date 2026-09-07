@@ -132,21 +132,31 @@ class SettlementEngine:
         settled_reports = []
 
         for bet in pending:
+            # Szigorú szabály: Csak Alíz által megjátszott szelvény számolható el
+            if not bet.get("confirmed_by_user"):
+                continue
+
             match_id = bet.get("match_id", "")
             event_code = str(bet.get("event_code", ""))
             desc = bet.get("match_desc", "")
             start_time_str = bet.get("start_time") or ""
 
-            # Check if match has finished (at least 2 hours since start, or in past, or force_all)
-            is_due = force_all
-            if not is_due and start_time_str:
+            # Csak olyan meccset számolhatunk el, ami már elkezdődött vagy befejeződött!
+            # Ha a meccs még el sem kezdődött (jövőbeli), force esetén SEM szabad lezárni!
+            is_due = False
+            if start_time_str:
                 try:
                     clean_time = start_time_str.split("+")[0].replace("Z", "")
                     st = datetime.fromisoformat(clean_time)
-                    if (now - st).total_seconds() > 7200:
+                    if now < st:
+                        # Még nem kezdődött el a mérkőzés!
+                        continue
+                    if (now - st).total_seconds() > 7200 or force_all:
                         is_due = True
                 except Exception:
-                    is_due = True
+                    is_due = force_all
+            elif force_all:
+                is_due = True
             elif not start_time_str:
                 # If no start time, check placed_at
                 placed_str = bet.get("placed_at") or ""
