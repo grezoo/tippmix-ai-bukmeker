@@ -3,71 +3,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ötöslottó Matematikai Tércsökkentési & Mesterstratégia Dashboard</title>
+    <title>🎱 ÖTÖSLOTTÓ MESTER • FOR ALÍZ</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#FAF7F2">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        serif: ['"Cinzel"', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    },
+                    colors: {
+                        champagne: {
+                            50: '#FCFAF6',
+                            100: '#F9F5EC',
+                            200: '#F3EDE0',
+                            300: '#EADFCB',
+                            400: '#DFCFB2',
+                            500: '#D4BF98',
+                            600: '#B89F70',
+                            700: '#947D50',
+                            800: '#5C4B2E',
+                            900: '#332918'
+                        },
+                        gold: {
+                            100: '#FDF6E2',
+                            200: '#FCEBC1',
+                            300: '#F9DD96',
+                            400: '#E8C16A',
+                            500: '#D4A359',
+                            600: '#BE8E3D',
+                            700: '#9C7026'
+                        },
+                        emerald: {
+                            600: '#167a53',
+                            700: '#105e40',
+                            800: '#0b452f',
+                            900: '#072e20'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body { background-color: #0b0f19; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
-        .glow { box-shadow: 0 0 25px -5px rgba(59, 130, 246, 0.4); }
-        .glow-gold { box-shadow: 0 0 30px -5px rgba(245, 158, 11, 0.4); }
-        .card { background: rgba(17, 24, 39, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); }
-        .badge-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 700; }
-        .ball { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin: 2px; }
-        .ball-yellow { background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706); color: #000; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
-        .ball-blue { background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8); color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
-        .ball-purple { background: radial-gradient(circle at 30% 30%, #c084fc, #7e22ce); color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
-        .ball-emerald { background: radial-gradient(circle at 30% 30%, #10b981, #047857); color: #fff; box-shadow: 0 0 15px rgba(16, 185, 129, 0.8); }
-        .ball-amber { background: radial-gradient(circle at 30% 30%, #f59e0b, #b45309); color: #000; box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
-        .ball-hit { background: radial-gradient(circle at 30% 30%, #34d399, #059669) !important; color: #000 !important; font-weight: 900 !important; box-shadow: 0 0 18px #10b981 !important; transform: scale(1.08); }
+        body {
+            background: linear-gradient(135deg, #FAF7F2 0%, #F5EDE1 40%, #FAF6EE 70%, #F3EAE0 100%);
+            color: #2D251A;
+            font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+            min-height: 100vh;
+        }
+        .champagne-glass-panel {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(24px);
+            border: 1.5px solid rgba(212, 163, 89, 0.35);
+            box-shadow: 0 16px 40px -10px rgba(180, 130, 60, 0.12), 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.90);
+            border: 1.5px solid rgba(212, 163, 89, 0.35);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 25px -5px rgba(180, 130, 60, 0.08);
+        }
+        .glow { box-shadow: 0 0 25px -5px rgba(212, 163, 89, 0.3); }
+        .glow-gold { box-shadow: 0 0 30px -5px rgba(212, 163, 89, 0.4); }
+        .badge-gold { background: linear-gradient(135deg, #E2B96D, #C89544); color: #FFFFFF; font-weight: 800; }
+        .ball { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; margin: 2px; font-family: 'JetBrains Mono', monospace; }
+        .ball-yellow { background: radial-gradient(circle at 30% 30%, #FDE68A, #D97706); color: #1e1b18; box-shadow: 0 3px 6px rgba(180,130,50,0.4); border: 1px solid #F59E0B; }
+        .ball-blue { background: radial-gradient(circle at 30% 30%, #93C5FD, #1D4ED8); color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.3); }
+        .ball-purple { background: radial-gradient(circle at 30% 30%, #D8B4FE, #7E22CE); color: #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.3); }
+        .ball-emerald { background: radial-gradient(circle at 30% 30%, #6EE7B7, #047857); color: #fff; box-shadow: 0 0 15px rgba(16, 185, 129, 0.6); }
+        .ball-amber { background: radial-gradient(circle at 30% 30%, #FCD34D, #B45309); color: #1e1b18; box-shadow: 0 3px 6px rgba(180,130,50,0.4); }
+        .ball-hit { background: radial-gradient(circle at 30% 30%, #34D399, #059669) !important; color: #fff !important; font-weight: 900 !important; box-shadow: 0 0 18px #10b981 !important; transform: scale(1.08); }
     </style>
 </head>
-<body class="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+<body class="p-4 md:p-8 max-w-7xl mx-auto space-y-6 pb-24">
 
-    <!-- Top Navigation Bar -->
-    <div class="flex items-center justify-between pb-4 border-b border-gray-800 flex-wrap gap-3">
-        <div class="flex items-center gap-2">
-            <a href="/player" class="inline-flex items-center gap-2 text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 rounded-xl transition">
-                <span>⬅</span> <span>Vissza a Tablet Sportfogadási Terminálhoz</span>
+    <!-- Top Navigation Bar for Alíz -->
+    <div class="flex items-center justify-between pb-4 border-b border-gold-300/40 flex-wrap gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+            <a href="/player" class="inline-flex items-center gap-2 text-xs font-bold text-slate-900 bg-white border border-gold-300 px-3.5 py-1.5 rounded-xl shadow-sm hover:bg-champagne-100 transition">
+                <span>⚽</span> <span>Tippmix Szelvények</span>
             </a>
-            <a href="/lottoeu" class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-300 hover:text-purple-200 bg-purple-500/10 border border-purple-500/30 px-3.5 py-1.5 rounded-xl transition">
-                <span>⭐</span> <span>Eurojackpot Mester</span>
+            <a href="/lovi" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-white border border-gold-300 px-3.5 py-1.5 rounded-xl shadow-sm hover:bg-champagne-100 transition">
+                <span>🏇</span> <span>Lovi & Kincsem+</span>
             </a>
-            <a href="/portfolio" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 hover:text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1.5 rounded-xl transition">
-                <span>⚖️</span> <span>Súlyzó Portfólió</span>
+            <a href="/lottoeu" class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-900 bg-white border border-gold-300 px-3.5 py-1.5 rounded-xl shadow-sm hover:bg-champagne-100 transition">
+                <span>⭐</span> <span>Eurojackpot</span>
             </a>
-            <a href="/about" class="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-300 hover:text-cyan-200 bg-cyan-500/10 border border-cyan-500/30 px-3.5 py-1.5 rounded-xl transition" title="Matematikai Specifikáció">
-                <span>📐</span> <span>Whitepaper</span>
+            <a href="/portfolio" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 bg-white border border-gold-300 px-3.5 py-1.5 rounded-xl shadow-sm hover:bg-champagne-100 transition">
+                <span>⚖️</span> <span>Súlyzó</span>
             </a>
         </div>
         <div class="flex items-center gap-3">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-xs text-gray-400 font-mono">ÉLŐ SZERENCSEJÁTÉK ZRT. KAPCSOLAT</span>
-            <button onclick="loadLiveLottoAudit()" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 text-xs font-bold rounded-lg border border-gray-700 text-gray-300 flex items-center gap-1 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-xs text-slate-600 font-mono font-bold">ÉLŐ SZERENCSEJÁTÉK ZRT. KAPCSOLAT</span>
+            <button onclick="loadLiveLottoAudit()" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-xs font-bold rounded-xl text-white flex items-center gap-1 transition shadow-sm">
                 <span>🔄</span> <span>Frissítés</span>
             </button>
         </div>
     </div>
 
     <!-- Header -->
-    <header class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-gray-800 pb-6 gap-4">
+    <header class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-gold-300/40 pb-6 gap-4">
         <div>
             <div class="flex items-center gap-3">
-                <span class="px-3 py-1 text-xs rounded-full badge-gold uppercase tracking-wider">Verzió "A" + "B" Szűrő Rögzítve</span>
-                <span class="text-xs text-gray-400" id="headerDrawDate">Adatbázis: Élő SZRT Húzás Audit</span>
+                <span class="px-3 py-1 text-xs rounded-full badge-gold uppercase tracking-wider font-mono">Verzió "A" + "B" Szűrő Rögzítve</span>
+                <span class="text-xs text-slate-500 font-mono font-bold" id="headerDrawDate">Adatbázis: Élő SZRT Húzás Audit</span>
             </div>
-            <h1 class="text-3xl md:text-4xl font-black mt-2 tracking-tight bg-gradient-to-r from-blue-400 via-indigo-300 to-amber-300 bg-clip-text text-transparent">
+            <h1 class="text-3xl md:text-4xl font-serif font-black mt-2 tracking-tight text-slate-900">
                 Ötöslottó Matematikai Tércsökkentés & Mesterstratégia
             </h1>
-            <p class="text-gray-400 text-sm mt-1">Az elméleti 44 millióból a patyolattiszta szuper-elit zónába (8.09× sűrűség)</p>
+            <p class="text-slate-600 text-sm mt-1 font-medium">Az elméleti 44 millióból a patyolattiszta szuper-elit zónába (8.09× sűrűség)</p>
         </div>
         <div class="flex gap-3">
-            <div class="card p-3 rounded-xl text-center px-5">
-                <div class="text-xs text-gray-400 uppercase font-semibold">Esélynövekedés</div>
-                <div class="text-2xl font-black text-amber-400">+709.3%</div>
+            <div class="card p-3.5 rounded-2xl text-center px-5">
+                <div class="text-xs text-slate-500 uppercase font-bold font-mono">Esélynövekedés</div>
+                <div class="text-2xl font-black text-amber-800 font-mono">+709.3%</div>
             </div>
-            <div class="card p-3 rounded-xl text-center px-5">
-                <div class="text-xs text-gray-400 uppercase font-semibold">Kisöpört Tér</div>
-                <div class="text-2xl font-black text-emerald-400">87.6%</div>
+            <div class="card p-3.5 rounded-2xl text-center px-5">
+                <div class="text-xs text-slate-500 uppercase font-bold font-mono">Kisöpört Tér</div>
+                <div class="text-2xl font-black text-emerald-800 font-mono">87.6%</div>
             </div>
         </div>
     </header>
@@ -75,21 +138,21 @@
     <!-- ========================================== -->
     <!-- LIVE DRAW & AI STRATEGY AUDIT BANNER -->
     <!-- ========================================== -->
-    <section class="card p-6 rounded-3xl border-amber-500/40 glow-gold space-y-5 bg-gradient-to-br from-gray-900 via-slate-900 to-indigo-950/40">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-800">
+    <section class="champagne-glass-panel p-6 rounded-3xl space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gold-300/40">
             <div>
                 <div class="flex items-center gap-2 mb-1">
-                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold flex items-center gap-1.5 font-mono">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
                         <span>HIVATALOS HÚZÁSI EREDMÉNY</span>
                     </span>
-                    <span class="text-xs font-mono text-gray-400" id="liveDrawWeek">2026. 35. hét • 2026.08.29.</span>
+                    <span class="text-xs font-mono text-slate-600 font-bold" id="liveDrawWeek">2026. 35. hét • 2026.08.29.</span>
                 </div>
-                <h2 class="text-xl font-black text-white">Legutóbbi Nyerőszámok & Matematikai Megfelelés</h2>
+                <h2 class="text-xl font-serif font-black text-slate-900">Legutóbbi Nyerőszámok & Matematikai Megfelelés</h2>
             </div>
 
             <!-- The 5 Winning Balls -->
-            <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-gray-950/80 border border-gold-500/40" id="liveWinningBallsContainer">
+            <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-white border border-gold-300 shadow-sm" id="liveWinningBallsContainer">
                 <span class="ball ball-yellow text-lg">17</span>
                 <span class="ball ball-hit text-lg">24 ⭐</span>
                 <span class="ball ball-yellow text-lg">56</span>
@@ -100,41 +163,41 @@
 
         <!-- Compliance Badges -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs" id="liveComplianceGrid">
-            <div class="p-3 rounded-xl bg-gray-800/60 border border-gray-700 text-center">
-                <span class="text-gray-400 block text-[10px] uppercase font-bold">Összegcentrum</span>
-                <strong class="text-emerald-400 text-sm font-black" id="statSum">252 (✅ Arany Zóna)</strong>
+            <div class="p-3.5 rounded-2xl bg-white border border-gold-300 text-center shadow-sm">
+                <span class="text-slate-500 block text-[10px] uppercase font-bold font-mono">Összegcentrum</span>
+                <strong class="text-emerald-800 text-sm font-black font-mono" id="statSum">252 (✅ Arany Zóna)</strong>
             </div>
-            <div class="p-3 rounded-xl bg-gray-800/60 border border-gray-700 text-center">
-                <span class="text-gray-400 block text-[10px] uppercase font-bold">Paritás</span>
-                <strong class="text-emerald-400 text-sm font-black" id="statParity">3P / 2Pt (✅ Optimális)</strong>
+            <div class="p-3.5 rounded-2xl bg-white border border-gold-300 text-center shadow-sm">
+                <span class="text-slate-500 block text-[10px] uppercase font-bold font-mono">Paritás</span>
+                <strong class="text-emerald-800 text-sm font-black font-mono" id="statParity">3P / 2Pt (✅ Optimális)</strong>
             </div>
-            <div class="p-3 rounded-xl bg-gray-800/60 border border-gray-700 text-center">
-                <span class="text-gray-400 block text-[10px] uppercase font-bold">Kicsi / Nagy</span>
-                <strong class="text-emerald-400 text-sm font-black" id="statLowHigh">2K / 3N (✅ Megoszlás)</strong>
+            <div class="p-3.5 rounded-2xl bg-white border border-gold-300 text-center shadow-sm">
+                <span class="text-slate-500 block text-[10px] uppercase font-bold font-mono">Kicsi / Nagy</span>
+                <strong class="text-emerald-800 text-sm font-black font-mono" id="statLowHigh">2K / 3N (✅ Megoszlás)</strong>
             </div>
-            <div class="p-3 rounded-xl bg-gray-800/60 border border-amber-500/40 bg-amber-500/5 text-center">
-                <span class="text-amber-400 block text-[10px] uppercase font-bold">Pozíciós Zónák</span>
-                <strong class="text-amber-300 text-sm font-black" id="statZones">5 / 5 Zónán belül! ⭐</strong>
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-center shadow-sm">
+                <span class="text-amber-800 block text-[10px] uppercase font-bold font-mono">Pozíciós Zónák</span>
+                <strong class="text-amber-900 text-sm font-black font-mono" id="statZones">5 / 5 Zónán belül! ⭐</strong>
             </div>
         </div>
 
         <!-- AI Explanation Card -->
-        <div class="p-5 rounded-2xl bg-indigo-950/30 border border-indigo-500/30 space-y-2">
-            <div class="flex items-center gap-2 text-indigo-300 font-bold text-xs">
+        <div class="p-5 rounded-2xl bg-champagne-100/90 border border-gold-300 space-y-2">
+            <div class="flex items-center gap-2 text-gold-800 font-bold text-xs font-mono">
                 <span>🤖</span> <span>KVANTITATÍV AI STRATÉGIAI MAGYARÁZAT ALÍZNAK:</span>
             </div>
-            <p class="text-xs text-gray-300 leading-relaxed font-normal whitespace-pre-line" id="liveAiExplanation">
+            <p class="text-xs text-slate-800 leading-relaxed font-medium whitespace-pre-line" id="liveAiExplanation">
                 Betöltés és matematikai audit lekérése a szervertől... ⏳
             </p>
         </div>
     </section>
 
     <!-- Navigation Tabs -->
-    <div class="flex border-b border-gray-800 space-x-6 text-sm font-medium overflow-x-auto pb-1">
-        <button onclick="switchTab('szelvenyek')" id="tab-szelvenyek" class="pb-3 border-b-2 border-blue-500 text-blue-400 font-bold whitespace-nowrap">1. "A" Verzió Mestercsomag (10 szelvény)</button>
-        <button onclick="switchTab('folyamat')" id="tab-folyamat" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">2. A Faragás Folyamata</button>
-        <button onclick="switchTab('korszak')" id="tab-korszak" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">3. Kézi vs. Gépi Áttörés</button>
-        <button onclick="switchTab('strategiak')" id="tab-strategiak" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">4. További Stratégiák & Backtest Eredmények</button>
+    <div class="flex border-b border-gold-300/40 space-x-6 text-sm font-medium overflow-x-auto pb-1">
+        <button onclick="switchTab('szelvenyek')" id="tab-szelvenyek" class="pb-3 border-b-2 border-gold-500 text-slate-900 font-black whitespace-nowrap">1. "A" Verzió Mestercsomag (10 szelvény)</button>
+        <button onclick="switchTab('folyamat')" id="tab-folyamat" class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap font-bold">2. A Faragás Folyamata</button>
+        <button onclick="switchTab('korszak')" id="tab-korszak" class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap font-bold">3. Kézi vs. Gépi Áttörés</button>
+        <button onclick="switchTab('strategiak')" id="tab-strategiak" class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap font-bold">4. További Stratégiák & Backtest Eredmények</button>
     </div>
 
     <!-- TAB 1: "A" VERZIÓ SZELVÉNYEK (TISZTA FELADANDÓ + GÖRDÜLŐ SORSOLÁS-ELLENŐRZŐ) -->
@@ -965,5 +1028,38 @@
             });
         });
     </script>
+    <!-- ========================================== -->
+    <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ ALÍZNAK -->
+    <!-- ========================================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-gold-300/60 shadow-2xl">
+        <div class="max-w-md mx-auto px-4 py-2.5 flex items-center justify-between text-xs font-bold">
+            <a href="/player" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-slate-900 transition">
+                <span class="text-xl">⚽</span>
+                <span class="text-[10px]">Tippmix</span>
+            </a>
+            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-slate-900 transition">
+                <span class="text-xl">🏇</span>
+                <span class="text-[10px]">Lovi</span>
+            </a>
+            
+            <a href="/player" class="w-12 h-12 -mt-4 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 border-2 border-white text-slate-950 flex flex-col items-center justify-center shadow-xl hover:scale-105 transition" title="Kassza HUD">
+                <span class="text-lg leading-none">🎰</span>
+                <span class="text-[7px] font-black uppercase tracking-tighter mt-0.5">Kassza</span>
+            </a>
+
+            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-purple-600 transition">
+                <span class="text-xl">⭐</span>
+                <span class="text-[10px]">Euro</span>
+            </a>
+            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-gold-700 font-bold">
+                <span class="text-xl">🎱</span>
+                <span class="text-[10px]">Ötös</span>
+            </a>
+            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-600 transition">
+                <span class="text-xl">⚖️</span>
+                <span class="text-[10px]">Súlyzó</span>
+            </a>
+        </div>
+    </nav>
 </body>
 </html>
