@@ -46,6 +46,12 @@ class AgentOrchestrator:
         matches = szerencsejatek_api.fetch_live_and_upcoming_matches()
         cycle_log.append(f"📡 [SZERENCSEJÁTÉK API] {len(matches)} élő esemény sikeresen beolvasva.")
 
+        # Stage 1.5: Kvótatakarékos Pinnacle szinkronizáció CSAK a kínálatban lévő ligákra
+        active_leagues = list(set(m.get("league", "") for m in matches if m.get("league")))
+        market_odds_collector.sync_the_odds_api(force=False, szrt_leagues=active_leagues)
+        quota_left = market_odds_collector.cache.get("quota_remaining", "?")
+        cycle_log.append(f"⚡ [PINNACLE CLV BENCHMARK] {len(market_odds_collector.cache.get('sports_odds', []))} meccs a benchmarkban ({len(active_leagues)} aktív liga). Kvóta: {quota_left} req.")
+
         all_blunders = []
         all_opportunities = []
         bets_placed = []
@@ -114,8 +120,8 @@ class AgentOrchestrator:
             cycle_log.append(f"📈 [ADAPTÍV LIGASÚLYOZÁS] Kalibrált ligák a kínálatban: {cal_summary}")
 
         # Stage 3: Google Gemini Autonomous Dealmaker Agent Validation
-        # Adaptív Szelvényszám: Minden valódi értékű meccs (Gyémánt, Arany, Ezüst) bekerülhet
-        proven_opportunities = [o for o in ranked_opportunities if o.get("rank_tier") in ("DIAMOND", "GOLD", "SILVER") and o.get("calibrated_ev", o.get("ev_percentage", 0)) >= 3.0]
+        # Laci Mesterlövész Szűrő: Kizárólag Gyémánt és Arany, legalább +6.0% kalibrált EV-vel
+        proven_opportunities = [o for o in ranked_opportunities if o.get("rank_tier") in ("DIAMOND", "GOLD") and o.get("calibrated_ev", o.get("ev_percentage", 0)) >= 6.0]
         
         council_decision = {"approved_tickets": proven_opportunities, "strategy": "VALUE_PORTFOLIO"}
         if proven_opportunities:

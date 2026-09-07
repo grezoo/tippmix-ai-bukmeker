@@ -192,8 +192,8 @@
             </button>
         </div>
 
-        <!-- Navigation Tabs: Napi Szelvény / Heti Portfólió / Lovi / V-Sport / Napló -->
-        <div class="grid grid-cols-2 sm:grid-cols-6 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
+        <!-- Navigation Tabs: Napi Szelvény / Heti Portfólió / Lovi / V-Sport / Napló / 10 Éves Igazság -->
+        <div class="grid grid-cols-2 sm:grid-cols-7 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
             <button onclick="switchTab('tab-napi')" id="btnTabNapi" class="py-2 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-800 to-teal-900 text-white shadow-md flex items-center justify-center gap-1 transition">
                 <span>🌞</span> <span>Napi Szelvény</span>
             </button>
@@ -201,7 +201,7 @@
                 <span>🗓️</span> <span>Heti Portfólió</span>
             </button>
             <button onclick="switchTab('tab-catalog')" id="btnTabCatalog" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition bg-amber-50/60 border border-amber-200">
-                <span>📚</span> <span>Teljes Kínálat & Miért nem?</span>
+                <span>📚</span> <span>Teljes Kínálat</span>
             </button>
             <button onclick="switchTab('tab-lovi')" id="btnTabLovi" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
                 <span>🏇</span> <span>Lovi</span>
@@ -212,6 +212,9 @@
             <button onclick="switchTab('tab-history')" id="btnTabHistory" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
                 <span>📜</span> <span>Napló</span>
             </button>
+            <a href="/stat" class="py-2 rounded-xl text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 flex items-center justify-center gap-1 transition text-center">
+                <span>📊</span> <span>10 Éves Igazság</span>
+            </a>
         </div>
 
         <!-- ========================================== -->
@@ -592,6 +595,13 @@
                 <!-- Populated dynamically with large high-contrast terminal code boxes -->
             </div>
 
+            <!-- Master Action: Megjátszottam a lottózóban -->
+            <div class="pt-2">
+                <button id="modalConfirmAllBtn" onclick="confirmAllDailyBets()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm uppercase tracking-wider transition shadow-2xl flex items-center justify-center gap-2 active:scale-95 border-2 border-emerald-400">
+                    <span>✅</span> <span id="modalConfirmAllBtnText">MEGJÁTSZOTTAM A TERMINÁLON!</span>
+                </button>
+            </div>
+
             <!-- Action Buttons: SMS/Viber Copy + Close -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-gray-800">
                 <button onclick="copyCashierHudToViber()" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 active:scale-95">
@@ -787,10 +797,21 @@
                         <div class="text-xs text-slate-600 font-bold mt-0.5">Szerencsejáték Odds: <strong class="text-slate-900 text-sm font-serif font-black">${b.odds_taken.toFixed(2)}</strong></div>
                     </div>
 
-                    <!-- Select Button -->
-                    <button onclick="openCashierModal()" class="w-full py-2.5 rounded-2xl border border-gold-400 bg-white hover:bg-champagne-100 text-gold-800 text-xs font-bold tracking-wider transition">
-                        KIVÁLASZTÁS
-                    </button>
+                    <!-- Action: Megjátszottam a lottózóban gomb -->
+                    <div class="space-y-1.5 pt-1">
+                        ${b.confirmed_by_user ? `
+                            <div class="w-full py-2.5 px-3 rounded-2xl bg-emerald-100 border-2 border-emerald-600 text-emerald-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm">
+                                <span>✅</span> <span>FELADVA A LOTTÓZÓBAN (${(b.stake_huf || 1500).toLocaleString('hu-HU')} Ft)</span>
+                            </div>
+                        ` : `
+                            <button onclick="confirmBet(${b.id || idx}, ${b.stake_huf || 1500}, '${b.match_id || ''}', '${eventCode}')" class="w-full py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 hover:from-emerald-500 hover:to-teal-700 text-white text-xs font-black tracking-wide flex items-center justify-center gap-2 shadow-lg hover:scale-[1.02] active:scale-[0.98] transition">
+                                <span>✅</span> <span>MEGJÁTSZOTTAM (${(b.stake_huf || 1500).toLocaleString('hu-HU')} Ft)</span>
+                            </button>
+                        `}
+                        <button onclick="openCashierModal()" class="w-full py-1.5 rounded-xl border border-gold-300 bg-white hover:bg-champagne-50 text-gold-900 text-[11px] font-bold tracking-wider transition">
+                            🎰 Terminál Kód Megmutatása
+                        </button>
+                    </div>
                 </div>
             `;
         }
@@ -938,9 +959,10 @@
                     return `
                         <div class="match-card-white p-4 rounded-2xl space-y-3">
                             <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">KÓD: #${eventCode}</span>
                                     <span class="text-[10px] font-bold text-slate-600 bg-champagne-100 px-2 py-0.5 rounded font-mono">🕒 ${schedule}</span>
+                                    ${b.confirmed_by_user ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">✅ Alíz feladta</span>' : ''}
                                 </div>
                                 ${statusBadge}
                             </div>
@@ -987,11 +1009,12 @@
                 const selHu = formatSelectionHu(b.bet_market, b.selection);
                 const stake = b.stake_huf || 1500;
                 return `
-                    <div class="p-4 rounded-2xl bg-black border-2 border-gray-800 hover:border-amber-400/80 flex items-center justify-between gap-3 transition">
+                    <div class="p-4 rounded-2xl bg-black border-2 ${b.confirmed_by_user ? 'border-emerald-500/80 bg-emerald-950/20' : 'border-gray-800 hover:border-amber-400/80'} flex items-center justify-between gap-3 transition">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">#${idx+1} MECCS:</span>
                                 <span class="text-[11px] font-bold text-amber-400 font-mono">🕒 ${schedule}</span>
+                                ${b.confirmed_by_user ? '<span class="px-2 py-0.5 rounded-full bg-emerald-900 border border-emerald-500 text-emerald-300 font-bold text-[10px]">✅ ALÍZ FELADTA</span>' : ''}
                             </div>
                             <strong class="text-base font-black text-white block leading-snug">${b.match_desc}</strong>
                             <div class="flex items-center gap-2 text-xs">
@@ -1010,6 +1033,84 @@
                     </div>
                 `;
             }).join('');
+
+            const confirmBtn = document.getElementById('modalConfirmAllBtn');
+            const confirmBtnText = document.getElementById('modalConfirmAllBtnText');
+            const allConfirmed = dataToUse.length > 0 && dataToUse.every(b => b.confirmed_by_user);
+            if (confirmBtn && confirmBtnText) {
+                if (allConfirmed) {
+                    confirmBtn.className = "w-full py-3.5 px-4 rounded-2xl bg-emerald-950 border-2 border-emerald-500 text-emerald-300 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-default";
+                    confirmBtnText.innerText = "✅ ALÍZ MÁR FELADTA EZT A SZELVÉNYT (Játékban)";
+                    confirmBtn.disabled = true;
+                } else {
+                    const totalStake = dailyStrategyData.suggested_total_stake_huf || dataToUse.reduce((acc, b) => acc + (b.stake_huf || 1500), 0);
+                    confirmBtn.className = "w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm uppercase tracking-wider transition shadow-2xl flex items-center justify-center gap-2 active:scale-95 border-2 border-emerald-400 cursor-pointer";
+                    confirmBtnText.innerText = `✅ MEGJÁTSZOTTAM A TERMINÁLON (${totalStake.toLocaleString('hu-HU')} Ft)`;
+                    confirmBtn.disabled = false;
+                }
+            }
+        }
+
+        async function confirmBet(betId, stakeHuf, matchId, eventCode) {
+            showToast("⏳ Szelvény rögzítése az éles portfólióba...");
+            try {
+                const res = await fetch('/api/confirm-bet', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        bet_id: betId,
+                        stake_huf: stakeHuf,
+                        match_id: matchId,
+                        event_code: eventCode
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'SUCCESS') {
+                    showToast("🎉 Siker! A szelvény rögzítve az éles portfólióba!");
+                    await loadAllBets();
+                    await loadHistoryData();
+                } else {
+                    showToast(data.message || "Hiba történt a rögzítéskor.");
+                }
+            } catch (e) {
+                console.error(e);
+                showToast("Kommunikációs hiba a szerverrel.");
+            }
+        }
+
+        async function confirmAllDailyBets() {
+            const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
+            if (dataToUse.length === 0) {
+                showToast("Nincs aktív szelvény mára.");
+                return;
+            }
+            showToast("⏳ Szelvény feladás rögzítése...");
+            try {
+                for (const b of dataToUse) {
+                    await fetch('/api/confirm-bet', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            bet_id: b.id,
+                            stake_huf: b.stake_huf,
+                            match_id: b.match_id,
+                            event_code: b.event_code,
+                            match_desc: b.match_desc,
+                            odds_taken: b.odds_taken,
+                            selection: b.selection,
+                            sport: b.sport,
+                            league: b.league
+                        })
+                    });
+                }
+                showToast("🎉 Minden meccs sikeresen rögzítve az éles játékba!");
+                await loadAllBets();
+                await loadHistoryData();
+                openCashierModal();
+            } catch (e) {
+                console.error(e);
+                showToast("Hiba történt a rögzítéskor.");
+            }
         }
 
         function copyCashierHudToViber() {

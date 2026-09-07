@@ -2,6 +2,7 @@
 FastAPI Dashboard Server with Password & PIN Cloud Protection Layer
 """
 import os
+import sys
 import json
 import asyncio
 from datetime import datetime, timezone, timedelta
@@ -90,17 +91,23 @@ async def nightly_batch_scheduler_worker():
             now_local = now_utc + timedelta(hours=2) # Budapest CET/CEST
             today_str = now_local.strftime("%Y-%m-%d")
             
-            # If between 04:00 and 06:00 AM and haven't run today's morning cycle:
-            if 4 <= now_local.hour <= 6 and last_daily_run_date != today_str:
+            # If between 04:00 and 10:00 AM and haven't run today's morning cycle:
+            if 4 <= now_local.hour <= 10 and last_daily_run_date != today_str:
                 print(f"[AUTOMATIC NIGHTLY SCHEDULER] Running daily morning analysis for {today_str} at {now_local.strftime('%H:%M:%S')}...")
                 from auditor.settlement import settlement_engine
                 await asyncio.to_thread(settlement_engine.settle_pending_bets, True)
                 from data_collectors.szerencsejatek_api import szerencsejatek_api
                 await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 10)
                 await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
+                # Standalone riport mentése a háttérben
+                try:
+                    import subprocess
+                    await asyncio.to_thread(subprocess.run, [sys.executable, "-u", "nightly_audit.py"], capture_output=True)
+                except Exception:
+                    pass
                 last_daily_run_date = today_str
                 last_cycle_timestamp = datetime.now(timezone.utc)
-                print(f"[AUTOMATIC NIGHTLY SCHEDULER] Daily bets locked and ready for Alíz at 06:00 AM!")
+                print(f"[AUTOMATIC NIGHTLY SCHEDULER] Daily bets locked and ready for morning inspection!")
         except Exception as e:
             print(f"[AUTOMATIC NIGHTLY SCHEDULER ERROR] {e}")
             
@@ -244,6 +251,17 @@ async def serve_demo_view(request: Request):
     if demo_file.exists():
         return HTMLResponse(content=demo_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
     return HTMLResponse("<h1>Demo Roadmap view loading...</h1>", headers=NO_CACHE_HEADERS)
+
+@app.api_route("/stat", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/stat/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/statisztika", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def serve_stat_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/stat")
+    stat_file = STATIC_DIR / "stat.html"
+    if stat_file.exists():
+        return HTMLResponse(content=stat_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
+    return HTMLResponse("<h1>Stat view loading...</h1>", headers=NO_CACHE_HEADERS)
 
 @app.api_route("/lotto", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/lotto/", methods=["GET", "HEAD"], response_class=HTMLResponse)
@@ -438,6 +456,8 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
             })
     else:
         daily_bets = valid_pending[:4]
+        for b in daily_bets:
+            b["confirmed_by_user"] = bool(b.get("confirmed_by_user", 0))
 
     fresh_state = db.get_current_bankroll_summary()
     from strategy.bankroll_manager import bankroll_manager
@@ -468,7 +488,8 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
                 "ev_percentage": m.get("ev_percent", 5.0),
                 "stake_huf": 300,
                 "potential_payout_huf": round(300 * chosen_odds),
-                "rationale": f"Heti portfólió elem: {m.get('league')} valós mérkőzés (#{m.get('event_code')})."
+                "rationale": f"Heti portfólió elem: {m.get('league')} valós mérkőzés (#{m.get('event_code')}).",
+                "confirmed_by_user": False
             })
         selected_bets = weekly_bets
         strategy_decision = {
@@ -506,6 +527,73 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
         "weekly_bets": weekly_bets if package_type == "weekly" else [],
         "bets": selected_bets
     }
+
+@app.post("/api/confirm-bet")
+async def confirm_bet_api(request: Request, payload: dict = Body(...)):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    
+    bet_id = payload.get("bet_id")
+    stake_huf = payload.get("stake_huf")
+    match_id = payload.get("match_id")
+
+    if bet_id and str(bet_id).isdigit():
+        success = db.confirm_bet(int(bet_id), stake_huf=float(stake_huf) if stake_huf else None)
+        if success:
+            return {
+                "status": "SUCCESS",
+                "message": "Szelvény sikeresen rögzítve az éles portfólióba!",
+                "bet_id": int(bet_id),
+                "confirmed": True
+            }
+    
+    # Try finding in pending by match_id or bet_id
+    pending = db.get_pending_bets()
+    target_bet = None
+    if bet_id:
+        target_bet = next((b for b in pending if str(b.get("id")) == str(bet_id)), None)
+    if not target_bet and match_id:
+        target_bet = next((b for b in pending if b.get("match_id") == match_id), None)
+    
+    if target_bet:
+        db.confirm_bet(target_bet["id"], stake_huf=float(stake_huf) if stake_huf else None)
+        return {
+            "status": "SUCCESS",
+            "message": "Szelvény sikeresen rögzítve az éles portfólióba!",
+            "bet_id": target_bet["id"],
+            "confirmed": True
+        }
+    
+    # If not in pending virtual_bets, place it as new confirmed bet
+    if match_id:
+        bet_data = {
+            "match_id": match_id,
+            "event_code": payload.get("event_code", str(match_id).replace("SZ_", "")),
+            "match_desc": payload.get("match_desc", "Éles mérkőzés"),
+            "sport": payload.get("sport", "football"),
+            "league": payload.get("league", "Általános"),
+            "bet_market": payload.get("bet_market", "1X2"),
+            "selection": payload.get("selection", "1"),
+            "odds_taken": float(payload.get("odds_taken", 1.5)),
+            "model_probability": float(payload.get("model_probability", 0.5)),
+            "market_vig_free_prob": float(payload.get("market_vig_free_prob", 0.5)),
+            "ev_percentage": float(payload.get("ev_percentage", 5.0)),
+            "stake_huf": float(stake_huf or 1500.0),
+            "rationale": payload.get("rationale", "Alíz megjátszotta a lottózóban."),
+            "math_reasoning": "Lottózói terminálon feladott éles szelvény.",
+            "risk_mode": "auto",
+            "confirmed_by_user": 1
+        }
+        new_id = db.place_virtual_bet(bet_data)
+        db.confirm_bet(new_id, stake_huf=float(stake_huf) if stake_huf else None)
+        return {
+            "status": "SUCCESS",
+            "message": "Új szelvény sikeresen megjátszva és rögzítve!",
+            "bet_id": new_id,
+            "confirmed": True
+        }
+    
+    return JSONResponse(status_code=400, content={"status": "ERROR", "message": "Érvénytelen szelvény azonosító."})
 
 @app.get("/api/catalog-matches")
 async def get_catalog_matches_api(request: Request, sport: str = "all", search: str = ""):

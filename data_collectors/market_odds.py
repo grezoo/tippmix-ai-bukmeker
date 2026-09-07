@@ -101,73 +101,171 @@ class MarketOddsCollector:
 
         return False
 
-    def sync_the_odds_api(self, force: bool = False):
+    # Tippmix liga nev toredek -> Odds API sport kulcs mapping
+    # A Tippmix "league" mezo alapjan (lowercase match) csak a relevaens ligat kerdezzuk le.
+    # Ez menti a legtobb kvotát: ha ma nincsen EPL, nem kerdezzuk le az EPL endpointot.
+    LEAGUE_TO_ODDS_API: List[tuple] = [
+        # Futball - Europa
+        ("premier", "soccer_epl"),
+        ("angol", "soccer_epl"),
+        ("epl", "soccer_epl"),
+        ("laliga", "soccer_spain_la_liga"),
+        ("spanyol", "soccer_spain_la_liga"),
+        ("bundesliga", "soccer_germany_bundesliga"),
+        ("nemet", "soccer_germany_bundesliga"),
+        ("serie a", "soccer_italy_serie_a"),
+        ("olasz", "soccer_italy_serie_a"),
+        ("ligue 1", "soccer_france_ligue_1"),
+        ("france ligue", "soccer_france_ligue_1"),
+        ("francia", "soccer_france_ligue_1"),
+        ("eredivisie", "soccer_netherlands_eredivisie"),
+        ("holland", "soccer_netherlands_eredivisie"),
+        ("primeira liga", "soccer_portugal_primeira_liga"),
+        ("portugal", "soccer_portugal_primeira_liga"),
+        ("super lig", "soccer_turkey_super_league"),
+        ("török", "soccer_turkey_super_league"),
+        ("jupiler", "soccer_belgium_first_div"),
+        ("belga", "soccer_belgium_first_div"),
+        ("austria", "soccer_austria_bundesliga"),
+        ("osztrák", "soccer_austria_bundesliga"),
+        ("champions", "soccer_uefa_champs_league"),
+        ("bl ", "soccer_uefa_champs_league"),
+        ("europa league", "soccer_uefa_europa_league"),
+        ("el ", "soccer_uefa_europa_league"),
+        # Futball - Amerika
+        ("argentin", "soccer_argentina_primera_division"),
+        ("brazil", "soccer_brazil_campeonato"),
+        ("brasil", "soccer_brazil_campeonato"),
+        ("mls", "soccer_usa_mls"),
+        ("major league soccer", "soccer_usa_mls"),
+        ("mexik", "soccer_mexico_ligamx"),
+        ("liga mx", "soccer_mexico_ligamx"),
+        ("chile", "soccer_chile_campeonato"),
+        ("colombia", "soccer_colombia_primera_a"),
+        ("libertadores", "soccer_conmebol_copa_libertadores"),
+        ("sudamericana", "soccer_conmebol_copa_sudamericana"),
+        ("usl", "soccer_usa_mls"),
+        # Tenisz
+        ("us open", "tennis_atp_us_open"),       # ATP
+        ("us open, noi", "tennis_wta_us_open"),   # WTA (hosszabb match előbb)
+        ("us open, ferfi", "tennis_atp_us_open"),
+        ("roland", "tennis_atp_french_open"),
+        ("wimbledon", "tennis_atp_wimbledon"),
+        ("australian", "tennis_atp_aus_open"),
+        # Kosárlabda
+        ("nba", "basketball_nba"),
+        ("euroleague", "basketball_euroleague"),
+        ("wnba", "basketball_wnba"),
+        # Jégkorong
+        ("nhl", "icehockey_nhl"),
+        ("shl", "icehockey_sweden_hockey_league"),
+        ("svéd", "icehockey_sweden_hockey_league"),
+        # Baseball
+        ("mlb", "baseball_mlb"),
+        # Kézilabda
+        ("handball bundesliga", "handball_germany_bundesliga"),
+        ("kézilabda bundesliga", "handball_germany_bundesliga"),
+        # MMA
+        ("ufc", "mma_mixed_martial_arts"),
+        ("mma", "mma_mixed_martial_arts"),
+    ]
+
+    def sync_the_odds_api(self, force: bool = False,
+                          szrt_leagues: Optional[List[str]] = None):
         """
-        Fetches live Pinnacle odds from The Odds API with strict quota protection:
-        - Free tier: 500 requests / month.
-        - Only queries top target sport leagues.
-        - Strictly caches responses for 4 hours!
+        Fetches Pinnacle odds - LIGA-SZINTU kvota tarekossag:
+        - szrt_leagues: a Tippmix aznapi liga neveinek listaja (pl. ['MLS', 'Argentin bajnokság'])
+        - Csak azokat az Odds API kulcsokat kerdezi le, amelyeknek a neve
+          egyezik az aznapi Tippmix ligak valamelyikevel.
+        - Ha ma nincs EPL -> nem kerdezzuk le a soccer_epl endpointot.
+        - 20 oras cache -> napi 1 futes.
         """
         if not self.api_key:
             return
+
+        NIGHTLY_CACHE_TTL = 20 * 3600
 
         last_fetch = self.cache.get("last_fetched")
         if not force and last_fetch:
             try:
                 last_dt = datetime.fromisoformat(last_fetch)
-                if (datetime.now(timezone.utc) - last_dt).total_seconds() < CACHE_TTL_HOURS * 3600:
-                    return  # Cache is fresh, 0 quota used!
+                if (datetime.now(timezone.utc) - last_dt).total_seconds() < NIGHTLY_CACHE_TTL:
+                    return  # Cache meg friss, 0 kvota hasznalva
             except Exception:
                 pass
 
-        # Target most popular sports only (maximizes match rate, minimizes API calls)
-        target_sports = [
-            "soccer_epl", "soccer_uefa_champs_league", "soccer_spain_la_liga",
-            "soccer_germany_bundesliga", "soccer_italy_serie_a", "tennis_atp_us_open",
-            "tennis_wta_us_open", "basketball_nba"
-        ]
+        # Liga nev alapu Odds API kulcs valasztas
+        target_sports = set()
+        if szrt_leagues:
+            leagues_lower = [l.lower() for l in szrt_leagues]
+            for fragment, odds_key in self.LEAGUE_TO_ODDS_API:
+                for league_name in leagues_lower:
+                    if fragment in league_name:
+                        target_sports.add(odds_key)
+                        break
+        else:
+            # Fallback ha nincs liga lista: osszes bejegyzett liga
+            target_sports = set(odds_key for _, odds_key in self.LEAGUE_TO_ODDS_API)
+
+        target_sports = list(target_sports)
 
         all_pin_matches = []
         calls_made = 0
+        quota_remaining = None
 
         for sport_key in target_sports:
-            odds_url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?apiKey={self.api_key}&regions=eu&markets=h2h&bookmakers=pinnacle"
+            odds_url = (
+                f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
+                f"?apiKey={self.api_key}&regions=eu&markets=h2h&bookmakers=pinnacle"
+            )
             try:
-                resp = requests.get(odds_url, timeout=5)
+                resp = requests.get(odds_url, timeout=8)
                 calls_made += 1
+                quota_remaining = int(resp.headers.get("x-requests-remaining", -1))
+
+                if resp.status_code == 401:
+                    break  # API kulcs ervenytelen / kvota 0
+
                 if resp.status_code == 200:
                     data = resp.json()
                     for m in data:
                         bookmakers = m.get("bookmakers", [])
-                        if bookmakers:
-                            pin = bookmakers[0]
-                            markets = pin.get("markets", [])
-                            if markets:
-                                mkt = markets[0]
-                                odds1, oddsX, odds2 = None, None, None
-                                for out in mkt.get("outcomes", []):
-                                    if out.get("name") == m.get("home_team"):
-                                        odds1 = float(out.get("price", 0))
-                                    elif out.get("name") == m.get("away_team"):
-                                        odds2 = float(out.get("price", 0))
-                                    elif out.get("name") in ["Draw", "Döntetlen"]:
-                                        oddsX = float(out.get("price", 0))
-
-                                all_pin_matches.append({
-                                    "home_team": m.get("home_team"),
-                                    "away_team": m.get("away_team"),
-                                    "start_time": m.get("commence_time"),
-                                    "sport": m.get("sport_title", sport_key),
-                                    "odds1": odds1,
-                                    "oddsX": oddsX,
-                                    "odds2": odds2
-                                })
+                        if not bookmakers:
+                            continue
+                        pin = bookmakers[0]
+                        markets = pin.get("markets", [])
+                        if not markets:
+                            continue
+                        mkt = markets[0]
+                        odds1, oddsX, odds2 = None, None, None
+                        for out in mkt.get("outcomes", []):
+                            name = out.get("name", "")
+                            price = float(out.get("price", 0) or 0)
+                            if price <= 0:
+                                continue
+                            if name == m.get("home_team"):
+                                odds1 = price
+                            elif name == m.get("away_team"):
+                                odds2 = price
+                            elif name in ["Draw", "Döntetlen"]:
+                                oddsX = price
+                        all_pin_matches.append({
+                            "home_team": m.get("home_team"),
+                            "away_team": m.get("away_team"),
+                            "start_time": m.get("commence_time"),
+                            "sport": m.get("sport_title", sport_key),
+                            "sport_key": sport_key,
+                            "odds1": odds1,
+                            "oddsX": oddsX,
+                            "odds2": odds2,
+                        })
             except Exception:
-                pass
+                continue
 
         self.cache["last_fetched"] = datetime.now(timezone.utc).isoformat()
         self.cache["sports_odds"] = all_pin_matches
         self.cache["call_count"] = self.cache.get("call_count", 0) + calls_made
+        self.cache["quota_remaining"] = quota_remaining
         self._save_cache()
 
     def remove_vig_multiplicative(self, odds_dict: Dict[str, float]) -> Dict[str, float]:

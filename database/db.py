@@ -24,6 +24,9 @@ class DatabaseManager:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN event_code TEXT")
                 if "final_score" not in columns:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN final_score TEXT")
+                if "confirmed_by_user" not in columns:
+                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN confirmed_by_user INTEGER DEFAULT 0")
+                    cursor.execute("UPDATE virtual_bets SET confirmed_by_user = 1 WHERE status IN ('WON', 'LOST', 'VOID')")
                 
                 # Bug reports table for user feedback and error tracking
                 cursor.execute("""
@@ -382,8 +385,9 @@ class DatabaseManager:
                 INSERT INTO virtual_bets (
                     match_id, event_code, match_desc, sport, league, bet_market, selection,
                     odds_taken, model_probability, market_vig_free_prob, ev_percentage,
-                    stake_huf, potential_payout_huf, status, rationale, math_reasoning, risk_mode
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?)
+                    stake_huf, potential_payout_huf, status, rationale, math_reasoning, risk_mode,
+                    confirmed_by_user
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?)
             """, (
                 bet_data["match_id"],
                 bet_data.get("event_code", str(bet_data.get("match_id", ""))),
@@ -400,12 +404,32 @@ class DatabaseManager:
                 bet_data["stake_huf"] * bet_data["odds_taken"],
                 bet_data.get("rationale", ""),
                 bet_data.get("math_reasoning", ""),
-                bet_data.get("risk_mode", "auto")
+                bet_data.get("risk_mode", "auto"),
+                bet_data.get("confirmed_by_user", 0)
             ))
             bet_id = cursor.lastrowid
             conn.commit()
             self.record_bankroll_snapshot("BET_PLACED", f"Placed bet #{bet_id} on {bet_data['match_desc']} ({bet_data['selection']} @ {bet_data['odds_taken']})")
             return bet_id
+
+    def confirm_bet(self, bet_id: int, stake_huf: Optional[float] = None) -> bool:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            if stake_huf and float(stake_huf) > 0:
+                cursor.execute("""
+                    UPDATE virtual_bets
+                    SET confirmed_by_user = 1, stake_huf = ?, potential_payout_huf = ? * odds_taken
+                    WHERE id = ?
+                """, (float(stake_huf), float(stake_huf), bet_id))
+            else:
+                cursor.execute("""
+                    UPDATE virtual_bets
+                    SET confirmed_by_user = 1
+                    WHERE id = ?
+                """, (bet_id,))
+            conn.commit()
+            self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Alíz feladta a #{bet_id} szelvényt a lottózói terminálon.")
+            return cursor.rowcount > 0
 
     def get_pending_bets(self) -> List[Dict[str, Any]]:
         with self.get_connection() as conn:
