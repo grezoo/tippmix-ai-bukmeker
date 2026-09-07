@@ -71,7 +71,7 @@ async def ensure_fresh_cycle_if_stale_async(max_age_minutes: int = 180):
         
     if needs_refresh:
         try:
-            await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
+            await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=False)
             last_cycle_timestamp = datetime.now(timezone.utc)
         except Exception:
             pass
@@ -82,7 +82,7 @@ async def nightly_batch_scheduler_worker():
     """
     Automated Nightly Dealmaker & Settlement Scheduler.
     Runs automatically every night between 04:00 - 06:00 CET without requiring ANY buttons.
-    Evaluates yesterday's matches, scans today's fresh Tippmix/SZRT markets, and locks in the 4 daily bets for morning 06:00.
+    Evaluates yesterday's matches, scans today's fresh Tippmix/SZRT markets, and updates shadow matches.
     """
     global last_daily_run_date, last_cycle_timestamp
     while True:
@@ -98,7 +98,7 @@ async def nightly_batch_scheduler_worker():
                 await asyncio.to_thread(settlement_engine.settle_pending_bets, True)
                 from data_collectors.szerencsejatek_api import szerencsejatek_api
                 await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 10)
-                await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
+                await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=False)
                 # Standalone riport mentése a háttérben
                 try:
                     import subprocess
@@ -107,7 +107,7 @@ async def nightly_batch_scheduler_worker():
                     pass
                 last_daily_run_date = today_str
                 last_cycle_timestamp = datetime.now(timezone.utc)
-                print(f"[AUTOMATIC NIGHTLY SCHEDULER] Daily bets locked and ready for morning inspection!")
+                print(f"[AUTOMATIC NIGHTLY SCHEDULER] Daily recommendations prepared for Alíz!")
         except Exception as e:
             print(f"[AUTOMATIC NIGHTLY SCHEDULER ERROR] {e}")
             
@@ -117,7 +117,7 @@ async def nightly_batch_scheduler_worker():
 async def api_nightly_sync():
     """
     Dedicated endpoint called by external nightly cron (GitHub Action / cron-job) at 05:00 AM.
-    Wakes up the container, syncs SZRT 5-digit catalog, and calculates +EV bets.
+    Wakes up the container, syncs SZRT 5-digit catalog, and calculates +EV bets without auto-placing.
     """
     global last_daily_run_date, last_cycle_timestamp
     now_local = datetime.now(timezone.utc) + timedelta(hours=2)
@@ -128,7 +128,7 @@ async def api_nightly_sync():
     
     from data_collectors.szerencsejatek_api import szerencsejatek_api
     count = await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 10)
-    cycle_res = await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
+    cycle_res = await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=False)
     
     last_daily_run_date = today_str
     last_cycle_timestamp = datetime.now(timezone.utc)
@@ -167,10 +167,10 @@ async def startup_prewarm():
         with db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("DELETE FROM shadow_matches WHERE LENGTH(event_code) != 5 OR event_code LIKE 'SZ_%'")
-            cursor.execute("DELETE FROM virtual_bets WHERE LENGTH(event_code) != 5 OR event_code LIKE 'SZ_%'")
+            cursor.execute("DELETE FROM virtual_bets WHERE (confirmed_by_user = 0 OR confirmed_by_user IS NULL) AND status = 'PENDING'")
             conn.commit()
         await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 6)
-        await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=True)
+        await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=False)
     except Exception as e:
         print(f"Startup prewarm error: {e}")
 
@@ -705,7 +705,7 @@ async def get_bets(request: Request, limit: int = 200):
         await asyncio.to_thread(settlement_engine.settle_pending_bets, False)
     except Exception:
         pass
-    bets = db.get_all_bets(limit=limit)
+    bets = db.get_all_bets(limit=limit, confirmed_only=True)
     return {"bets": bets}
 
 @app.api_route("/api/settle-bets", methods=["GET", "POST"])
@@ -756,7 +756,7 @@ async def get_rng_analytics(request: Request, arena: str = "v_football"):
 async def run_cycle(request: Request, risk_mode: str = "auto"):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    result = await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode=risk_mode, auto_place_bets=True)
+    result = await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode=risk_mode, auto_place_bets=False)
     return result
 
 @app.post("/api/toggle-autopilot")

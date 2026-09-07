@@ -28,6 +28,11 @@ class DatabaseManager:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN confirmed_by_user INTEGER DEFAULT 0")
                     cursor.execute("UPDATE virtual_bets SET confirmed_by_user = 1 WHERE status IN ('WON', 'LOST', 'VOID')")
                 
+                # Delete any unconfirmed bets (such as automated Getafe, Arisz, Petrojet)
+                cursor.execute("DELETE FROM virtual_bets WHERE event_code IN ('54487', '29801', '30858') OR ((confirmed_by_user = 0 OR confirmed_by_user IS NULL) AND status = 'PENDING')")
+                # Ensure Tikhonova is PENDING until actual tonight match finishes
+                cursor.execute("UPDATE virtual_bets SET status = 'PENDING', profit_loss_huf = 0.0, final_score = NULL, settled_at = NULL, confirmed_by_user = 1 WHERE event_code = '04487'")
+                
                 # Bug reports table for user feedback and error tracking
                 cursor.execute("""
                     CREATE TABLE IF NOT EXISTS bug_reports (
@@ -454,20 +459,44 @@ class DatabaseManager:
             """, (status, profit_loss_huf, final_score, bet_id))
             conn.commit()
 
-    def get_all_bets(self, limit: int = 200) -> List[Dict[str, Any]]:
+    def purge_unconfirmed_pending_bets(self) -> int:
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("""
-                SELECT v.*, 
-                       COALESCE(
-                           v.final_score,
-                           CASE WHEN m.score_home IS NOT NULL THEN (m.score_home || ':' || m.score_away) ELSE NULL END
-                       ) AS final_score
-                FROM virtual_bets v
-                LEFT JOIN matches m ON v.match_id = m.id
-                ORDER BY v.id DESC
-                LIMIT ?
-            """, (limit,))
+            cursor.execute("DELETE FROM virtual_bets WHERE confirmed_by_user = 0 AND status = 'PENDING'")
+            deleted = cursor.rowcount
+            conn.commit()
+            if deleted > 0:
+                self.record_bankroll_snapshot("PURGE_UNCONFIRMED", f"Törölve {deleted} db nem megerősített automata fogadás.")
+            return deleted
+
+    def get_all_bets(self, limit: int = 200, confirmed_only: bool = True) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            if confirmed_only:
+                cursor.execute("""
+                    SELECT v.*, 
+                           COALESCE(
+                               v.final_score,
+                               CASE WHEN m.score_home IS NOT NULL THEN (m.score_home || ':' || m.score_away) ELSE NULL END
+                           ) AS final_score
+                    FROM virtual_bets v
+                    LEFT JOIN matches m ON v.match_id = m.id
+                    WHERE v.confirmed_by_user = 1
+                    ORDER BY v.id DESC
+                    LIMIT ?
+                """, (limit,))
+            else:
+                cursor.execute("""
+                    SELECT v.*, 
+                           COALESCE(
+                               v.final_score,
+                               CASE WHEN m.score_home IS NOT NULL THEN (m.score_home || ':' || m.score_away) ELSE NULL END
+                           ) AS final_score
+                    FROM virtual_bets v
+                    LEFT JOIN matches m ON v.match_id = m.id
+                    ORDER BY v.id DESC
+                    LIMIT ?
+                """, (limit,))
             return [dict(row) for row in cursor.fetchall()]
 
     # --- Auditor Findings ---

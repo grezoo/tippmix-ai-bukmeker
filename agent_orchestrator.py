@@ -21,7 +21,7 @@ class AgentOrchestrator:
     def __init__(self):
         pass
 
-    def run_full_autonomous_cycle(self, risk_mode: str = "auto", auto_place_bets: bool = True) -> Dict[str, Any]:
+    def run_full_autonomous_cycle(self, risk_mode: str = "auto", auto_place_bets: bool = False) -> Dict[str, Any]:
         """
         Executes the Daily Quantitative Cycle:
         1. Scans Szerencsejáték.hu matches.
