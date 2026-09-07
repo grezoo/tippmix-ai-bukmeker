@@ -19,9 +19,8 @@ from agent_orchestrator import orchestrator
 from dashboard.export_service import export_service
 from data_collectors.esports_rng_tracker import esports_rng_tracker
 from data_collectors.lovi_engine import lovi_engine
-from dashboard.news_aggregator import sports_news_service
 
-app = FastAPI(title="Autonóm Bukméker AI")
+app = FastAPI(title="Autonóm Bukméker & Könyvvizsgáló AI")
 
 app.add_middleware(
     CORSMiddleware,
@@ -342,11 +341,6 @@ async def get_lovi_results(request: Request):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     return lovi_engine.get_recent_race_results()
-
-@app.get("/api/news-feed")
-async def get_sports_news_feed():
-    """Live cached RSS sports news aggregator for Hungarian, MLSZ, International, and Quantitative reads."""
-    return sports_news_service.get_news()
 
 # --- Bug Reports & Feedback Endpoints ---
 @app.get("/api/bug-reports")
