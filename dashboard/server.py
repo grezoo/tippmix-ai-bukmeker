@@ -20,7 +20,7 @@ from dashboard.export_service import export_service
 from data_collectors.esports_rng_tracker import esports_rng_tracker
 from data_collectors.lovi_engine import lovi_engine
 
-app = FastAPI(title="Autonóm Bukméker & Könyvvizsgáló AI")
+app = FastAPI(title="Autonóm Bukméker AI")
 
 app.add_middleware(
     CORSMiddleware,
