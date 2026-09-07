@@ -625,7 +625,7 @@ class DatabaseManager:
             conn.commit()
         return inserted_count
 
-    def get_shadow_matches(self, sport: str = "all", search: str = "", limit: int = 500) -> List[Dict[str, Any]]:
+    def get_shadow_matches(self, sport: str = "all", search: str = "", limit: Optional[int] = None, date_prefix: str = "") -> List[Dict[str, Any]]:
         with self.get_connection() as conn:
             cursor = conn.cursor()
             query = "SELECT * FROM shadow_matches WHERE LENGTH(event_code) = 5"
@@ -633,12 +633,17 @@ class DatabaseManager:
             if sport and sport.lower() != "all":
                 query += " AND LOWER(sport) = ?"
                 params.append(sport.lower())
+            if date_prefix:
+                query += " AND schedule LIKE ?"
+                params.append(f"{date_prefix}%")
             if search:
                 query += " AND (LOWER(match_desc) LIKE ? OR LOWER(league) LIKE ? OR event_code LIKE ?)"
                 search_param = f"%{search.lower()}%"
                 params.extend([search_param, search_param, search_param])
-            query += " ORDER BY CASE WHEN status LIKE 'SELECTED%' THEN 0 ELSE 1 END, ev_percent DESC LIMIT ?"
-            params.append(limit)
+            query += " ORDER BY CASE WHEN status LIKE 'SELECTED%' THEN 0 ELSE 1 END, ev_percent DESC"
+            if limit is not None and limit > 0:
+                query += " LIMIT ?"
+                params.append(limit)
             cursor.execute(query, tuple(params))
             return [dict(row) for row in cursor.fetchall()]
 
@@ -648,5 +653,16 @@ class DatabaseManager:
             cursor.execute("SELECT COUNT(*) FROM shadow_matches")
             row = cursor.fetchone()
             return row[0] if row else 0
+
+    def get_shadow_matches_counts(self, today_prefix: str = "") -> Dict[str, int]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT COUNT(*) FROM shadow_matches WHERE LENGTH(event_code) = 5")
+            total = cursor.fetchone()[0]
+            today_count = 0
+            if today_prefix:
+                cursor.execute("SELECT COUNT(*) FROM shadow_matches WHERE LENGTH(event_code) = 5 AND schedule LIKE ?", (f"{today_prefix}%",))
+                today_count = cursor.fetchone()[0]
+            return {"total": total, "today": today_count}
 
 db = DatabaseManager()
