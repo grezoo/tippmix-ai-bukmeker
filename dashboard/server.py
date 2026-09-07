@@ -628,7 +628,7 @@ async def confirm_bet_api(request: Request, payload: dict = Body(...)):
     return JSONResponse(status_code=400, content={"status": "ERROR", "message": "Érvénytelen szelvény azonosító."})
 
 @app.get("/api/catalog-matches")
-async def get_catalog_matches_api(request: Request, sport: str = "all", search: str = ""):
+async def get_catalog_matches_api(request: Request, sport: str = "all", search: str = "", scope: str = "today"):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     
@@ -636,9 +636,21 @@ async def get_catalog_matches_api(request: Request, sport: str = "all", search: 
     if db.count_shadow_matches() < 10:
         await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 6)
         
-    matches = db.get_shadow_matches(sport=sport, search=search, limit=600)
-    total_in_db = db.count_shadow_matches()
-    return {"matches": matches, "total": len(matches), "total_in_db": total_in_db}
+    now_local = datetime.now(timezone.utc) + timedelta(hours=2)
+    today_str = now_local.strftime("%Y-%m-%d")
+    
+    counts = db.get_shadow_matches_counts(today_prefix=today_str)
+    date_prefix = today_str if scope == "today" else ""
+    
+    # Do not truncate any matches (limit=None)
+    matches = db.get_shadow_matches(sport=sport, search=search, limit=None, date_prefix=date_prefix)
+    return {
+        "matches": matches, 
+        "total": len(matches), 
+        "today_count": counts.get("today", 0),
+        "weekly_count": counts.get("total", 0),
+        "scope": scope
+    }
 
 @app.get("/api/shadow-learning-audit")
 async def shadow_learning_audit_api(request: Request):

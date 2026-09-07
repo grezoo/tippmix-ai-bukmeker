@@ -319,15 +319,24 @@
         <!-- ========================================== -->
         <section id="tab-catalog" class="space-y-5 hidden">
             
-            <!-- Section Header -->
-            <div class="flex items-center justify-between flex-wrap gap-2 px-1">
+            <!-- Section Header & Scope Switcher -->
+            <div class="flex items-center justify-between flex-wrap gap-3 px-1">
                 <div>
                     <h2 class="font-serif font-black text-xl sm:text-2xl text-slate-900 tracking-wide flex items-center gap-2">
-                        <span>📚</span> TELJES NAPI KÍNÁLAT & ELVETETT MECCSEK
+                        <span>📚</span> <span id="catalogMainTitle">TELJES NAPI KÍNÁLAT & ELVETETT MECCSEK</span>
                     </h2>
                     <p class="text-xs text-slate-600 font-medium mt-0.5">
                         Böngéssz a teljes kínálatban! Kattints bármelyik meccsre, és az AI elmagyarázza, miért nem választotta be a nyerő szelvénybe.
                     </p>
+                </div>
+                <!-- Scope Switcher Tabs: Mai Kínálat vs Heti Teljes Műsor -->
+                <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-champagne-100 border border-gold-300">
+                    <button id="scopeBtnToday" onclick="switchCatalogScope('today')" class="px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm bg-slate-900 text-white">
+                        <span>📅</span> <span id="todayScopeLabel">Mai kínálat</span>
+                    </button>
+                    <button id="scopeBtnWeekly" onclick="switchCatalogScope('weekly')" class="px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 text-slate-700 hover:text-slate-900">
+                        <span>🗓️</span> <span id="weeklyScopeLabel">Heti teljes műsor</span>
+                    </button>
                 </div>
             </div>
 
@@ -1237,13 +1246,51 @@
         // ==========================================
         let catalogMatchesData = [];
         let currentCatalogSportFilter = 'all';
+        let currentCatalogScope = 'today';
         let catalogVisibleLimit = 40;
+
+        async function switchCatalogScope(scope) {
+            currentCatalogScope = scope;
+            catalogVisibleLimit = 40;
+            updateScopeButtonsUI();
+            await loadCatalogMatches();
+        }
+
+        function updateScopeButtonsUI() {
+            const btnToday = document.getElementById('scopeBtnToday');
+            const btnWeekly = document.getElementById('scopeBtnWeekly');
+            const mainTitle = document.getElementById('catalogMainTitle');
+
+            if (currentCatalogScope === 'today') {
+                if (btnToday) {
+                    btnToday.className = "px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm bg-slate-900 text-white";
+                }
+                if (btnWeekly) {
+                    btnWeekly.className = "px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 text-slate-700 hover:text-slate-900 bg-transparent";
+                }
+                if (mainTitle) mainTitle.innerText = "TELJES NAPI KÍNÁLAT & ELVETETT MECCSEK";
+            } else {
+                if (btnToday) {
+                    btnToday.className = "px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 text-slate-700 hover:text-slate-900 bg-transparent";
+                }
+                if (btnWeekly) {
+                    btnWeekly.className = "px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm bg-slate-900 text-white";
+                }
+                if (mainTitle) mainTitle.innerText = "TELJES HETI MŰSOR & ELVETETT MECCSEK";
+            }
+        }
 
         async function loadCatalogMatches() {
             try {
-                const res = await fetch('/api/catalog-matches');
+                const res = await fetch(`/api/catalog-matches?scope=${currentCatalogScope}`);
                 const data = await res.json();
                 catalogMatchesData = data.matches || [];
+                if (data.today_count !== undefined) {
+                    const todayLbl = document.getElementById('todayScopeLabel');
+                    const weeklyLbl = document.getElementById('weeklyScopeLabel');
+                    if (todayLbl) todayLbl.innerText = `Mai kínálat (${data.today_count})`;
+                    if (weeklyLbl) weeklyLbl.innerText = `Heti teljes műsor (${data.weekly_count})`;
+                }
                 updateCatalogFilterCounters();
                 renderCatalogMatches();
             } catch (e) {
@@ -1372,15 +1419,23 @@
 
             if (hasMore) {
                 html += `
-                    <div class="col-span-1 md:col-span-2 pt-3 text-center">
-                        <button onclick="loadMoreCatalogMatches()" class="px-8 py-3 rounded-2xl gold-pill-btn font-bold text-xs shadow-md transition">
-                            ➕ További 40 Mérkőzés Megjelenítése (Még ${filtered.length - catalogVisibleLimit} db elérhető)
+                    <div class="col-span-1 md:col-span-2 pt-3 flex items-center justify-center gap-2 flex-wrap">
+                        <button onclick="loadMoreCatalogMatches()" class="px-6 py-3 rounded-2xl gold-pill-btn font-bold text-xs shadow-md transition">
+                            ➕ További 40 Mérkőzés Megjelenítése (Még ${filtered.length - catalogVisibleLimit} db)
+                        </button>
+                        <button onclick="showAllCatalogMatches()" class="px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
+                            <span>⚡</span> <span>Mind a(z) ${filtered.length} Meccs Megjelenítése</span>
                         </button>
                     </div>
                 `;
             }
 
             container.innerHTML = html;
+        }
+
+        function showAllCatalogMatches() {
+            catalogVisibleLimit = 99999;
+            renderCatalogMatches();
         }
 
         async function openCatalogExplainerModal(matchId) {
