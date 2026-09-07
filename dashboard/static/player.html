@@ -1251,7 +1251,7 @@
 
         async function switchCatalogScope(scope) {
             currentCatalogScope = scope;
-            catalogVisibleLimit = 40;
+            catalogCurrentPage = 1;
             updateScopeButtonsUI();
             await loadCatalogMatches();
         }
@@ -1319,9 +1319,12 @@
             }
         }
 
+        let catalogCurrentPage = 1;
+        const catalogPageSize = 24;
+
         function setCatalogSportFilter(sport, btnEl) {
             currentCatalogSportFilter = sport;
-            catalogVisibleLimit = 40;
+            catalogCurrentPage = 1;
             document.querySelectorAll('#catalogFilterChips .catalog-chip').forEach(btn => {
                 btn.classList.remove('bg-slate-900', 'text-white');
                 btn.classList.add('bg-white', 'text-slate-700');
@@ -1334,13 +1337,17 @@
         }
 
         function filterCatalogMatches() {
-            catalogVisibleLimit = 40;
+            catalogCurrentPage = 1;
             renderCatalogMatches();
         }
 
-        function loadMoreCatalogMatches() {
-            catalogVisibleLimit += 40;
+        function changeCatalogPage(newPage) {
+            catalogCurrentPage = newPage;
             renderCatalogMatches();
+            const tabEl = document.getElementById('tab-catalog');
+            if (tabEl) {
+                tabEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
 
         function renderCatalogMatches() {
@@ -1358,14 +1365,20 @@
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="col-span-2 p-8 text-center text-slate-500 font-medium">Nincs a keresésnek megfelelő mérkőzés a katalógusban.</div>`;
+                container.innerHTML = `<div class="col-span-1 md:col-span-2 p-8 text-center text-slate-500 font-medium bg-white/70 rounded-3xl border border-gold-200">Nincs a keresésnek megfelelő mérkőzés a kínálatban.</div>`;
                 return;
             }
 
-            const visibleMatches = filtered.slice(0, catalogVisibleLimit);
-            const hasMore = filtered.length > catalogVisibleLimit;
+            const totalMatches = filtered.length;
+            const totalPages = Math.ceil(totalMatches / catalogPageSize) || 1;
+            if (catalogCurrentPage > totalPages) catalogCurrentPage = totalPages;
+            if (catalogCurrentPage < 1) catalogCurrentPage = 1;
 
-            let html = visibleMatches.map(m => {
+            const startIndex = (catalogCurrentPage - 1) * catalogPageSize;
+            const endIndex = Math.min(startIndex + catalogPageSize, totalMatches);
+            const pageMatches = filtered.slice(startIndex, endIndex);
+
+            let html = pageMatches.map(m => {
                 const sportIcon = getSportIcon(m.sport, m.league);
                 const isSelected = (m.status || '').startsWith('SELECTED');
                 const badgeBg = isSelected ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300';
@@ -1417,25 +1430,68 @@
                 `;
             }).join('');
 
-            if (hasMore) {
+            // Pagination Controls
+            if (totalPages > 1) {
+                let paginationBtns = '';
+                
+                // Prev button
+                paginationBtns += `
+                    <button onclick="changeCatalogPage(${catalogCurrentPage - 1})" ${catalogCurrentPage === 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm ${catalogCurrentPage === 1 ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' : 'bg-slate-900 text-white hover:bg-slate-800'}">
+                        <span>◀</span> <span>Előző</span>
+                    </button>
+                `;
+
+                // Smart page pill numbers
+                const maxVisiblePills = 5;
+                let startPill = Math.max(1, catalogCurrentPage - Math.floor(maxVisiblePills / 2));
+                let endPill = Math.min(totalPages, startPill + maxVisiblePills - 1);
+                if (endPill - startPill + 1 < maxVisiblePills) {
+                    startPill = Math.max(1, endPill - maxVisiblePills + 1);
+                }
+
+                if (startPill > 1) {
+                    paginationBtns += `<button onclick="changeCatalogPage(1)" class="w-9 h-9 rounded-xl bg-white border border-gold-300 text-xs font-bold text-slate-700 hover:bg-champagne-100 transition">1</button>`;
+                    if (startPill > 2) {
+                        paginationBtns += `<span class="px-1 text-slate-400 font-bold">...</span>`;
+                    }
+                }
+
+                for (let p = startPill; p <= endPill; p++) {
+                    const isActive = p === catalogCurrentPage;
+                    paginationBtns += `
+                        <button onclick="changeCatalogPage(${p})" class="w-9 h-9 rounded-xl text-xs font-black transition ${isActive ? 'bg-amber-500 text-slate-950 shadow-md font-mono scale-105 border border-amber-600' : 'bg-white border border-gold-300 text-slate-700 hover:bg-champagne-100'}">
+                            ${p}
+                        </button>
+                    `;
+                }
+
+                if (endPill < totalPages) {
+                    if (endPill < totalPages - 1) {
+                        paginationBtns += `<span class="px-1 text-slate-400 font-bold">...</span>`;
+                    }
+                    paginationBtns += `<button onclick="changeCatalogPage(${totalPages})" class="w-9 h-9 rounded-xl bg-white border border-gold-300 text-xs font-bold text-slate-700 hover:bg-champagne-100 transition">${totalPages}</button>`;
+                }
+
+                // Next button
+                paginationBtns += `
+                    <button onclick="changeCatalogPage(${catalogCurrentPage + 1})" ${catalogCurrentPage === totalPages ? 'disabled' : ''} class="px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-sm ${catalogCurrentPage === totalPages ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' : 'bg-slate-900 text-white hover:bg-slate-800'}">
+                        <span>Következő</span> <span>▶</span>
+                    </button>
+                `;
+
                 html += `
-                    <div class="col-span-1 md:col-span-2 pt-3 flex items-center justify-center gap-2 flex-wrap">
-                        <button onclick="loadMoreCatalogMatches()" class="px-6 py-3 rounded-2xl gold-pill-btn font-bold text-xs shadow-md transition">
-                            ➕ További 40 Mérkőzés Megjelenítése (Még ${filtered.length - catalogVisibleLimit} db)
-                        </button>
-                        <button onclick="showAllCatalogMatches()" class="px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
-                            <span>⚡</span> <span>Mind a(z) ${filtered.length} Meccs Megjelenítése</span>
-                        </button>
+                    <div class="col-span-1 md:col-span-2 pt-6 pb-2 space-y-3">
+                        <div class="flex items-center justify-center gap-2 flex-wrap">
+                            ${paginationBtns}
+                        </div>
+                        <div class="text-center text-[11px] font-mono text-slate-600 font-semibold">
+                            Megjelenítve: <span class="text-slate-900 font-black">${startIndex + 1}–${endIndex}</span> / ${totalMatches} mérkőzés • <span class="text-amber-800 font-black">${catalogCurrentPage}. oldal</span> (${totalPages}-ből)
+                        </div>
                     </div>
                 `;
             }
 
             container.innerHTML = html;
-        }
-
-        function showAllCatalogMatches() {
-            catalogVisibleLimit = 99999;
-            renderCatalogMatches();
         }
 
         async function openCatalogExplainerModal(matchId) {
