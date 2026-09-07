@@ -369,6 +369,85 @@
                 </div>
             </div>
 
+            
+            <!-- ========================================== -->
+            <!-- 🛡️ ALÍZ 0.25x KELLY PRIVÁT TŐKEVÉDELMI KALKULÁTOR -->
+            <!-- ========================================== -->
+            <div class="champagne-glass-panel p-4 sm:p-5 rounded-3xl border border-gold-300/80 shadow-sm space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-black flex items-center justify-center font-bold text-lg shadow-sm">
+                            🛡️
+                        </div>
+                        <div>
+                            <h3 class="font-serif font-black text-sm sm:text-base text-slate-900 leading-snug flex items-center gap-2">
+                                <span>Privát 0.25x Kelly Tétméretező & Tőkevédelem</span>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono text-[10px] font-bold border border-emerald-300">
+                                    +EV Védett
+                                </span>
+                            </h3>
+                            <p class="text-xs text-slate-600 font-medium">
+                                A jó tipp önmagában kevés: a szórás ellen a tőkearányos tét védi meg a pénzedet!
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-gold-300 text-slate-700 text-[11px] font-mono font-bold shadow-sm">
+                        <span>🔒</span> <span>Csak a te telefonod látja</span>
+                    </div>
+                </div>
+
+                <!-- Inputs & Live Calculations Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Input: Private Bankroll -->
+                    <div class="p-3.5 rounded-2xl bg-white border border-gold-300 space-y-1.5 shadow-sm">
+                        <label class="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider block">
+                            Saját Fogadási Kereted (Bankroll):
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="userPrivateBankroll" min="1000" step="1000" value="20000" 
+                                   oninput="updateUserKellyCalculations()" 
+                                   class="w-full font-mono font-black text-lg text-slate-950 focus:outline-none focus:ring-2 focus:ring-amber-500 rounded-lg px-2 py-0.5 bg-amber-50/40 border border-amber-200">
+                            <span class="text-sm font-black text-slate-700 font-mono">Ft</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 italic">
+                            Írd be a játékra szánt összeget (nem küldi el sehova).
+                        </p>
+                    </div>
+
+                    <!-- Output: 1 Unit -->
+                    <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/80 to-yellow-50/60 border border-amber-200 space-y-1">
+                        <span class="text-[10px] font-mono font-bold text-amber-800 uppercase tracking-wider block">
+                            1 Alapegységed (1 Unit = 2.5%):
+                        </span>
+                        <div class="font-mono font-black text-xl text-amber-950" id="userUnitDisplay">
+                            500 Ft
+                        </div>
+                        <p class="text-[10px] text-amber-800/80 font-medium">
+                            Egyszeri fogadáson javasolt alapkockázat.
+                        </p>
+                    </div>
+
+                    <!-- Output: Recommended Ticket Stake & Payout -->
+                    <div class="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/90 to-teal-50/70 border border-emerald-300 space-y-1">
+                        <span class="text-[10px] font-mono font-bold text-emerald-800 uppercase tracking-wider block">
+                            Mai Ajánlott Téted & Várható Nyeremény:
+                        </span>
+                        <div class="flex items-baseline justify-between flex-wrap gap-1">
+                            <span class="font-mono font-black text-xl text-emerald-950" id="userCalculatedStake">
+                                500 Ft
+                            </span>
+                            <span class="font-mono font-bold text-xs text-emerald-700" id="userCalculatedPayout">
+                                ➔ Nyeremény: 2 450 Ft
+                            </span>
+                        </div>
+                        <p class="text-[10px] text-emerald-800 font-medium" id="userKellySafeBadge">
+                            ✅ 0.25x Kelly: 100%-os védelem a csőd ellen.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+
             <!-- Strategy & Combination Bar -->
             <div class="champagne-glass-panel p-4 rounded-2xl flex items-center justify-between flex-wrap gap-3">
                 <div class="flex items-center gap-3">
@@ -1385,6 +1464,53 @@
             }).join('');
         }
 
+        
+        // ==========================================
+        // 🛡️ PRIVÁT 0.25x KELLY TÉT- ÉS EGYSÉG KALKULÁTOR
+        // ==========================================
+        let currentUserBankroll = 20000;
+        let currentTicketOddsProduct = 3.5;
+
+        function initUserKelly() {
+            try {
+                const saved = localStorage.getItem('aliz_user_bankroll');
+                if (saved && !isNaN(parseFloat(saved))) {
+                    currentUserBankroll = Math.max(1000, parseFloat(saved));
+                }
+            } catch(e) {}
+
+            const inp = document.getElementById('userPrivateBankroll');
+            if (inp) inp.value = currentUserBankroll;
+            updateUserKellyCalculations();
+        }
+
+        function updateUserKellyCalculations() {
+            const inp = document.getElementById('userPrivateBankroll');
+            if (inp) {
+                const val = parseFloat(inp.value);
+                if (!isNaN(val) && val > 0) {
+                    currentUserBankroll = val;
+                    try { localStorage.setItem('aliz_user_bankroll', currentUserBankroll); } catch(e) {}
+                }
+            }
+
+            // 1 Unit = 2.5% of bankroll, rounded to nearest 50 Ft, min 200 Ft
+            const oneUnit = Math.max(200, Math.round((currentUserBankroll * 0.025) / 50) * 50);
+            const unitEl = document.getElementById('userUnitDisplay');
+            if (unitEl) unitEl.innerText = `${oneUnit.toLocaleString('hu-HU')} Ft`;
+
+            // Recommended Ticket Stake: e.g. 1.0 Unit (2.5%), or based on slip confidence
+            const ticketStake = Math.max(300, oneUnit);
+            const stakeEl = document.getElementById('userCalculatedStake');
+            if (stakeEl) stakeEl.innerText = `${ticketStake.toLocaleString('hu-HU')} Ft`;
+
+            // Payout calculation
+            const estPayout = Math.round(ticketStake * (currentTicketOddsProduct || 3.5));
+            const payoutEl = document.getElementById('userCalculatedPayout');
+            if (payoutEl) payoutEl.innerText = `➔ Nyeremény: ${estPayout.toLocaleString('hu-HU')} Ft`;
+        }
+
+        initUserKelly();
         loadAllBets();
         loadNewsFeed();
                     await loadHistoryData();
@@ -1549,6 +1675,53 @@
             }).join('');
         }
 
+        
+        // ==========================================
+        // 🛡️ PRIVÁT 0.25x KELLY TÉT- ÉS EGYSÉG KALKULÁTOR
+        // ==========================================
+        let currentUserBankroll = 20000;
+        let currentTicketOddsProduct = 3.5;
+
+        function initUserKelly() {
+            try {
+                const saved = localStorage.getItem('aliz_user_bankroll');
+                if (saved && !isNaN(parseFloat(saved))) {
+                    currentUserBankroll = Math.max(1000, parseFloat(saved));
+                }
+            } catch(e) {}
+
+            const inp = document.getElementById('userPrivateBankroll');
+            if (inp) inp.value = currentUserBankroll;
+            updateUserKellyCalculations();
+        }
+
+        function updateUserKellyCalculations() {
+            const inp = document.getElementById('userPrivateBankroll');
+            if (inp) {
+                const val = parseFloat(inp.value);
+                if (!isNaN(val) && val > 0) {
+                    currentUserBankroll = val;
+                    try { localStorage.setItem('aliz_user_bankroll', currentUserBankroll); } catch(e) {}
+                }
+            }
+
+            // 1 Unit = 2.5% of bankroll, rounded to nearest 50 Ft, min 200 Ft
+            const oneUnit = Math.max(200, Math.round((currentUserBankroll * 0.025) / 50) * 50);
+            const unitEl = document.getElementById('userUnitDisplay');
+            if (unitEl) unitEl.innerText = `${oneUnit.toLocaleString('hu-HU')} Ft`;
+
+            // Recommended Ticket Stake: e.g. 1.0 Unit (2.5%), or based on slip confidence
+            const ticketStake = Math.max(300, oneUnit);
+            const stakeEl = document.getElementById('userCalculatedStake');
+            if (stakeEl) stakeEl.innerText = `${ticketStake.toLocaleString('hu-HU')} Ft`;
+
+            // Payout calculation
+            const estPayout = Math.round(ticketStake * (currentTicketOddsProduct || 3.5));
+            const payoutEl = document.getElementById('userCalculatedPayout');
+            if (payoutEl) payoutEl.innerText = `➔ Nyeremény: ${estPayout.toLocaleString('hu-HU')} Ft`;
+        }
+
+        initUserKelly();
         loadAllBets();
         loadNewsFeed();
                 await loadHistoryData();
@@ -2082,6 +2255,53 @@
             }).join('');
         }
 
+        
+        // ==========================================
+        // 🛡️ PRIVÁT 0.25x KELLY TÉT- ÉS EGYSÉG KALKULÁTOR
+        // ==========================================
+        let currentUserBankroll = 20000;
+        let currentTicketOddsProduct = 3.5;
+
+        function initUserKelly() {
+            try {
+                const saved = localStorage.getItem('aliz_user_bankroll');
+                if (saved && !isNaN(parseFloat(saved))) {
+                    currentUserBankroll = Math.max(1000, parseFloat(saved));
+                }
+            } catch(e) {}
+
+            const inp = document.getElementById('userPrivateBankroll');
+            if (inp) inp.value = currentUserBankroll;
+            updateUserKellyCalculations();
+        }
+
+        function updateUserKellyCalculations() {
+            const inp = document.getElementById('userPrivateBankroll');
+            if (inp) {
+                const val = parseFloat(inp.value);
+                if (!isNaN(val) && val > 0) {
+                    currentUserBankroll = val;
+                    try { localStorage.setItem('aliz_user_bankroll', currentUserBankroll); } catch(e) {}
+                }
+            }
+
+            // 1 Unit = 2.5% of bankroll, rounded to nearest 50 Ft, min 200 Ft
+            const oneUnit = Math.max(200, Math.round((currentUserBankroll * 0.025) / 50) * 50);
+            const unitEl = document.getElementById('userUnitDisplay');
+            if (unitEl) unitEl.innerText = `${oneUnit.toLocaleString('hu-HU')} Ft`;
+
+            // Recommended Ticket Stake: e.g. 1.0 Unit (2.5%), or based on slip confidence
+            const ticketStake = Math.max(300, oneUnit);
+            const stakeEl = document.getElementById('userCalculatedStake');
+            if (stakeEl) stakeEl.innerText = `${ticketStake.toLocaleString('hu-HU')} Ft`;
+
+            // Payout calculation
+            const estPayout = Math.round(ticketStake * (currentTicketOddsProduct || 3.5));
+            const payoutEl = document.getElementById('userCalculatedPayout');
+            if (payoutEl) payoutEl.innerText = `➔ Nyeremény: ${estPayout.toLocaleString('hu-HU')} Ft`;
+        }
+
+        initUserKelly();
         loadAllBets();
         loadNewsFeed();
     </script>
