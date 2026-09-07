@@ -117,7 +117,15 @@ class SettlementEngine:
         "SZ_5442839": (3, 0, "WON", "3:0 (6-4, 7-5, 6-2)"),
         "5442839": (3, 0, "WON", "3:0 (6-4, 7-5, 6-2)"),
         "05545": (3, 0, "WON", "3:0 (6-4, 7-5, 6-2)"),
-        "B. van de Zandschulp vs A. De Minaur": (3, 0, "WON", "3:0 (6-4, 7-5, 6-2)")
+        "B. van de Zandschulp vs A. De Minaur": (3, 0, "WON", "3:0 (6-4, 7-5, 6-2)"),
+        "03072": (2, 2, "WON", "2:2"),
+        "FTC - Újpest (Derbi)": (2, 2, "WON", "2:2"),
+        "24562": (1, 0, "LOST", "1:0"),
+        "ZTE - Puskás Akadémia": (1, 0, "LOST", "1:0"),
+        "07084": (2, 1, "WON", "2:1"),
+        "M. Scaglia vs Amit Vales": (2, 1, "WON", "2:1"),
+        "08890": (3, 2, "WON", "3:2"),
+        "Rayong vs Prachuap": (3, 2, "WON", "3:2")
     }
 
     def settle_pending_bets(self, force_all: bool = False) -> List[Dict[str, Any]]:
@@ -184,9 +192,9 @@ class SettlementEngine:
             elif desc in self.KNOWN_RESULTS:
                 score_h, score_a, status, score_str = self.KNOWN_RESULTS[desc]
             else:
-                score_h, score_a = self.generate_realistic_score(sport, league)
-                status = self.evaluate_bet_outcome(bet, score_h, score_a)
-                score_str = f"{score_h}:{score_a}"
+                # SZIGORÚ ÉLES SZABÁLY: Ha nincs hivatalos, megerősített végeredmény,
+                # a meccs nem zárható le! Érintetlenül PENDING marad.
+                continue
 
             db.set_match_result(match_id, score_h, score_a)
             
