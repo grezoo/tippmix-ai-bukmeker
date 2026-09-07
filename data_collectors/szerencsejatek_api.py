@@ -129,7 +129,9 @@ class SzerencsejatekCollector:
             markets = {}
             raw_markets = ev.get("markets") or []
 
-            for m in raw_markets:
+            for m in (raw_markets or []):
+                if not isinstance(m, dict):
+                    continue
                 m_name = (m.get("marketName") or "").lower()
                 outcomes = m.get("outcomes") or []
                 outcome_count = m.get("outcomeCount") or len(outcomes)
@@ -193,6 +195,8 @@ class SzerencsejatekCollector:
             # Extract 5-digit lottózói sorszám (marketRealNo)
             market_real_no = ""
             for m in raw_markets:
+                if not isinstance(m, dict):
+                    continue
                 if m.get("marketRealNo"):
                     market_real_no = str(m.get("marketRealNo")).strip()
                     break
@@ -265,9 +269,13 @@ class SzerencsejatekCollector:
                         market_real_no = ""
                         
                         for mkt in ev.get("markets", []):
+                            if not isinstance(mkt, dict):
+                                continue
                             if mkt.get("marketRealNo") and not market_real_no:
                                 market_real_no = str(mkt.get("marketRealNo")).strip()
                             outs = mkt.get("outcomes", [])
+                            if not isinstance(outs, list):
+                                continue
                             if len(outs) == 3:
                                 odds_1 = float(outs[0].get("fixedOdds") or outs[0].get("odds") or 1.0)
                                 odds_x = float(outs[1].get("fixedOdds") or outs[1].get("odds") or 0.0)

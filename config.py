@@ -29,9 +29,9 @@ MAX_STAKE_PERCENT_MAP = {
 }
 
 MIN_EV_THRESHOLD_MAP = {
-    "aggressive": 0.020,   # +2.0% EV threshold
-    "balanced": 0.035,     # +3.5% EV threshold
-    "conservative": 0.050  # +5.0% EV threshold
+    "aggressive": 0.050,   # +5.0% EV minimum küszöb (agresszív)
+    "balanced": 0.070,     # +7.0% EV minimum küszöb (Laci Mesterlövész szint)
+    "conservative": 0.090  # +9.0% EV minimum küszöb (szigorú aranybánya)
 }
 
 # 10-Year Backtested Variance Protection Rules (18 009 match empirical proof)
@@ -41,7 +41,7 @@ MAX_ODDS_CEILING = 3.50 # Maximum odds ceiling (protects against 31-match losing
 MAX_TOTAL_OPEN_EXPOSURE_PERCENT = 0.35  # Max 35% of total bankroll locked in active open bets
 
 # Bookmaker Auditing and Mispricing (Blunder) Detection Thresholds
-BOOKMAKER_BLUNDER_THRESHOLD_PERCENT = 0.06  # 6%+ deviation from fair market consensus
+BOOKMAKER_BLUNDER_THRESHOLD_PERCENT = 0.08  # 8%+ deviation from sharp Pinnacle consensus
 ODDS_DELAY_DISCREPANCY_THRESHOLD = 0.12     # 12%+ discrepancy indicating stale line / delayed update
 
 # External API Keys (loaded from .env with fallback)
