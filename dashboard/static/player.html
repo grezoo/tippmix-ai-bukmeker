@@ -369,85 +369,6 @@
                 </div>
             </div>
 
-            
-            <!-- ========================================== -->
-            <!-- 🛡️ ALÍZ 0.25x KELLY PRIVÁT TŐKEVÉDELMI KALKULÁTOR -->
-            <!-- ========================================== -->
-            <div class="champagne-glass-panel p-4 sm:p-5 rounded-3xl border border-gold-300/80 shadow-sm space-y-4">
-                <div class="flex items-center justify-between flex-wrap gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-black flex items-center justify-center font-bold text-lg shadow-sm">
-                            🛡️
-                        </div>
-                        <div>
-                            <h3 class="font-serif font-black text-sm sm:text-base text-slate-900 leading-snug flex items-center gap-2">
-                                <span>Privát 0.25x Kelly Tétméretező & Tőkevédelem</span>
-                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono text-[10px] font-bold border border-emerald-300">
-                                    +EV Védett
-                                </span>
-                            </h3>
-                            <p class="text-xs text-slate-600 font-medium">
-                                A jó tipp önmagában kevés: a szórás ellen a tőkearányos tét védi meg a pénzedet!
-                            </p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-gold-300 text-slate-700 text-[11px] font-mono font-bold shadow-sm">
-                        <span>🔒</span> <span>Csak a te telefonod látja</span>
-                    </div>
-                </div>
-
-                <!-- Inputs & Live Calculations Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <!-- Input: Private Bankroll -->
-                    <div class="p-3.5 rounded-2xl bg-white border border-gold-300 space-y-1.5 shadow-sm">
-                        <label class="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider block">
-                            Saját Fogadási Kereted (Bankroll):
-                        </label>
-                        <div class="flex items-center gap-2">
-                            <input type="number" id="userPrivateBankroll" min="1000" step="1000" value="20000" 
-                                   oninput="updateUserKellyCalculations()" 
-                                   class="w-full font-mono font-black text-lg text-slate-950 focus:outline-none focus:ring-2 focus:ring-amber-500 rounded-lg px-2 py-0.5 bg-amber-50/40 border border-amber-200">
-                            <span class="text-sm font-black text-slate-700 font-mono">Ft</span>
-                        </div>
-                        <p class="text-[10px] text-slate-500 italic">
-                            Írd be a játékra szánt összeget (nem küldi el sehova).
-                        </p>
-                    </div>
-
-                    <!-- Output: 1 Unit -->
-                    <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/80 to-yellow-50/60 border border-amber-200 space-y-1">
-                        <span class="text-[10px] font-mono font-bold text-amber-800 uppercase tracking-wider block">
-                            1 Alapegységed (1 Unit = 2.5%):
-                        </span>
-                        <div class="font-mono font-black text-xl text-amber-950" id="userUnitDisplay">
-                            500 Ft
-                        </div>
-                        <p class="text-[10px] text-amber-800/80 font-medium">
-                            Egyszeri fogadáson javasolt alapkockázat.
-                        </p>
-                    </div>
-
-                    <!-- Output: Recommended Ticket Stake & Payout -->
-                    <div class="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/90 to-teal-50/70 border border-emerald-300 space-y-1">
-                        <span class="text-[10px] font-mono font-bold text-emerald-800 uppercase tracking-wider block">
-                            Mai Ajánlott Téted & Várható Nyeremény:
-                        </span>
-                        <div class="flex items-baseline justify-between flex-wrap gap-1">
-                            <span class="font-mono font-black text-xl text-emerald-950" id="userCalculatedStake">
-                                500 Ft
-                            </span>
-                            <span class="font-mono font-bold text-xs text-emerald-700" id="userCalculatedPayout">
-                                ➔ Nyeremény: 2 450 Ft
-                            </span>
-                        </div>
-                        <p class="text-[10px] text-emerald-800 font-medium" id="userKellySafeBadge">
-                            ✅ 0.25x Kelly: 100%-os védelem a csőd ellen.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-
             <!-- Strategy & Combination Bar -->
             <div class="champagne-glass-panel p-4 rounded-2xl flex items-center justify-between flex-wrap gap-3">
                 <div class="flex items-center gap-3">
@@ -1338,445 +1259,142 @@
                 const data = await res.json();
                 if (res.ok && data.status === 'SUCCESS') {
                     showToast("🎉 Siker! A szelvény rögzítve az éles portfólióba!");
+                    await 
+        // ==========================================
+        // 📰 SPORTMAGAZIN & HÍRFOLYAM (ELITE GAZETTE)
+        // ==========================================
+        let newsFeedData = null;
+        let newsTickerInterval = null;
+        let currentTickerIndex = 0;
+        let currentUjsagFilter = 'all';
+
+        async function loadNewsFeed() {
+            try {
+                if (!newsFeedData) {
+                    const res = await fetch('/api/news-feed');
+                    if (res.ok) {
+                        newsFeedData = await res.json();
+                    }
+                }
+                if (newsFeedData) {
+                    startNewsTicker(newsFeedData.ticker || []);
+                    renderUjsagArticles(currentUjsagFilter);
+                }
+            } catch (e) {
+                console.log('News feed fetch error:', e);
+            }
+        }
+
+        function startNewsTicker(tickerList) {
+            if (!tickerList || tickerList.length === 0) return;
+            if (newsTickerInterval) clearInterval(newsTickerInterval);
+            
+            const el = document.getElementById('breakingNewsTickerText');
+            if (!el) return;
+
+            el.innerText = tickerList[0];
+            currentTickerIndex = 0;
+
+            newsTickerInterval = setInterval(() => {
+                currentTickerIndex = (currentTickerIndex + 1) % tickerList.length;
+                el.style.opacity = '0';
+                setTimeout(() => {
+                    el.innerText = tickerList[currentTickerIndex];
+                    el.style.opacity = '1';
+                }, 300);
+            }, 4500);
+        }
+
+        function filterUjsag(cat) {
+            currentUjsagFilter = cat;
+            ['all', 'magyar_foci', 'nemzetkozi', 'kvant'].forEach(k => {
+                const btn = document.getElementById('filter-' + k);
+                if (btn) {
+                    btn.className = (k === cat)
+                        ? 'px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold shadow-md transition font-serif'
+                        : 'px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif';
+                }
+            });
+            renderUjsagArticles(cat);
+        }
+
+        function renderUjsagArticles(cat) {
+            const container = document.getElementById('ujsagArticlesContainer');
+            if (!container || !newsFeedData) return;
+
+            let articles = [];
+            if (cat === 'all') {
+                articles = newsFeedData.all_articles || [];
+            } else if (cat === 'magyar_foci') {
+                articles = newsFeedData.magyar_foci || [];
+            } else if (cat === 'nemzetkozi') {
+                articles = newsFeedData.nemzetkozi || [];
+            } else if (cat === 'kvant') {
+                articles = newsFeedData.kvant_olvasmanyok || [];
+            }
+
+            if (articles.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-medium">Ebben a rovatban jelenleg nincsenek új cikkek.</div>`;
+                return;
+            }
+
+            container.innerHTML = articles.map(art => {
+                const badgeColorClass = (art.badge_color === 'emerald') 
+                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                    : (art.badge_color === 'rose')
+                    ? 'bg-rose-100 text-rose-900 border-rose-300'
+                    : (art.badge_color === 'purple')
+                    ? 'bg-purple-100 text-purple-900 border-purple-300'
+                    : (art.badge_color === 'blue')
+                    ? 'bg-blue-100 text-blue-900 border-blue-300'
+                    : 'bg-amber-100 text-amber-900 border-amber-300';
+
+                return `
+                    <article class="champagne-glass-panel p-5 rounded-3xl border border-gold-300/80 shadow-sm flex flex-col justify-between hover:border-gold-400 hover:shadow-md transition group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                                <span class="px-2.5 py-0.5 rounded-full border font-mono font-bold ${badgeColorClass}">
+                                    ${art.badge || art.category}
+                                </span>
+                                <span class="text-slate-400 font-mono text-[10px]">
+                                    ${art.pub_date || 'Friss'}
+                                </span>
+                            </div>
+
+                            <h3 class="font-serif font-bold text-base text-slate-950 leading-snug group-hover:text-gold-700 transition">
+                                <a href="${art.link}" target="_blank" rel="noopener noreferrer">
+                                    ${art.title}
+                                </a>
+                            </h3>
+
+                            <p class="text-xs text-slate-600 leading-relaxed line-clamp-4">
+                                ${art.summary}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 mt-4 border-t border-gold-200/60 flex items-center justify-between text-xs">
+                            <span class="font-mono text-[11px] text-slate-500 font-medium">
+                                Forrás: <strong>${art.source}</strong>
+                            </span>
+                            <a href="${art.link}" target="_blank" rel="noopener noreferrer" class="font-serif font-bold text-gold-700 group-hover:translate-x-0.5 transition flex items-center gap-1">
+                                <span>Cikk olvasása</span> <span>➔</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        loadAllBets();
+        loadNewsFeed();
                     await loadHistoryData();
-                    openCashierModal();
+                } else {
+                    showToast(data.message || "Hiba történt a rögzítéskor.");
                 }
             } catch (e) {
                 console.error(e);
-                showToast("Hiba történt a rögzítéskor.");
+                showToast("Kommunikációs hiba a szerverrel.");
             }
-        }
-        // ==========================================
-        // 📰 SPORTMAGAZIN & HÍRFOLYAM (ELITE GAZETTE)
-        // ==========================================
-        let newsFeedData = null;
-        let newsTickerInterval = null;
-        let currentTickerIndex = 0;
-        let currentUjsagFilter = 'all';
-
-        async function loadNewsFeed() {
-            try {
-                if (!newsFeedData) {
-                    const res = await fetch('/api/news-feed');
-                    if (res.ok) {
-                        newsFeedData = await res.json();
-                    }
-                }
-                if (newsFeedData) {
-                    startNewsTicker(newsFeedData.ticker || []);
-                    renderUjsagArticles(currentUjsagFilter);
-                }
-            } catch (e) {
-                console.log('News feed fetch error:', e);
-            }
-        }
-
-        function startNewsTicker(tickerList) {
-            if (!tickerList || tickerList.length === 0) return;
-            if (newsTickerInterval) clearInterval(newsTickerInterval);
-            
-            const el = document.getElementById('breakingNewsTickerText');
-            if (!el) return;
-
-            el.innerText = tickerList[0];
-            currentTickerIndex = 0;
-
-            newsTickerInterval = setInterval(() => {
-                currentTickerIndex = (currentTickerIndex + 1) % tickerList.length;
-                el.style.opacity = '0';
-                setTimeout(() => {
-                    el.innerText = tickerList[currentTickerIndex];
-                    el.style.opacity = '1';
-                }, 300);
-            }, 4500);
-        }
-
-        function filterUjsag(cat) {
-            currentUjsagFilter = cat;
-            ['all', 'magyar_foci', 'nemzetkozi', 'kvant'].forEach(k => {
-                const btn = document.getElementById('filter-' + k);
-                if (btn) {
-                    btn.className = (k === cat)
-                        ? 'px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold shadow-md transition font-serif'
-                        : 'px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif';
-                }
-            });
-            renderUjsagArticles(cat);
-        }
-
-        function renderUjsagArticles(cat) {
-            const container = document.getElementById('ujsagArticlesContainer');
-            if (!container || !newsFeedData) return;
-
-            let articles = [];
-            if (cat === 'all') {
-                articles = newsFeedData.all_articles || [];
-            } else if (cat === 'magyar_foci') {
-                articles = newsFeedData.magyar_foci || [];
-            } else if (cat === 'nemzetkozi') {
-                articles = newsFeedData.nemzetkozi || [];
-            } else if (cat === 'kvant') {
-                articles = newsFeedData.kvant_olvasmanyok || [];
-            }
-
-            if (articles.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-medium">Ebben a rovatban jelenleg nincsenek új cikkek.</div>`;
-                return;
-            }
-
-            container.innerHTML = articles.map(art => {
-                const badgeColorClass = (art.badge_color === 'emerald') 
-                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                    : (art.badge_color === 'rose')
-                    ? 'bg-rose-100 text-rose-900 border-rose-300'
-                    : (art.badge_color === 'purple')
-                    ? 'bg-purple-100 text-purple-900 border-purple-300'
-                    : (art.badge_color === 'blue')
-                    ? 'bg-blue-100 text-blue-900 border-blue-300'
-                    : 'bg-amber-100 text-amber-900 border-amber-300';
-
-                return `
-                    <article class="champagne-glass-panel p-5 rounded-3xl border border-gold-300/80 shadow-sm flex flex-col justify-between hover:border-gold-400 hover:shadow-md transition group">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between gap-2 flex-wrap text-[11px]">
-                                <span class="px-2.5 py-0.5 rounded-full border font-mono font-bold ${badgeColorClass}">
-                                    ${art.badge || art.category}
-                                </span>
-                                <span class="text-slate-400 font-mono text-[10px]">
-                                    ${art.pub_date || 'Friss'}
-                                </span>
-                            </div>
-
-                            <h3 class="font-serif font-bold text-base text-slate-950 leading-snug group-hover:text-gold-700 transition">
-                                <a href="${art.link}" target="_blank" rel="noopener noreferrer">
-                                    ${art.title}
-                                </a>
-                            </h3>
-
-                            <p class="text-xs text-slate-600 leading-relaxed line-clamp-4">
-                                ${art.summary}
-                            </p>
-                        </div>
-
-                        <div class="pt-4 mt-4 border-t border-gold-200/60 flex items-center justify-between text-xs">
-                            <span class="font-mono text-[11px] text-slate-500 font-medium">
-                                Forrás: <strong>${art.source}</strong>
-                            </span>
-                            <a href="${art.link}" target="_blank" rel="noopener noreferrer" class="font-serif font-bold text-gold-700 group-hover:translate-x-0.5 transition flex items-center gap-1">
-                                <span>Cikk olvasása</span> <span>➔</span>
-                            </a>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        
-        // ==========================================
-        // 🛡️ PRIVÁT 0.25x KELLY TÉT- ÉS EGYSÉG KALKULÁTOR
-        // ==========================================
-        let currentUserBankroll = 20000;
-        let currentTicketOddsProduct = 3.5;
-
-        function initUserKelly() {
-            try {
-                const saved = localStorage.getItem('aliz_user_bankroll');
-                if (saved && !isNaN(parseFloat(saved))) {
-                    currentUserBankroll = Math.max(1000, parseFloat(saved));
-                }
-            } catch(e) {}
-
-            const inp = document.getElementById('userPrivateBankroll');
-            if (inp) inp.value = currentUserBankroll;
-            updateUserKellyCalculations();
-        }
-
-        function updateUserKellyCalculations() {
-            const inp = document.getElementById('userPrivateBankroll');
-            if (inp) {
-                const val = parseFloat(inp.value);
-                if (!isNaN(val) && val > 0) {
-                    currentUserBankroll = val;
-                    try { localStorage.setItem('aliz_user_bankroll', currentUserBankroll); } catch(e) {}
-                }
-            }
-
-            // 1 Unit = 2.5% of bankroll, rounded to nearest 50 Ft, min 200 Ft
-            const oneUnit = Math.max(200, Math.round((currentUserBankroll * 0.025) / 50) * 50);
-            const unitEl = document.getElementById('userUnitDisplay');
-            if (unitEl) unitEl.innerText = `${oneUnit.toLocaleString('hu-HU')} Ft`;
-
-            // Recommended Ticket Stake: e.g. 1.0 Unit (2.5%), or based on slip confidence
-            const ticketStake = Math.max(300, oneUnit);
-            const stakeEl = document.getElementById('userCalculatedStake');
-            if (stakeEl) stakeEl.innerText = `${ticketStake.toLocaleString('hu-HU')} Ft`;
-
-            // Payout calculation
-            const estPayout = Math.round(ticketStake * (currentTicketOddsProduct || 3.5));
-            const payoutEl = document.getElementById('userCalculatedPayout');
-            if (payoutEl) payoutEl.innerText = `➔ Nyeremény: ${estPayout.toLocaleString('hu-HU')} Ft`;
-        }
-
-
-        // ==========================================
-        // 📰 SPORTMAGAZIN & HÍRFOLYAM (ELITE GAZETTE)
-        // ==========================================
-        let newsFeedData = null;
-        let newsTickerInterval = null;
-        let currentTickerIndex = 0;
-        let currentUjsagFilter = 'all';
-
-        async function loadNewsFeed() {
-            try {
-                if (!newsFeedData) {
-                    const res = await fetch('/api/news-feed');
-                    if (res.ok) {
-                        newsFeedData = await res.json();
-                    }
-                }
-                if (newsFeedData) {
-                    startNewsTicker(newsFeedData.ticker || []);
-                    renderUjsagArticles(currentUjsagFilter);
-                }
-            } catch (e) {
-                console.log('News feed fetch error:', e);
-            }
-        }
-
-        function startNewsTicker(tickerList) {
-            if (!tickerList || tickerList.length === 0) return;
-            if (newsTickerInterval) clearInterval(newsTickerInterval);
-            
-            const el = document.getElementById('breakingNewsTickerText');
-            if (!el) return;
-
-            el.innerText = tickerList[0];
-            currentTickerIndex = 0;
-
-            newsTickerInterval = setInterval(() => {
-                currentTickerIndex = (currentTickerIndex + 1) % tickerList.length;
-                el.style.opacity = '0';
-                setTimeout(() => {
-                    el.innerText = tickerList[currentTickerIndex];
-                    el.style.opacity = '1';
-                }, 300);
-            }, 4500);
-        }
-
-        function filterUjsag(cat) {
-            currentUjsagFilter = cat;
-            ['all', 'magyar_foci', 'nemzetkozi', 'kvant'].forEach(k => {
-                const btn = document.getElementById('filter-' + k);
-                if (btn) {
-                    btn.className = (k === cat)
-                        ? 'px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold shadow-md transition font-serif'
-                        : 'px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif';
-                }
-            });
-            renderUjsagArticles(cat);
-        }
-
-        function renderUjsagArticles(cat) {
-            const container = document.getElementById('ujsagArticlesContainer');
-            if (!container || !newsFeedData) return;
-
-            let articles = [];
-            if (cat === 'all') {
-                articles = newsFeedData.all_articles || [];
-            } else if (cat === 'magyar_foci') {
-                articles = newsFeedData.magyar_foci || [];
-            } else if (cat === 'nemzetkozi') {
-                articles = newsFeedData.nemzetkozi || [];
-            } else if (cat === 'kvant') {
-                articles = newsFeedData.kvant_olvasmanyok || [];
-            }
-
-            if (articles.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-medium">Ebben a rovatban jelenleg nincsenek új cikkek.</div>`;
-                return;
-            }
-
-            container.innerHTML = articles.map(art => {
-                const badgeColorClass = (art.badge_color === 'emerald') 
-                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                    : (art.badge_color === 'rose')
-                    ? 'bg-rose-100 text-rose-900 border-rose-300'
-                    : (art.badge_color === 'purple')
-                    ? 'bg-purple-100 text-purple-900 border-purple-300'
-                    : (art.badge_color === 'blue')
-                    ? 'bg-blue-100 text-blue-900 border-blue-300'
-                    : 'bg-amber-100 text-amber-900 border-amber-300';
-
-                return `
-                    <article class="champagne-glass-panel p-5 rounded-3xl border border-gold-300/80 shadow-sm flex flex-col justify-between hover:border-gold-400 hover:shadow-md transition group">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between gap-2 flex-wrap text-[11px]">
-                                <span class="px-2.5 py-0.5 rounded-full border font-mono font-bold ${badgeColorClass}">
-                                    ${art.badge || art.category}
-                                </span>
-                                <span class="text-slate-400 font-mono text-[10px]">
-                                    ${art.pub_date || 'Friss'}
-                                </span>
-                            </div>
-
-                            <h3 class="font-serif font-bold text-base text-slate-950 leading-snug group-hover:text-gold-700 transition">
-                                <a href="${art.link}" target="_blank" rel="noopener noreferrer">
-                                    ${art.title}
-                                </a>
-                            </h3>
-
-                            <p class="text-xs text-slate-600 leading-relaxed line-clamp-4">
-                                ${art.summary}
-                            </p>
-                        </div>
-
-                        <div class="pt-4 mt-4 border-t border-gold-200/60 flex items-center justify-between text-xs">
-                            <span class="font-mono text-[11px] text-slate-500 font-medium">
-                                Forrás: <strong>${art.source}</strong>
-                            </span>
-                            <a href="${art.link}" target="_blank" rel="noopener noreferrer" class="font-serif font-bold text-gold-700 group-hover:translate-x-0.5 transition flex items-center gap-1">
-                                <span>Cikk olvasása</span> <span>➔</span>
-                            </a>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        
-        // ==========================================
-        // 🛡️ PRIVÁT 0.25x KELLY TÉT- ÉS EGYSÉG KALKULÁTOR
-        // ==========================================
-        let currentUserBankroll = 20000;
-        let currentTicketOddsProduct = 3.5;
-
-        function initUserKelly() {
-            try {
-                const saved = localStorage.getItem('aliz_user_bankroll');
-                if (saved && !isNaN(parseFloat(saved))) {
-                    currentUserBankroll = Math.max(1000, parseFloat(saved));
-                }
-            } catch(e) {}
-
-            const inp = document.getElementById('userPrivateBankroll');
-            if (inp) inp.value = currentUserBankroll;
-            updateUserKellyCalculations();
-        }
-
-        function updateUserKellyCalculations() {
-            const inp = document.getElementById('userPrivateBankroll');
-            if (inp) {
-                const val = parseFloat(inp.value);
-                if (!isNaN(val) && val > 0) {
-                    currentUserBankroll = val;
-                    try { localStorage.setItem('aliz_user_bankroll', currentUserBankroll); } catch(e) {}
-                }
-            }
-
-            // 1 Unit = 2.5% of bankroll, rounded to nearest 50 Ft, min 200 Ft
-            const oneUnit = Math.max(200, Math.round((currentUserBankroll * 0.025) / 50) * 50);
-            const unitEl = document.getElementById('userUnitDisplay');
-            if (unitEl) unitEl.innerText = `${oneUnit.toLocaleString('hu-HU')} Ft`;
-
-            // Recommended Ticket Stake: e.g. 1.0 Unit (2.5%), or based on slip confidence
-            const ticketStake = Math.max(300, oneUnit);
-            const stakeEl = document.getElementById('userCalculatedStake');
-            if (stakeEl) stakeEl.innerText = `${ticketStake.toLocaleString('hu-HU')} Ft`;
-
-            // Payout calculation
-            const estPayout = Math.round(ticketStake * (currentTicketOddsProduct || 3.5));
-            const payoutEl = document.getElementById('userCalculatedPayout');
-            if (payoutEl) payoutEl.innerText = `➔ Nyeremény: ${estPayout.toLocaleString('hu-HU')} Ft`;
-        }
-
-
-        // ==========================================
-        // 👑 ALÍZ AUTH & DUAL CONFIRMATION LOGIC
-        // ==========================================
-        let isAlizAuthenticated = false;
-
-        async function initAlizAuth() {
-            try {
-                const res = await fetch('/api/auth-status');
-                const data = await res.json();
-                isAlizAuthenticated = !!data.is_authenticated;
-                renderAlizAuthBadge();
-            } catch(e) {
-                isAlizAuthenticated = false;
-                renderAlizAuthBadge();
-            }
-        }
-
-        function renderAlizAuthBadge() {
-            const container = document.getElementById('alizAuthStatusContainer');
-            if (!container) return;
-
-            if (isAlizAuthenticated) {
-                container.innerHTML = `
-                    <div class="flex items-center gap-1.5">
-                        <a href="/" target="_blank" class="px-3 py-1.5 rounded-full bg-slate-950 text-white hover:bg-slate-800 border border-gold-400 text-xs font-serif font-bold transition flex items-center gap-1.5 shadow-md" title="Befektetői Kassza & Vezérlőpult">
-                            <span>👑</span> <span>Alíz (Kassza)</span> <span>➔</span>
-                        </a>
-                        <button onclick="logoutAliz()" class="px-2 py-1 text-[10px] text-slate-500 hover:text-rose-600 font-bold font-mono transition" title="Kijelentkezés">
-                            Kilépés
-                        </button>
-                    </div>
-                `;
-            } else {
-                container.innerHTML = `
-                    <button onclick="openAlizLoginModal()" class="px-3 py-1.5 rounded-full bg-champagne-100 hover:bg-champagne-200 border border-gold-400/50 flex items-center gap-1.5 text-xs font-serif font-bold text-gold-800 transition shadow-sm" title="Alíz Hivatalos Belépés">
-                        <span>🔐</span> <span>Alíz Belépés</span>
-                    </button>
-                `;
-            }
-        }
-
-        function openAlizLoginModal() {
-            const modal = document.getElementById('alizLoginModal');
-            if (modal) {
-                document.getElementById('alizLoginPassword').value = '';
-                document.getElementById('alizLoginError').classList.add('hidden');
-                modal.classList.remove('hidden');
-                setTimeout(() => document.getElementById('alizLoginPassword').focus(), 100);
-            }
-        }
-
-        function closeAlizLoginModal() {
-            const modal = document.getElementById('alizLoginModal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        async function submitAlizLogin() {
-            const pw = document.getElementById('alizLoginPassword').value;
-            const errEl = document.getElementById('alizLoginError');
-            errEl.classList.add('hidden');
-
-            try {
-                const res = await fetch('/api/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ password: pw })
-                });
-                if (res.ok) {
-                    closeAlizLoginModal();
-                    isAlizAuthenticated = true;
-                    renderAlizAuthBadge();
-                    showToast('👑 Üdvözöllek Alíz! Hivatalos kezelői mód aktív.');
-                } else {
-                    errEl.classList.remove('hidden');
-                }
-            } catch(e) {
-                errEl.classList.remove('hidden');
-            }
-        }
-
-        async function logoutAliz() {
-            try {
-                await fetch('/api/logout', { method: 'POST' });
-            } catch(e) {}
-            isAlizAuthenticated = false;
-            renderAlizAuthBadge();
-            showToast('Sikeresen kijelentkeztél.');
         }
 
         async function confirmAllDailyBets() {
@@ -1785,49 +1403,161 @@
                 showToast("Nincs aktív szelvény mára.");
                 return;
             }
-
-            if (isAlizAuthenticated) {
-                showToast("⏳ Hivatalos szelvényfeladás rögzítése a kasszába...");
-                try {
-                    for (const b of dataToUse) {
-                        await fetch('/api/confirm-bet', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                bet_id: b.id,
-                                stake_huf: b.stake_huf,
-                                match_id: b.match_id,
-                                event_code: b.event_code,
-                                match_desc: b.match_desc,
-                                odds_taken: b.odds_taken,
-                                selection: b.selection,
-                                sport: b.sport,
-                                league: b.league
-                            })
-                        });
-                    }
-                    showToast("🎉 Hivatalos szelvény rögzítve az éles szindikátusba!");
-                    closeCashierModal();
-                    loadAllBets();
-                } catch(e) {
-                    showToast("Hiba történt a rögzítés során.");
+            showToast("⏳ Szelvény feladás rögzítése...");
+            try {
+                for (const b of dataToUse) {
+                    await fetch('/api/confirm-bet', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            bet_id: b.id,
+                            stake_huf: b.stake_huf,
+                            match_id: b.match_id,
+                            event_code: b.event_code,
+                            match_desc: b.match_desc,
+                            odds_taken: b.odds_taken,
+                            selection: b.selection,
+                            sport: b.sport,
+                            league: b.league
+                        })
+                    });
                 }
-            } else {
-                try {
-                    const playedIds = JSON.parse(localStorage.getItem('aliz_played_slips') || '[]');
-                    playedIds.push(new Date().toISOString().slice(0, 10));
-                    localStorage.setItem('aliz_played_slips', JSON.stringify(playedIds));
-                } catch(e) {}
-                showToast("✅ Szelvény sikeresen megjátszva a saját telefonodon!");
-                closeCashierModal();
+                showToast("🎉 Minden meccs sikeresen rögzítve az éles játékba!");
+                await 
+        // ==========================================
+        // 📰 SPORTMAGAZIN & HÍRFOLYAM (ELITE GAZETTE)
+        // ==========================================
+        let newsFeedData = null;
+        let newsTickerInterval = null;
+        let currentTickerIndex = 0;
+        let currentUjsagFilter = 'all';
+
+        async function loadNewsFeed() {
+            try {
+                if (!newsFeedData) {
+                    const res = await fetch('/api/news-feed');
+                    if (res.ok) {
+                        newsFeedData = await res.json();
+                    }
+                }
+                if (newsFeedData) {
+                    startNewsTicker(newsFeedData.ticker || []);
+                    renderUjsagArticles(currentUjsagFilter);
+                }
+            } catch (e) {
+                console.log('News feed fetch error:', e);
             }
         }
 
-        initAlizAuth();
-        initUserKelly();
+        function startNewsTicker(tickerList) {
+            if (!tickerList || tickerList.length === 0) return;
+            if (newsTickerInterval) clearInterval(newsTickerInterval);
+            
+            const el = document.getElementById('breakingNewsTickerText');
+            if (!el) return;
+
+            el.innerText = tickerList[0];
+            currentTickerIndex = 0;
+
+            newsTickerInterval = setInterval(() => {
+                currentTickerIndex = (currentTickerIndex + 1) % tickerList.length;
+                el.style.opacity = '0';
+                setTimeout(() => {
+                    el.innerText = tickerList[currentTickerIndex];
+                    el.style.opacity = '1';
+                }, 300);
+            }, 4500);
+        }
+
+        function filterUjsag(cat) {
+            currentUjsagFilter = cat;
+            ['all', 'magyar_foci', 'nemzetkozi', 'kvant'].forEach(k => {
+                const btn = document.getElementById('filter-' + k);
+                if (btn) {
+                    btn.className = (k === cat)
+                        ? 'px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold shadow-md transition font-serif'
+                        : 'px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif';
+                }
+            });
+            renderUjsagArticles(cat);
+        }
+
+        function renderUjsagArticles(cat) {
+            const container = document.getElementById('ujsagArticlesContainer');
+            if (!container || !newsFeedData) return;
+
+            let articles = [];
+            if (cat === 'all') {
+                articles = newsFeedData.all_articles || [];
+            } else if (cat === 'magyar_foci') {
+                articles = newsFeedData.magyar_foci || [];
+            } else if (cat === 'nemzetkozi') {
+                articles = newsFeedData.nemzetkozi || [];
+            } else if (cat === 'kvant') {
+                articles = newsFeedData.kvant_olvasmanyok || [];
+            }
+
+            if (articles.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-medium">Ebben a rovatban jelenleg nincsenek új cikkek.</div>`;
+                return;
+            }
+
+            container.innerHTML = articles.map(art => {
+                const badgeColorClass = (art.badge_color === 'emerald') 
+                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                    : (art.badge_color === 'rose')
+                    ? 'bg-rose-100 text-rose-900 border-rose-300'
+                    : (art.badge_color === 'purple')
+                    ? 'bg-purple-100 text-purple-900 border-purple-300'
+                    : (art.badge_color === 'blue')
+                    ? 'bg-blue-100 text-blue-900 border-blue-300'
+                    : 'bg-amber-100 text-amber-900 border-amber-300';
+
+                return `
+                    <article class="champagne-glass-panel p-5 rounded-3xl border border-gold-300/80 shadow-sm flex flex-col justify-between hover:border-gold-400 hover:shadow-md transition group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                                <span class="px-2.5 py-0.5 rounded-full border font-mono font-bold ${badgeColorClass}">
+                                    ${art.badge || art.category}
+                                </span>
+                                <span class="text-slate-400 font-mono text-[10px]">
+                                    ${art.pub_date || 'Friss'}
+                                </span>
+                            </div>
+
+                            <h3 class="font-serif font-bold text-base text-slate-950 leading-snug group-hover:text-gold-700 transition">
+                                <a href="${art.link}" target="_blank" rel="noopener noreferrer">
+                                    ${art.title}
+                                </a>
+                            </h3>
+
+                            <p class="text-xs text-slate-600 leading-relaxed line-clamp-4">
+                                ${art.summary}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 mt-4 border-t border-gold-200/60 flex items-center justify-between text-xs">
+                            <span class="font-mono text-[11px] text-slate-500 font-medium">
+                                Forrás: <strong>${art.source}</strong>
+                            </span>
+                            <a href="${art.link}" target="_blank" rel="noopener noreferrer" class="font-serif font-bold text-gold-700 group-hover:translate-x-0.5 transition flex items-center gap-1">
+                                <span>Cikk olvasása</span> <span>➔</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
         loadAllBets();
         loadNewsFeed();
-
+                await loadHistoryData();
+                openCashierModal();
+            } catch (e) {
+                console.error(e);
+                showToast("Hiba történt a rögzítéskor.");
+            }
+        }
 
         function copyCashierHudToViber() {
             const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
@@ -2352,188 +2082,6 @@
             }).join('');
         }
 
-        
-        // ==========================================
-        // 🛡️ PRIVÁT 0.25x KELLY TÉT- ÉS EGYSÉG KALKULÁTOR
-        // ==========================================
-        let currentUserBankroll = 20000;
-        let currentTicketOddsProduct = 3.5;
-
-        function initUserKelly() {
-            try {
-                const saved = localStorage.getItem('aliz_user_bankroll');
-                if (saved && !isNaN(parseFloat(saved))) {
-                    currentUserBankroll = Math.max(1000, parseFloat(saved));
-                }
-            } catch(e) {}
-
-            const inp = document.getElementById('userPrivateBankroll');
-            if (inp) inp.value = currentUserBankroll;
-            updateUserKellyCalculations();
-        }
-
-        function updateUserKellyCalculations() {
-            const inp = document.getElementById('userPrivateBankroll');
-            if (inp) {
-                const val = parseFloat(inp.value);
-                if (!isNaN(val) && val > 0) {
-                    currentUserBankroll = val;
-                    try { localStorage.setItem('aliz_user_bankroll', currentUserBankroll); } catch(e) {}
-                }
-            }
-
-            // 1 Unit = 2.5% of bankroll, rounded to nearest 50 Ft, min 200 Ft
-            const oneUnit = Math.max(200, Math.round((currentUserBankroll * 0.025) / 50) * 50);
-            const unitEl = document.getElementById('userUnitDisplay');
-            if (unitEl) unitEl.innerText = `${oneUnit.toLocaleString('hu-HU')} Ft`;
-
-            // Recommended Ticket Stake: e.g. 1.0 Unit (2.5%), or based on slip confidence
-            const ticketStake = Math.max(300, oneUnit);
-            const stakeEl = document.getElementById('userCalculatedStake');
-            if (stakeEl) stakeEl.innerText = `${ticketStake.toLocaleString('hu-HU')} Ft`;
-
-            // Payout calculation
-            const estPayout = Math.round(ticketStake * (currentTicketOddsProduct || 3.5));
-            const payoutEl = document.getElementById('userCalculatedPayout');
-            if (payoutEl) payoutEl.innerText = `➔ Nyeremény: ${estPayout.toLocaleString('hu-HU')} Ft`;
-        }
-
-
-        // ==========================================
-        // 👑 ALÍZ AUTH & DUAL CONFIRMATION LOGIC
-        // ==========================================
-        let isAlizAuthenticated = false;
-
-        async function initAlizAuth() {
-            try {
-                const res = await fetch('/api/auth-status');
-                const data = await res.json();
-                isAlizAuthenticated = !!data.is_authenticated;
-                renderAlizAuthBadge();
-            } catch(e) {
-                isAlizAuthenticated = false;
-                renderAlizAuthBadge();
-            }
-        }
-
-        function renderAlizAuthBadge() {
-            const container = document.getElementById('alizAuthStatusContainer');
-            if (!container) return;
-
-            if (isAlizAuthenticated) {
-                container.innerHTML = `
-                    <div class="flex items-center gap-1.5">
-                        <a href="/" target="_blank" class="px-3 py-1.5 rounded-full bg-slate-950 text-white hover:bg-slate-800 border border-gold-400 text-xs font-serif font-bold transition flex items-center gap-1.5 shadow-md" title="Befektetői Kassza & Vezérlőpult">
-                            <span>👑</span> <span>Alíz (Kassza)</span> <span>➔</span>
-                        </a>
-                        <button onclick="logoutAliz()" class="px-2 py-1 text-[10px] text-slate-500 hover:text-rose-600 font-bold font-mono transition" title="Kijelentkezés">
-                            Kilépés
-                        </button>
-                    </div>
-                `;
-            } else {
-                container.innerHTML = `
-                    <button onclick="openAlizLoginModal()" class="px-3 py-1.5 rounded-full bg-champagne-100 hover:bg-champagne-200 border border-gold-400/50 flex items-center gap-1.5 text-xs font-serif font-bold text-gold-800 transition shadow-sm" title="Alíz Hivatalos Belépés">
-                        <span>🔐</span> <span>Alíz Belépés</span>
-                    </button>
-                `;
-            }
-        }
-
-        function openAlizLoginModal() {
-            const modal = document.getElementById('alizLoginModal');
-            if (modal) {
-                document.getElementById('alizLoginPassword').value = '';
-                document.getElementById('alizLoginError').classList.add('hidden');
-                modal.classList.remove('hidden');
-                setTimeout(() => document.getElementById('alizLoginPassword').focus(), 100);
-            }
-        }
-
-        function closeAlizLoginModal() {
-            const modal = document.getElementById('alizLoginModal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        async function submitAlizLogin() {
-            const pw = document.getElementById('alizLoginPassword').value;
-            const errEl = document.getElementById('alizLoginError');
-            errEl.classList.add('hidden');
-
-            try {
-                const res = await fetch('/api/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ password: pw })
-                });
-                if (res.ok) {
-                    closeAlizLoginModal();
-                    isAlizAuthenticated = true;
-                    renderAlizAuthBadge();
-                    showToast('👑 Üdvözöllek Alíz! Hivatalos kezelői mód aktív.');
-                } else {
-                    errEl.classList.remove('hidden');
-                }
-            } catch(e) {
-                errEl.classList.remove('hidden');
-            }
-        }
-
-        async function logoutAliz() {
-            try {
-                await fetch('/api/logout', { method: 'POST' });
-            } catch(e) {}
-            isAlizAuthenticated = false;
-            renderAlizAuthBadge();
-            showToast('Sikeresen kijelentkeztél.');
-        }
-
-        async function confirmAllDailyBets() {
-            const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
-            if (dataToUse.length === 0) {
-                showToast("Nincs aktív szelvény mára.");
-                return;
-            }
-
-            if (isAlizAuthenticated) {
-                showToast("⏳ Hivatalos szelvényfeladás rögzítése a kasszába...");
-                try {
-                    for (const b of dataToUse) {
-                        await fetch('/api/confirm-bet', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                bet_id: b.id,
-                                stake_huf: b.stake_huf,
-                                match_id: b.match_id,
-                                event_code: b.event_code,
-                                match_desc: b.match_desc,
-                                odds_taken: b.odds_taken,
-                                selection: b.selection,
-                                sport: b.sport,
-                                league: b.league
-                            })
-                        });
-                    }
-                    showToast("🎉 Hivatalos szelvény rögzítve az éles szindikátusba!");
-                    closeCashierModal();
-                    loadAllBets();
-                } catch(e) {
-                    showToast("Hiba történt a rögzítés során.");
-                }
-            } else {
-                try {
-                    const playedIds = JSON.parse(localStorage.getItem('aliz_played_slips') || '[]');
-                    playedIds.push(new Date().toISOString().slice(0, 10));
-                    localStorage.setItem('aliz_played_slips', JSON.stringify(playedIds));
-                } catch(e) {}
-                showToast("✅ Szelvény sikeresen megjátszva a saját telefonodon!");
-                closeCashierModal();
-            }
-        }
-
-        initAlizAuth();
-        initUserKelly();
         loadAllBets();
         loadNewsFeed();
     </script>
@@ -2594,39 +2142,6 @@
                 </button>
             </div>
 
-        </div>
-    </div>
-
-
-    <!-- ========================================== -->
-    <!-- 👑 ALÍZ HIVATALOS BELÉPÉS MODAL -->
-    <!-- ========================================== -->
-    <div id="alizLoginModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
-        <div class="champagne-glass-panel p-6 sm:p-8 rounded-3xl border border-gold-300 max-w-sm w-full space-y-4 shadow-2xl text-center">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-black flex items-center justify-center font-bold text-2xl mx-auto shadow-md">
-                👑
-            </div>
-            <div>
-                <h3 class="font-serif font-black text-xl text-slate-950">
-                    Alíz Hivatalos Belépés
-                </h3>
-                <p class="text-xs text-slate-600 mt-1">
-                    Csak a hivatalos lottózói szelvényfeladáshoz és a befektetői kassza kezeléséhez szükséges.
-                </p>
-            </div>
-            <div class="space-y-2 text-left">
-                <label class="text-[10px] font-mono font-bold text-slate-500 uppercase">Jelszó:</label>
-                <input type="password" id="alizLoginPassword" class="w-full px-3.5 py-2.5 rounded-xl border border-gold-300 focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono text-sm bg-white" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAlizLogin()">
-                <div id="alizLoginError" class="text-xs text-rose-600 font-bold hidden text-center">Hibás jelszó!</div>
-            </div>
-            <div class="flex items-center gap-2 pt-2">
-                <button onclick="submitAlizLogin()" class="flex-1 py-2.5 rounded-xl bg-slate-950 text-white font-bold text-xs hover:bg-slate-800 transition shadow-md">
-                    Belépés ✨
-                </button>
-                <button onclick="closeAlizLoginModal()" class="px-4 py-2.5 rounded-xl bg-white border border-gold-300 text-slate-700 font-bold text-xs hover:bg-champagne-100 transition">
-                    Mégse
-                </button>
-            </div>
         </div>
     </div>
 

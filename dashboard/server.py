@@ -213,15 +213,6 @@ async def api_login(response: Response, payload: dict = Body(...)):
         return {"status": "SUCCESS", "message": "Sikeres bejelentkezés!"}
     return JSONResponse(status_code=401, content={"status": "ERROR", "message": "Hibás jelszó!"})
 
-@app.get("/api/auth-status")
-async def get_auth_status(request: Request):
-    return {"is_authenticated": is_authenticated(request)}
-
-@app.post("/api/logout")
-async def api_logout(response: Response):
-    response.delete_cookie(key="auth_session")
-    return {"status": "SUCCESS", "message": "Sikeresen kijelentkezve!"}
-
 @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_index(request: Request):
     if not is_authenticated(request):
@@ -234,6 +225,8 @@ async def serve_index(request: Request):
 @app.api_route("/player", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/tippek", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_player_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/player")
     player_file = STATIC_DIR / "player.html"
     if player_file.exists():
         return HTMLResponse(content=player_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
@@ -242,6 +235,8 @@ async def serve_player_view(request: Request):
 @app.api_route("/lovi", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/kincsem", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_lovi_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/lovi")
     lovi_file = STATIC_DIR / "lovi.html"
     if lovi_file.exists():
         return HTMLResponse(content=lovi_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
@@ -251,6 +246,8 @@ async def serve_lovi_view(request: Request):
 @app.api_route("/roadmap", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/gantt", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_demo_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/demo")
     demo_file = STATIC_DIR / "demo.html"
     if demo_file.exists():
         return HTMLResponse(content=demo_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
@@ -260,6 +257,8 @@ async def serve_demo_view(request: Request):
 @app.api_route("/stat/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/statisztika", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_stat_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/stat")
     stat_file = STATIC_DIR / "stat.html"
     if stat_file.exists():
         return HTMLResponse(content=stat_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
@@ -270,6 +269,8 @@ async def serve_stat_view(request: Request):
 @app.api_route("/lottó", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/lottó/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_lotto_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/lotto")
     lotto_file = STATIC_DIR / "lotto.html"
     if lotto_file.exists():
         return HTMLResponse(content=lotto_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
@@ -280,6 +281,8 @@ async def serve_lotto_view(request: Request):
 @app.api_route("/eurojackpot", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/eurojackpot/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_lottoeu_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/lottoeu")
     lottoeu_file = STATIC_DIR / "lottoeu.html"
     if lottoeu_file.exists():
         return HTMLResponse(content=lottoeu_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
@@ -292,6 +295,8 @@ async def serve_lottoeu_view(request: Request):
 @app.api_route("/tokealap", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/tokealap/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_portfolio_view(request: Request):
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login?next=/portfolio")
     portfolio_file = STATIC_DIR / "portfolio.html"
     if portfolio_file.exists():
         return HTMLResponse(content=portfolio_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
@@ -328,10 +333,14 @@ async def serve_sw():
 
 @app.get("/api/lovi/daily-race")
 async def get_lovi_daily_race(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     return lovi_engine.get_today_featured_kincsem_plus()
 
 @app.get("/api/lovi/results")
 async def get_lovi_results(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     return lovi_engine.get_recent_race_results()
 
 @app.get("/api/news-feed")
@@ -416,6 +425,8 @@ async def executive_chat_api(request: Request):
 
 @app.get("/api/player-bets")
 async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
     all_pending = db.get_pending_bets()
     
@@ -816,6 +827,8 @@ async def download_csv(request: Request):
 
 @app.get("/api/export/player-tipsheet")
 async def get_player_tipsheet(request: Request, package_type: str = "daily"):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
     txt = export_service.generate_player_tipsheet_text(package_type=package_type)
     return {"tipsheet_text": txt}
@@ -829,6 +842,8 @@ async def get_email_summary(request: Request):
 
 @app.get("/api/export/twitter-text")
 async def get_twitter_text(request: Request, package_type: str = "daily"):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
     tweet = export_service.generate_twitter_post_text(package_type=package_type)
     return {"tweet_text": tweet, "char_count": len(tweet)}
