@@ -213,6 +213,15 @@ async def api_login(response: Response, payload: dict = Body(...)):
         return {"status": "SUCCESS", "message": "Sikeres bejelentkezés!"}
     return JSONResponse(status_code=401, content={"status": "ERROR", "message": "Hibás jelszó!"})
 
+@app.get("/api/auth-status")
+async def get_auth_status(request: Request):
+    return {"is_authenticated": is_authenticated(request)}
+
+@app.post("/api/logout")
+async def api_logout(response: Response):
+    response.delete_cookie(key="auth_session")
+    return {"status": "SUCCESS", "message": "Sikeresen kijelentkezve!"}
+
 @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_index(request: Request):
     if not is_authenticated(request):

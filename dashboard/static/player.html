@@ -266,13 +266,11 @@
                 <img src="/static/img/elite_bet_logo.png" alt="Elite Bet • Alíz" class="h-12 sm:h-14 md:h-16 w-auto object-contain group-hover:scale-105 transition duration-300 drop-shadow-sm">
             </a>
 
-            <!-- Right Status Badge -->
-            <div class="flex items-center gap-2">
-                <div class="px-3.5 py-1.5 rounded-full bg-champagne-100 border border-gold-400/50 flex items-center gap-2 shadow-sm">
-                    <span class="text-base clover-spin cursor-pointer">🍀</span>
-                    <span class="font-glamour font-bold text-xs text-gold-800 tracking-wider uppercase">ALÍZ SELECTION</span>
-                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                </div>
+            <!-- Right Status Badge & Alíz Login -->
+            <div class="flex items-center gap-2" id="alizAuthStatusContainer">
+                <button onclick="openAlizLoginModal()" class="px-3 py-1.5 rounded-full bg-champagne-100 hover:bg-champagne-200 border border-gold-400/50 flex items-center gap-1.5 text-xs font-serif font-bold text-gold-800 transition shadow-sm" title="Alíz Hivatalos Belépés">
+                    <span>🔐</span> <span>Alíz Belépés</span>
+                </button>
             </div>
         </header>
 
@@ -1511,6 +1509,139 @@
         }
 
         initUserKelly();
+        checkAlizAuth();
+
+        // ==========================================
+        // 👑 ALÍZ AUTH & DUAL CONFIRMATION SYSTEM
+        // ==========================================
+        let isAlizAuthenticated = false;
+
+        async function checkAlizAuth() {
+            try {
+                const res = await fetch('/api/auth-status');
+                const data = await res.json();
+                isAlizAuthenticated = !!data.is_authenticated;
+                renderAlizAuthBadge();
+            } catch(e) {
+                isAlizAuthenticated = false;
+                renderAlizAuthBadge();
+            }
+        }
+
+        function renderAlizAuthBadge() {
+            const container = document.getElementById('alizAuthStatusContainer');
+            if (!container) return;
+
+            if (isAlizAuthenticated) {
+                container.innerHTML = `
+                    <div class="flex items-center gap-1.5">
+                        <a href="/" target="_blank" class="px-3 py-1.5 rounded-full bg-slate-950 text-white hover:bg-slate-800 border border-gold-400 text-xs font-serif font-bold transition flex items-center gap-1.5 shadow-md" title="Befektetői Kassza & Vezérlőpult">
+                            <span>👑</span> <span>Alíz (Kassza)</span> <span>➔</span>
+                        </a>
+                        <button onclick="logoutAliz()" class="px-2 py-1 text-[10px] text-slate-500 hover:text-rose-600 font-bold font-mono transition" title="Kijelentkezés">
+                            Kilépés
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="openAlizLoginModal()" class="px-3 py-1.5 rounded-full bg-champagne-100 hover:bg-champagne-200 border border-gold-400/50 flex items-center gap-1.5 text-xs font-serif font-bold text-gold-800 transition shadow-sm" title="Alíz Hivatalos Belépés">
+                        <span>🔐</span> <span>Alíz Belépés</span>
+                    </button>
+                `;
+            }
+        }
+
+        function openAlizLoginModal() {
+            document.getElementById('alizLoginPassword').value = '';
+            document.getElementById('alizLoginError').classList.add('hidden');
+            document.getElementById('alizLoginModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('alizLoginPassword').focus(), 100);
+        }
+
+        function closeAlizLoginModal() {
+            document.getElementById('alizLoginModal').classList.add('hidden');
+        }
+
+        async function submitAlizLogin() {
+            const pw = document.getElementById('alizLoginPassword').value;
+            const errEl = document.getElementById('alizLoginError');
+            errEl.classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                if (res.ok) {
+                    closeAlizLoginModal();
+                    isAlizAuthenticated = true;
+                    renderAlizAuthBadge();
+                    showToast('👑 Üdvözöllek Alíz! Hivatalos kezelői mód aktív.');
+                } else {
+                    errEl.classList.remove('hidden');
+                }
+            } catch(e) {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        async function logoutAliz() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+            } catch(e) {}
+            isAlizAuthenticated = false;
+            renderAlizAuthBadge();
+            showToast('Sikeresen kijelentkeztél.');
+        }
+
+        async function confirmAllDailyBets() {
+            const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
+            if (dataToUse.length === 0) {
+                showToast("Nincs aktív szelvény mára.");
+                return;
+            }
+
+            if (isAlizAuthenticated) {
+                // Alíz is logged in: Officially confirm into the central financial database!
+                showToast("⏳ Hivatalos szelvényfeladás rögzítése a kasszába...");
+                try {
+                    for (const b of dataToUse) {
+                        await fetch('/api/confirm-bet', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                bet_id: b.id,
+                                stake_huf: b.stake_huf,
+                                match_id: b.match_id,
+                                event_code: b.event_code,
+                                match_desc: b.match_desc,
+                                odds_taken: b.odds_taken,
+                                selection: b.selection,
+                                sport: b.sport,
+                                league: b.league
+                            })
+                        });
+                    }
+                    showToast("🎉 Hivatalos szelvény rögzítve az éles szindikátusba!");
+                    closeCashierModal();
+                    loadAllBets();
+                } catch(e) {
+                    showToast("Hiba történt a rögzítés során.");
+                }
+            } else {
+                // External guest/friend: Save locally to their phone so they can track it!
+                try {
+                    const playedIds = JSON.parse(localStorage.getItem('aliz_played_slips') || '[]');
+                    playedIds.push(new Date().toISOString().slice(0, 10));
+                    localStorage.setItem('aliz_played_slips', JSON.stringify(playedIds));
+                } catch(e) {}
+                showToast("✅ Szelvény sikeresen megjátszva a saját telefonodon!");
+                closeCashierModal();
+            }
+        }
+
         loadAllBets();
         loadNewsFeed();
                     await loadHistoryData();
@@ -1523,159 +1654,6 @@
             }
         }
 
-        async function confirmAllDailyBets() {
-            const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
-            if (dataToUse.length === 0) {
-                showToast("Nincs aktív szelvény mára.");
-                return;
-            }
-            showToast("⏳ Szelvény feladás rögzítése...");
-            try {
-                for (const b of dataToUse) {
-                    await fetch('/api/confirm-bet', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            bet_id: b.id,
-                            stake_huf: b.stake_huf,
-                            match_id: b.match_id,
-                            event_code: b.event_code,
-                            match_desc: b.match_desc,
-                            odds_taken: b.odds_taken,
-                            selection: b.selection,
-                            sport: b.sport,
-                            league: b.league
-                        })
-                    });
-                }
-                showToast("🎉 Minden meccs sikeresen rögzítve az éles játékba!");
-                await 
-        // ==========================================
-        // 📰 SPORTMAGAZIN & HÍRFOLYAM (ELITE GAZETTE)
-        // ==========================================
-        let newsFeedData = null;
-        let newsTickerInterval = null;
-        let currentTickerIndex = 0;
-        let currentUjsagFilter = 'all';
-
-        async function loadNewsFeed() {
-            try {
-                if (!newsFeedData) {
-                    const res = await fetch('/api/news-feed');
-                    if (res.ok) {
-                        newsFeedData = await res.json();
-                    }
-                }
-                if (newsFeedData) {
-                    startNewsTicker(newsFeedData.ticker || []);
-                    renderUjsagArticles(currentUjsagFilter);
-                }
-            } catch (e) {
-                console.log('News feed fetch error:', e);
-            }
-        }
-
-        function startNewsTicker(tickerList) {
-            if (!tickerList || tickerList.length === 0) return;
-            if (newsTickerInterval) clearInterval(newsTickerInterval);
-            
-            const el = document.getElementById('breakingNewsTickerText');
-            if (!el) return;
-
-            el.innerText = tickerList[0];
-            currentTickerIndex = 0;
-
-            newsTickerInterval = setInterval(() => {
-                currentTickerIndex = (currentTickerIndex + 1) % tickerList.length;
-                el.style.opacity = '0';
-                setTimeout(() => {
-                    el.innerText = tickerList[currentTickerIndex];
-                    el.style.opacity = '1';
-                }, 300);
-            }, 4500);
-        }
-
-        function filterUjsag(cat) {
-            currentUjsagFilter = cat;
-            ['all', 'magyar_foci', 'nemzetkozi', 'kvant'].forEach(k => {
-                const btn = document.getElementById('filter-' + k);
-                if (btn) {
-                    btn.className = (k === cat)
-                        ? 'px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-bold shadow-md transition font-serif'
-                        : 'px-4 py-2 rounded-xl bg-white border border-gold-300 text-slate-800 text-xs font-bold hover:bg-champagne-100 shadow-sm transition font-serif';
-                }
-            });
-            renderUjsagArticles(cat);
-        }
-
-        function renderUjsagArticles(cat) {
-            const container = document.getElementById('ujsagArticlesContainer');
-            if (!container || !newsFeedData) return;
-
-            let articles = [];
-            if (cat === 'all') {
-                articles = newsFeedData.all_articles || [];
-            } else if (cat === 'magyar_foci') {
-                articles = newsFeedData.magyar_foci || [];
-            } else if (cat === 'nemzetkozi') {
-                articles = newsFeedData.nemzetkozi || [];
-            } else if (cat === 'kvant') {
-                articles = newsFeedData.kvant_olvasmanyok || [];
-            }
-
-            if (articles.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-medium">Ebben a rovatban jelenleg nincsenek új cikkek.</div>`;
-                return;
-            }
-
-            container.innerHTML = articles.map(art => {
-                const badgeColorClass = (art.badge_color === 'emerald') 
-                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                    : (art.badge_color === 'rose')
-                    ? 'bg-rose-100 text-rose-900 border-rose-300'
-                    : (art.badge_color === 'purple')
-                    ? 'bg-purple-100 text-purple-900 border-purple-300'
-                    : (art.badge_color === 'blue')
-                    ? 'bg-blue-100 text-blue-900 border-blue-300'
-                    : 'bg-amber-100 text-amber-900 border-amber-300';
-
-                return `
-                    <article class="champagne-glass-panel p-5 rounded-3xl border border-gold-300/80 shadow-sm flex flex-col justify-between hover:border-gold-400 hover:shadow-md transition group">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between gap-2 flex-wrap text-[11px]">
-                                <span class="px-2.5 py-0.5 rounded-full border font-mono font-bold ${badgeColorClass}">
-                                    ${art.badge || art.category}
-                                </span>
-                                <span class="text-slate-400 font-mono text-[10px]">
-                                    ${art.pub_date || 'Friss'}
-                                </span>
-                            </div>
-
-                            <h3 class="font-serif font-bold text-base text-slate-950 leading-snug group-hover:text-gold-700 transition">
-                                <a href="${art.link}" target="_blank" rel="noopener noreferrer">
-                                    ${art.title}
-                                </a>
-                            </h3>
-
-                            <p class="text-xs text-slate-600 leading-relaxed line-clamp-4">
-                                ${art.summary}
-                            </p>
-                        </div>
-
-                        <div class="pt-4 mt-4 border-t border-gold-200/60 flex items-center justify-between text-xs">
-                            <span class="font-mono text-[11px] text-slate-500 font-medium">
-                                Forrás: <strong>${art.source}</strong>
-                            </span>
-                            <a href="${art.link}" target="_blank" rel="noopener noreferrer" class="font-serif font-bold text-gold-700 group-hover:translate-x-0.5 transition flex items-center gap-1">
-                                <span>Cikk olvasása</span> <span>➔</span>
-                            </a>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        
         // ==========================================
         // 🛡️ PRIVÁT 0.25x KELLY TÉT- ÉS EGYSÉG KALKULÁTOR
         // ==========================================
@@ -1722,6 +1700,139 @@
         }
 
         initUserKelly();
+        checkAlizAuth();
+
+        // ==========================================
+        // 👑 ALÍZ AUTH & DUAL CONFIRMATION SYSTEM
+        // ==========================================
+        let isAlizAuthenticated = false;
+
+        async function checkAlizAuth() {
+            try {
+                const res = await fetch('/api/auth-status');
+                const data = await res.json();
+                isAlizAuthenticated = !!data.is_authenticated;
+                renderAlizAuthBadge();
+            } catch(e) {
+                isAlizAuthenticated = false;
+                renderAlizAuthBadge();
+            }
+        }
+
+        function renderAlizAuthBadge() {
+            const container = document.getElementById('alizAuthStatusContainer');
+            if (!container) return;
+
+            if (isAlizAuthenticated) {
+                container.innerHTML = `
+                    <div class="flex items-center gap-1.5">
+                        <a href="/" target="_blank" class="px-3 py-1.5 rounded-full bg-slate-950 text-white hover:bg-slate-800 border border-gold-400 text-xs font-serif font-bold transition flex items-center gap-1.5 shadow-md" title="Befektetői Kassza & Vezérlőpult">
+                            <span>👑</span> <span>Alíz (Kassza)</span> <span>➔</span>
+                        </a>
+                        <button onclick="logoutAliz()" class="px-2 py-1 text-[10px] text-slate-500 hover:text-rose-600 font-bold font-mono transition" title="Kijelentkezés">
+                            Kilépés
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="openAlizLoginModal()" class="px-3 py-1.5 rounded-full bg-champagne-100 hover:bg-champagne-200 border border-gold-400/50 flex items-center gap-1.5 text-xs font-serif font-bold text-gold-800 transition shadow-sm" title="Alíz Hivatalos Belépés">
+                        <span>🔐</span> <span>Alíz Belépés</span>
+                    </button>
+                `;
+            }
+        }
+
+        function openAlizLoginModal() {
+            document.getElementById('alizLoginPassword').value = '';
+            document.getElementById('alizLoginError').classList.add('hidden');
+            document.getElementById('alizLoginModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('alizLoginPassword').focus(), 100);
+        }
+
+        function closeAlizLoginModal() {
+            document.getElementById('alizLoginModal').classList.add('hidden');
+        }
+
+        async function submitAlizLogin() {
+            const pw = document.getElementById('alizLoginPassword').value;
+            const errEl = document.getElementById('alizLoginError');
+            errEl.classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                if (res.ok) {
+                    closeAlizLoginModal();
+                    isAlizAuthenticated = true;
+                    renderAlizAuthBadge();
+                    showToast('👑 Üdvözöllek Alíz! Hivatalos kezelői mód aktív.');
+                } else {
+                    errEl.classList.remove('hidden');
+                }
+            } catch(e) {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        async function logoutAliz() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+            } catch(e) {}
+            isAlizAuthenticated = false;
+            renderAlizAuthBadge();
+            showToast('Sikeresen kijelentkeztél.');
+        }
+
+        async function confirmAllDailyBets() {
+            const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
+            if (dataToUse.length === 0) {
+                showToast("Nincs aktív szelvény mára.");
+                return;
+            }
+
+            if (isAlizAuthenticated) {
+                // Alíz is logged in: Officially confirm into the central financial database!
+                showToast("⏳ Hivatalos szelvényfeladás rögzítése a kasszába...");
+                try {
+                    for (const b of dataToUse) {
+                        await fetch('/api/confirm-bet', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                bet_id: b.id,
+                                stake_huf: b.stake_huf,
+                                match_id: b.match_id,
+                                event_code: b.event_code,
+                                match_desc: b.match_desc,
+                                odds_taken: b.odds_taken,
+                                selection: b.selection,
+                                sport: b.sport,
+                                league: b.league
+                            })
+                        });
+                    }
+                    showToast("🎉 Hivatalos szelvény rögzítve az éles szindikátusba!");
+                    closeCashierModal();
+                    loadAllBets();
+                } catch(e) {
+                    showToast("Hiba történt a rögzítés során.");
+                }
+            } else {
+                // External guest/friend: Save locally to their phone so they can track it!
+                try {
+                    const playedIds = JSON.parse(localStorage.getItem('aliz_played_slips') || '[]');
+                    playedIds.push(new Date().toISOString().slice(0, 10));
+                    localStorage.setItem('aliz_played_slips', JSON.stringify(playedIds));
+                } catch(e) {}
+                showToast("✅ Szelvény sikeresen megjátszva a saját telefonodon!");
+                closeCashierModal();
+            }
+        }
+
         loadAllBets();
         loadNewsFeed();
                 await loadHistoryData();
@@ -2302,6 +2413,139 @@
         }
 
         initUserKelly();
+        checkAlizAuth();
+
+        // ==========================================
+        // 👑 ALÍZ AUTH & DUAL CONFIRMATION SYSTEM
+        // ==========================================
+        let isAlizAuthenticated = false;
+
+        async function checkAlizAuth() {
+            try {
+                const res = await fetch('/api/auth-status');
+                const data = await res.json();
+                isAlizAuthenticated = !!data.is_authenticated;
+                renderAlizAuthBadge();
+            } catch(e) {
+                isAlizAuthenticated = false;
+                renderAlizAuthBadge();
+            }
+        }
+
+        function renderAlizAuthBadge() {
+            const container = document.getElementById('alizAuthStatusContainer');
+            if (!container) return;
+
+            if (isAlizAuthenticated) {
+                container.innerHTML = `
+                    <div class="flex items-center gap-1.5">
+                        <a href="/" target="_blank" class="px-3 py-1.5 rounded-full bg-slate-950 text-white hover:bg-slate-800 border border-gold-400 text-xs font-serif font-bold transition flex items-center gap-1.5 shadow-md" title="Befektetői Kassza & Vezérlőpult">
+                            <span>👑</span> <span>Alíz (Kassza)</span> <span>➔</span>
+                        </a>
+                        <button onclick="logoutAliz()" class="px-2 py-1 text-[10px] text-slate-500 hover:text-rose-600 font-bold font-mono transition" title="Kijelentkezés">
+                            Kilépés
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="openAlizLoginModal()" class="px-3 py-1.5 rounded-full bg-champagne-100 hover:bg-champagne-200 border border-gold-400/50 flex items-center gap-1.5 text-xs font-serif font-bold text-gold-800 transition shadow-sm" title="Alíz Hivatalos Belépés">
+                        <span>🔐</span> <span>Alíz Belépés</span>
+                    </button>
+                `;
+            }
+        }
+
+        function openAlizLoginModal() {
+            document.getElementById('alizLoginPassword').value = '';
+            document.getElementById('alizLoginError').classList.add('hidden');
+            document.getElementById('alizLoginModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('alizLoginPassword').focus(), 100);
+        }
+
+        function closeAlizLoginModal() {
+            document.getElementById('alizLoginModal').classList.add('hidden');
+        }
+
+        async function submitAlizLogin() {
+            const pw = document.getElementById('alizLoginPassword').value;
+            const errEl = document.getElementById('alizLoginError');
+            errEl.classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                if (res.ok) {
+                    closeAlizLoginModal();
+                    isAlizAuthenticated = true;
+                    renderAlizAuthBadge();
+                    showToast('👑 Üdvözöllek Alíz! Hivatalos kezelői mód aktív.');
+                } else {
+                    errEl.classList.remove('hidden');
+                }
+            } catch(e) {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        async function logoutAliz() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+            } catch(e) {}
+            isAlizAuthenticated = false;
+            renderAlizAuthBadge();
+            showToast('Sikeresen kijelentkeztél.');
+        }
+
+        async function confirmAllDailyBets() {
+            const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
+            if (dataToUse.length === 0) {
+                showToast("Nincs aktív szelvény mára.");
+                return;
+            }
+
+            if (isAlizAuthenticated) {
+                // Alíz is logged in: Officially confirm into the central financial database!
+                showToast("⏳ Hivatalos szelvényfeladás rögzítése a kasszába...");
+                try {
+                    for (const b of dataToUse) {
+                        await fetch('/api/confirm-bet', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                bet_id: b.id,
+                                stake_huf: b.stake_huf,
+                                match_id: b.match_id,
+                                event_code: b.event_code,
+                                match_desc: b.match_desc,
+                                odds_taken: b.odds_taken,
+                                selection: b.selection,
+                                sport: b.sport,
+                                league: b.league
+                            })
+                        });
+                    }
+                    showToast("🎉 Hivatalos szelvény rögzítve az éles szindikátusba!");
+                    closeCashierModal();
+                    loadAllBets();
+                } catch(e) {
+                    showToast("Hiba történt a rögzítés során.");
+                }
+            } else {
+                // External guest/friend: Save locally to their phone so they can track it!
+                try {
+                    const playedIds = JSON.parse(localStorage.getItem('aliz_played_slips') || '[]');
+                    playedIds.push(new Date().toISOString().slice(0, 10));
+                    localStorage.setItem('aliz_played_slips', JSON.stringify(playedIds));
+                } catch(e) {}
+                showToast("✅ Szelvény sikeresen megjátszva a saját telefonodon!");
+                closeCashierModal();
+            }
+        }
+
         loadAllBets();
         loadNewsFeed();
     </script>
@@ -2362,6 +2606,39 @@
                 </button>
             </div>
 
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- 👑 ALÍZ HIVATALOS BELÉPÉS MODAL -->
+    <!-- ========================================== -->
+    <div id="alizLoginModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="champagne-glass-panel p-6 sm:p-8 rounded-3xl border border-gold-300 max-w-sm w-full space-y-4 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-black flex items-center justify-center font-bold text-2xl mx-auto shadow-md">
+                👑
+            </div>
+            <div>
+                <h3 class="font-serif font-black text-xl text-slate-950">
+                    Alíz Hivatalos Belépés
+                </h3>
+                <p class="text-xs text-slate-600 mt-1">
+                    Csak a hivatalos lottózói szelvényfeladáshoz és a befektetői kassza kezeléséhez szükséges.
+                </p>
+            </div>
+            <div class="space-y-2 text-left">
+                <label class="text-[10px] font-mono font-bold text-slate-500 uppercase">Jelszó:</label>
+                <input type="password" id="alizLoginPassword" class="w-full px-3.5 py-2.5 rounded-xl border border-gold-300 focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono text-sm bg-white" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAlizLogin()">
+                <div id="alizLoginError" class="text-xs text-rose-600 font-bold hidden text-center">Hibás jelszó!</div>
+            </div>
+            <div class="flex items-center gap-2 pt-2">
+                <button onclick="submitAlizLogin()" class="flex-1 py-2.5 rounded-xl bg-slate-950 text-white font-bold text-xs hover:bg-slate-800 transition shadow-md">
+                    Belépés ✨
+                </button>
+                <button onclick="closeAlizLoginModal()" class="px-4 py-2.5 rounded-xl bg-white border border-gold-300 text-slate-700 font-bold text-xs hover:bg-champagne-100 transition">
+                    Mégse
+                </button>
+            </div>
         </div>
     </div>
 
