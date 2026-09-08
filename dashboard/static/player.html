@@ -304,8 +304,13 @@
                         <span class="text-sm font-black text-gold-700">5/7-es kombináció a 7 mérkőzésre, alaptét 100 Ft (Össztét: 2 100 Ft)</span>
                     </div>
                 </div>
-                <div class="text-xs text-slate-600 font-mono">
-                    <span>Hétfő reggel nyílik ➔ Vasárnap éjjel zár • <strong class="text-emerald-700 font-bold">5 találatnál már fizet!</strong></span>
+                <div class="pt-1 flex items-center justify-between flex-wrap gap-2">
+                    <div class="text-xs text-slate-600 font-mono">
+                        <span>Hétfő reggel nyílik ➔ Vasárnap éjjel zár • <strong class="text-emerald-700 font-bold">5 találatnál már fizet!</strong></span>
+                    </div>
+                    <button onclick="confirmAllWeeklyBets()" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs font-black tracking-wide shadow-md flex items-center gap-2 active:scale-95 transition cursor-pointer">
+                        <span>✅</span> <span>MIND A 7 HETI MECCS MEGJÁTSZÁSA (2 100 Ft)</span>
+                    </button>
                 </div>
             </div>
 
@@ -767,7 +772,7 @@
             return s;
         }
 
-        function renderVerticalMatchCard(b, idx = 0) {
+        function renderVerticalMatchCard(b, idx = 0, isWeekly = false) {
             const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
             const schedule = getMatchSchedule(b);
             const sportIcon = getSportIcon(b);
@@ -815,11 +820,11 @@
                     <div class="space-y-1.5 pt-1">
                         ${b.confirmed_by_user ? `
                             <div class="w-full py-2.5 px-3 rounded-2xl bg-emerald-100 border-2 border-emerald-600 text-emerald-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm">
-                                <span>✅</span> <span>FELADVA A LOTTÓZÓBAN (${(b.stake_huf || 1500).toLocaleString('hu-HU')} Ft)</span>
+                                <span>✅</span> <span>FELADVA A LOTTÓZÓBAN (${(b.stake_huf || (isWeekly ? 300 : 1500)).toLocaleString('hu-HU')} Ft)</span>
                             </div>
                         ` : `
-                            <button onclick="confirmBet(${b.id || idx}, ${b.stake_huf || 1500}, '${b.match_id || ''}', '${eventCode}')" class="w-full py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 hover:from-emerald-500 hover:to-teal-700 text-white text-xs font-black tracking-wide flex items-center justify-center gap-2 shadow-lg hover:scale-[1.02] active:scale-[0.98] transition">
-                                <span>✅</span> <span>MEGJÁTSZOTTAM (${(b.stake_huf || 1500).toLocaleString('hu-HU')} Ft)</span>
+                            <button onclick="confirmSingleBetByIndex(${idx}, ${isWeekly})" class="w-full py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 hover:from-emerald-500 hover:to-teal-700 text-white text-xs font-black tracking-wide flex items-center justify-center gap-2 shadow-lg hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer">
+                                <span>✅</span> <span>MEGJÁTSZOTTAM (${(b.stake_huf || (isWeekly ? 300 : 1500)).toLocaleString('hu-HU')} Ft)</span>
                             </button>
                         `}
                         <button onclick="openCashierModal()" class="w-full py-1.5 rounded-xl border border-gold-300 bg-white hover:bg-champagne-50 text-gold-900 text-[11px] font-bold tracking-wider transition">
@@ -901,7 +906,7 @@
 
                 const hetiGrid = document.getElementById('hetiMatchesGrid');
                 if (hetiGrid) {
-                    hetiGrid.innerHTML = weeklyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx)).join('');
+                    hetiGrid.innerHTML = weeklyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx, true)).join('');
                 }
             } catch (e) {
                 console.error(e);
@@ -1062,6 +1067,79 @@
                     confirmBtnText.innerText = `✅ MEGJÁTSZOTTAM A TERMINÁLON (${totalStake.toLocaleString('hu-HU')} Ft)`;
                     confirmBtn.disabled = false;
                 }
+            }
+        }
+
+        async function confirmSingleBetByIndex(idx, isWeekly = false) {
+            const arr = isWeekly ? weeklyBetsData : dailyBetsData;
+            const b = arr[idx];
+            if (!b) return;
+
+            showToast("⏳ Szelvény rögzítése az éles kalapba...");
+            try {
+                const res = await fetch('/api/confirm-bet', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        bet_id: b.id,
+                        stake_huf: b.stake_huf || (isWeekly ? 300 : 1500),
+                        match_id: b.match_id,
+                        event_code: b.event_code,
+                        match_desc: b.match_desc,
+                        odds_taken: b.odds_taken,
+                        selection: b.selection,
+                        sport: b.sport,
+                        league: b.league,
+                        bet_market: b.bet_market
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'SUCCESS') {
+                    showToast("🎉 Szelvény sikeresen a kalapba került!");
+                    b.confirmed_by_user = true;
+                    await loadAllBets();
+                    await loadHistoryData();
+                } else {
+                    showToast(data.message || "Hiba történt a rögzítéskor.");
+                }
+            } catch (e) {
+                console.error(e);
+                showToast("Kommunikációs hiba a szerverrel.");
+            }
+        }
+
+        async function confirmAllWeeklyBets() {
+            if (!weeklyBetsData || weeklyBetsData.length === 0) {
+                showToast("Nincs aktív heti mérkőzés.");
+                return;
+            }
+            showToast("⏳ Mind a 7 heti mérkőzés rögzítése a kalapba...");
+            try {
+                for (const b of weeklyBetsData) {
+                    await fetch('/api/confirm-bet', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            bet_id: b.id,
+                            stake_huf: b.stake_huf || 300,
+                            match_id: b.match_id,
+                            event_code: b.event_code,
+                            match_desc: b.match_desc,
+                            odds_taken: b.odds_taken,
+                            selection: b.selection,
+                            sport: b.sport,
+                            league: b.league,
+                            bet_market: b.bet_market
+                        })
+                    });
+                    b.confirmed_by_user = true;
+                }
+                showToast("🎉 Mind a 7 heti meccs sikeresen rögzítve a kalapba!");
+                await loadAllBets();
+                await loadHistoryData();
+            } catch (e) {
+                console.error(e);
+                showToast("Hiba történt a heti szelvény rögzítésekor.");
             }
         }
 
