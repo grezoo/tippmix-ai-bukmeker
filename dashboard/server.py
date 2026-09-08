@@ -548,17 +548,38 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
     else:
         selected_bets = daily_bets
         if not selected_bets:
-            strategy_decision = {
-                "strategy_type": "CAPITAL_PROTECTION",
-                "badge": "🛡️ TŐKEVÉDELEM",
-                "badge_color": "bg-amber-950 text-amber-300 border-amber-700",
-                "suggested_total_stake_huf": 0.0,
-                "cashier_instruction": "Ma nincs feladandó szelvény.",
-                "reasoning": "🛡️ TŐKEVÉDELEM: A mai napon nincs a szigorú matematikai kritériumoknak (+EV) megfelelő 5-jegyű lottózói mérkőzés. A tőke a Széfben marad.",
-                "leg_count": 0,
-                "min_kotes": 0,
-                "max_potential_payout_huf": 0.0
-            }
+            # Ellenőrizzük, hogy Alíz mazsolázott-e a heti meccsekből
+            user_active_bets = [b for b in db.get_all_bets() if b.get("confirmed_by_user") and b.get("status") == "PENDING" and (b.get("sport") or "") != "eurojackpot"]
+            if user_active_bets:
+                total_st = sum(float(b.get("stake_huf") or 300) for b in user_active_bets)
+                odds_mult = 1.0
+                for b in user_active_bets:
+                    odds_mult *= float(b.get("odds_taken") or 1.0)
+                
+                selected_bets = user_active_bets
+                strategy_decision = {
+                    "strategy_type": "ALIZ_ACTIVE_SLIP",
+                    "badge": f"👑 ALÍZ MAZSOLÁZOTT SZELVÉNYE ({len(user_active_bets)} MECCS)",
+                    "badge_color": "bg-emerald-950 text-emerald-300 border-emerald-500",
+                    "suggested_total_stake_huf": total_st,
+                    "cashier_instruction": f"Alíz a heti műsorból kiválasztott {len(user_active_bets)} rangadót. Játékban van a terminálon!",
+                    "reasoning": f"A napi kínálat helyett Alíz a heti műsorból mazsolázott: {', '.join(b.get('match_desc', '') for b in user_active_bets)}. A szelvény játékban van!",
+                    "leg_count": len(user_active_bets),
+                    "min_kotes": len(user_active_bets),
+                    "max_potential_payout_huf": round(total_st * odds_mult)
+                }
+            else:
+                strategy_decision = {
+                    "strategy_type": "CAPITAL_PROTECTION",
+                    "badge": "🛡️ TŐKEVÉDELEM",
+                    "badge_color": "bg-amber-950 text-amber-300 border-amber-700",
+                    "suggested_total_stake_huf": 0.0,
+                    "cashier_instruction": "Ma nincs feladandó szelvény.",
+                    "reasoning": "🛡️ TŐKEVÉDELEM: A mai napon nincs a szigorú matematikai kritériumoknak (+EV) megfelelő 5-jegyű lottózói mérkőzés. A tőke a Széfben marad.",
+                    "leg_count": 0,
+                    "min_kotes": 0,
+                    "max_potential_payout_huf": 0.0
+                }
         else:
             strategy_decision = bankroll_manager.determine_slip_strategy(fresh_state, selected_bets)
     
