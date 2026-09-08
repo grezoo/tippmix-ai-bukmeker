@@ -500,12 +500,22 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
         valid_upcoming.sort(key=lambda x: float(x.get("ev_percent") or 0.0), reverse=True)
         weekly_shadow = valid_upcoming[:7]
         
+        all_confirmed_bets = [b for b in db.get_all_bets() if b.get("confirmed_by_user")]
+        confirmed_by_match_id = {str(b.get("match_id")): b for b in all_confirmed_bets if b.get("match_id")}
+        confirmed_by_event_code = {str(b.get("event_code")): b for b in all_confirmed_bets if b.get("event_code")}
+
         weekly_bets = []
         for idx, m in enumerate(weekly_shadow):
             chosen_odds = m.get("odds_1") if m.get("odds_1", 1.0) <= m.get("odds_2", 99.0) else m.get("odds_2")
             ev_val = float(m.get("ev_percent") or 0.0)
+            m_id = str(m.get("match_id") or "")
+            e_code = str(m.get("event_code") or "")
+            real_bet = confirmed_by_match_id.get(m_id) or confirmed_by_event_code.get(e_code)
+            is_confirmed = bool(real_bet and real_bet.get("confirmed_by_user"))
+            actual_stake = float(real_bet.get("stake_huf", 300)) if real_bet else 300.0
+
             weekly_bets.append({
-                "id": f"W{idx+1}",
+                "id": real_bet["id"] if real_bet else f"W{idx+1}",
                 "match_id": m.get("match_id"),
                 "event_code": m.get("event_code"),
                 "placed_at": m.get("schedule", "Hétvége"),
@@ -518,10 +528,10 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
                 "model_probability": m.get("model_p_1", 0.5),
                 "market_vig_free_prob": round(1.0 / (1.0 + m.get("vig_percent", 6.0)/100.0), 2),
                 "ev_percentage": ev_val,
-                "stake_huf": 300,
-                "potential_payout_huf": round(300 * chosen_odds),
+                "stake_huf": actual_stake,
+                "potential_payout_huf": round(actual_stake * chosen_odds),
                 "rationale": f"Heti portfólió elem: {m.get('league')} valós mérkőzés (#{m.get('event_code')}).",
-                "confirmed_by_user": False
+                "confirmed_by_user": is_confirmed
             })
         selected_bets = weekly_bets
         strategy_decision = {
@@ -568,7 +578,9 @@ async def confirm_bet_api(request: Request, payload: dict = Body(...)):
     bet_id = payload.get("bet_id")
     stake_huf = payload.get("stake_huf")
     match_id = payload.get("match_id")
+    event_code = payload.get("event_code")
 
+    # 1. Ha érvényes int ID és létezik
     if bet_id and str(bet_id).isdigit():
         success = db.confirm_bet(int(bet_id), stake_huf=float(stake_huf) if stake_huf else None)
         if success:
@@ -579,13 +591,13 @@ async def confirm_bet_api(request: Request, payload: dict = Body(...)):
                 "confirmed": True
             }
     
-    # Try finding in pending by match_id or bet_id
-    pending = db.get_pending_bets()
+    # 2. Ha match_id vagy event_code alapján keresünk a meglévő fogadások között
+    all_existing = db.get_all_bets()
     target_bet = None
-    if bet_id:
-        target_bet = next((b for b in pending if str(b.get("id")) == str(bet_id)), None)
-    if not target_bet and match_id:
-        target_bet = next((b for b in pending if b.get("match_id") == match_id), None)
+    if match_id:
+        target_bet = next((b for b in all_existing if str(b.get("match_id")) == str(match_id)), None)
+    if not target_bet and event_code:
+        target_bet = next((b for b in all_existing if str(b.get("event_code")) == str(event_code)), None)
     
     if target_bet:
         db.confirm_bet(target_bet["id"], stake_huf=float(stake_huf) if stake_huf else None)
@@ -596,36 +608,33 @@ async def confirm_bet_api(request: Request, payload: dict = Body(...)):
             "confirmed": True
         }
     
-    # If not in pending virtual_bets, place it as new confirmed bet
-    if match_id:
-        bet_data = {
-            "match_id": match_id,
-            "event_code": payload.get("event_code", str(match_id).replace("SZ_", "")),
-            "match_desc": payload.get("match_desc", "Éles mérkőzés"),
-            "sport": payload.get("sport", "football"),
-            "league": payload.get("league", "Általános"),
-            "bet_market": payload.get("bet_market", "1X2"),
-            "selection": payload.get("selection", "1"),
-            "odds_taken": float(payload.get("odds_taken", 1.5)),
-            "model_probability": float(payload.get("model_probability", 0.5)),
-            "market_vig_free_prob": float(payload.get("market_vig_free_prob", 0.5)),
-            "ev_percentage": float(payload.get("ev_percentage", 5.0)),
-            "stake_huf": float(stake_huf or 1500.0),
-            "rationale": payload.get("rationale", "Alíz megjátszotta a lottózóban."),
-            "math_reasoning": "Lottózói terminálon feladott éles szelvény.",
-            "risk_mode": "auto",
-            "confirmed_by_user": 1
-        }
-        new_id = db.place_virtual_bet(bet_data)
-        db.confirm_bet(new_id, stake_huf=float(stake_huf) if stake_huf else None)
-        return {
-            "status": "SUCCESS",
-            "message": "Új szelvény sikeresen megjátszva és rögzítve!",
-            "bet_id": new_id,
-            "confirmed": True
-        }
-    
-    return JSONResponse(status_code=400, content={"status": "ERROR", "message": "Érvénytelen szelvény azonosító."})
+    # 3. Ha új mérkőzés (pl. Heti listából vagy katalógusból), rögzítjük az éles kalapba
+    bet_data = {
+        "match_id": match_id or f"SZ_{event_code}",
+        "event_code": event_code or str(match_id or "").replace("SZ_", ""),
+        "match_desc": payload.get("match_desc", "Éles mérkőzés"),
+        "sport": payload.get("sport", "football"),
+        "league": payload.get("league", "Tippmix"),
+        "bet_market": payload.get("bet_market", "1X2"),
+        "selection": payload.get("selection", "1"),
+        "odds_taken": float(payload.get("odds_taken", 1.5)),
+        "model_probability": float(payload.get("model_probability", 0.5)),
+        "market_vig_free_prob": float(payload.get("market_vig_free_prob", 0.5)),
+        "ev_percentage": float(payload.get("ev_percentage", 5.0)),
+        "stake_huf": float(stake_huf or 1500.0),
+        "rationale": payload.get("rationale", "Alíz megjátszotta a lottózóban."),
+        "math_reasoning": "Lottózói terminálon feladott éles szelvény.",
+        "risk_mode": "auto",
+        "confirmed_by_user": 1
+    }
+    new_id = db.place_virtual_bet(bet_data)
+    db.confirm_bet(new_id, stake_huf=float(stake_huf) if stake_huf else None)
+    return {
+        "status": "SUCCESS",
+        "message": "Mérkőzés sikeresen rögzítve az éles kalapba!",
+        "bet_id": new_id,
+        "confirmed": True
+    }
 
 @app.get("/api/catalog-matches")
 async def get_catalog_matches_api(request: Request, sport: str = "all", search: str = "", scope: str = "today"):
