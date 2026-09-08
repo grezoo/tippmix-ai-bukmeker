@@ -76,10 +76,7 @@
                     🐛 <span>Hibajelentő</span>
                 </button>
 
-                <button onclick="toggleAutoPilot()" id="autopilotBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition flex items-center gap-1.5">
-                    <span id="autopilotStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-                    <span id="autopilotBtnText">🎲 V-Sport: KI</span>
-                </button>
+
 
                 <button onclick="openJsonModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition flex items-center gap-1.5">
                     📥 <span>API / JSON Betöltés</span>
@@ -1189,14 +1186,17 @@
             isAutoPilotOn = active;
             const dot = document.getElementById('autopilotStatusDot');
             const txt = document.getElementById('autopilotBtnText');
-            if (active) {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
-                txt.innerText = '🎲 V-Sport: ÉLŐ (2p)';
-                document.getElementById('autopilotBtn').classList.add('border-emerald-500', 'text-emerald-400');
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-                txt.innerText = '🎲 V-Sport: KI';
-                document.getElementById('autopilotBtn').classList.remove('border-emerald-500', 'text-emerald-400');
+            const btn = document.getElementById('autopilotBtn');
+            if (dot && txt && btn) {
+                if (active) {
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+                    txt.innerText = '⚡ V-Sport: ÉLŐ';
+                    btn.classList.add('border-emerald-500', 'text-emerald-400');
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                    txt.innerText = '⚡ V-Sport: INAKTÍV';
+                    btn.classList.remove('border-emerald-500', 'text-emerald-400');
+                }
             }
         }
 
