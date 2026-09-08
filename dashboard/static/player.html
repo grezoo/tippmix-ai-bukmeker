@@ -454,6 +454,16 @@
                 </div>
             </div>
 
+            <!-- 🔄 LIGA VÁLASZTÓ (ANGOL V-LIGA vs NEMZETEK KUPÁJA) -->
+            <div class="flex items-center gap-2 p-1.5 bg-champagne-100/90 rounded-2xl border border-gold-300/60 inline-flex flex-wrap shadow-sm">
+                <button onclick="switchVsportLeague('v_football')" id="btnVsportFootball" class="px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm bg-slate-950 text-white flex items-center gap-1.5 cursor-pointer">
+                    <span>⚽</span> <span>Angol V-Liga (16 Klub • 8 Csatorna)</span>
+                </button>
+                <button onclick="switchVsportLeague('v_nations')" id="btnVsportNations" class="px-4 py-2 rounded-xl text-xs font-bold transition text-slate-700 hover:text-slate-900 bg-transparent flex items-center gap-1.5 cursor-pointer">
+                    <span>🌍</span> <span>Nemzetek Kupája (24 Válogatott: Spanyolország, stb.)</span>
+                </button>
+            </div>
+
             <div id="vsportCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- Populated via JS -->
             </div>
@@ -935,13 +945,31 @@
             }
         }
 
+        let currentVsportArena = 'v_football';
+
+        function switchVsportLeague(arena) {
+            currentVsportArena = arena;
+            const btnFoot = document.getElementById('btnVsportFootball');
+            const btnNat = document.getElementById('btnVsportNations');
+            if (btnFoot && btnNat) {
+                if (arena === 'v_football') {
+                    btnFoot.className = "px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm bg-slate-950 text-white flex items-center gap-1.5 cursor-pointer";
+                    btnNat.className = "px-4 py-2 rounded-xl text-xs font-bold transition text-slate-700 hover:text-slate-900 bg-transparent flex items-center gap-1.5 cursor-pointer";
+                } else {
+                    btnFoot.className = "px-4 py-2 rounded-xl text-xs font-bold transition text-slate-700 hover:text-slate-900 bg-transparent flex items-center gap-1.5 cursor-pointer";
+                    btnNat.className = "px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm bg-slate-950 text-white flex items-center gap-1.5 cursor-pointer";
+                }
+            }
+            loadVsportData();
+        }
+
         async function loadVsportData() {
             const container = document.getElementById('vsportCardsGrid');
             const subTitle = document.getElementById('vsportRoundSubtitle');
             const countdownBadge = document.getElementById('vsportCountdownBadge');
             
             try {
-                const res = await fetch('/api/rng-analytics');
+                const res = await fetch(`/api/rng-analytics?arena=${currentVsportArena}`);
                 const data = await res.json();
                 const vr = data.v_sport_round || {};
                 const matches = vr.matches || [];
@@ -949,8 +977,9 @@
                 const secToBs = vr.seconds_to_betstop !== undefined ? vr.seconds_to_betstop : 60;
                 const isBsActive = vr.is_betstop_active;
 
+                const leagueDisplayName = currentVsportArena === 'v_nations' ? '🌍 Nemzetek Kupája (24 Nemzetközi Válogatott)' : '⚽ Szerencsejáték V-Futball Liga (16 Angol Klub)';
                 if (subTitle) {
-                    subTitle.innerHTML = `Szerencsejáték V-Futball Liga • <strong class="text-slate-900 font-bold">${roundNum}. Forduló</strong> • 8 Csatorna élőben`;
+                    subTitle.innerHTML = `${leagueDisplayName} • <strong class="text-slate-900 font-bold">${roundNum}. Forduló</strong> • ${matches.length} Csatorna élőben`;
                 }
 
                 if (countdownBadge) {
