@@ -440,17 +440,18 @@
                 <div class="flex items-center gap-3">
                     <span class="text-3xl">⚡</span>
                     <div>
-                        <h3 class="font-serif font-black text-lg text-slate-900">
-                            V-SPORT SZIMULTÁN BAJNOKSÁG (8 MECCS EGYIDEJŰLEG)
+                        <h3 class="font-serif font-black text-lg text-slate-900 flex items-center gap-2 flex-wrap">
+                            <span>V-SPORT SZIMULTÁN BAJNOKSÁG</span>
+                            <span id="vsportLiveBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-mono font-bold">ÉLŐ SPORTRADAR</span>
                         </h3>
-                        <p class="text-xs text-slate-600">
-                            Szerencsejáték V-Futball Liga • 34. Forduló • 16 Csapat egyidejű küzdelme
+                        <p id="vsportRoundSubtitle" class="text-xs text-slate-600">
+                            Szerencsejáték V-Futball Liga • Betradar Valós Idejű Feed
                         </p>
                     </div>
                 </div>
-                <span class="text-xs px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-mono font-bold">
-                    🟢 8 PÁRHUZAMOS MECCS
-                </span>
+                <div id="vsportCountdownBadge" class="text-xs px-3.5 py-1.5 rounded-full bg-slate-950 text-amber-300 border border-gold-400 font-mono font-black shadow-sm">
+                    ⏳ Szinkronizálás...
+                </div>
             </div>
 
             <div id="vsportCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -915,28 +916,57 @@
 
         async function loadVsportData() {
             const container = document.getElementById('vsportCardsGrid');
+            const subTitle = document.getElementById('vsportRoundSubtitle');
+            const countdownBadge = document.getElementById('vsportCountdownBadge');
+            
             try {
                 const res = await fetch('/api/rng-analytics');
                 const data = await res.json();
                 const vr = data.v_sport_round || {};
                 const matches = vr.matches || [];
+                const roundNum = vr.round_number || 1;
+                const secToBs = vr.seconds_to_betstop !== undefined ? vr.seconds_to_betstop : 60;
+                const isBsActive = vr.is_betstop_active;
+
+                if (subTitle) {
+                    subTitle.innerHTML = `Szerencsejáték V-Futball Liga • <strong class="text-slate-900 font-bold">${roundNum}. Forduló</strong> • 8 Csatorna élőben`;
+                }
+
+                if (countdownBadge) {
+                    if (isBsActive || secToBs <= 0) {
+                        countdownBadge.className = "text-xs px-3 py-1.5 rounded-full bg-rose-950 text-rose-200 border border-rose-500 font-mono font-black shadow-sm flex items-center gap-1.5";
+                        countdownBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> <span>🔴 FOGADÁS LEZÁRVA (Meccs zajlik)</span>`;
+                    } else {
+                        const m = Math.floor(secToBs / 60);
+                        const s = secToBs % 60;
+                        const timeFmt = `${m}:${s < 10 ? '0' : ''}${s}`;
+                        countdownBadge.className = "text-xs px-3 py-1.5 rounded-full bg-slate-950 text-amber-300 border border-gold-400 font-mono font-black shadow-sm flex items-center gap-1.5";
+                        countdownBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> <span>🟢 FOGADÁS NYITVA (${timeFmt})</span>`;
+                    }
+                }
 
                 if (matches.length === 0) {
-                    container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs col-span-4">V-Sport betöltése...</div>';
+                    container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs col-span-4">V-Sport élő szinkronizálás a Sportradar szerverével... ⏳</div>';
                     return;
                 }
 
                 container.innerHTML = matches.map(m => `
-                    <div class="match-card-white p-4 rounded-3xl text-center space-y-3">
-                        <div class="text-[10px] font-mono text-slate-500 font-bold">Meccs #${m.match_number}</div>
+                    <div class="match-card-white p-4 rounded-3xl text-center space-y-3 shadow-sm hover:border-gold-400 transition">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 font-bold">
+                            <span>📺 Csatorna #${m.match_number}</span>
+                            <span class="text-gold-700">⚽ V-Futball</span>
+                        </div>
                         <h4 class="font-bold text-xs text-slate-900 leading-tight">${m.home_team} vs ${m.away_team}</h4>
                         <div class="gold-pill-btn py-1.5 px-3 rounded-xl text-[11px] font-black font-mono inline-block">
-                            Kód: ${m.event_code}
+                            Terminál Kód: ${m.event_code}
                         </div>
                         <div class="grid grid-cols-3 gap-1 text-center text-xs font-mono pt-1">
                             <div class="p-1.5 rounded-lg border ${m.ai_prediction === '1' ? 'bg-gold-200 border-gold-500 font-bold text-slate-900' : 'bg-slate-50 text-slate-600'}">1: ${m.odds_1.toFixed(2)}</div>
                             <div class="p-1.5 rounded-lg border ${m.ai_prediction === 'X' ? 'bg-gold-200 border-gold-500 font-bold text-slate-900' : 'bg-slate-50 text-slate-600'}">X: ${m.odds_x.toFixed(2)}</div>
                             <div class="p-1.5 rounded-lg border ${m.ai_prediction === '2' ? 'bg-gold-200 border-gold-500 font-bold text-slate-900' : 'bg-slate-50 text-slate-600'}">2: ${m.odds_2.toFixed(2)}</div>
+                        </div>
+                        <div class="text-[10px] text-emerald-800 font-bold bg-champagne-50 p-1.5 rounded-lg border border-gold-200">
+                            AI Tipp: ${m.ai_prediction} (${m.ai_confidence}% konfidencia)
                         </div>
                     </div>
                 `).join('');
@@ -1603,6 +1633,8 @@
         }
 
         loadAllBets();
+        loadVsportData();
+        setInterval(loadVsportData, 10000); // 10 masodpercenkent elo Sportradar szinkronizacio
     </script>
     <!-- ========================================== -->
     <!-- AI REJECTION EXPLAINER MODAL -->

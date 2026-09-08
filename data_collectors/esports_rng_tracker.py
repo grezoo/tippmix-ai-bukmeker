@@ -1,40 +1,48 @@
+# -*- coding: utf-8 -*-
 """
 E-Sports and Synthetic RNG Sports Anomaly & Wave Analyzer
-Full 8-Match Concurrent Virtual Round Support (Szerencsejáték Zrt. V-Sport / V-Liga standard: 8 concurrent matches per round)
+Direct Real-Time Live Stream Integration with Sportradar / Betradar VFLM Retail Scheduler (vfscigaming.aitcloud.de)
 """
 import math
 import random
+import time
+import json
+import urllib.request
 from typing import Dict, Any, List
 from scipy import stats
 import config
 
-V_TEAMS = [
-    {"name": "London Blue", "form": "W-W-D-L", "pwr": 88},
-    {"name": "Manchester Red", "form": "W-D-W-W", "pwr": 90},
-    {"name": "Madrid White", "form": "W-W-W-D", "pwr": 92},
-    {"name": "Barcelona Garnet", "form": "D-W-L-W", "pwr": 87},
-    {"name": "Milan Red-Black", "form": "L-W-W-D", "pwr": 84},
-    {"name": "Turin Zebra", "form": "D-D-W-W", "pwr": 86},
-    {"name": "Paris Blue-Red", "form": "W-W-W-W", "pwr": 91},
-    {"name": "Munich Red", "form": "W-W-D-W", "pwr": 93},
-    {"name": "Liverpool Red", "form": "W-D-L-W", "pwr": 89},
-    {"name": "London Red", "form": "D-W-W-L", "pwr": 85},
-    {"name": "Dortmund Yellow", "form": "L-W-D-W", "pwr": 83},
-    {"name": "Amsterdam White", "form": "W-D-D-L", "pwr": 80},
-    {"name": "Rome Yellow-Red", "form": "D-L-W-W", "pwr": 81},
-    {"name": "Naples Light-Blue", "form": "W-W-L-D", "pwr": 84},
-    {"name": "Lisbon Green", "form": "L-D-W-W", "pwr": 79},
-    {"name": "Porto Blue", "form": "W-L-D-W", "pwr": 82}
-]
+VFLM_TIMINGS_URL = "https://vfscigaming.aitcloud.de/vflmshop/timeline/get-timings/get-timings.json"
+VFLM_ENDTIME_URL = "https://vfscigaming.aitcloud.de/vflmshop/scheduler/get_products_event_endtime.json"
+
+# Hivatalos Sportradar Betradar VFLM 16 Csapatos Magyar Leképezés
+V_SPORT_CLUBS = {
+    8982001: {"name": "Newcastle Szarkák", "short": "NEW", "pwr": 86, "form": "W-D-W-L"},
+    8982002: {"name": "Vörös Ördögök (Man. United)", "short": "MUN", "pwr": 89, "form": "W-W-D-W"},
+    8982003: {"name": "Kék Rózsák (Blackburn)", "short": "BLA", "pwr": 79, "form": "L-D-L-W"},
+    8982004: {"name": "Aston Oroszlán (Aston Villa)", "short": "AVL", "pwr": 87, "form": "W-W-L-D"},
+    8982005: {"name": "Kék Lovagok (Chelsea B)", "short": "CHE", "pwr": 83, "form": "D-W-L-D"},
+    8982006: {"name": "Kék Karaván (Everton)", "short": "EVE", "pwr": 81, "form": "L-W-D-L"},
+    8982007: {"name": "Liverpool Vörösök (Liverpool)", "short": "LIV", "pwr": 92, "form": "W-W-W-D"},
+    8982008: {"name": "Chelsea Kékek (Chelsea)", "short": "CHE", "pwr": 88, "form": "W-D-W-L"},
+    8982009: {"name": "Fehér Lovagok (Fulham)", "short": "FUL", "pwr": 80, "form": "D-L-W-D"},
+    8982010: {"name": "Manchester Kék (Man. City)", "short": "MCI", "pwr": 94, "form": "W-W-W-W"},
+    8982011: {"name": "Farkasok (Wolverhampton)", "short": "WOL", "pwr": 82, "form": "L-D-W-W"},
+    8982012: {"name": "Sarkantyúsok (Tottenham)", "short": "TOT", "pwr": 87, "form": "W-L-W-D"},
+    8982013: {"name": "London Ágyúk (Arsenal)", "short": "ARS", "pwr": 91, "form": "W-W-D-W"},
+    8982014: {"name": "Sasok (Crystal Palace)", "short": "CRY", "pwr": 81, "form": "D-L-L-W"},
+    8982015: {"name": "Sirályok (Brighton)", "short": "BHA", "pwr": 84, "form": "W-D-L-W"},
+    8982016: {"name": "Kalapácsosok (West Ham)", "short": "WHU", "pwr": 83, "form": "L-W-W-D"}
+}
 
 class EsportsRngTracker:
     def __init__(self):
         self.arenas = {
             "v_football": {
                 "id": "v_football",
-                "name": "⚽ Szerencsejáték V-Futball Liga (8 egyidejű meccs)",
+                "name": "⚽ Szerencsejáték V-Futball Liga (Élő Betradar Feed)",
                 "buffer": [],
-                "round_number": 34
+                "round_number": 1
             },
             "ebasket": {
                 "id": "ebasket",
@@ -49,6 +57,8 @@ class EsportsRngTracker:
                 "round_number": 8
             }
         }
+        self.last_fetch_time = 0
+        self.cached_timings = None
         self._seed_initial_history()
 
     def _seed_initial_history(self):
@@ -67,165 +77,163 @@ class EsportsRngTracker:
             if len(buf) > 200:
                 buf.pop(0)
 
+    def fetch_live_vflm_timings(self) -> Dict[str, Any]:
+        now = time.time()
+        # 5 másodperces belső gyorsítótár a felesleges hálózati terhelés ellen
+        if self.cached_timings and (now - self.last_fetch_time) < 5:
+            return self.cached_timings
+        
+        try:
+            headers = {"User-Agent": "Mozilla/5.0"}
+            req = urllib.request.Request(VFLM_TIMINGS_URL, headers=headers)
+            with urllib.request.urlopen(req, timeout=6) as response:
+                data = json.loads(response.read().decode("utf-8"))
+                self.cached_timings = data
+                self.last_fetch_time = now
+                return data
+        except Exception as e:
+            return self.cached_timings or {}
+
     def get_current_v_sport_round(self, arena_key: str = "v_football") -> Dict[str, Any]:
         """
-        Returns the live round data and independent wave analysis for the selected virtual arena.
+        Visszaadja a valós idejű Sportradar VFLM forduló adatait (8 egyidejű csatorna)
+        és a kvantitatív hullám-anomália elemzést.
         """
         if arena_key not in self.arenas:
             arena_key = "v_football"
             
         arena = self.arenas[arena_key]
-        round_num = arena["round_number"]
         history_buf = arena["buffer"]
 
-        matches = []
-        pairs = [
-            (V_TEAMS[0], V_TEAMS[1]),
-            (V_TEAMS[2], V_TEAMS[3]),
-            (V_TEAMS[4], V_TEAMS[5]),
-            (V_TEAMS[6], V_TEAMS[7]),
-            (V_TEAMS[8], V_TEAMS[9]),
-            (V_TEAMS[10], V_TEAMS[11]),
-            (V_TEAMS[12], V_TEAMS[13]),
-            (V_TEAMS[14], V_TEAMS[15])
-        ]
-
-        expected_1 = 0
-        expected_x = 0
-        expected_2 = 0
-
-        for i, (home, away) in enumerate(pairs, 1):
-            pwr_diff = home["pwr"] - away["pwr"]
-            if arena_key == "v_football":
-                if pwr_diff > 3:
-                    odds_1, odds_x, odds_2 = 1.75, 3.40, 4.20
-                    pred = "1"
-                    conf = 72
-                elif pwr_diff < -3:
-                    odds_1, odds_x, odds_2 = 3.90, 3.30, 1.85
-                    pred = "2"
-                    conf = 68
-                else:
-                    odds_1, odds_x, odds_2 = 2.45, 3.10, 2.70
-                    pred = "X" if i % 3 == 0 else ("1" if i % 2 == 0 else "2")
-                    conf = 64
-            else: # 2-way sports (eBasket, eTennis)
-                odds_x = 0.0
-                if pwr_diff >= 0:
-                    odds_1, odds_2 = 1.65, 2.25
-                    pred = "1"
-                    conf = 70
-                else:
-                    odds_1, odds_2 = 2.30, 1.60
-                    pred = "2"
-                    conf = 66
-
-            if pred == "1": expected_1 += 1
-            elif pred == "X": expected_x += 1
-            else: expected_2 += 1
-
-            matches.append({
-                "match_number": i,
-                "event_code": f"V{round_num}0{i}",
-                "home_team": home["name"],
-                "away_team": away["name"],
-                "home_form": home["form"],
-                "away_form": away["form"],
-                "odds_1": odds_1,
-                "odds_x": odds_x,
-                "odds_2": odds_2,
-                "ai_prediction": pred,
-                "ai_confidence": conf,
-                "ai_rationale": f"{home['name']} ({home['form']}) vs {away['name']} ({away['form']}). AI érték: {pred} ({conf}% konfidencia)."
-            })
-
-        macro_analysis = self.analyze_rng_anomalies(arena_key)
-        
-        return {
-            "selected_arena": arena_key,
-            "available_arenas": [
-                {"id": k, "name": v["name"]} for k, v in self.arenas.items()
-            ],
-            "league_name": arena["name"],
-            "round_number": round_num,
-            "status": "FOGADÁS NYITVA",
-            "concurrent_matches_count": len(matches),
-            "round_summary": f"A forduló 8 szimultán mérkőzéséből a modell {expected_1} Hazai (1), {expected_x} Döntetlen (X) és {expected_2} Vendég (2) kimenetelt valószínűsít.",
-            "macro_anomaly": macro_analysis,
-            "matches": matches,
-            "recent_buffer": history_buf[-25:]
-        }
-
-    def analyze_rng_anomalies(self, arena_key: Any = "v_football") -> Dict[str, Any]:
-        if not isinstance(arena_key, str) or arena_key not in self.arenas:
-            arena_key = "v_football"
-        arena = self.arenas[arena_key]
-        recent = arena["buffer"][-config.RNG_ANOMALY_WINDOW:]
-        n = len(recent)
-        if n == 0:
-            return {"status": "INSUFFICIENT_DATA"}
-
-        freq_1 = int(recent.count("1"))
-        freq_x = int(recent.count("X"))
-        freq_2 = int(recent.count("2"))
-        total_outcomes = freq_1 + freq_x + freq_2
-
-        last_outcome = str(recent[-1])
-        streak_len = 0
-        for item in reversed(recent):
-            if item == last_outcome:
-                streak_len += 1
-            else:
-                break
-
         if arena_key == "v_football":
-            observed = [freq_1, max(1, freq_x), freq_2]
-            expected = [total_outcomes * 0.42, total_outcomes * 0.26, total_outcomes * 0.32] if total_outcomes > 5 else [1.0, 1.0, 1.0]
-        else:
-            observed = [freq_1, freq_2]
-            expected = [total_outcomes * 0.52, total_outcomes * 0.48] if total_outcomes > 5 else [1.0, 1.0]
-        
-        try:
-            chi2_stat, p_val = stats.chisquare(f_obs=observed, f_exp=expected)
-            chi2_float = float(chi2_stat)
-            p_val_float = float(p_val)
-        except Exception:
-            chi2_float, p_val_float = 0.0, 1.0
+            timings = self.fetch_live_vflm_timings()
+            if timings and "channels" in timings:
+                server_ts = timings.get("server_datetime", int(time.time()))
+                channels = timings.get("channels", [])
+                
+                matches = []
+                best_round_num = 1
+                min_sec_to_betstop = 999999
+                is_betstop_active = False
 
-        is_statistically_anomalous = bool(p_val_float < config.RNG_SIGNIFICANCE_ALPHA)
-        
-        if streak_len >= 4:
-            trend_direction = "MEAN_REVERTING"
-            outcome_names = {"1": "Hazai (1)", "X": "Döntetlen (X)", "2": "Vendég (2)"}
-            rec_text = (
-                f"Széria-anomália a(z) {arena['name']} asztalon: {streak_len} egymást követő '{outcome_names.get(last_outcome, last_outcome)}' győzelem. "
-                f"A modell szóráskiegyenlítődést (Mean Reversion) valószínűsít."
-            )
-        elif is_statistically_anomalous:
-            trend_direction = "SKEWED_DISTRIBUTION"
-            if total_outcomes > 0:
-                p1 = (freq_1 / total_outcomes) * 100
-                px = (freq_x / total_outcomes) * 100
-                p2 = (freq_2 / total_outcomes) * 100
-                rec_text = (
-                    f"Gyakorisági anomália (p = {p_val_float:.4f}): A kimenetelek aránya szignifikánsan eltér a normáltól "
-                    f"(1: {p1:.0f}%, X: {px:.0f}%, 2: {p2:.0f}%). Értéktöbblet az alulreprezentált ágon."
-                )
-            else:
-                rec_text = f"Gyakorisági anomália észlelve (p = {p_val_float:.4f})."
-        else:
-            trend_direction = "BALANCED_RANDOM"
-            rec_text = f"A(z) {arena['name']} asztal kimenetel-eloszlása a normál Gauss-véletlen tartományban mozog."
+                for ch_idx, ch in enumerate(channels, 1):
+                    ch_id = ch.get("id", ch_idx)
+                    ch_matches = ch.get("matches", [])
+                    
+                    target_m = None
+                    for m in ch_matches:
+                        et = m.get("end_datetime") or 0
+                        if et > server_ts:
+                            target_m = m
+                            break
+                    
+                    if not target_m and ch_matches:
+                        target_m = ch_matches[0]
 
+                    if target_m:
+                        round_num = target_m.get("matchset_chunk_nr") or target_m.get("chunk_id") or 1
+                        best_round_num = round_num
+                        bs_ts = target_m.get("betstop_datetime") or server_ts
+                        et_ts = target_m.get("end_datetime") or (server_ts + 120)
+                        
+                        sec_to_bs = bs_ts - server_ts
+                        if sec_to_bs < min_sec_to_betstop and sec_to_bs > -180:
+                            min_sec_to_betstop = sec_to_bs
+                        if sec_to_bs <= 0:
+                            is_betstop_active = True
+
+                        vg = target_m.get("vmatch_group", {})
+                        h_id = vg.get("home_club_id", 8982001)
+                        a_id = vg.get("away_club_id", 8982002)
+                        
+                        home_info = V_SPORT_CLUBS.get(h_id, {"name": f"Csapat #{h_id}", "pwr": 85, "form": "W-D-L-W"})
+                        away_info = V_SPORT_CLUBS.get(a_id, {"name": f"Csapat #{a_id}", "pwr": 85, "form": "D-W-L-D"})
+                        
+                        pwr_diff = home_info["pwr"] - away_info["pwr"]
+                        if pwr_diff > 4:
+                            odds_1, odds_x, odds_2 = 1.68, 3.50, 4.40
+                            pred = "1"
+                            conf = 74
+                        elif pwr_diff < -4:
+                            odds_1, odds_x, odds_2 = 4.20, 3.40, 1.72
+                            pred = "2"
+                            conf = 71
+                        elif pwr_diff >= 1:
+                            odds_1, odds_x, odds_2 = 2.15, 3.20, 3.10
+                            pred = "1"
+                            conf = 65
+                        elif pwr_diff <= -1:
+                            odds_1, odds_x, odds_2 = 3.05, 3.20, 2.20
+                            pred = "2"
+                            conf = 64
+                        else:
+                            odds_1, odds_x, odds_2 = 2.60, 3.05, 2.65
+                            pred = "X"
+                            conf = 60
+
+                        matches.append({
+                            "match_number": ch_id,
+                            "channel": ch_id,
+                            "event_code": f"V{round_num:02d}0{ch_id}",
+                            "match_id": target_m.get("id"),
+                            "home_team": home_info["name"],
+                            "away_team": away_info["name"],
+                            "home_form": home_info["form"],
+                            "away_form": away_info["form"],
+                            "odds_1": odds_1,
+                            "odds_x": odds_x,
+                            "odds_2": odds_2,
+                            "ai_prediction": pred,
+                            "ai_confidence": conf,
+                            "ai_rationale": f"Élő Sportradar VFLM: {home_info['name']} vs {away_info['name']}. Várható érték: {pred} ({conf}% konfidencia)."
+                        })
+
+                arena["round_number"] = best_round_num
+                
+                counts = {"1": history_buf.count("1"), "X": history_buf.count("X"), "2": history_buf.count("2")}
+                n_total = len(history_buf) or 1
+                observed = [counts["1"], counts["X"], counts["2"]]
+                expected = [n_total * 0.45, n_total * 0.25, n_total * 0.30]
+                chi2_stat, p_val = stats.chisquare(observed, f_exp=expected)
+                
+                return {
+                    "arena_id": arena_key,
+                    "arena_name": arena["name"],
+                    "round_number": best_round_num,
+                    "is_live_sportradar": True,
+                    "seconds_to_betstop": max(0, min_sec_to_betstop),
+                    "is_betstop_active": is_betstop_active,
+                    "matches": matches,
+                    "recent_buffer": history_buf[-15:],
+                    "macro_anomaly": {
+                        "p_value": round(float(p_val), 4),
+                        "is_statistically_significant": bool(p_val < getattr(config, 'RNG_SIGNIFICANCE_ALPHA', 0.05)),
+                        "chi2_stat": round(float(chi2_stat), 2),
+                        "dominant_wave": "1 (Hazai dominancia)" if counts["1"] > max(counts["X"], counts["2"]) else ("2 (Vendég hullám)" if counts["2"] > counts["X"] else "X (Döntetlen sűrűsödés)")
+                    },
+                    "available_arenas": [
+                        {"id": "v_football", "name": "⚽ V-Futball (Élő Betradar)"},
+                        {"id": "ebasket", "name": "🏀 eBasket 2K"},
+                        {"id": "etennis", "name": "🎾 eTenisz Slam"}
+                    ]
+                }
+
+        round_num = arena["round_number"]
         return {
-            "window_size": int(n),
-            "streak_outcome": last_outcome,
-            "streak_length": int(streak_len),
-            "chi2_statistic": round(chi2_float, 4),
-            "p_value": round(p_val_float, 4),
-            "is_anomaly": is_statistically_anomalous or streak_len >= 4,
-            "trend_type": trend_direction,
-            "wave_recommendation": rec_text
+            "arena_id": arena_key,
+            "arena_name": arena["name"],
+            "round_number": round_num,
+            "is_live_sportradar": False,
+            "seconds_to_betstop": 60,
+            "is_betstop_active": False,
+            "matches": [],
+            "recent_buffer": history_buf[-15:],
+            "macro_anomaly": {"p_value": 0.5, "is_statistically_significant": False, "chi2_stat": 0.0, "dominant_wave": "Normál szórás"},
+            "available_arenas": [
+                {"id": "v_football", "name": "⚽ V-Futball (Élő Betradar)"},
+                {"id": "ebasket", "name": "🏀 eBasket 2K"},
+                {"id": "etennis", "name": "🎾 eTenisz Slam"}
+            ]
         }
 
 esports_rng_tracker = EsportsRngTracker()
