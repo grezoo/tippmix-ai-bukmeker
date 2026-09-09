@@ -2,8 +2,10 @@ name: Nightly Automated Wake-Up & Batch Calculation
 
 on:
   schedule:
-    # Runs every morning at 03:30 UTC (05:30 CET Budapest local time)
-    - cron: '30 3 * * *'
+    # Runs at 03:00 UTC (05:00 CET Budapest local time)
+    - cron: '0 3 * * *'
+    # Fallback run at 04:00 UTC (06:00 CET Budapest local time)
+    - cron: '0 4 * * *'
   workflow_dispatch: # Allows manual trigger from GitHub UI anytime
 
 jobs:
@@ -13,12 +15,12 @@ jobs:
       - name: Wake up Render & Execute Nightly +EV Calculation
         run: |
           echo "Sending automated wake-up ping to Render server at $(date)..."
-          HTTP_STATUS=$(curl -s -o /tmp/response.json -w "%{http_code}" -m 180 https://tippmix-ai-bukmeker.onrender.com/api/nightly-sync)
+          HTTP_STATUS=$(curl -s -o /tmp/response.json -w "%{http_code}" -m 30 https://tippmix-ai-bukmeker.onrender.com/api/nightly-sync)
           echo "HTTP Response Status: $HTTP_STATUS"
           echo "Server Response:"
           cat /tmp/response.json || true
           if [ "$HTTP_STATUS" -eq 200 ]; then
-            echo "Nightly calculation finished successfully before morning!"
+            echo "Nightly calculation triggered successfully!"
           else
             echo "Warning: Received HTTP $HTTP_STATUS"
           fi
