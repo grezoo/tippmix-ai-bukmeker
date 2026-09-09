@@ -115,33 +115,39 @@ async def nightly_batch_scheduler_worker():
             
         await asyncio.sleep(600) # Checks every 10 minutes
 
-@app.api_route("/api/nightly-sync", methods=["GET", "POST"])
-async def api_nightly_sync():
-    """
-    Dedicated endpoint called by external nightly cron (GitHub Action / cron-job) at 05:00 AM.
-    Wakes up the container, syncs SZRT 5-digit catalog, and calculates +EV bets without auto-placing.
-    """
+async def perform_full_nightly_sync_task():
     global last_daily_run_date, last_cycle_timestamp
     now_local = datetime.now(timezone.utc) + timedelta(hours=2)
     today_str = now_local.strftime("%Y-%m-%d")
-    
-    from auditor.settlement import settlement_engine
-    settled_reports = await asyncio.to_thread(settlement_engine.settle_pending_bets, True)
-    
-    from data_collectors.szerencsejatek_api import szerencsejatek_api
-    count = await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 10)
-    cycle_res = await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=False)
-    
-    last_daily_run_date = today_str
-    last_cycle_timestamp = datetime.now(timezone.utc)
-    
+    print(f"[NIGHTLY BACKGROUND SYNC] Starting automated sync and settlement for {today_str}...")
+    try:
+        from auditor.settlement import settlement_engine
+        settled_reports = await asyncio.to_thread(settlement_engine.settle_pending_bets, True)
+        print(f"[NIGHTLY BACKGROUND SYNC] Settled {len(settled_reports)} bets successfully.")
+
+        from data_collectors.szerencsejatek_api import szerencsejatek_api
+        count = await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 6)
+        print(f"[NIGHTLY BACKGROUND SYNC] Synced {count} fresh matches from Szerencsejáték Zrt.")
+
+        cycle_res = await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=False)
+        print(f"[NIGHTLY BACKGROUND SYNC] Autonomous cycle completed successfully.")
+
+        last_daily_run_date = today_str
+        last_cycle_timestamp = datetime.now(timezone.utc)
+    except Exception as e:
+        print(f"[NIGHTLY BACKGROUND SYNC ERROR] {e}")
+
+@app.api_route("/api/nightly-sync", methods=["GET", "POST"])
+async def api_nightly_sync(background_tasks: BackgroundTasks):
+    """
+    Dedicated endpoint called by external nightly cron (GitHub Action / cron-job) at 05:00 AM.
+    Instantly returns 200 OK and executes settlement + fresh daily match scraping in background.
+    """
+    background_tasks.add_task(perform_full_nightly_sync_task)
     return {
-        "status": "SUCCESS",
-        "date": today_str,
-        "settled_count": len(settled_reports),
-        "matches_synced": count,
-        "cycle_result": cycle_res,
-        "timestamp": now_local.strftime("%Y-%m-%d %H:%M:%S")
+        "status": "ACCEPTED",
+        "message": "Nightly settlement and morning match preparation launched in background!",
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 @app.api_route("/api/settle-bets", methods=["GET", "POST"])
