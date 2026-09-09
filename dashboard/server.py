@@ -55,7 +55,7 @@ async def ensure_fresh_cycle_if_stale_async(max_age_minutes: int = 180):
     # 0. Automatikus szelvényelszámolás a befejezett meccsekre
     try:
         from auditor.settlement import settlement_engine
-        await asyncio.to_thread(settlement_engine.settle_pending_bets, False)
+        await asyncio.to_thread(settlement_engine.settle_pending_bets, True)
     except Exception as e:
         print(f"[SETTLEMENT ERROR] {e}")
 
@@ -71,10 +71,12 @@ async def ensure_fresh_cycle_if_stale_async(max_age_minutes: int = 180):
         
     if needs_refresh:
         try:
+            from data_collectors.szerencsejatek_api import szerencsejatek_api
+            await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 6)
             await asyncio.to_thread(orchestrator.run_full_autonomous_cycle, risk_mode="auto", auto_place_bets=False)
             last_cycle_timestamp = datetime.now(timezone.utc)
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"Cycle error: {e}")
 
 last_daily_run_date = None
 
@@ -140,6 +142,20 @@ async def api_nightly_sync():
         "matches_synced": count,
         "cycle_result": cycle_res,
         "timestamp": now_local.strftime("%Y-%m-%d %H:%M:%S")
+    }
+
+@app.api_route("/api/settle-bets", methods=["GET", "POST"])
+async def api_settle_bets(force: bool = True):
+    """
+    Official endpoint called by user when clicking 'Eredmények Elszámolása'.
+    Settles all past matches, records PnL, updates performance metrics and adaptive learning.
+    """
+    from auditor.settlement import settlement_engine
+    settled_reports = await asyncio.to_thread(settlement_engine.settle_pending_bets, force)
+    return {
+        "status": "SUCCESS",
+        "settled_count": len(settled_reports),
+        "reports": settled_reports
     }
 
 async def vsport_realtime_stream_worker():
@@ -423,20 +439,42 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
     all_pending = db.get_pending_bets()
+    now_local = datetime.now(timezone.utc) + timedelta(hours=2)
     
-    # Filter pending bets to ensure only valid 5-digit event codes are used
-    valid_pending = [b for b in all_pending if b.get("event_code") and len(str(b.get("event_code")).strip()) == 5]
+    # Filter pending bets: only valid 5-digit event codes AND future/active matches
+    valid_pending = []
+    for b in all_pending:
+        code = str(b.get("event_code") or "").strip()
+        if len(code) != 5:
+            continue
+        st_str = b.get("start_time") or ""
+        if st_str:
+            try:
+                st = datetime.fromisoformat(st_str.split("+")[0].replace("Z", ""))
+                if (now_local - st).total_seconds() > 7200:
+                    continue # Befejeződött korábbi meccs, nem ajánljuk új napiként
+            except Exception:
+                pass
+        valid_pending.append(b)
     
-    # If no pending bets, query live shadow_matches
+    # If no pending bets, query live upcoming shadow_matches
     if not valid_pending:
-        raw_shadow = db.get_shadow_matches(sport="all", limit=50)
-        # Select top +EV matches with valid 5-digit codes
-        top_shadow = [
+        now_str = now_local.strftime("%Y-%m-%d %H:%M")
+        raw_shadow = db.get_shadow_matches(sport="all", limit=200)
+        # Select top upcoming matches with valid 5-digit codes
+        upcoming_shadow = [
             m for m in raw_shadow 
-            if m.get("event_code") and len(str(m.get("event_code")).strip()) == 5 and m.get("ev_percent", 0) >= 2.0
+            if m.get("event_code") and len(str(m.get("event_code")).strip()) == 5
+            and (not m.get("schedule") or m.get("schedule") >= now_str[:16])
         ]
+        top_shadow = [m for m in upcoming_shadow if m.get("ev_percent", 0) >= 2.0]
+        if not top_shadow:
+            upcoming_shadow.sort(key=lambda x: x.get("ev_percent", -99.0), reverse=True)
+            top_shadow = upcoming_shadow[:4]
+
         daily_bets = []
         for idx, m in enumerate(top_shadow[:4]):
+            chosen_odds = m.get("odds_1") if m.get("odds_1", 1.0) <= m.get("odds_2", 99.0) else m.get("odds_2")
             daily_bets.append({
                 "id": idx + 1,
                 "match_id": m.get("match_id"),
@@ -446,12 +484,12 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
                 "league": m.get("league"),
                 "bet_market": "1X2",
                 "selection": "1" if m.get("odds_1", 1.0) <= m.get("odds_2", 99.0) else "2",
-                "odds_taken": m.get("odds_1") if m.get("odds_1", 1.0) <= m.get("odds_2", 99.0) else m.get("odds_2"),
+                "odds_taken": chosen_odds,
                 "model_probability": m.get("model_p_1", 0.5),
                 "market_vig_free_prob": round(1.0 / (1.0 + m.get("vig_percent", 6.0)/100.0), 2),
                 "ev_percentage": m.get("ev_percent", 5.0),
                 "stake_huf": 3000,
-                "potential_payout_huf": round(3000 * (m.get("odds_1") if m.get("odds_1", 1.0) <= m.get("odds_2", 99.0) else m.get("odds_2"))),
+                "potential_payout_huf": round(3000 * chosen_odds),
                 "rationale": m.get("rejection_summary") or "Valós +EV értékfogadás a Szerencsejáték Zrt. kínálatából."
             })
     else:

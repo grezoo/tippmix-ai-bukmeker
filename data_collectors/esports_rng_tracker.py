@@ -262,4 +262,62 @@ class EsportsRngTracker:
             ]
         }
 
+    def analyze_rng_anomalies(self, match: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Calculates RNG Chi-Square frequency anomalies and streak deviations for virtual / esports matches.
+        """
+        league_str = (match.get("league") or "").lower()
+        arena_key = "v_nations" if ("nemzet" in league_str or "nation" in league_str) else "v_football"
+        arena = self.arenas.get(arena_key, self.arenas["v_football"])
+        history_buf = arena["buffer"]
+        n = len(history_buf)
+        if n < 10:
+            return {
+                "window_size": n,
+                "is_anomaly": False,
+                "wave_recommendation": "Gyűjtés alatt, normál tartomány.",
+                "p_value": 0.5
+            }
+        
+        counts = {"1": history_buf.count("1"), "X": history_buf.count("X"), "2": history_buf.count("2")}
+        observed = [counts["1"], counts["X"], counts["2"]]
+        expected = [n * 0.45, n * 0.25, n * 0.30]
+        try:
+            chi2_stat, p_val = stats.chisquare(observed, f_exp=expected)
+            chi2_float = float(chi2_stat)
+            p_val_float = float(p_val)
+        except Exception:
+            chi2_float, p_val_float = 0.0, 0.5
+            
+        last_outcome = history_buf[-1] if history_buf else ""
+        streak_len = 0
+        for x in reversed(history_buf):
+            if x == last_outcome:
+                streak_len += 1
+            else:
+                break
+                
+        alpha = getattr(config, 'RNG_SIGNIFICANCE_ALPHA', 0.05)
+        is_statistically_anomalous = bool(p_val_float < alpha)
+        is_anomaly = is_statistically_anomalous or streak_len >= 4
+        
+        if streak_len >= 4:
+            rec_text = f"Szélsőséges hullám-torlódás: {streak_len} egymást követő '{last_outcome}' kimenetel. Mean reversion várható."
+        elif is_statistically_anomalous:
+            rec_text = f"Gyakorisági anomália (p = {p_val_float:.4f}): szignifikáns eltérés a normál modelltől."
+        else:
+            rec_text = f"A kimenetel-eloszlás a normál Gauss-véletlen tartományban mozog."
+            
+        return {
+            "window_size": int(n),
+            "streak_outcome": last_outcome,
+            "streak_length": int(streak_len),
+            "chi2_statistic": round(chi2_float, 4),
+            "p_value": round(p_val_float, 4),
+            "is_anomaly": is_anomaly,
+            "trend_type": "MEAN_REVERSION" if streak_len >= 4 else ("SKEWED_DISTRIBUTION" if is_statistically_anomalous else "BALANCED_RANDOM"),
+            "wave_recommendation": rec_text
+        }
+
 esports_rng_tracker = EsportsRngTracker()
+
