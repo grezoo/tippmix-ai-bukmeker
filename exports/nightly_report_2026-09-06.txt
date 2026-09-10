@@ -1,0 +1,35 @@
+================================================================================================
+  TIPPMIX vs. PINNACLE  --  EJSZAKAI AUDIT  |  2026-09-06 12:07
+================================================================================================
+  Tippmix: 40 esemeny | 23 liga | Sportok: esports, football, tennis
+  Odds API: 60 Pinnacle meccsel | Kvota maradt: 459 req
+================================================================================================
+  Ma nincs 4.0%+ EV ajanlat.
+
+  Kod        Liga                   Merkozes                           1     X     2  Pin?
+  ------------------------------------------------------------------------------------
+  06957      Genova-selejtező, fé   Stefan Popovic - O. Krutykh      4.1     -  1.15  IGEN
+  31776      Holland bajnokság      Groningen - Twente               3.5   4.0  1.74  IGEN
+  36239      Holland bajnokság, n   Feyenoord - PSV                  4.8  3.75  1.48  IGEN
+  05393      Indonesia Masters, f   Rambitan Y E Y Y / Rindorind    1.97     -  1.66  IGEN
+  07014      Cassis-selejtező, fé   A. Kalyanpur - M. Bobichon      4.45     -  1.13  IGEN
+  07011      Sevilla-selejtező, f   S. Purtseladze - I. Almazan      2.5     -  1.41  IGEN
+  04942      Antalya-selejtező, n   S. de Stefano - Nagy Adrienn     1.2     -  3.65  IGEN
+  07013      Montreux-selejtező,    T. Pieri - D. Spiteri           1.61     -  2.04  IGEN
+  07010      Montreux-selejtező,    N. Manta - M. Sieg              4.65     -  1.12  IGEN
+  49624      Genova-selejtező, fé   F.F. Garbero - Maximo Zeitun    5.25     -  1.08  IGEN
+  56391      Japán bajnokság        FC Tokyo - Kyoto                1.38   4.5   6.0  IGEN
+  07193      Hongkongi bajnokság    Kitchee Kowloon - Eastern Di    1.42  4.05   5.0  IGEN
+  38310      Lengyel bajnokság      Legia Varsó - AZS Katowice      1.45  4.85   3.9  IGEN
+  49358      Cseh Liga Pro          D. Vavrecka - I. Palmi          1.75     -  1.85  IGEN
+  49344      Cseh Liga Pro          M.R. Wagner - P. Saleny          1.6     -  2.07  IGEN
+  49362      Cseh Liga Pro          J. Briska - L. Sulava           1.73     -  1.88  IGEN
+  49345      Cseh Liga Pro          D. Mikula - M. Kolek            1.49     -  2.29  IGEN
+  49359      Cseh Liga Pro          F. Jungman - Lukas Malek        1.52     -  2.21  IGEN
+  56443      Olasz Kupa, női, C c   Juventus - Milan                1.46  3.85   4.8  IGEN
+  06959      Isztambul-sel, férfi   R.D. Turcanu - E. Agafonov      1.41     -   2.5  IGEN
+  07084      Cassis-selejtező, fé   M. Scaglia - Amit Vales         3.05     -  1.28  IGEN
+  07083      Tulln-selejtező, fér   L. Wiedenmann - H. Bernet       3.85     -  1.18  IGEN
+
+  Riport: exports\nightly_report_2026-09-06.txt
+================================================================================================

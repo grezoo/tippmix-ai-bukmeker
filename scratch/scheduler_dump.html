@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />    <title>
+        Virtual Sports Scheduler    </title>
+    <link href="/retail_scheduler/favicon.ico" type="image/x-icon" rel="icon"/><link href="/retail_scheduler/favicon.ico" type="image/x-icon" rel="shortcut icon"/>
+	<link rel="stylesheet" type="text/css" href="/retail_scheduler/css/display.css?d=1788908448"/>
+</head>
+<body>
+
+<div id="retail_frame_overlay">
+    <div class="flexcontainer">
+                <svg height="0" width="0" xmlns="http://www.w3.org/2000/svg">
+                    <filter id="drop-shadow">
+                        <feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/>
+                        <feOffset dx="3" dy="3" result="offsetblur"/>
+                        <feFlood flood-color="rgba(0,0,0,0.5)"/>
+                        <feComposite in2="offsetblur" operator="in"/>
+                        <feMerge>
+                            <feMergeNode/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </svg>
+                <svg id="parallelogram_next" version="1.1" xmlns="http://www.w3.org/2000/svg" height="110" width="690">
+                    <polygon class="light_svg" points="0,20 660,20 680,100 20,100" />
+                    <polygon class="dark_svg" points="10,0 142,0 150,32 18,32" />
+                    <text class="light_svg upcoming" x="21" y="22">NEXT</text>
+                    <text id="srvg_icon" x="24" y="82">&#xE008;</text>
+                    <text class="dark_svg" x="84" y="72">Virtual Football League Mode</text>
+                </svg>
+        </div>
+</div>
+
+<div id="maintenance_overlay">
+    <div id="flexcontainer">
+        <div id="maintenance_info">
+            <h1>Service Temporarily Unavailable</h1>
+            <h1>Этот сервис временно недоступен</h1>
+            <h1>此服务暂时不可用</h1>
+            <h1>სერვისი მიუწვდომელია</h1>
+        </div>
+        <div id="maintenance_logo"></div>
+    </div>
+</div>
+<iframe id="retail_frame" name="retail_frame" scrolling="no" src="https://vfscigaming.aitcloud.de/vflmshop/retail/index?clientid=4997&amp;lang=zh&amp;style=scigamingcdn&amp;screen=betradar_vflm_one_screen&amp;channel=0"></iframe><script type="text/javascript">
+//<![CDATA[
+        var srvg = srvg || {};
+        (function (srvg) {
+            'use strict';
+            srvg.session = srvg.session || {};
+            (function (session) {
+                session.url = '/retail_scheduler/display/renew.json';
+            }(srvg.session));
+            srvg.maintenance = srvg.maintenance || {};
+                srvg.maintenance.url = '/retail_scheduler/display/isMaintenance.json';
+        }(srvg));
+//]]>
+</script><script type="text/javascript">
+//<![CDATA[
+  var srvg = srvg || {};
+  srvg.translations = srvg.translations || {};
+
+  srvg.translations = {"Virtual Football League":"Virtual Football League","Virtual Horse Classics":"Virtual Horse Classics","Virtual Dog Racing":"Virtual Dog Racing","Virtual Tennis Open":"Virtual Tennis Open ","Virtual Basketball League":"Virtual Basketball League","Virtual Football Euro Cup":"Virtual Football Euro Cup","Virtual Football Nations Cup":"Virtual Football Nations Cup","Virtual Football League Mode":"Virtual Football League Mode","External":"External ","Virtual Football World Cup":"Virtual Football World Cup","Virtual Football Asian Cup":"Virtual Football Asian Cup","Virtual Football Champions Cup":"Virtual Football Champions Cup","Virtual Baseball Inplay":"Virtual Baseball Inplay"};
+  srvg.translations['upcoming caps'] = "UPCOMING";
+  srvg.translations['next caps'] = "NEXT";
+
+//]]>
+</script><script type="text/javascript">
+//<![CDATA[
+var offsetTimeForReloadInSec =  180; // make it accesable in session.js
+//]]>
+</script><script type="text/javascript" src="/retail_scheduler/js/3p/jQuery/jquery.min.js"></script><script type="text/javascript" src="/retail_scheduler/js/session.js?d=1788908448"></script><script type="text/javascript" src="/retail_scheduler/js/maintenance.js?d=1788908448"></script><script type="text/javascript" src="/retail_scheduler/js/3p/jQuery/jquery.countdown.js"></script><script type="text/javascript">
+//<![CDATA[
+var RSPI = RSPI || {};
+RSPI.actionPath = "/retail_scheduler/Display/retailSchedulerProductInterface";
+RSPI.bookmakerId = "31542";
+RSPI.screenId = "1190";
+RSPI.clientId = "4997";
+RSPI.lang = "zh";
+//]]>
+</script><script type="text/javascript" src="/retail_scheduler/js/retailscheduler_product_interface.js"></script>
+</body>
+</html>

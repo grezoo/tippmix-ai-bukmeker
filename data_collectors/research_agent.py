@@ -16,24 +16,34 @@ class GeminiAutonomousAgentEngine:
         self.gemini_key = config.GEMINI_API_KEY
         self.groq_key = getattr(config, "GROQ_API_KEY", "")
         self.github_token = getattr(config, "GITHUB_TOKEN", "")
-        self.gemini_models = ["gemma-4-26b-a4b-it", "gemma-4-31b-it", "gemini-flash-latest", "gemini-2.5-flash-lite"]
+        self.gemini_models = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-flash-latest"]
+
+    def _sanitize_response(self, text: str) -> str:
+        if not text:
+            return ""
+        # Remove any echoed system instructions or prompt boilerplate
+        text = re.sub(r'^(Te vagy az Elite Bet AI.*?(\n\n|\r\n\r\n))+', '', text, flags=re.DOTALL)
+        text = re.sub(r'^(SZABÁLYOK & HANGNEM.*?(\n\n|\r\n\r\n))+', '', text, flags=re.DOTALL)
+        text = re.sub(r'^(System instruction:.*?(\n\n|\r\n\r\n))+', '', text, flags=re.DOTALL)
+        text = re.sub(r'^(Alíz megnézte.*?(\n\n|\r\n\r\n))+', '', text, flags=re.DOTALL)
+        return text.strip()
 
     def call_llm(self, prompt: str, system_instruction: str = "", temperature: float = 0.2, max_tokens: int = 2500) -> str:
         """
         Multi-Provider Failover Chain:
-        1. Primary: Google Generative AI (Gemma 4 / Gemini Flash)
+        1. Primary: Google Generative AI (Gemini 3.6 Flash / 3.5 Flash)
         2. Secondary: Groq LPU (Ultra-Fast 0.2s Qwen 3.6 / GPT-OSS)
         3. Tertiary: Deterministic Math Fallback
         """
         # 1. Próbáljuk a Google-t
         gemini_res = self.call_gemini(prompt, system_instruction, temperature, max_tokens)
         if gemini_res:
-            return gemini_res
+            return self._sanitize_response(gemini_res)
 
         # 2. Ha a Google nem válaszol, azonnal átváltunk a villámgyors Groq-ra
         groq_res = self.call_groq(prompt, system_instruction, temperature, max_tokens)
         if groq_res:
-            return groq_res
+            return self._sanitize_response(groq_res)
 
         return ""
 
@@ -41,11 +51,14 @@ class GeminiAutonomousAgentEngine:
         if not self.gemini_key:
             return ""
         
-        full_prompt = f"{system_instruction}\n\n{prompt}" if system_instruction else prompt
         payload = {
-            "contents": [{"parts": [{"text": full_prompt}]}],
+            "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}
         }
+        if system_instruction:
+            payload["systemInstruction"] = {
+                "parts": [{"text": system_instruction}]
+            }
 
         for model in self.gemini_models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.gemini_key}"

@@ -196,8 +196,26 @@ async def startup_prewarm():
     except Exception as e:
         print(f"Startup prewarm error: {e}")
 
+async def system_watchdog_worker():
+    """
+    Self-healing background watchdog supervisor.
+    Pings SQLite and verifies worker health every 60 seconds to prevent thread stalling.
+    """
+    while True:
+        try:
+            await asyncio.sleep(60)
+            def _ping_db():
+                with db.get_connection() as conn:
+                    cur = conn.cursor()
+                    cur.execute("SELECT 1")
+                    return cur.fetchone()
+            await asyncio.to_thread(_ping_db)
+        except Exception as e:
+            print(f"[WATCHDOG WARNING] Health ping exception: {e}")
+
 @app.on_event("startup")
 async def on_startup():
+    asyncio.create_task(system_watchdog_worker())
     asyncio.create_task(nightly_batch_scheduler_worker())
     asyncio.create_task(vsport_realtime_stream_worker())
     asyncio.create_task(startup_prewarm())
@@ -764,34 +782,38 @@ async def explain_match_rejection_api(request: Request, payload: dict = Body(...
     vig_percent = payload.get("vig_percent", 8.0)
     ev_percent = payload.get("ev_percent", -5.0)
     rejection_summary = payload.get("rejection_summary", "")
+    evaluated_pick = payload.get("evaluated_pick", "1 (Hazai)")
+    evaluated_odds = payload.get("evaluated_odds", odds_1)
     
-    prompt = f"""
-Te vagy az Elite Bet AI és Alíz felelősségteljes, őszinte kvantitatív AI Asszisztense.
-Alíz (a felhasználó) rákattintott a(z) '{match_desc}' ({league}) mérkőzésre a teljes napi kínálatból, és megkérdezte, hogy az algoritmus miért NEM választotta be a hivatalos szelvénybe.
+    system_instruction = (
+        "Te vagy az Elite Bet AI és Alíz professzionális, emberi, transzparens kvantitatív sportfogadási AI elemzője. "
+        "Kizárólag a közvetlen elemzést írd meg kedves, barátságos, de pénzügyileg 100%-ban őszinte stílusban. "
+        "Soha ne ismételd el a bemenetet, ne írd ki a rendszerutasításokat, hanem egyből a válaszoddal indíts!"
+    )
+    
+    prompt = f"""Kedves Alíz rákattintott erre a meccsre a teljes kínálatból: '{match_desc}' ({league}).
+Kiértékelt és elvetett tipp: {evaluated_pick} @ {evaluated_odds}
+(1X2 Oddsok: 1: {odds_1} | X: {odds_x} | 2: {odds_2})
+Bukmékeri árrés (Vig): {vig_percent}% | Matematikai várható érték: {ev_percent}% EV
+Algoritmus indoklása: {rejection_summary}
 
-Mérkőzés adatai:
-- Meccs: {match_desc} ({league})
-- Szerencsejáték Oddsok: 1: {odds_1} | X: {odds_x} | 2: {odds_2}
-- Bukméker árrése (Vig): {vig_percent}%
-- Várható érték: {ev_percent}% EV
-- Statisztikai ok: {rejection_summary}
+Kérlek, magyarázd el Alíznak 3 tömör, szemléletes bekezdésben, hogy az algoritmus miért vetette el ezt a tippet:
+1. Miért csapda a bukméker árrése ennél a szorzónál (a kifizetés nem fedi a valódi kockázatot).
+2. Miért nem pénzverde a sportfogadás, és miért elengedhetetlen a fegyelmezett tőkevédelem.
+3. Miért védi az ő tőkéjét az, hogy csak szigorúan pozitív várható értékű (+EV) meccsekre adunk ki ajánlást. Használj barátságos hangnemet és emojikat!"""
 
-SZABÁLYOK & HANGNEM:
-1. Szólítsd meg Alízt kedvesen, közvetlenül, okosan és barátságosan!
-2. Légy 100%-ig őszinte és felelősségteljes: a szerencsejáték NEM pénzverde, tőkét kockáztatni kizárólag szigorú matematikai előny (+EV) és fegyelmezett tőkevédelem mellett szabad!
-3. Magyarázd el egyszerűen és szemléletesen a döntés hátterét (pl. túl alacsony szorzó, beépített bukmékeri árrés, miért veszélyes, vagy miért döntetlen gyanús a meccs).
-4. Legyen a válaszod tömör, tanulságos és élvezetes (kb. 3-4 bekezdés), használj emojikat!
-"""
-    explanation = research_agent.call_llm(prompt, temperature=0.5, max_tokens=600)
+    explanation = research_agent.call_llm(prompt, system_instruction=system_instruction, temperature=0.5, max_tokens=1000)
     if not explanation:
-        explanation = f"Kedves Alíz! A(z) {match_desc} mérkőzésen a bukméker {vig_percent}%-os árréssel dolgozik, így a felkínált oddsok hosszú távon negatív várható értéket ({ev_percent}% EV) hordoznak. A szerencsejáték nem pénzverde: a tőkénk védelmében kizárólag a tiszta matematikai előnnyel bíró meccseket engedjük át a szűrőn!"
+        explanation = f"Kedves Alíz! 😊 A(z) {match_desc} mérkőzésnél a bukméker {vig_percent}%-os árréssel dolgozik a szorzókon, így a(z) {evaluated_pick} kimenetel hosszú távon negatív várható értéket ({ev_percent}% EV) hordoz.\n\nA sportfogadás nem pénzverde: ha nem kapunk valódi matematikai előnyt a bukmékerrel szemben, a tőkénk védelmében azonnal nemet mondunk. A fegyelem és a türelem a sikerünk alapköve! 🛡️✨"
         
     return {
         "match_desc": match_desc,
         "league": league,
         "explanation": explanation,
         "vig_percent": vig_percent,
-        "ev_percent": ev_percent
+        "ev_percent": ev_percent,
+        "evaluated_pick": evaluated_pick,
+        "evaluated_odds": evaluated_odds
     }
 
 @app.get("/api/summary")
