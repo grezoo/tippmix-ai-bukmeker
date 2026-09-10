@@ -1,0 +1,29 @@
+{
+  "date": "2026-09-06",
+  "created_at": "2026-09-06 12:58:25",
+  "purpose": "OTP Bank Liga Élő Teszt & Szembesítés a Valósággal",
+  "bets": [
+    {
+      "event_code": "24562",
+      "match_desc": "ZTE - Puskás Akadémia",
+      "kickoff": "2026-09-06 15:30",
+      "selection": "X",
+      "odds_taken": 3.3,
+      "bet_type": "Fő Értékfogadás (Fegyelmezett)",
+      "hypothetical_stake_huf": 2000,
+      "potential_payout_huf": 6600,
+      "hypothesis": "A Puskás idegenben sebezhető, a ZTE hazai katlanja kiegyenlíti az esélyeket. 3.30-as szorzó kiváló érték."
+    },
+    {
+      "event_code": "03072",
+      "match_desc": "FTC - Újpest (Derbi)",
+      "kickoff": "2026-09-06 17:45",
+      "selection": "X",
+      "odds_taken": 5.25,
+      "bet_type": "Bónusz Elárazás-vadászat (Tömeg-torzítás ellen)",
+      "hypothetical_stake_huf": 1000,
+      "potential_payout_huf": 5250,
+      "hypothesis": "A Fradi 1.40-es oddsát a tömeg nyomta le. Az 5.25-ös döntetlen szorzó példátlanul fel van árazva egy örökrangadón."
+    }
+  ]
+}

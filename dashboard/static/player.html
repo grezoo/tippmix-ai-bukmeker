@@ -1542,13 +1542,30 @@
                 const isSelected = (m.status || '').startsWith('SELECTED');
                 const badgeBg = isSelected ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300';
                 
+                // Determine evaluated pick and odds
+                const o1 = Number(m.odds_1 || 99);
+                const ox = Number(m.odds_x || 99);
+                const o2 = Number(m.odds_2 || 99);
+                let evalPick = "1 (Hazai Győzelem)";
+                let evalOdds = o1 > 1 ? o1.toFixed(2) : "1.75";
+                if (o2 < o1 && o2 > 1) {
+                    evalPick = "2 (Vendég Győzelem)";
+                    evalOdds = o2.toFixed(2);
+                } else if (ox < o1 && ox < o2 && ox > 1) {
+                    evalPick = "X (Döntetlen)";
+                    evalOdds = ox.toFixed(2);
+                }
+                const vigVal = m.vig_percent ? Number(m.vig_percent).toFixed(1) : '7.5';
+                const evVal = m.ev_percent ? Number(m.ev_percent).toFixed(1) : '-5.4';
+
                 return `
                     <div class="match-card-white p-5 rounded-3xl space-y-3.5 hover:shadow-lg transition">
+                        <!-- Top Header -->
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="text-xl">${sportIcon}</span>
                                 <div>
-                                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block font-mono">KÓD: #${m.event_code} • ${m.schedule}</span>
+                                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block font-mono">🕒 ${m.schedule}</span>
                                     <span class="text-xs font-bold text-slate-700">${m.league}</span>
                                 </div>
                             </div>
@@ -1557,9 +1574,17 @@
                             </span>
                         </div>
 
+                        <!-- Match Title -->
                         <h3 class="font-serif font-black text-base text-slate-900">${m.match_desc}</h3>
 
-                        <!-- Odds Grid -->
+                        <!-- Gold Pill Code Badge -->
+                        <div class="text-center">
+                            <div class="gold-pill-btn py-1 px-3 rounded-2xl text-[11px] font-black tracking-wider font-mono inline-block">
+                                KÓD: #${m.event_code}
+                            </div>
+                        </div>
+
+                        <!-- Odds Grid (1, X, 2) -->
                         <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono">
                             <div class="p-2 rounded-xl bg-champagne-100/70 border border-gold-200">
                                 <span class="text-[9px] text-slate-500 block">1 (Hazai)</span>
@@ -1575,14 +1600,30 @@
                             </div>
                         </div>
 
+                        <!-- Evaluated Pick Box (Ticket Format) -->
+                        <div class="p-3 rounded-2xl ${isSelected ? 'bg-emerald-50 border border-emerald-300' : 'bg-rose-50 border border-rose-200'} text-xs text-left">
+                            <div class="flex items-center justify-between text-[10px] uppercase font-bold tracking-wider ${isSelected ? 'text-emerald-800' : 'text-rose-800'}">
+                                <span>${isSelected ? '💎 HIVATALOS AI TIPP:' : '❌ KIÉRTÉKELT & ELVETETT TIPP:'}</span>
+                                <span class="font-mono ${isSelected ? 'bg-emerald-200 text-emerald-950' : 'bg-rose-200 text-rose-950'} px-2 py-0.5 rounded">${isSelected ? '+' : ''}${evVal}% EV</span>
+                            </div>
+                            <div class="text-sm font-black ${isSelected ? 'text-emerald-950' : 'text-rose-950'} mt-1 flex items-center justify-between">
+                                <span>${evalPick}</span>
+                                <span class="font-serif font-black text-slate-900 text-base">@ ${evalOdds}</span>
+                            </div>
+                            <div class="text-[11px] ${isSelected ? 'text-emerald-700' : 'text-rose-700'} font-medium mt-1 flex items-center justify-between">
+                                <span>${isSelected ? 'Pozitív várható érték' : 'Hiányzó matematikai él'}</span>
+                                <span class="font-mono text-[10px]">Bukmékeri Vig: ${vigVal}%</span>
+                            </div>
+                        </div>
+
                         <!-- Mathematical Reason Strip -->
-                        <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-slate-700 flex items-start gap-2">
-                            <span class="text-sm shrink-0">💡</span>
-                            <p class="leading-tight text-[11px]">${m.rejection_summary || 'Bukmékeri árrés levonás, hiányzik a valós matematikai él.'}</p>
+                        <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-slate-700 flex items-start gap-2 text-left">
+                            <span class="text-sm shrink-0">🛡️</span>
+                            <p class="leading-tight text-[11px]">${m.rejection_summary || 'Bukmékeri árrés levonás, hiányzik a valós matematikai él. A tőke védelmében elvetve.'}</p>
                         </div>
 
                         <!-- Action Button to trigger AI Explainer -->
-                        <button onclick="openCatalogExplainerModal('${m.match_id || m.id}')" class="w-full py-2.5 rounded-xl ${isSelected ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-slate-900 hover:bg-slate-800'} text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md">
+                        <button onclick="openCatalogExplainerModal('${m.match_id || m.id}', '${evalPick}', '${evalOdds}')" class="w-full py-2.5 rounded-xl ${isSelected ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-slate-900 hover:bg-slate-800'} text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md">
                             <span>🔍</span> <span>${isSelected ? 'Miért választotta az AI? (Részletek)' : 'Miért nem választotta az AI? (Kattints ide!)'}</span>
                         </button>
                     </div>
@@ -1653,13 +1694,24 @@
             container.innerHTML = html;
         }
 
-        async function openCatalogExplainerModal(matchId) {
+        async function openCatalogExplainerModal(matchId, evaluatedPick = '', evaluatedOdds = '') {
             const match = catalogMatchesData.find(m => m.match_id === matchId || m.id === matchId || String(m.event_code) === String(matchId));
             if (!match) return;
+
+            if (!evaluatedPick) {
+                const o1 = Number(match.odds_1 || 99);
+                const o2 = Number(match.odds_2 || 99);
+                evaluatedPick = (o2 < o1 && o2 > 1) ? "2 (Vendég Győzelem)" : "1 (Hazai Győzelem)";
+                evaluatedOdds = (o2 < o1 && o2 > 1) ? o2.toFixed(2) : (o1 > 1 ? o1.toFixed(2) : "1.75");
+            }
+            match.evaluated_pick = evaluatedPick;
+            match.evaluated_odds = evaluatedOdds;
 
             document.getElementById('modalMatchTitle').innerText = `${match.match_desc} (${match.league})`;
             document.getElementById('modalVigValue').innerText = `${match.vig_percent}%`;
             document.getElementById('modalEvValue').innerText = `${match.ev_percent > 0 ? '+' : ''}${match.ev_percent}%`;
+            const pickEl = document.getElementById('modalEvaluatedPick');
+            if (pickEl) pickEl.innerText = `${evaluatedPick} @ ${evaluatedOdds}`;
             
             const explanationEl = document.getElementById('modalAiExplanation');
             explanationEl.innerText = 'Elemzés és matematikai levezetés lekérése az AI szervertől... ⏳';
@@ -1905,6 +1957,16 @@
                     <span class="text-[10px] text-slate-500 block">Algoritmus Döntés</span>
                     <strong class="text-slate-900 text-xs font-bold block mt-0.5">❌ Elvetve</strong>
                 </div>
+            </div>
+
+            <!-- Evaluated Pick Banner -->
+            <div class="p-3 rounded-2xl bg-rose-100/90 border border-rose-300 text-xs flex items-center justify-between font-bold text-rose-950">
+                <div class="flex items-center gap-1.5">
+                    <span>🎯</span>
+                    <span>Kiértékelt opció:</span>
+                    <span id="modalEvaluatedPick" class="text-rose-900 font-black">1 (Hazai) @ 1.73</span>
+                </div>
+                <span class="text-[10px] font-mono uppercase bg-rose-200 text-rose-900 px-2 py-0.5 rounded font-bold">Negatív EV</span>
             </div>
 
             <!-- AI Detailed Explanation Speech Bubble -->

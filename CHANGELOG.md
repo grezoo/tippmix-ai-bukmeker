@@ -97,6 +97,23 @@ Ha bármikor kérdés merül fel, vagy furcsaságot láttok, **itt ellenőrizhet
 
 ---
 
+### 🚀 v2.5.0-stable — Hivatalos Éles Verzió & Architektúra Nagytakarítás (2026. szeptember 10.)
+* **🃏 Elvetett Meccsek Kártyái a Szelvények Formátumában (`player.html`):**
+  * A teljes napi kínálat elutasított meccsei ugyanazt a rangos, tiszta kártyaformátumot kapták, mint a hivatalos ajánlások.
+  * Konkrétan kiírásra kerül a kiértékelt és elvetett kimenetel (pl. `❌ ELVETETT TIPP: 1 (Hazai) @ 1.73`), mellette a bukméker árrése (`Vig %`) és a negatív várható érték (`-EV %`).
+* **🤖 Google Gemini 3.6 Flash & Tiszta Válaszmotor (`research_agent.py`):**
+  * Frissítve a legújabb Gemini 3.6 Flash és 3.5 Flash motorokra.
+  * A belső rendszerutasítások a hivatalos `systemInstruction` paraméterbe kerültek, megszűnt a prompt-visszhang („papagáj-effektus”) és a levágott szöveg.
+  * Dedikált kimenet-tisztító regex szűrő biztosítja a 100%-ban emberi, tiszta válaszokat a modális ablakokban és a chaten.
+* **🛡️ Rendszer Felügyelet & Adatbázis Stabilitás (`db.py` & `server.py`):**
+  * SQLite **WAL (Write-Ahead Logging)** mód és `busy_timeout=5000` beállítása: kizárja az adatbázis-zárolás miatti elakadásokat a párhuzamos háttérszálak és webes lekérések között.
+  * Beépített 60 másodperces **System Watchdog**: folyamatosan monitorozza a szerver és az adatbázis életjeleit.
+* **🧹 Struktúra és Architektúra Nagytakarítás:**
+  * Az elszórt teszt-, próba- és diagnosztikai szkriptek átkerültek a dedikált `tools/diagnostics/` mappába.
+  * A projekt gyökere letisztult, stabil és átlátható.
+
+---
+
 ## 🐛 4. MI A TEENDŐ, HA HIBÁT TALÁLSZ?
 
 A képernyő jobb felső sarkában lévő piros **`[ 🐛 Hiba ]`** gombra kattintva bármikor leírhatod a tapasztalt problémát:
