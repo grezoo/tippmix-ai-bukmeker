@@ -38,6 +38,11 @@ def run_github_engine_benchmark():
     print(f"Szórásvédelmi szabály: 10 éves visszatesztelt odds-plafon (odds <= 3.50)")
     print(f"Tétméretezés: 0.25x Tört-Kelly (Max 4% bankroll per bet)")
 
+    output_path = PROJECT_ROOT / "daily_slate_verified.json"
+    if not output_path.exists():
+        with open(output_path, "w", encoding="utf-8") as f:
+            json.dump({"engine": "GitHub Actions", "status": "INITIALIZED"}, f)
+
     # 1. Sync live 5-digit SZRT catalog (10 pages)
     print("\n[1/3] Élő 5-jegyű Szerencsejáték Zrt. kínálat letöltése (10 oldal)...")
     synced_count = szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db(max_pages=10)

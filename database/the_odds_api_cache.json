@@ -1,475 +1,15 @@
 {
-  "last_fetched": "2026-09-08T22:45:33.533887+00:00",
+  "last_fetched": "2026-09-10T14:07:22.880983+00:00",
   "sports_odds": [
-    {
-      "home_team": "Barcelona",
-      "away_team": "Feyenoord",
-      "start_time": "2026-09-09T16:45:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 1.08,
-      "oddsX": 13.78,
-      "odds2": 23.74
-    },
-    {
-      "home_team": "VfB Stuttgart",
-      "away_team": "Viking FK",
-      "start_time": "2026-09-09T16:45:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 1.24,
-      "oddsX": 7.09,
-      "odds2": 10.28
-    },
-    {
-      "home_team": "Napoli",
-      "away_team": "Arsenal",
-      "start_time": "2026-09-09T19:00:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 5.57,
-      "oddsX": 3.81,
-      "odds2": 1.68
-    },
-    {
-      "home_team": "Liverpool",
-      "away_team": "Atlético Madrid",
-      "start_time": "2026-09-09T19:00:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 1.74,
-      "oddsX": 4.18,
-      "odds2": 4.53
-    },
-    {
-      "home_team": "Sporting Lisbon",
-      "away_team": "Galatasaray",
-      "start_time": "2026-09-09T19:00:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 1.8,
-      "oddsX": 4.05,
-      "odds2": 4.28
-    },
-    {
-      "home_team": "Paris Saint Germain",
-      "away_team": "ŠK Slovan Bratislava",
-      "start_time": "2026-09-09T19:00:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 1.04,
-      "oddsX": 20.91,
-      "odds2": 47.88
-    },
-    {
-      "home_team": "Fenerbahce",
-      "away_team": "AS Roma",
-      "start_time": "2026-09-10T16:45:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 3.38,
-      "oddsX": 3.56,
-      "odds2": 2.19
-    },
-    {
-      "home_team": "PSV Eindhoven",
-      "away_team": "Shakhtar Donetsk",
-      "start_time": "2026-09-10T16:45:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 1.43,
-      "oddsX": 5.29,
-      "odds2": 6.61
-    },
-    {
-      "home_team": "Bayern Munich",
-      "away_team": "Bodø/Glimt",
-      "start_time": "2026-09-10T19:00:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 1.08,
-      "oddsX": 13.17,
-      "odds2": 17.34
-    },
-    {
-      "home_team": "Como",
-      "away_team": "RB Leipzig",
-      "start_time": "2026-09-10T19:00:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 1.85,
-      "oddsX": 4.04,
-      "odds2": 4.03
-    },
-    {
-      "home_team": "Manchester United",
-      "away_team": "Sabah FK",
-      "start_time": "2026-09-10T19:00:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 1.13,
-      "oddsX": 7.77,
-      "odds2": 26.21
-    },
-    {
-      "home_team": "Slavia Praha",
-      "away_team": "RC Lens",
-      "start_time": "2026-09-10T19:00:00Z",
-      "sport": "UEFA Champions League",
-      "sport_key": "soccer_uefa_champs_league",
-      "odds1": 2.55,
-      "oddsX": 3.55,
-      "odds2": 2.79
-    },
-    {
-      "home_team": "Aston Villa",
-      "away_team": "Nottingham Forest",
-      "start_time": "2026-09-12T14:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 2.26,
-      "oddsX": 3.53,
-      "odds2": 3.25
-    },
-    {
-      "home_team": "Bournemouth",
-      "away_team": "Brentford",
-      "start_time": "2026-09-12T14:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 2.51,
-      "oddsX": 3.74,
-      "odds2": 2.72
-    },
-    {
-      "home_team": "Chelsea",
-      "away_team": "Hull City",
-      "start_time": "2026-09-12T14:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 1.23,
-      "oddsX": 6.21,
-      "odds2": 14.41
-    },
-    {
-      "home_team": "Crystal Palace",
-      "away_team": "Ipswich Town",
-      "start_time": "2026-09-12T14:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 1.9,
-      "oddsX": 3.92,
-      "odds2": 3.95
-    },
-    {
-      "home_team": "Liverpool",
-      "away_team": "Fulham",
-      "start_time": "2026-09-12T14:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 1.47,
-      "oddsX": 4.89,
-      "odds2": 6.56
-    },
-    {
-      "home_team": "Tottenham Hotspur",
-      "away_team": "Everton",
-      "start_time": "2026-09-12T16:30:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 2.07,
-      "oddsX": 3.67,
-      "odds2": 3.58
-    },
-    {
-      "home_team": "Sunderland",
-      "away_team": "Arsenal",
-      "start_time": "2026-09-12T19:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 7.18,
-      "oddsX": 4.36,
-      "odds2": 1.5
-    },
-    {
-      "home_team": "Coventry City",
-      "away_team": "Brighton and Hove Albion",
-      "start_time": "2026-09-13T13:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 4.09,
-      "oddsX": 3.79,
-      "odds2": 1.89
-    },
-    {
-      "home_team": "Manchester United",
-      "away_team": "Manchester City",
-      "start_time": "2026-09-13T15:30:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 3.15,
-      "oddsX": 3.86,
-      "odds2": 2.19
-    },
-    {
-      "home_team": "Leeds United",
-      "away_team": "Newcastle United",
-      "start_time": "2026-09-14T19:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 2.43,
-      "oddsX": 3.53,
-      "odds2": 2.96
-    },
-    {
-      "home_team": "Brentford",
-      "away_team": "Chelsea",
-      "start_time": "2026-09-18T19:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 2.72,
-      "oddsX": 3.72,
-      "odds2": 2.42
-    },
-    {
-      "home_team": "Tottenham Hotspur",
-      "away_team": "Aston Villa",
-      "start_time": "2026-09-19T11:30:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 1.98,
-      "oddsX": 3.69,
-      "odds2": 3.62
-    },
-    {
-      "home_team": "Brighton and Hove Albion",
-      "away_team": "Arsenal",
-      "start_time": "2026-09-19T14:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 4.19,
-      "oddsX": 3.88,
-      "odds2": 1.79
-    },
-    {
-      "home_team": "Everton",
-      "away_team": "Ipswich Town",
-      "start_time": "2026-09-19T14:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 1.83,
-      "oddsX": 3.7,
-      "odds2": 4.25
-    },
-    {
-      "home_team": "Newcastle United",
-      "away_team": "Hull City",
-      "start_time": "2026-09-19T14:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 1.49,
-      "oddsX": 4.56,
-      "odds2": 6.07
-    },
-    {
-      "home_team": "Nottingham Forest",
-      "away_team": "Coventry City",
-      "start_time": "2026-09-19T16:30:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 1.79,
-      "oddsX": 3.8,
-      "odds2": 4.34
-    },
-    {
-      "home_team": "Bournemouth",
-      "away_team": "Liverpool",
-      "start_time": "2026-09-20T13:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 3.21,
-      "oddsX": 3.89,
-      "odds2": 2.08
-    },
-    {
-      "home_team": "Leeds United",
-      "away_team": "Crystal Palace",
-      "start_time": "2026-09-20T13:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 2.09,
-      "oddsX": 3.57,
-      "odds2": 3.42
-    },
-    {
-      "home_team": "Manchester City",
-      "away_team": "Sunderland",
-      "start_time": "2026-09-20T13:00:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 1.26,
-      "oddsX": 5.94,
-      "odds2": 9.81
-    },
-    {
-      "home_team": "Fulham",
-      "away_team": "Manchester United",
-      "start_time": "2026-09-20T15:30:00Z",
-      "sport": "EPL",
-      "sport_key": "soccer_epl",
-      "odds1": 3.46,
-      "oddsX": 3.77,
-      "odds2": 2.01
-    },
-    {
-      "home_team": "Coritiba",
-      "away_team": "Atletico Paranaense",
-      "start_time": "2026-09-12T00:00:00Z",
-      "sport": "Brazil Série A",
-      "sport_key": "soccer_brazil_campeonato",
-      "odds1": 2.88,
-      "oddsX": 3.11,
-      "odds2": 2.64
-    },
-    {
-      "home_team": "Atletico Mineiro",
-      "away_team": "Fluminense",
-      "start_time": "2026-09-12T19:00:00Z",
-      "sport": "Brazil Série A",
-      "sport_key": "soccer_brazil_campeonato",
-      "odds1": 2.22,
-      "oddsX": 3.25,
-      "odds2": 3.45
-    },
-    {
-      "home_team": "Grêmio",
-      "away_team": "Vasco da Gama",
-      "start_time": "2026-09-12T19:00:00Z",
-      "sport": "Brazil Série A",
-      "sport_key": "soccer_brazil_campeonato",
-      "odds1": 2.38,
-      "oddsX": 3.34,
-      "odds2": 3.05
-    },
-    {
-      "home_team": "Chapecoense",
-      "away_team": "Internacional",
-      "start_time": "2026-09-12T20:00:00Z",
-      "sport": "Brazil Série A",
-      "sport_key": "soccer_brazil_campeonato",
-      "odds1": 3.3,
-      "oddsX": 3.36,
-      "odds2": 2.23
-    },
-    {
-      "home_team": "Palmeiras",
-      "away_team": "Sao Paulo",
-      "start_time": "2026-09-12T21:30:00Z",
-      "sport": "Brazil Série A",
-      "sport_key": "soccer_brazil_campeonato",
-      "odds1": 1.68,
-      "oddsX": 3.8,
-      "odds2": 5.22
-    },
-    {
-      "home_team": "Botafogo",
-      "away_team": "Bragantino-SP",
-      "start_time": "2026-09-12T23:30:00Z",
-      "sport": "Brazil Série A",
-      "sport_key": "soccer_brazil_campeonato",
-      "odds1": 2.4,
-      "oddsX": 3.43,
-      "odds2": 2.95
-    },
-    {
-      "home_team": "Santos",
-      "away_team": "Cruzeiro",
-      "start_time": "2026-09-13T00:00:00Z",
-      "sport": "Brazil Série A",
-      "sport_key": "soccer_brazil_campeonato",
-      "odds1": 2.64,
-      "oddsX": 3.37,
-      "odds2": 2.69
-    },
-    {
-      "home_team": "Mirassol",
-      "away_team": "Vitoria",
-      "start_time": "2026-09-13T19:00:00Z",
-      "sport": "Brazil Série A",
-      "sport_key": "soccer_brazil_campeonato",
-      "odds1": 1.75,
-      "oddsX": 3.76,
-      "odds2": 4.71
-    },
-    {
-      "home_team": "Flamengo",
-      "away_team": "Corinthians",
-      "start_time": "2026-09-13T20:30:00Z",
-      "sport": "Brazil Série A",
-      "sport_key": "soccer_brazil_campeonato",
-      "odds1": 1.46,
-      "oddsX": 4.35,
-      "odds2": 7.27
-    },
-    {
-      "home_team": "Bahia",
-      "away_team": "Remo",
-      "start_time": "2026-09-14T23:00:00Z",
-      "sport": "Brazil Série A",
-      "sport_key": "soccer_brazil_campeonato",
-      "odds1": 1.43,
-      "oddsX": 4.78,
-      "odds2": 6.96
-    },
-    {
-      "home_team": "Frances Tiafoe",
-      "away_team": "Alex Michelsen",
-      "start_time": "2026-09-08T18:22:56Z",
-      "sport": "ATP US Open",
-      "sport_key": "tennis_atp_us_open",
-      "odds1": 2.27,
-      "oddsX": null,
-      "odds2": 1.68
-    },
-    {
-      "home_team": "Ben Shelton",
-      "away_team": "Carlos Alcaraz",
-      "start_time": "2026-09-09T00:10:00Z",
-      "sport": "ATP US Open",
-      "sport_key": "tennis_atp_us_open",
-      "odds1": 4.2,
-      "oddsX": null,
-      "odds2": 1.27
-    },
-    {
-      "home_team": "Karen Khachanov",
-      "away_team": "Alexander Blockx",
-      "start_time": "2026-09-09T18:00:00Z",
-      "sport": "ATP US Open",
-      "sport_key": "tennis_atp_us_open",
-      "odds1": 1.62,
-      "oddsX": null,
-      "odds2": 2.45
-    },
-    {
-      "home_team": "Alexander Zverev",
-      "away_team": "Botic van de Zandschulp",
-      "start_time": "2026-09-09T23:30:00Z",
-      "sport": "ATP US Open",
-      "sport_key": "tennis_atp_us_open",
-      "odds1": 1.11,
-      "oddsX": null,
-      "odds2": 7.21
-    },
     {
       "home_team": "Omonoia FC",
       "away_team": "Celta Vigo",
       "start_time": "2026-09-16T16:45:00Z",
       "sport": "UEFA Europa League",
       "sport_key": "soccer_uefa_europa_league",
-      "odds1": 4.11,
-      "oddsX": 3.5,
-      "odds2": 1.91
+      "odds1": 4.13,
+      "oddsX": 3.41,
+      "odds2": 1.93
     },
     {
       "home_team": "FC Ararat-Armenia",
@@ -487,9 +27,9 @@
       "start_time": "2026-09-16T19:00:00Z",
       "sport": "UEFA Europa League",
       "sport_key": "soccer_uefa_europa_league",
-      "odds1": 2.13,
-      "oddsX": 3.49,
-      "odds2": 3.39
+      "odds1": 2.08,
+      "oddsX": 3.52,
+      "odds2": 3.49
     },
     {
       "home_team": "Sunderland",
@@ -527,9 +67,9 @@
       "start_time": "2026-09-16T19:00:00Z",
       "sport": "UEFA Europa League",
       "sport_key": "soccer_uefa_europa_league",
-      "odds1": 3.49,
-      "oddsX": 3.9,
-      "odds2": 1.96
+      "odds1": 3.58,
+      "oddsX": 3.94,
+      "odds2": 1.93
     },
     {
       "home_team": "Olympiakos Piraeus",
@@ -538,8 +78,8 @@
       "sport": "UEFA Europa League",
       "sport_key": "soccer_uefa_europa_league",
       "odds1": 1.37,
-      "oddsX": 4.86,
-      "odds2": 8.2
+      "oddsX": 4.85,
+      "odds2": 8.17
     },
     {
       "home_team": "SK Sturm Graz",
@@ -557,9 +97,9 @@
       "start_time": "2026-09-17T16:45:00Z",
       "sport": "UEFA Europa League",
       "sport_key": "soccer_uefa_europa_league",
-      "odds1": 7.2,
-      "oddsX": 4.87,
-      "odds2": 1.4
+      "odds1": 7.12,
+      "oddsX": 4.82,
+      "odds2": 1.41
     },
     {
       "home_team": "PFC Levski Sofia",
@@ -567,8 +107,8 @@
       "start_time": "2026-09-17T16:45:00Z",
       "sport": "UEFA Europa League",
       "sport_key": "soccer_uefa_europa_league",
-      "odds1": 2.86,
-      "oddsX": 3.6,
+      "odds1": 2.87,
+      "oddsX": 3.57,
       "odds2": 2.37
     },
     {
@@ -587,9 +127,9 @@
       "start_time": "2026-09-17T19:00:00Z",
       "sport": "UEFA Europa League",
       "sport_key": "soccer_uefa_europa_league",
-      "odds1": 2.79,
-      "oddsX": 3.49,
-      "odds2": 2.48
+      "odds1": 2.77,
+      "oddsX": 3.56,
+      "odds2": 2.45
     },
     {
       "home_team": "Celtic",
@@ -607,9 +147,9 @@
       "start_time": "2026-09-17T19:00:00Z",
       "sport": "UEFA Europa League",
       "sport_key": "soccer_uefa_europa_league",
-      "odds1": 1.44,
-      "oddsX": 4.73,
-      "odds2": 6.53
+      "odds1": 1.45,
+      "oddsX": 4.72,
+      "odds2": 6.49
     },
     {
       "home_team": "Juventus",
@@ -627,9 +167,9 @@
       "start_time": "2026-09-17T19:00:00Z",
       "sport": "UEFA Europa League",
       "sport_key": "soccer_uefa_europa_league",
-      "odds1": 1.52,
-      "oddsX": 4.48,
-      "odds2": 5.7
+      "odds1": 1.51,
+      "oddsX": 4.59,
+      "odds2": 5.72
     },
     {
       "home_team": "Viktoria Plzeň",
@@ -637,161 +177,71 @@
       "start_time": "2026-09-17T19:00:00Z",
       "sport": "UEFA Europa League",
       "sport_key": "soccer_uefa_europa_league",
-      "odds1": 2.44,
-      "oddsX": 3.51,
-      "odds2": 2.81
+      "odds1": 2.42,
+      "oddsX": 3.6,
+      "odds2": 2.79
     },
     {
-      "home_team": "Baltimore Orioles",
-      "away_team": "Cleveland Guardians",
-      "start_time": "2026-09-08T22:37:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.88,
-      "oddsX": null,
-      "odds2": 2.05
+      "home_team": "Fenerbahce",
+      "away_team": "AS Roma",
+      "start_time": "2026-09-10T16:45:00Z",
+      "sport": "UEFA Champions League",
+      "sport_key": "soccer_uefa_champs_league",
+      "odds1": 3.67,
+      "oddsX": 3.68,
+      "odds2": 2.07
     },
     {
-      "home_team": "Detroit Tigers",
-      "away_team": "Minnesota Twins",
-      "start_time": "2026-09-08T22:41:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.8,
-      "oddsX": null,
-      "odds2": 2.16
-    },
-    {
-      "home_team": "Philadelphia Phillies",
-      "away_team": "Houston Astros",
-      "start_time": "2026-09-08T22:41:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.78,
-      "oddsX": null,
-      "odds2": 2.19
-    },
-    {
-      "home_team": "Miami Marlins",
-      "away_team": "New York Mets",
-      "start_time": "2026-09-08T22:41:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.94,
-      "oddsX": null,
-      "odds2": 1.98
-    },
-    {
-      "home_team": "Boston Red Sox",
-      "away_team": "Los Angeles Angels",
-      "start_time": "2026-09-08T22:46:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.72,
-      "oddsX": null,
-      "odds2": 2.28
-    },
-    {
-      "home_team": "New York Yankees",
-      "away_team": "Colorado Rockies",
-      "start_time": "2026-09-08T23:06:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.31,
-      "oddsX": null,
-      "odds2": 3.86
-    },
-    {
-      "home_team": "Atlanta Braves",
-      "away_team": "Tampa Bay Rays",
-      "start_time": "2026-09-08T23:16:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.91,
-      "oddsX": null,
-      "odds2": 2.02
-    },
-    {
-      "home_team": "Kansas City Royals",
-      "away_team": "Arizona Diamondbacks",
-      "start_time": "2026-09-08T23:40:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.96,
-      "oddsX": null,
-      "odds2": 1.96
-    },
-    {
-      "home_team": "Milwaukee Brewers",
-      "away_team": "Chicago Cubs",
-      "start_time": "2026-09-08T23:41:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
+      "home_team": "PSV Eindhoven",
+      "away_team": "Shakhtar Donetsk",
+      "start_time": "2026-09-10T16:45:00Z",
+      "sport": "UEFA Champions League",
+      "sport_key": "soccer_uefa_champs_league",
       "odds1": 1.52,
-      "oddsX": null,
-      "odds2": 2.74
+      "oddsX": 4.75,
+      "odds2": 6.01
     },
     {
-      "home_team": "Chicago White Sox",
-      "away_team": "Pittsburgh Pirates",
-      "start_time": "2026-09-08T23:41:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.74,
-      "oddsX": null,
-      "odds2": 2.25
+      "home_team": "Bayern Munich",
+      "away_team": "Bodø/Glimt",
+      "start_time": "2026-09-10T19:00:00Z",
+      "sport": "UEFA Champions League",
+      "sport_key": "soccer_uefa_champs_league",
+      "odds1": 1.07,
+      "oddsX": 14.54,
+      "odds2": 27.96
     },
     {
-      "home_team": "Athletics",
-      "away_team": "Toronto Blue Jays",
-      "start_time": "2026-09-09T01:41:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 2.6,
-      "oddsX": null,
-      "odds2": 1.57
+      "home_team": "Como",
+      "away_team": "RB Leipzig",
+      "start_time": "2026-09-10T19:00:00Z",
+      "sport": "UEFA Champions League",
+      "sport_key": "soccer_uefa_champs_league",
+      "odds1": 1.78,
+      "oddsX": 4.07,
+      "odds2": 4.48
     },
     {
-      "home_team": "San Diego Padres",
-      "away_team": "Washington Nationals",
-      "start_time": "2026-09-09T01:41:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.56,
-      "oddsX": null,
-      "odds2": 2.63
+      "home_team": "Manchester United",
+      "away_team": "Sabah FK",
+      "start_time": "2026-09-10T19:00:00Z",
+      "sport": "UEFA Champions League",
+      "sport_key": "soccer_uefa_champs_league",
+      "odds1": 1.08,
+      "oddsX": 11.87,
+      "odds2": 30.1
     },
     {
-      "home_team": "Seattle Mariners",
-      "away_team": "Texas Rangers",
-      "start_time": "2026-09-09T01:41:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.79,
-      "oddsX": null,
-      "odds2": 2.17
-    },
-    {
-      "home_team": "San Francisco Giants",
-      "away_team": "St. Louis Cardinals",
-      "start_time": "2026-09-09T01:46:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.97,
-      "oddsX": null,
-      "odds2": 1.95
-    },
-    {
-      "home_team": "Los Angeles Dodgers",
-      "away_team": "Cincinnati Reds",
-      "start_time": "2026-09-09T02:11:00Z",
-      "sport": "MLB",
-      "sport_key": "baseball_mlb",
-      "odds1": 1.35,
-      "oddsX": null,
-      "odds2": 3.56
+      "home_team": "Slavia Praha",
+      "away_team": "RC Lens",
+      "start_time": "2026-09-10T19:00:00Z",
+      "sport": "UEFA Champions League",
+      "sport_key": "soccer_uefa_champs_league",
+      "odds1": 2.76,
+      "oddsX": 3.55,
+      "odds2": 2.6
     }
   ],
-  "call_count": 82,
-  "quota_remaining": 445
+  "call_count": 85,
+  "quota_remaining": 442
 }
