@@ -465,39 +465,39 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
     all_pending = db.get_pending_bets()
     now_local = datetime.now(timezone.utc) + timedelta(hours=2)
     
-    # Filter pending bets: only valid 5-digit event codes AND future/active matches
+    # Filter pending bets: only valid 5-digit event codes AND future/active matches from today
     valid_pending = []
+    now_str = now_local.strftime("%Y-%m-%d %H:%M")
+    today_str = now_local.strftime("%Y-%m-%d")
     for b in all_pending:
         code = str(b.get("event_code") or "").strip()
         if len(code) != 5:
             continue
-        st_str = b.get("start_time") or ""
-        if st_str:
-            try:
-                st = datetime.fromisoformat(st_str.split("+")[0].replace("Z", ""))
-                if (now_local - st).total_seconds() > 7200:
-                    continue # Befejeződött korábbi meccs, nem ajánljuk új napiként
-            except Exception:
-                pass
+        placed_at = str(b.get("placed_at") or "")[:10]
+        if placed_at and placed_at < today_str and not b.get("confirmed_by_user"):
+            continue
+        st_str = b.get("start_time") or b.get("schedule") or ""
+        if st_str and st_str[:16] < now_str[:16]:
+            continue # Befejeződött korábbi meccs, nem ajánljuk új napiként
         valid_pending.append(b)
     
     # If no pending bets, query live upcoming shadow_matches
     if not valid_pending:
-        now_str = now_local.strftime("%Y-%m-%d %H:%M")
-        raw_shadow = db.get_shadow_matches(sport="all", limit=200)
-        # Select top upcoming matches with valid 5-digit codes
+        raw_shadow = db.get_shadow_matches(sport="all", limit=500)
+        # Select top upcoming matches with valid 5-digit codes and future schedule
         upcoming_shadow = [
             m for m in raw_shadow 
             if m.get("event_code") and len(str(m.get("event_code")).strip()) == 5
-            and (not m.get("schedule") or m.get("schedule") >= now_str[:16])
+            and m.get("schedule") and m.get("schedule") >= now_str[:16]
+            and min(m.get("odds_1", 99.0), m.get("odds_2", 99.0)) >= 1.25
+            and min(m.get("odds_1", 99.0), m.get("odds_2", 99.0)) <= 3.50
         ]
-        top_shadow = [m for m in upcoming_shadow if m.get("ev_percent", 0) >= 2.0]
-        if not top_shadow:
-            upcoming_shadow.sort(key=lambda x: x.get("ev_percent", -99.0), reverse=True)
-            top_shadow = upcoming_shadow[:4]
+        # Prefer lowest vig and best EV
+        upcoming_shadow.sort(key=lambda x: (x.get("vig_percent", 99.0), -x.get("ev_percent", -99.0)))
+        top_shadow = upcoming_shadow[:4]
 
         daily_bets = []
-        for idx, m in enumerate(top_shadow[:4]):
+        for idx, m in enumerate(top_shadow):
             chosen_odds = m.get("odds_1") if m.get("odds_1", 1.0) <= m.get("odds_2", 99.0) else m.get("odds_2")
             daily_bets.append({
                 "id": idx + 1,
@@ -506,14 +506,15 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
                 "match_desc": m.get("match_desc"),
                 "sport": m.get("sport"),
                 "league": m.get("league"),
+                "schedule": m.get("schedule"),
                 "bet_market": "1X2",
                 "selection": "1" if m.get("odds_1", 1.0) <= m.get("odds_2", 99.0) else "2",
                 "odds_taken": chosen_odds,
                 "model_probability": m.get("model_p_1", 0.5),
                 "market_vig_free_prob": round(1.0 / (1.0 + m.get("vig_percent", 6.0)/100.0), 2),
                 "ev_percentage": m.get("ev_percent", 5.0),
-                "stake_huf": 3000,
-                "potential_payout_huf": round(3000 * chosen_odds),
+                "stake_huf": 1500,
+                "potential_payout_huf": round(1500 * chosen_odds),
                 "rationale": m.get("rejection_summary") or "Valós +EV értékfogadás a Szerencsejáték Zrt. kínálatából."
             })
     else:
