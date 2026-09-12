@@ -515,7 +515,10 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
                 "ev_percentage": m.get("ev_percent", 5.0),
                 "stake_huf": 1500,
                 "potential_payout_huf": round(1500 * chosen_odds),
-                "rationale": m.get("rejection_summary") or "Valós +EV értékfogadás a Szerencsejáték Zrt. kínálatából."
+                "rationale": m.get("rejection_summary") or "Valós +EV értékfogadás a Szerencsejáték Zrt. kínálatából.",
+                "radar_url": m.get("radar_url"),
+                "betradar_id": m.get("betradar_id"),
+                "is_live": bool(m.get("is_live", False))
             })
     else:
         daily_bets = valid_pending[:4]
@@ -594,7 +597,10 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
                 "stake_huf": actual_stake,
                 "potential_payout_huf": round(actual_stake * chosen_odds),
                 "rationale": f"Heti portfólió elem: {m.get('league')} valós mérkőzés (#{m.get('event_code')}).",
-                "confirmed_by_user": is_confirmed
+                "confirmed_by_user": is_confirmed,
+                "radar_url": m.get("radar_url"),
+                "betradar_id": m.get("betradar_id"),
+                "is_live": bool(m.get("is_live", False))
             })
         selected_bets = weekly_bets
         strategy_decision = {

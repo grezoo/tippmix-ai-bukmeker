@@ -418,6 +418,17 @@ class DatabaseManager:
     def place_virtual_bet(self, bet_data: Dict[str, Any]) -> int:
         with self.get_connection() as conn:
             cursor = conn.cursor()
+            # Auto-resolve radar_url & betradar_id from shadow_matches if missing
+            if not bet_data.get("radar_url") or not bet_data.get("betradar_id"):
+                ecode = bet_data.get("event_code", str(bet_data.get("match_id", "")))
+                cursor.execute("SELECT radar_url, betradar_id FROM shadow_matches WHERE event_code = ? LIMIT 1", (str(ecode),))
+                row_r = cursor.fetchone()
+                if row_r:
+                    if not bet_data.get("radar_url"):
+                        bet_data["radar_url"] = row_r["radar_url"]
+                    if not bet_data.get("betradar_id"):
+                        bet_data["betradar_id"] = row_r["betradar_id"]
+
             cursor.execute("""
                 INSERT INTO virtual_bets (
                     match_id, event_code, match_desc, sport, league, bet_market, selection,
@@ -474,7 +485,11 @@ class DatabaseManager:
         with self.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("""
-                SELECT v.*, COALESCE(s.schedule, m.start_time, v.placed_at) AS start_time
+                SELECT v.*, 
+                       COALESCE(s.schedule, m.start_time, v.placed_at) AS start_time,
+                       COALESCE(v.radar_url, s.radar_url) AS radar_url,
+                       COALESCE(v.betradar_id, s.betradar_id) AS betradar_id,
+                       COALESCE(v.is_live, s.is_live, 0) AS is_live
                 FROM virtual_bets v
                 LEFT JOIN matches m ON v.match_id = m.id
                 LEFT JOIN shadow_matches s ON (v.event_code = s.event_code OR v.match_id = s.match_id)
@@ -514,7 +529,10 @@ class DatabaseManager:
                                v.final_score,
                                CASE WHEN m.score_home IS NOT NULL THEN (m.score_home || ':' || m.score_away) ELSE NULL END
                            ) AS final_score,
-                           COALESCE(s.schedule, m.start_time, v.placed_at) AS start_time
+                           COALESCE(s.schedule, m.start_time, v.placed_at) AS start_time,
+                           COALESCE(v.radar_url, s.radar_url) AS radar_url,
+                           COALESCE(v.betradar_id, s.betradar_id) AS betradar_id,
+                           COALESCE(v.is_live, s.is_live, 0) AS is_live
                     FROM virtual_bets v
                     LEFT JOIN matches m ON v.match_id = m.id
                     LEFT JOIN shadow_matches s ON (v.event_code = s.event_code OR v.match_id = s.match_id)
@@ -529,7 +547,10 @@ class DatabaseManager:
                                v.final_score,
                                CASE WHEN m.score_home IS NOT NULL THEN (m.score_home || ':' || m.score_away) ELSE NULL END
                            ) AS final_score,
-                           COALESCE(s.schedule, m.start_time, v.placed_at) AS start_time
+                           COALESCE(s.schedule, m.start_time, v.placed_at) AS start_time,
+                           COALESCE(v.radar_url, s.radar_url) AS radar_url,
+                           COALESCE(v.betradar_id, s.betradar_id) AS betradar_id,
+                           COALESCE(v.is_live, s.is_live, 0) AS is_live
                     FROM virtual_bets v
                     LEFT JOIN matches m ON v.match_id = m.id
                     LEFT JOIN shadow_matches s ON (v.event_code = s.event_code OR v.match_id = s.match_id)

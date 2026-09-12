@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aliz-bet-cache-v2';
+const CACHE_NAME = 'aliz-bet-cache-v3';
 const STATIC_ASSETS = [
   '/player',
   '/lotto',
@@ -32,8 +32,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // API calls: Network-first, fallback to offline cached data
-  if (url.pathname.startsWith('/api/')) {
+  // API calls & HTML navigation: Network-first, fallback to offline cached data
+  if (url.pathname.startsWith('/api/') || event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML / Assets: Stale-While-Revalidate for instant render
+  // Static Assets: Stale-While-Revalidate
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request).then((networkResponse) => {
