@@ -703,14 +703,39 @@
             
             let tippmixHtml = '';
             if (liveWeeklyTippmixData && liveWeeklyTippmixData.bets && liveWeeklyTippmixData.bets.length > 0) {
-                tippmixHtml = liveWeeklyTippmixData.bets.map((b, idx) => `
+                tippmixHtml = liveWeeklyTippmixData.bets.map((b, idx) => {
+                    const url = b.radar_url || (b.betradar_id ? ('https://s5.sir.sportradar.com/tippmix/hu/match/' + b.betradar_id) : '');
+                    let radarBadge = '';
+                    if (url) {
+                        let isLive = Boolean(b.is_live);
+                        if (!isLive && b.start_time) {
+                            try {
+                                const matchTime = new Date(b.start_time.replace(' ', 'T')).getTime();
+                                const now = Date.now();
+                                if (matchTime <= now && (now - matchTime) < 130 * 60 * 1000) isLive = true;
+                            } catch(e) {}
+                        }
+                        if (isLive) {
+                            radarBadge = `
+                                <a href="${url}" target="_blank" rel="noopener noreferrer" class="p-0.5 px-1.5 rounded bg-emerald-500/20 border border-emerald-500 text-emerald-800 text-[9px] font-black inline-flex items-center gap-0.5 hover:bg-emerald-500/30 transition shadow-sm animate-pulse ml-1" title="ÉLŐ MECCS KÖZVETÍTÉS (Sportradar 2D)">
+                                    <span>📡</span> <span>ÉLŐ 2D</span>
+                                </a>
+                            `;
+                        } else {
+                            radarBadge = `
+                                <a href="${url}" target="_blank" rel="noopener noreferrer" class="p-0.5 px-1.5 rounded bg-amber-50 border border-amber-300 text-amber-800 text-[9px] font-bold inline-flex items-center gap-0.5 hover:bg-amber-100 transition shadow-sm ml-1" title="Meccsközpont & H2H Statisztikák (Sportradar)">
+                                    <span>📊</span> <span>2D</span>
+                                </a>
+                            `;
+                        }
+                    }
+
+                    return `
                     <div class="p-2.5 rounded-xl bg-white/90 border border-emerald-200 flex items-center justify-between text-xs shadow-sm">
                         <div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-[10px] font-mono text-amber-800 font-bold">#${b.event_code || 'SZ'}</span>
-                                ${(b.radar_url || b.betradar_id) ? `
-                                    <a href="${b.radar_url || ('https://s5.sir.sportradar.com/tippmix/hu/match/' + b.betradar_id)}" target="_blank" rel="noopener noreferrer" class="hover:scale-110 transition" title="Élő 2D Taktikai Radar">📡</a>
-                                ` : ''}
+                                ${radarBadge}
                             </div>
                             <strong class="text-slate-900 block mt-0.5">${b.match_desc}</strong>
                         </div>
@@ -719,7 +744,8 @@
                             <span class="text-slate-500 text-[10px]">@ ${Number(b.odds_taken || 1).toFixed(2)}</span>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             } else {
                 tippmixHtml = `
                     <div class="p-3 rounded-xl bg-champagne-50 border border-gold-200 text-xs text-slate-700 font-medium">

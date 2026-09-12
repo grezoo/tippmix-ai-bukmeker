@@ -274,6 +274,7 @@ class SzerencsejatekCollector:
                         sport_name = ev.get("sportName", "Labdarúgás")
                         comp_name = ev.get("competitionName", "") or sport_name
                         event_date = ev.get("eventDate", "")
+                        is_live = 1 if (ev.get("isLive") or ev.get("bettingPhase") == "inplay" or ev.get("matchStatus") in ["started", "1set", "2set", "3set", "1half", "2half", "halftime"]) else 0
                         betradar_id = str(ev.get("betradarId") or "").strip()
                         radar_url = f"https://s5.sir.sportradar.com/tippmix/hu/match/{betradar_id}" if betradar_id else None
                         
@@ -358,7 +359,8 @@ class SzerencsejatekCollector:
                                 "badge_color": badge_color,
                                 "rejection_summary": rej_reason,
                                 "betradar_id": betradar_id,
-                                "radar_url": radar_url
+                                "radar_url": radar_url,
+                                "is_live": is_live
                             })
             except Exception as e:
                 print(f"SZRT sync error on page {page}: {e}")

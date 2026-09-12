@@ -668,6 +668,36 @@
             }
         }
 
+        function getRadarBadgeHtml(b, mini = false) {
+            const url = b.radar_url || (b.betradar_id ? ('https://s5.sir.sportradar.com/tippmix/hu/match/' + b.betradar_id) : '');
+            if (!url) return '';
+            
+            let isLive = Boolean(b.is_live);
+            if (!isLive && b.start_time) {
+                try {
+                    const matchTime = new Date(b.start_time.replace(' ', 'T')).getTime();
+                    const now = Date.now();
+                    if (matchTime <= now && (now - matchTime) < 130 * 60 * 1000) {
+                        isLive = true;
+                    }
+                } catch(e) {}
+            }
+
+            if (isLive) {
+                return `
+                    <a href="${url}" target="_blank" rel="noopener noreferrer" class="p-1 px-2 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-[10px] font-black inline-flex items-center gap-1 hover:bg-emerald-500/30 transition shadow-sm animate-pulse ml-1" title="ÉLŐ MECCS KÖZVETÍTÉS (Sportradar 2D)">
+                        <span>📡</span> <span>ÉLŐ 2D</span>
+                    </a>
+                `;
+            } else {
+                return `
+                    <a href="${url}" target="_blank" rel="noopener noreferrer" class="p-1 px-2 rounded-lg bg-amber-500/10 border border-amber-500/40 text-amber-300 text-[10px] font-bold inline-flex items-center gap-1 hover:bg-amber-500/20 transition shadow-sm ml-1" title="Meccsközpont & H2H Statisztikák (Sportradar)">
+                        <span>📊</span> <span>2D</span>
+                    </a>
+                `;
+            }
+        }
+
         async function fetchBets() {
             try {
                 const res = await fetch('/api/bets');
@@ -704,9 +734,7 @@
                             <td class="p-3.5 font-mono text-slate-500">#${b.id}</td>
                             <td class="p-3.5 font-mono font-extrabold text-amber-300">
                                 #${evCode}
-                                ${(b.radar_url || b.betradar_id) ? `
-                                    <a href="${b.radar_url || ('https://s5.sir.sportradar.com/tippmix/hu/match/' + b.betradar_id)}" target="_blank" rel="noopener noreferrer" class="hover:scale-110 transition ml-1" title="Élő 2D Taktikai Radar">📡</a>
-                                ` : ''}
+                                ${getRadarBadgeHtml(b)}
                             </td>
                             <td class="p-3.5 font-medium text-white">${b.match_desc} <span class="block text-[10px] text-slate-500">${b.league}</span></td>
                             <td class="p-3.5">${scoreBadge}</td>
@@ -734,11 +762,7 @@
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">${b.league}</span>
                                     <span class="text-[10px] font-extrabold text-amber-300 bg-amber-950/80 border border-amber-500/40 px-2 py-0.5 rounded">🔢 Kód: #${code}</span>
-                                    ${(b.radar_url || b.betradar_id) ? `
-                                        <a href="${b.radar_url || ('https://s5.sir.sportradar.com/tippmix/hu/match/' + b.betradar_id)}" target="_blank" rel="noopener noreferrer" class="p-1 px-1.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold inline-flex items-center gap-1 hover:bg-emerald-500/30 transition shadow-sm" title="Élő 2D Taktikai Radar">
-                                            <span class="animate-pulse">📡</span> <span>2D</span>
-                                        </a>
-                                    ` : ''}
+                                    ${getRadarBadgeHtml(b)}
                                     <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">${tierBadge}</span>
                                 </div>
                                 <span class="text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">+${b.ev_percentage.toFixed(1)}% EV</span>

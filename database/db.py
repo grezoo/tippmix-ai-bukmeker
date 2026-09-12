@@ -28,6 +28,8 @@ class DatabaseManager:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN radar_url TEXT")
                 if "betradar_id" not in columns:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN betradar_id TEXT")
+                if "is_live" not in columns:
+                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN is_live INTEGER DEFAULT 0")
                 if "confirmed_by_user" not in columns:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN confirmed_by_user INTEGER DEFAULT 0")
                     cursor.execute("UPDATE virtual_bets SET confirmed_by_user = 1 WHERE status IN ('WON', 'LOST', 'VOID')")
@@ -38,6 +40,8 @@ class DatabaseManager:
                     cursor.execute("ALTER TABLE shadow_matches ADD COLUMN radar_url TEXT")
                 if "betradar_id" not in shadow_cols:
                     cursor.execute("ALTER TABLE shadow_matches ADD COLUMN betradar_id TEXT")
+                if "is_live" not in shadow_cols:
+                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN is_live INTEGER DEFAULT 0")
                 
                 # Clean slate reset: start fresh from 100,000 HUF for live Alíz betting
                 cursor.execute("CREATE TABLE IF NOT EXISTS system_state (key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
@@ -605,8 +609,8 @@ class DatabaseManager:
                         event_code, match_id, match_desc, sport, league, schedule,
                         odds_1, odds_x, odds_2, model_p_1, model_p_x, model_p_2,
                         vig_percent, ev_percent, status, badge_text, badge_color, rejection_summary,
-                        radar_url, betradar_id
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        radar_url, betradar_id, is_live
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(match_id) DO UPDATE SET
                         odds_1=excluded.odds_1,
                         odds_x=excluded.odds_x,
@@ -621,7 +625,8 @@ class DatabaseManager:
                         badge_color=excluded.badge_color,
                         rejection_summary=excluded.rejection_summary,
                         radar_url=excluded.radar_url,
-                        betradar_id=excluded.betradar_id
+                        betradar_id=excluded.betradar_id,
+                        is_live=excluded.is_live
                 """, (
                     str(m.get("event_code", "")),
                     str(m.get("match_id", m.get("id", ""))),
@@ -642,7 +647,8 @@ class DatabaseManager:
                     m.get("badge_color", "rose"),
                     m.get("rejection_summary", ""),
                     m.get("radar_url", None),
-                    m.get("betradar_id", None)
+                    m.get("betradar_id", None),
+                    int(m.get("is_live", 0))
                 ))
                 inserted_count += 1
             conn.commit()
