@@ -474,9 +474,10 @@ class DatabaseManager:
         with self.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("""
-                SELECT v.*, COALESCE(m.start_time, v.placed_at) AS start_time
+                SELECT v.*, COALESCE(s.schedule, m.start_time, v.placed_at) AS start_time
                 FROM virtual_bets v
                 LEFT JOIN matches m ON v.match_id = m.id
+                LEFT JOIN shadow_matches s ON (v.event_code = s.event_code OR v.match_id = s.match_id)
                 WHERE v.status = 'PENDING'
                 ORDER BY v.id DESC
             """)
@@ -512,9 +513,11 @@ class DatabaseManager:
                            COALESCE(
                                v.final_score,
                                CASE WHEN m.score_home IS NOT NULL THEN (m.score_home || ':' || m.score_away) ELSE NULL END
-                           ) AS final_score
+                           ) AS final_score,
+                           COALESCE(s.schedule, m.start_time, v.placed_at) AS start_time
                     FROM virtual_bets v
                     LEFT JOIN matches m ON v.match_id = m.id
+                    LEFT JOIN shadow_matches s ON (v.event_code = s.event_code OR v.match_id = s.match_id)
                     WHERE v.confirmed_by_user = 1
                     ORDER BY v.id DESC
                     LIMIT ?
@@ -525,9 +528,11 @@ class DatabaseManager:
                            COALESCE(
                                v.final_score,
                                CASE WHEN m.score_home IS NOT NULL THEN (m.score_home || ':' || m.score_away) ELSE NULL END
-                           ) AS final_score
+                           ) AS final_score,
+                           COALESCE(s.schedule, m.start_time, v.placed_at) AS start_time
                     FROM virtual_bets v
                     LEFT JOIN matches m ON v.match_id = m.id
+                    LEFT JOIN shadow_matches s ON (v.event_code = s.event_code OR v.match_id = s.match_id)
                     ORDER BY v.id DESC
                     LIMIT ?
                 """, (limit,))
