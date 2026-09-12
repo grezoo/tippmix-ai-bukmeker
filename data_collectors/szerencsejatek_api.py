@@ -5,6 +5,7 @@ Direct integration with official Tippmix API v2 (POST method)
 import requests
 import json
 from datetime import datetime, timedelta
+import zoneinfo
 from typing import List, Dict, Any
 import config
 
@@ -18,6 +19,23 @@ class SzerencsejatekCollector:
             "Origin": "https://www.tippmix.hu",
             "Referer": "https://www.tippmix.hu/"
         }
+        self.tz_budapest = zoneinfo.ZoneInfo("Europe/Budapest")
+
+    def format_local_schedule(self, event_date_str: str) -> str:
+        """
+        Converts any ISO-8601 UTC / ISO string from SZRT to accurate Budapest local time (YYYY-MM-DD HH:MM).
+        """
+        if not event_date_str:
+            return "Hamarosan"
+        try:
+            clean_str = event_date_str.replace("Z", "+00:00")
+            dt = datetime.fromisoformat(clean_str)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=zoneinfo.ZoneInfo("UTC"))
+            dt_budapest = dt.astimezone(self.tz_budapest)
+            return dt_budapest.strftime("%Y-%m-%d %H:%M")
+        except Exception:
+            return event_date_str[:16].replace("T", " ")
 
     def fetch_live_and_upcoming_matches(self, max_pages: int = 2) -> List[Dict[str, Any]]:
         """
@@ -115,7 +133,8 @@ class SzerencsejatekCollector:
 
             sport_name = ev.get("sportName") or "Labdarúgás"
             league = ev.get("competitionName") or ev.get("competitionGroupName") or sport_name
-            start_time = ev.get("eventDate") or ev.get("startTime") or datetime.utcnow().isoformat()
+            raw_event_date = ev.get("eventDate") or ev.get("startTime") or datetime.utcnow().isoformat()
+            start_time = self.format_local_schedule(raw_event_date)
 
             sport = "football"
             sport_lower = sport_name.lower()
@@ -207,6 +226,8 @@ class SzerencsejatekCollector:
                     markets["EvenOdd"] = {"Even": 1.90, "Odd": 1.90}
 
                 display_code = market_real_no if market_real_no else event_id
+                betradar_id = str(ev.get("betradarId") or "").strip()
+                radar_url = f"https://s5.sir.sportradar.com/tippmix/hu/match/{betradar_id}" if betradar_id else None
 
                 matches.append({
                     "id": m_id,
@@ -218,8 +239,10 @@ class SzerencsejatekCollector:
                     "start_time": start_time,
                     "match_type": "esports_rng" if is_esports_rng else "traditional",
                     "markets": markets,
+                    "betradar_id": betradar_id,
+                    "radar_url": radar_url,
                     "raw_data": {
-                        "betradarId": ev.get("betradarId"),
+                        "betradarId": betradar_id,
                         "eventId": ev.get("eventId"),
                         "eventName": event_name,
                         "sportName": sport_name,
@@ -237,7 +260,7 @@ class SzerencsejatekCollector:
         from database.db import db
         parsed_matches = []
         for page in range(1, max_pages + 1):
-            payload = {"search": "", "eventTypes": ["prematch"], "pageSize": 100, "page": page}
+            payload = {"search": "", "eventTypes": ["live", "prematch"], "pageSize": 100, "page": page}
             try:
                 resp = requests.post(self.api_url, headers=self.headers, json=payload, timeout=10)
                 if resp.status_code == 200:
@@ -251,6 +274,8 @@ class SzerencsejatekCollector:
                         sport_name = ev.get("sportName", "Labdarúgás")
                         comp_name = ev.get("competitionName", "") or sport_name
                         event_date = ev.get("eventDate", "")
+                        betradar_id = str(ev.get("betradarId") or "").strip()
+                        radar_url = f"https://s5.sir.sportradar.com/tippmix/hu/match/{betradar_id}" if betradar_id else None
                         
                         sport_lower = sport_name.lower()
                         sport_code = "football"
@@ -319,7 +344,7 @@ class SzerencsejatekCollector:
                                 "match_desc": event_name,
                                 "sport": sport_code,
                                 "league": comp_name,
-                                "schedule": event_date[:16].replace("T", " ") if event_date else "Hamarosan",
+                                "schedule": self.format_local_schedule(event_date),
                                 "odds_1": odds_1,
                                 "odds_x": odds_x,
                                 "odds_2": odds_2,
@@ -331,7 +356,9 @@ class SzerencsejatekCollector:
                                 "status": status,
                                 "badge_text": badge_text,
                                 "badge_color": badge_color,
-                                "rejection_summary": rej_reason
+                                "rejection_summary": rej_reason,
+                                "betradar_id": betradar_id,
+                                "radar_url": radar_url
                             })
             except Exception as e:
                 print(f"SZRT sync error on page {page}: {e}")

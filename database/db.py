@@ -24,9 +24,20 @@ class DatabaseManager:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN event_code TEXT")
                 if "final_score" not in columns:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN final_score TEXT")
+                if "radar_url" not in columns:
+                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN radar_url TEXT")
+                if "betradar_id" not in columns:
+                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN betradar_id TEXT")
                 if "confirmed_by_user" not in columns:
                     cursor.execute("ALTER TABLE virtual_bets ADD COLUMN confirmed_by_user INTEGER DEFAULT 0")
                     cursor.execute("UPDATE virtual_bets SET confirmed_by_user = 1 WHERE status IN ('WON', 'LOST', 'VOID')")
+
+                cursor.execute("PRAGMA table_info(shadow_matches)")
+                shadow_cols = [row[1] for row in cursor.fetchall()]
+                if "radar_url" not in shadow_cols:
+                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN radar_url TEXT")
+                if "betradar_id" not in shadow_cols:
+                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN betradar_id TEXT")
                 
                 # Clean slate reset: start fresh from 100,000 HUF for live Alíz betting
                 cursor.execute("CREATE TABLE IF NOT EXISTS system_state (key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
@@ -408,8 +419,8 @@ class DatabaseManager:
                     match_id, event_code, match_desc, sport, league, bet_market, selection,
                     odds_taken, model_probability, market_vig_free_prob, ev_percentage,
                     stake_huf, potential_payout_huf, status, rationale, math_reasoning, risk_mode,
-                    confirmed_by_user
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?)
+                    confirmed_by_user, radar_url, betradar_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?, ?)
             """, (
                 bet_data["match_id"],
                 bet_data.get("event_code", str(bet_data.get("match_id", ""))),
@@ -427,7 +438,9 @@ class DatabaseManager:
                 bet_data.get("rationale", ""),
                 bet_data.get("math_reasoning", ""),
                 bet_data.get("risk_mode", "auto"),
-                bet_data.get("confirmed_by_user", 0)
+                bet_data.get("confirmed_by_user", 0),
+                bet_data.get("radar_url", None),
+                bet_data.get("betradar_id", None)
             ))
             bet_id = cursor.lastrowid
             conn.commit()
@@ -591,8 +604,9 @@ class DatabaseManager:
                     INSERT INTO shadow_matches (
                         event_code, match_id, match_desc, sport, league, schedule,
                         odds_1, odds_x, odds_2, model_p_1, model_p_x, model_p_2,
-                        vig_percent, ev_percent, status, badge_text, badge_color, rejection_summary
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        vig_percent, ev_percent, status, badge_text, badge_color, rejection_summary,
+                        radar_url, betradar_id
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(match_id) DO UPDATE SET
                         odds_1=excluded.odds_1,
                         odds_x=excluded.odds_x,
@@ -605,7 +619,9 @@ class DatabaseManager:
                         status=excluded.status,
                         badge_text=excluded.badge_text,
                         badge_color=excluded.badge_color,
-                        rejection_summary=excluded.rejection_summary
+                        rejection_summary=excluded.rejection_summary,
+                        radar_url=excluded.radar_url,
+                        betradar_id=excluded.betradar_id
                 """, (
                     str(m.get("event_code", "")),
                     str(m.get("match_id", m.get("id", ""))),
@@ -624,7 +640,9 @@ class DatabaseManager:
                     m.get("status", "REJECTED"),
                     m.get("badge_text", "❌ ELVETVE"),
                     m.get("badge_color", "rose"),
-                    m.get("rejection_summary", "")
+                    m.get("rejection_summary", ""),
+                    m.get("radar_url", None),
+                    m.get("betradar_id", None)
                 ))
                 inserted_count += 1
             conn.commit()
@@ -633,7 +651,7 @@ class DatabaseManager:
     def get_shadow_matches(self, sport: str = "all", search: str = "", limit: Optional[int] = None, date_prefix: str = "") -> List[Dict[str, Any]]:
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            query = "SELECT * FROM shadow_matches WHERE LENGTH(event_code) = 5"
+            query = "SELECT * FROM shadow_matches WHERE LENGTH(event_code) >= 5"
             params = []
             if sport and sport.lower() != "all":
                 query += " AND LOWER(sport) = ?"
@@ -655,18 +673,18 @@ class DatabaseManager:
     def count_shadow_matches(self) -> int:
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT COUNT(*) FROM shadow_matches")
+            cursor.execute("SELECT COUNT(*) FROM shadow_matches WHERE LENGTH(event_code) >= 5")
             row = cursor.fetchone()
             return row[0] if row else 0
 
     def get_shadow_matches_counts(self, today_prefix: str = "") -> Dict[str, int]:
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT COUNT(*) FROM shadow_matches WHERE LENGTH(event_code) = 5")
+            cursor.execute("SELECT COUNT(*) FROM shadow_matches WHERE LENGTH(event_code) >= 5")
             total = cursor.fetchone()[0]
             today_count = 0
             if today_prefix:
-                cursor.execute("SELECT COUNT(*) FROM shadow_matches WHERE LENGTH(event_code) = 5 AND schedule LIKE ?", (f"{today_prefix}%",))
+                cursor.execute("SELECT COUNT(*) FROM shadow_matches WHERE LENGTH(event_code) >= 5 AND schedule LIKE ?", (f"{today_prefix}%",))
                 today_count = cursor.fetchone()[0]
             return {"total": total, "today": today_count}
 

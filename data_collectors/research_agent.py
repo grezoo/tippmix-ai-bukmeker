@@ -21,6 +21,8 @@ class GeminiAutonomousAgentEngine:
     def _sanitize_response(self, text: str) -> str:
         if not text:
             return ""
+        # Remove any deep thinking / reasoning scratchpads (e.g. Qwen / GPT-OSS on Groq)
+        text = re.sub(r'<think>[\s\S]*?</think>', '', text, flags=re.DOTALL)
         # Remove any echoed system instructions or prompt boilerplate
         text = re.sub(r'^(Te vagy az Elite Bet AI.*?(\n\n|\r\n\r\n))+', '', text, flags=re.DOTALL)
         text = re.sub(r'^(SZABÁLYOK & HANGNEM.*?(\n\n|\r\n\r\n))+', '', text, flags=re.DOTALL)

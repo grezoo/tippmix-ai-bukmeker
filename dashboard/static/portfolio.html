@@ -706,7 +706,12 @@
                 tippmixHtml = liveWeeklyTippmixData.bets.map((b, idx) => `
                     <div class="p-2.5 rounded-xl bg-white/90 border border-emerald-200 flex items-center justify-between text-xs shadow-sm">
                         <div>
-                            <span class="text-[10px] font-mono text-amber-800 font-bold">#${b.event_code || 'SZ'}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-mono text-amber-800 font-bold">#${b.event_code || 'SZ'}</span>
+                                ${(b.radar_url || b.betradar_id) ? `
+                                    <a href="${b.radar_url || ('https://s5.sir.sportradar.com/tippmix/hu/match/' + b.betradar_id)}" target="_blank" rel="noopener noreferrer" class="hover:scale-110 transition" title="Élő 2D Taktikai Radar">📡</a>
+                                ` : ''}
+                            </div>
                             <strong class="text-slate-900 block mt-0.5">${b.match_desc}</strong>
                         </div>
                         <div class="text-right font-mono">

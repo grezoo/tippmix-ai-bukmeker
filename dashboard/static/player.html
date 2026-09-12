@@ -831,11 +831,16 @@
                         </div>
                     </div>
 
-                    <!-- Gold Pill Code Badge (Like the mockup!) -->
-                    <div>
-                        <div class="gold-pill-btn py-2 px-4 rounded-2xl text-xs font-black tracking-wider font-mono mx-auto inline-block">
+                    <!-- Gold Pill Code Badge + Radar Button -->
+                    <div class="flex items-center justify-center gap-2">
+                        <div class="gold-pill-btn py-2 px-4 rounded-2xl text-xs font-black tracking-wider font-mono inline-block">
                             Kód: ${eventCode}
                         </div>
+                        ${(b.radar_url || b.betradar_id) ? `
+                            <a href="${b.radar_url || ('https://s5.sir.sportradar.com/tippmix/hu/match/' + b.betradar_id)}" target="_blank" rel="noopener noreferrer" class="p-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-700 hover:bg-emerald-500/20 hover:scale-110 active:scale-95 transition shadow-sm flex items-center justify-center" title="Élő 2D Taktikai Radar & Meccsközpont (Sportradar)">
+                                <span class="text-sm animate-pulse">📡</span>
+                            </a>
+                        ` : ''}
                     </div>
 
                     <!-- Decorative mini icons -->
@@ -1061,6 +1066,11 @@
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">KÓD: #${eventCode}</span>
+                                    ${(b.radar_url || b.betradar_id) ? `
+                                        <a href="${b.radar_url || ('https://s5.sir.sportradar.com/tippmix/hu/match/' + b.betradar_id)}" target="_blank" rel="noopener noreferrer" class="p-1 px-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 hover:bg-emerald-500/20 transition text-[10px] font-bold flex items-center gap-1 shadow-sm" title="Élő 2D Taktikai Radar (Sportradar)">
+                                            <span class="animate-pulse">📡</span> <span>2D</span>
+                                        </a>
+                                    ` : ''}
                                     <span class="text-[10px] font-bold text-slate-600 bg-champagne-100 px-2 py-0.5 rounded font-mono">🕒 ${schedule}</span>
                                     ${b.confirmed_by_user ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">✅ Alíz feladta</span>' : ''}
                                 </div>
@@ -1577,11 +1587,16 @@
                         <!-- Match Title -->
                         <h3 class="font-serif font-black text-base text-slate-900">${m.match_desc}</h3>
 
-                        <!-- Gold Pill Code Badge -->
-                        <div class="text-center">
+                        <!-- Gold Pill Code Badge + Radar Button -->
+                        <div class="flex items-center justify-center gap-2">
                             <div class="gold-pill-btn py-1 px-3 rounded-2xl text-[11px] font-black tracking-wider font-mono inline-block">
                                 KÓD: #${m.event_code}
                             </div>
+                            ${(m.radar_url || m.betradar_id) ? `
+                                <a href="${m.radar_url || ('https://s5.sir.sportradar.com/tippmix/hu/match/' + m.betradar_id)}" target="_blank" rel="noopener noreferrer" class="p-1 px-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 hover:bg-emerald-500/20 hover:scale-105 transition text-xs font-bold flex items-center gap-1 shadow-sm" title="Élő 2D Taktikai Radar & Meccsközpont (Sportradar)">
+                                    <span class="animate-pulse">📡</span> <span>2D Radar</span>
+                                </a>
+                            ` : ''}
                         </div>
 
                         <!-- Odds Grid (1, X, 2) -->

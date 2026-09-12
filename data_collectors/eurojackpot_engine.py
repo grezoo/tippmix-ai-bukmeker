@@ -53,19 +53,19 @@ class EurojackpotAuditEngine:
         except Exception as e:
             print(f"[EurojackpotAuditEngine] Fetch error: {e}")
 
-        # Fallback to confirmed 2026.09.01 draw
+        # Fallback to confirmed 2026.09.11 draw
         return {
             "status": "FALLBACK",
             "year": "2026",
-            "week": "36",
-            "day": "Kedd",
-            "date": "2026.09.01.",
-            "draw_text": "2026. 36. hét (Kedd, 2026.09.01.)",
-            "main_numbers": [9, 14, 35, 43, 50],
-            "euro_numbers": [3, 7],
-            "payout_1_2": "3 725 Ft",
-            "payout_2_1": "3 725 Ft",
-            "payout_2_2": "7 830 Ft"
+            "week": "37",
+            "day": "Péntek",
+            "date": "2026.09.11.",
+            "draw_text": "2026. 37. hét (Péntek, 2026.09.11.)",
+            "main_numbers": [14, 21, 35, 37, 49],
+            "euro_numbers": [1, 12],
+            "payout_1_2": "5 890 Ft",
+            "payout_2_1": "4 600 Ft",
+            "payout_2_2": "12 615 Ft"
         }
 
 eurojackpot_engine = EurojackpotAuditEngine()

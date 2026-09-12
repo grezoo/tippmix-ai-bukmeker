@@ -803,7 +803,7 @@ Kérlek, magyarázd el Alíznak 3 tömör, szemléletes bekezdésben, hogy az al
 2. Miért nem pénzverde a sportfogadás, és miért elengedhetetlen a fegyelmezett tőkevédelem.
 3. Miért védi az ő tőkéjét az, hogy csak szigorúan pozitív várható értékű (+EV) meccsekre adunk ki ajánlást. Használj barátságos hangnemet és emojikat!"""
 
-    explanation = research_agent.call_llm(prompt, system_instruction=system_instruction, temperature=0.5, max_tokens=1000)
+    explanation = research_agent.call_llm(prompt, system_instruction=system_instruction, temperature=0.5, max_tokens=2000)
     if not explanation:
         explanation = f"Kedves Alíz! 😊 A(z) {match_desc} mérkőzésnél a bukméker {vig_percent}%-os árréssel dolgozik a szorzókon, így a(z) {evaluated_pick} kimenetel hosszú távon negatív várható értéket ({ev_percent}% EV) hordoz.\n\nA sportfogadás nem pénzverde: ha nem kapunk valódi matematikai előnyt a bukmékerrel szemben, a tőkénk védelmében azonnal nemet mondunk. A fegyelem és a türelem a sikerünk alapköve! 🛡️✨"
         

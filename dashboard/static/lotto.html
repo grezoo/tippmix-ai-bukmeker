@@ -146,18 +146,18 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
                         <span>HIVATALOS HÚZÁSI EREDMÉNY</span>
                     </span>
-                    <span class="text-xs font-mono text-slate-600 font-bold" id="liveDrawWeek">2026. 35. hét • 2026.08.29.</span>
+                    <span class="text-xs font-mono text-slate-600 font-bold" id="liveDrawWeek">2026. 37. hét • 2026.09.12.</span>
                 </div>
                 <h2 class="text-xl font-serif font-black text-slate-900">Legutóbbi Nyerőszámok & Matematikai Megfelelés</h2>
             </div>
 
             <!-- The 5 Winning Balls -->
             <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-white border border-gold-300 shadow-sm" id="liveWinningBallsContainer">
-                <span class="ball ball-yellow text-lg">17</span>
-                <span class="ball ball-hit text-lg">24 ⭐</span>
-                <span class="ball ball-yellow text-lg">56</span>
-                <span class="ball ball-yellow text-lg">70</span>
-                <span class="ball ball-yellow text-lg">85</span>
+                <span class="ball ball-yellow text-lg">9</span>
+                <span class="ball ball-yellow text-lg">11</span>
+                <span class="ball ball-blue text-lg">67</span>
+                <span class="ball ball-blue text-lg">76</span>
+                <span class="ball ball-blue text-lg">79</span>
             </div>
         </div>
 
@@ -241,10 +241,12 @@
                 <div class="flex items-center gap-2">
                     <span class="text-xs text-slate-600 font-bold uppercase font-mono">Sorsolás Választó:</span>
                     <select id="otosDrawHistorySelect" onchange="onOtosDrawHistoryChange(this.value)" class="p-2.5 rounded-xl bg-white border border-gold-300 text-slate-900 font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-gold-400 shadow-sm">
-                        <option value="0">2026. 35. hét (2026.08.29.) — [Legfrissebb Éles]</option>
-                        <option value="1">2026. 34. hét (2026.08.22.)</option>
-                        <option value="2">2026. 33. hét (2026.08.15.)</option>
-                        <option value="3">2026. 32. hét (2026.08.08.)</option>
+                        <option value="0">2026. 37. hét (2026.09.12.) — [Legfrissebb Éles Mai Húzás]</option>
+                        <option value="1">2026. 36. hét (2026.09.05.)</option>
+                        <option value="2">2026. 35. hét (2026.08.29.)</option>
+                        <option value="3">2026. 34. hét (2026.08.22.)</option>
+                        <option value="4">2026. 33. hét (2026.08.15.)</option>
+                        <option value="5">2026. 32. hét (2026.08.08.)</option>
                     </select>
                 </div>
             </div>
@@ -718,6 +720,14 @@
 
         const otosDrawHistoryDB = [
             {
+                dateText: "2026. 37. hét • 2026.09.12.",
+                numbers: [9, 11, 67, 76, 79]
+            },
+            {
+                dateText: "2026. 36. hét • 2026.09.05.",
+                numbers: [3, 14, 22, 57, 76]
+            },
+            {
                 dateText: "2026. 35. hét • 2026.08.29.",
                 numbers: [17, 24, 56, 70, 85]
             },
@@ -735,7 +745,7 @@
             }
         ];
 
-        let currentWinningNumbers = [17, 24, 56, 70, 85];
+        let currentWinningNumbers = [9, 11, 67, 76, 79];
         let currentOtosDrawIndex = 0;
 
         function switchTab(tab) {
@@ -867,7 +877,7 @@
                     const data = await res.json();
                     const d = data.draw;
                     const c = data.compliance;
-                    currentWinningNumbers = d.numbers || [17, 24, 56, 70, 85];
+                    currentWinningNumbers = d.numbers || [9, 11, 67, 76, 79];
 
                     document.getElementById('liveDrawWeek').innerText = `${d.year}. ${d.week}. hét • ${d.date}`;
                     document.getElementById('headerDrawDate').innerText = `Adatbázis: Frissítve a ${d.year}. ${d.week}. heti hivatalos sorsolással`;

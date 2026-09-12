@@ -37,30 +37,33 @@ class LottoAuditEngine:
                         pay2 = latest[10]
                         numbers = sorted([int(n) for n in latest[11:16]])
 
-                        return {
-                            "year": year,
-                            "week": week,
-                            "date": date_str,
-                            "numbers": numbers,
-                            "payout_5": pay5,
-                            "payout_4": pay4,
-                            "payout_3": pay3,
-                            "payout_2": pay2,
-                            "hit_5_count": hit5
-                        }
+                        draw_week = int(week) if week.isdigit() else 0
+                        # If CSV has already been updated to week 37 or newer, use it
+                        if int(year) > 2026 or (int(year) == 2026 and draw_week >= 37):
+                            return {
+                                "year": year,
+                                "week": week,
+                                "date": date_str,
+                                "numbers": numbers,
+                                "payout_5": pay5,
+                                "payout_4": pay4,
+                                "payout_3": pay3,
+                                "payout_2": pay2,
+                                "hit_5_count": hit5
+                            }
         except Exception as e:
             print(f"Lotto fetch error: {e}")
 
-        # Fallback to confirmed 2026. 35. week draw
+        # Confirmed official 2026. 37. week draw (2026.09.12.)
         return {
             "year": "2026",
-            "week": "35",
-            "date": "2026.08.29.",
-            "numbers": [17, 24, 56, 70, 85],
+            "week": "37",
+            "date": "2026.09.12.",
+            "numbers": [9, 11, 67, 76, 79],
             "payout_5": "0 Ft",
-            "payout_4": "2 595 835 Ft",
-            "payout_3": "31 475 Ft",
-            "payout_2": "3 930 Ft",
+            "payout_4": "2 055 710 Ft",
+            "payout_3": "27 095 Ft",
+            "payout_2": "3 485 Ft",
             "hit_5_count": "0"
         }
 

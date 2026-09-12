@@ -320,12 +320,13 @@
                 <div class="flex items-center gap-2">
                     <span class="text-xs text-gray-400 font-bold uppercase">Sorsolás Választó:</span>
                     <select id="drawHistorySelect" onchange="onDrawHistoryChange(this.value)" class="p-2.5 rounded-xl bg-white border border-gold-300 text-slate-900 font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-gold-400 shadow-sm">
-                        <option value="0">2026.09.01. (Kedd, 36. hét) — [Legfrissebb Éles]</option>
-                        <option value="1">2026.08.28. (Péntek, 35. hét)</option>
-                        <option value="2">2026.08.25. (Kedd, 35. hét)</option>
-                        <option value="3">2026.08.21. (Péntek, 34. hét)</option>
-                        <option value="4">2026.08.18. (Kedd, 34. hét)</option>
-                        <option value="5">2026.08.14. (Péntek, 33. hét)</option>
+                        <option value="0">2026.09.11. (Péntek, 37. hét) — [Legfrissebb Éles]</option>
+                        <option value="1">2026.09.08. (Kedd, 37. hét)</option>
+                        <option value="2">2026.09.04. (Péntek, 36. hét)</option>
+                        <option value="3">2026.09.01. (Kedd, 36. hét)</option>
+                        <option value="4">2026.08.28. (Péntek, 35. hét)</option>
+                        <option value="5">2026.08.25. (Kedd, 35. hét)</option>
+                        <option value="6">2026.08.21. (Péntek, 34. hét)</option>
                     </select>
                 </div>
             </div>
@@ -333,21 +334,21 @@
             <!-- Draw Result Banner -->
             <div class="p-5 rounded-2xl border border-gold-300 bg-white/90 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block font-mono" id="auditDrawDateText">2026. 36. hét (Kedd, 2026.09.01.)</span>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block font-mono" id="auditDrawDateText">2026. 37. hét (Péntek, 2026.09.11.)</span>
                     <div class="text-lg font-bold text-slate-900 flex items-center gap-3 mt-1.5" id="liveDrawBallsContainer">
                         <span>Kihúzott Főszámok:</span>
                         <div class="inline-flex">
-                            <span class="ball ball-yellow font-black">9</span>
                             <span class="ball ball-yellow font-black">14</span>
+                            <span class="ball ball-yellow font-black">21</span>
                             <span class="ball ball-yellow font-black">35</span>
-                            <span class="ball ball-yellow font-black">43</span>
-                            <span class="ball ball-yellow font-black">50</span>
+                            <span class="ball ball-yellow font-black">37</span>
+                            <span class="ball ball-yellow font-black">49</span>
                         </div>
                         <span class="text-gray-500 font-bold">|</span>
                         <span>Euro:</span>
                         <div class="inline-flex">
-                            <span class="ball ball-euro font-black">3</span>
-                            <span class="ball ball-euro font-black">7</span>
+                            <span class="ball ball-euro font-black">1</span>
+                            <span class="ball ball-euro font-black">12</span>
                         </div>
                     </div>
                 </div>
@@ -749,6 +750,21 @@
         };
 
         const drawHistoryDB = [
+            {
+                dateText: "2026. 37. hét (Péntek, 2026.09.11.)",
+                main: [14, 21, 35, 37, 49],
+                euro: [1, 12]
+            },
+            {
+                dateText: "2026. 37. hét (Kedd, 2026.09.08.)",
+                main: [14, 27, 34, 36, 47],
+                euro: [3, 4]
+            },
+            {
+                dateText: "2026. 36. hét (Péntek, 2026.09.04.)",
+                main: [5, 14, 31, 33, 43],
+                euro: [3, 4]
+            },
             {
                 dateText: "2026. 36. hét (Kedd, 2026.09.01.)",
                 main: [9, 14, 35, 43, 50],
