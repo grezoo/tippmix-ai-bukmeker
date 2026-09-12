@@ -802,6 +802,9 @@
                 if (s === 'X') return 'X (Döntetlen)';
                 if (s === '2') return '2 (Vendég)';
             }
+            return s;
+        }
+
         function getRadarButtonHtml(item, size = 'normal') {
             const url = item.radar_url || (item.betradar_id ? ('https://s5.sir.sportradar.com/tippmix/hu/match/' + item.betradar_id) : '');
             if (!url) return '';
