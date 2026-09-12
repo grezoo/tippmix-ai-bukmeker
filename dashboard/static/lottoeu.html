@@ -78,7 +78,11 @@
         .ball { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; margin: 1.5px; transition: all 0.2s; font-family: 'JetBrains Mono', monospace; }
         .ball-yellow { background: radial-gradient(circle at 30% 30%, #FDE68A, #D97706); color: #1e1b18; box-shadow: 0 2px 4px rgba(180,130,50,0.4); border: 1px solid #F59E0B; }
         .ball-euro { background: radial-gradient(circle at 30% 30%, #D8B4FE, #7E22CE); color: #fff; box-shadow: 0 2px 5px rgba(126, 34, 206, 0.4); border: 1px solid #C084FC; }
-        .ball-hit { background: radial-gradient(circle at 30% 30%, #34D399, #059669) !important; color: #fff !important; font-weight: 900 !important; transform: scale(1.15); box-shadow: 0 0 12px #34d399 !important; border: 2px solid #fff !important; }
+        .ball-hit { background: radial-gradient(circle at 30% 30%, #10B981, #047857) !important; color: #fff !important; font-weight: 900 !important; transform: scale(1.15); box-shadow: 0 0 14px rgba(16, 185, 129, 0.9) !important; border: 2px solid #ffffff !important; animation: pulseBall 2s infinite; }
+        @keyframes pulseBall {
+            0%, 100% { transform: scale(1.15); box-shadow: 0 0 12px rgba(16, 185, 129, 0.8); }
+            50% { transform: scale(1.22); box-shadow: 0 0 20px rgba(16, 185, 129, 1); }
+        }
     </style>
 </head>
 <body class="p-4 md:p-8 max-w-7xl mx-auto pb-24 space-y-6">
@@ -671,10 +675,10 @@
 
     <script>
         let latestWinning = {
-            date: "2026.09.01.",
-            drawText: "2026. 36. hét (Kedd, 2026.09.01.)",
-            main: [9, 14, 35, 43, 50],
-            euro: [3, 7]
+            date: "2026.09.11.",
+            drawText: "2026. 37. hét (Péntek, 2026.09.11.)",
+            main: [14, 21, 35, 37, 49],
+            euro: [1, 12]
         };
 
         async function fetchLiveEuroDraw() {
@@ -686,25 +690,21 @@
                     latestWinning.drawText = data.draw_text;
                     latestWinning.main = data.main_numbers;
                     latestWinning.euro = data.euro_numbers;
-                    
-                    const drawTextEl = document.getElementById('liveDrawTextHeader');
-                    if (drawTextEl) drawTextEl.innerText = data.draw_text;
 
-                    const ballsContainer = document.getElementById('liveDrawBallsContainer');
-                    if (ballsContainer) {
-                        ballsContainer.innerHTML = `
-                            <span>Kihúzott Főszámok:</span>
-                            <div class="inline-flex">
-                                ${data.main_numbers.map(n => `<span class="ball ball-yellow font-black">${n}</span>`).join('')}
-                            </div>
-                            <span class="text-gray-500 font-bold">|</span>
-                            <span>Euro:</span>
-                            <div class="inline-flex">
-                                ${data.euro_numbers.map(e => `<span class="ball ball-euro font-black">${e}</span>`).join('')}
-                            </div>
-                        `;
+                    // Update drawHistoryDB[0] with the verified live API numbers
+                    drawHistoryDB[0] = {
+                        dateText: data.draw_text || `2026. ${data.week || '37'}. hét (${data.day || 'Péntek'}, ${data.date})`,
+                        main: data.main_numbers,
+                        euro: data.euro_numbers
+                    };
+
+                    // Re-sync the dropdown so option 0 shows the exact live date
+                    renderDrawHistoryOptions();
+
+                    // If user is viewing the latest draw (index 0), re-render the audit banner & ticket evaluations
+                    if (currentDrawIndex === 0) {
+                        updateDrawAuditUI();
                     }
-                    selectPackage('pro');
                 }
             } catch (e) {
                 console.log("Cached fallback loaded.");
@@ -800,6 +800,50 @@
         let currentActivePkg = 'pro';
         let currentDrawIndex = 0;
 
+        function renderDrawHistoryOptions() {
+            const selectEl = document.getElementById('drawHistorySelect');
+            if (!selectEl) return;
+            selectEl.innerHTML = drawHistoryDB.map((d, idx) => `
+                <option value="${idx}">${d.dateText}${idx === 0 ? ' — [Legfrissebb Éles]' : ''}</option>
+            `).join('');
+            selectEl.value = currentDrawIndex.toString();
+        }
+
+        function updateDrawAuditUI() {
+            const draw = drawHistoryDB[currentDrawIndex] || drawHistoryDB[0];
+            
+            // 1. Keep dropdown selected value in sync
+            const selectEl = document.getElementById('drawHistorySelect');
+            if (selectEl && selectEl.value !== currentDrawIndex.toString()) {
+                selectEl.value = currentDrawIndex.toString();
+            }
+            
+            // 2. Update Date text above balls
+            const dateEl = document.getElementById('auditDrawDateText');
+            if (dateEl) {
+                dateEl.innerText = draw.dateText;
+            }
+            
+            // 3. Update Balls container
+            const ballsContainer = document.getElementById('liveDrawBallsContainer');
+            if (ballsContainer) {
+                ballsContainer.innerHTML = `
+                    <span>Kihúzott Főszámok:</span>
+                    <div class="inline-flex">
+                        ${draw.main.map(n => `<span class="ball ball-yellow font-black">${n}</span>`).join('')}
+                    </div>
+                    <span class="text-gray-500 font-bold">|</span>
+                    <span>Euro:</span>
+                    <div class="inline-flex">
+                        ${draw.euro.map(e => `<span class="ball ball-euro font-black">${e}</span>`).join('')}
+                    </div>
+                `;
+            }
+
+            // 4. Evaluate tickets with green glowing hits
+            renderAuditTickets();
+        }
+
         function selectPackage(pkgKey) {
             currentActivePkg = pkgKey;
             ['start', 'optimum', 'pro'].forEach(k => {
@@ -810,7 +854,7 @@
             });
 
             renderCleanTickets();
-            renderAuditTickets();
+            updateDrawAuditUI();
         }
 
         function renderCleanTickets() {
@@ -839,23 +883,8 @@
         }
 
         function onDrawHistoryChange(index) {
-            currentDrawIndex = parseInt(index);
-            const draw = drawHistoryDB[currentDrawIndex];
-            
-            document.getElementById('auditDrawDateText').innerText = draw.dateText;
-            document.getElementById('liveDrawBallsContainer').innerHTML = `
-                <span>Kihúzott Főszámok:</span>
-                <div class="inline-flex">
-                    ${draw.main.map(n => `<span class="ball ball-yellow font-black">${n}</span>`).join('')}
-                </div>
-                <span class="text-gray-500 font-bold">|</span>
-                <span>Euro:</span>
-                <div class="inline-flex">
-                    ${draw.euro.map(e => `<span class="ball ball-euro font-black">${e}</span>`).join('')}
-                </div>
-            `;
-
-            renderAuditTickets();
+            currentDrawIndex = parseInt(index) || 0;
+            updateDrawAuditUI();
         }
 
         function renderAuditTickets() {
@@ -994,8 +1023,11 @@
         }
 
         window.addEventListener('load', () => {
-            fetchLiveEuroDraw();
+            renderDrawHistoryOptions();
+            currentDrawIndex = 0;
             selectPackage('pro');
+            updateDrawAuditUI();
+            fetchLiveEuroDraw();
             const ctx = document.getElementById('reductionChart').getContext('2d');
             new Chart(ctx, {
                 type: 'bar',

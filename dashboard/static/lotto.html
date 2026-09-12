@@ -81,6 +81,7 @@
         .ball-purple { background: radial-gradient(circle at 30% 30%, #D8B4FE, #7E22CE); color: #fff; box-shadow: 0 2px 5px rgba(126,34,206,0.35); border: 1px solid #C084FC; }
         .ball-emerald { background: radial-gradient(circle at 30% 30%, #34D399, #059669); color: #fff; box-shadow: 0 2px 5px rgba(5,150,105,0.4); border: 1px solid #10B981; }
         .ball-amber { background: radial-gradient(circle at 30% 30%, #FDE68A, #D97706); color: #1e1b18; box-shadow: 0 2px 5px rgba(180,130,50,0.35); border: 1px solid #F59E0B; }
+        .ball-rose { background: radial-gradient(circle at 30% 30%, #FDA4AF, #E11D48); color: #fff; box-shadow: 0 2px 5px rgba(225,29,72,0.35); border: 1px solid #F43F5E; }
         .ball-hit { background: radial-gradient(circle at 30% 30%, #34D399, #059669) !important; color: #fff !important; font-weight: 900 !important; box-shadow: 0 0 18px #10b981 !important; transform: scale(1.08); }
     </style>
 </head>
@@ -621,6 +622,53 @@
                         <strong>Logika:</strong> Telitalálat esetén kizárt az osztott nyeremény; a teljes többmilliárdos jackpotot egyedül viszed haza.
                     </div>
                 </div>
+
+                <!-- STRATÉGIA F: CSALÁDI SZÁMOK (KONTROLLCSOPORT) -->
+                <div class="card p-5 rounded-2xl border border-rose-300 bg-gradient-to-b from-rose-50/40 to-white shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="text-rose-900 font-serif font-black text-base">"F" Kontroll: Családi Számok (1–31)</div>
+                            <span class="text-xs bg-rose-100 text-rose-900 px-2.5 py-0.5 rounded-full font-bold font-mono">Tömegpszichológia</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-4">Tipikus születési napok és családi évfordulók (kizárólag 31 alatti számok):</p>
+                        
+                        <div class="space-y-2 mb-4">
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">F1 (Születésnapok):</span>
+                                <div class="ticket-ball-row" data-numbers="3,7,12,19,28">
+                                    <span class="ball ball-rose">3</span>
+                                    <span class="ball ball-rose">7</span>
+                                    <span class="ball ball-rose">12</span>
+                                    <span class="ball ball-rose">19</span>
+                                    <span class="ball ball-rose">28</span>
+                                </div>
+                            </div>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">F2 (Évfordulók):</span>
+                                <div class="ticket-ball-row" data-numbers="4,9,15,22,31">
+                                    <span class="ball ball-rose">4</span>
+                                    <span class="ball ball-rose">9</span>
+                                    <span class="ball ball-rose">15</span>
+                                    <span class="ball ball-rose">22</span>
+                                    <span class="ball ball-rose">31</span>
+                                </div>
+                            </div>
+                            <div class="bg-white/90 p-2.5 rounded-xl flex items-center justify-between border border-gold-200 shadow-sm">
+                                <span class="text-xs font-mono text-slate-700 font-bold">F3 (Gyerekek kora):</span>
+                                <div class="ticket-ball-row" data-numbers="5,8,14,21,30">
+                                    <span class="ball ball-rose">5</span>
+                                    <span class="ball ball-rose">8</span>
+                                    <span class="ball ball-rose">14</span>
+                                    <span class="ball ball-rose">21</span>
+                                    <span class="ball ball-rose">30</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-rose-900 bg-rose-50 p-2.5 rounded-xl border border-rose-200">
+                        <strong>Logika:</strong> A játékosok 70%-a 1–31 közötti számokat játszik. Ez a 32–90 tartományt teljesen vakon hagyja, és telitalálatkor drasztikusan felaprózza a nyereményt.
+                    </div>
+                </div>
             </div>
 
             <!-- BACKTEST / CROSS-CHECK STATISZTIKA -->
@@ -1014,6 +1062,17 @@
                     ],
                     color: 'amber',
                     badge: '100% Egyéni Jackpot'
+                },
+                {
+                    key: 'F',
+                    name: '„F” Kontroll: Családi Számok (1–31)',
+                    tickets: [
+                        [3, 7, 12, 19, 28],
+                        [4, 9, 15, 22, 31],
+                        [5, 8, 14, 21, 30]
+                    ],
+                    color: 'rose',
+                    badge: 'Tömegpszichológia'
                 }
             ];
 
@@ -1028,6 +1087,7 @@
                 if (colorClass.includes('ball-purple')) baseBallClass = 'ball-purple';
                 else if (colorClass.includes('ball-emerald')) baseBallClass = 'ball-emerald';
                 else if (colorClass.includes('ball-amber')) baseBallClass = 'ball-amber';
+                else if (colorClass.includes('ball-rose')) baseBallClass = 'ball-rose';
                 else if (colorClass.includes('ball-yellow')) baseBallClass = 'ball-yellow';
 
                 const hits = nums.filter(n => winningNumbers.includes(n));
