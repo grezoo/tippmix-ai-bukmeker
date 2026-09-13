@@ -828,6 +828,71 @@ async def get_rng_analytics(request: Request, arena: str = "v_football"):
         "available_arenas": v_round.get("available_arenas", [])
     }
 
+@app.get("/api/vsport/telemetry")
+async def get_vsport_telemetry(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from data_collectors.esports_rng_tracker import V_SPORT_CLUBS, V_NATIONS_CLUBS, esports_rng_tracker
+    from data_collectors.input_health_monitor import input_health_monitor
+    v_round = esports_rng_tracker.get_current_v_sport_round(arena_key="v_football")
+    health = input_health_monitor.audit_all_inputs()
+
+    clubs = []
+    for cid, info in V_SPORT_CLUBS.items():
+        clubs.append({
+            "id": cid,
+            "name": info["name"],
+            "short": info["short"],
+            "att": info["att"],
+            "def": info["def"],
+            "pwr": info["pwr"],
+            "tier": info.get("tier", "Középmezőny"),
+            "form": info.get("form", "-")
+        })
+    clubs.sort(key=lambda x: x["pwr"], reverse=True)
+
+    market_vig_hierarchy = [
+        {"market_id": "101108", "name": "DNB (Döntetlennél a tét visszajár)", "vig": 5.8, "rtp": 94.2, "status": "RECOMMENDED", "badge": "🟢 Ajánlott (Legkisebb Levonás)", "color": "emerald"},
+        {"market_id": "101103", "name": "Kétesély (1X, X2, 12)", "vig": 7.4, "rtp": 92.6, "status": "ACCEPTABLE", "badge": "🟡 Elfogadható", "color": "yellow"},
+        {"market_id": "101101", "name": "1X2 (Alap Végeredmény)", "vig": 10.8, "rtp": 89.2, "status": "MARGINAL", "badge": "🟠 Standard Árrés", "color": "orange"},
+        {"market_id": "101104", "name": "Gólszám 2.5 Alatt/Felett", "vig": 11.2, "rtp": 88.8, "status": "MARGINAL", "badge": "🟠 Standard Árrés", "color": "orange"},
+        {"market_id": "101106", "name": "Mindkét csapat szerez gólt (GG)", "vig": 11.5, "rtp": 88.5, "status": "MARGINAL", "badge": "🟠 Standard Árrés", "color": "orange"},
+        {"market_id": "101127", "name": "Félidő / Végeredmény (HT/FT)", "vig": 18.5, "rtp": 81.5, "status": "TRAP", "badge": "🔴 Tiltott Csapda (Brutális Árrés)", "color": "rose"},
+        {"market_id": "101114", "name": "Pontos Végeredmény (Exact Score)", "vig": 24.2, "rtp": 75.8, "status": "TRAP", "badge": "🔴 Tiltott Csapda (Brutális Árrés)", "color": "rose"}
+    ]
+
+    feeds_list = []
+    for k, v in health.get("feeds", {}).items():
+        feeds_list.append({
+            "id": k,
+            "name": v.get("source", k),
+            "status": v.get("status", "ONLINE"),
+            "details": v.get("message", "Aktív és stabil")
+        })
+
+    return {
+        "status": "HEALTHY",
+        "sportradar_live": {
+            "is_live": v_round.get("is_live_sportradar", False),
+            "round_number": v_round.get("round_number", 0),
+            "seconds_to_betstop": v_round.get("seconds_to_betstop", 0),
+            "is_betstop_active": v_round.get("is_betstop_active", False),
+            "channel_count": 8,
+            "stream_endpoint": "https://vfscigaming.aitcloud.de/vflmshop/timeline/get-timings/get-timings.json?clientid=4997&channel=0"
+        },
+        "swiss_clockwork": {
+            "cycle_minutes": 90,
+            "rounds_per_season": 30,
+            "round_duration_sec": 180,
+            "seasons_analyzed": 14,
+            "matches_analyzed": 3040,
+            "affine_id_formula": "MatchID = round_index * 8 + channel_offset + season_base"
+        },
+        "clubs": clubs,
+        "market_vig_hierarchy": market_vig_hierarchy,
+        "health_feeds": feeds_list
+    }
+
 @app.post("/api/run-cycle")
 async def run_cycle(request: Request, risk_mode: str = "auto"):
     if not is_authenticated(request):

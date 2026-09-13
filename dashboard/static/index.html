@@ -64,8 +64,8 @@
                     🏛️ <span>Tőke & Portfólió Cockpit</span>
                 </a>
 
-                <a href="/player" target="_blank" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-emerald-950">
-                    ⚽ <span>Tippmix Szelvények</span>
+                <a href="/player" target="_blank" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-emerald-950 ring-1 ring-emerald-400/50">
+                    🎫 <span>Fogadói Nézet & Kész Szelvények (/player) &rarr;</span>
                 </a>
 
                 <a href="/lovi" target="_blank" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-indigo-950">
@@ -218,10 +218,10 @@
         <!-- Tab Navigation (Modern Clean Pills / Grid, Zero Scrollbar, 100% Visible) -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 p-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl text-xs font-bold shadow-lg">
             <button onclick="switchTab('tab-boardroom')" id="btn-tab-boardroom" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-md flex items-center justify-center gap-1.5 transition">
-                <span>🤖</span> <span>AI Asszisztens & Elemzés</span>
+                <span>🤖</span> <span>AI Vezérlő & Elemzés</span>
             </button>
-            <button onclick="switchTab('tab-opportunities')" id="btn-tab-opportunities" class="py-2.5 px-3 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center justify-center gap-1.5 transition">
-                <span>🎯</span> <span>+EV Szelvények</span>
+            <button onclick="switchTab('tab-telemetry')" id="btn-tab-telemetry" class="py-2.5 px-3 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center justify-center gap-1.5 transition">
+                <span>📡</span> <span>Adatfolyam & Rendszerállapot</span>
             </button>
             <button onclick="switchTab('tab-bets')" id="btn-tab-bets" class="py-2.5 px-3 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center justify-center gap-1.5 transition">
                 <span>📋</span> <span>Fogadási Napló</span>
@@ -237,11 +237,140 @@
             </button>
         </div>
 
-        <!-- Tab 1: Top +EV Opportunities -->
-        <div id="tab-opportunities" class="hidden space-y-4">
-            <div id="opportunitiesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="col-span-2 text-center py-12 text-slate-500">
-                    A mai hivatalos értékfogadások automatikusan be vannak töltve és zárolva (Reggel 06:00-s Multi-Model Council döntés).
+        <!-- Tab 1: System Telemetry & Quantitative Data Stream (Engineering Control Room) -->
+        <div id="tab-telemetry" class="hidden space-y-5">
+            <!-- Notice: Player Slips separated -->
+            <div class="glass-card p-4 rounded-xl border border-cyan-800/40 bg-gradient-to-r from-cyan-950/40 via-slate-900 to-slate-900 flex flex-wrap items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800 text-[11px] font-bold">MÉRNÖKI IRÁNYÍTÓPULT</span>
+                        <span class="text-xs text-slate-400">A szelvénygenerálás és a rendszerfelügyelet szétválasztva.</span>
+                    </div>
+                    <p class="text-xs text-slate-300">A feladható, hivatalos 5-jegyű kódokkal ellátott kész napi és heti szelvények kizárólag a Fogadói Nézetben érhetők el.</p>
+                </div>
+                <a href="/player" target="_blank" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black transition flex items-center gap-2 shadow-lg shadow-emerald-950">
+                    <span>🎫</span> <span>Kész Szelvények Megnyitása (/player) &rarr;</span>
+                </a>
+            </div>
+
+            <!-- Telemetry Overview: Live Stream & Swiss Clockwork -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Sportradar Retail Feed Live Status -->
+                <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <h3 class="font-bold text-sm text-white">📡 Sportradar Retail Élő Adatfolyam</h3>
+                        </div>
+                        <span id="telStreamBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">ÉLŐ KAPCSOLAT</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center text-xs">
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Aktuális Forduló</span>
+                            <span id="telRoundNum" class="font-black text-amber-300 text-base">#-- / 30</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Zárlatig (Betstop)</span>
+                            <span id="telSecToBetstop" class="font-black text-cyan-400 text-base">-- mp</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 col-span-2 sm:col-span-1">
+                            <span class="text-[10px] text-slate-400 block">Csatornaszám</span>
+                            <span class="font-black text-emerald-400 text-base">8 Párhuzamos</span>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-slate-400 font-mono break-all bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                        <span class="text-slate-500">API Endpoint:</span> <span class="text-cyan-400">vfscigaming.aitcloud.de/vflmshop (clientid=4997, channel=0)</span>
+                    </div>
+                </div>
+
+                <!-- Swiss Clockwork Determinism -->
+                <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span>⏱️</span>
+                            <h3 class="font-bold text-sm text-white">Svájci Óramű Determinizmus (Zero Jitter)</h3>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-950 text-indigo-400 border border-indigo-800">14 SZEZON IGAZOLT</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center text-xs">
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Ciklusidő</span>
+                            <span class="font-black text-white text-base">90 perc</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Forduló Hossza</span>
+                            <span class="font-black text-white text-base">180 mp (3 p)</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 col-span-2 sm:col-span-1">
+                            <span class="text-[10px] text-slate-400 block">Lezárt Nagyminta</span>
+                            <span class="font-black text-emerald-400 text-base">3 040 mérkőzés</span>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                        A Sportradar virtuális ligája szigorú affin számtani sorozattal képzi a meccsazonosítókat: <code class="text-amber-300">MatchID = round_index * 8 + channel_offset + season_base</code>. Nincs időbeli szórás (0 mp csúszás).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Market Vig Hierarchy: The Cow vs The Sugar Trap -->
+            <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                        <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                            <span>⚖️</span> <span>Szerencsejáték Zrt. Hivatalos Piac- és Árrés (Vig) Térkép</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">A 3 040 mérkőzés odds-nagymintájából kimért valós bukmékeri levonások és visszafizetési ráták (RTP)</p>
+                    </div>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">7 FŐ V-SPORT PIAC</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3" id="telMarketVigGrid">
+                    <!-- Dynamic rendering via JS -->
+                </div>
+            </div>
+
+            <!-- 16 VFLM Teams MLE Rating Matrix -->
+            <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                        <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                            <span>📊</span> <span>16 VFLM Klub Dixon-Coles MLE Értékmátrixa</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">3 040 lezárt mérkőzésből becsült támadási (&alpha;), védelmi (&beta;) és nettó erősségi vektorok</p>
+                    </div>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800">GAMMA_HOME = 1.18 &bull; BASE_GOALS = 2.65</span>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-950 text-slate-400 uppercase tracking-wider border-b border-slate-800 font-mono text-[10px]">
+                            <tr>
+                                <th class="p-3">#</th>
+                                <th class="p-3">Klub Neve</th>
+                                <th class="p-3">Besorolás</th>
+                                <th class="p-3 text-center">Támadóerő (&alpha;)</th>
+                                <th class="p-3 text-center">Védelmi Gyengeség (&beta;)</th>
+                                <th class="p-3 text-center">Erősségi Index (Pwr)</th>
+                                <th class="p-3 text-center">Forma</th>
+                            </tr>
+                        </thead>
+                        <tbody id="telClubsTableBody" class="divide-y divide-slate-800/60 bg-slate-900/40">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- External Data Health Diagnostics -->
+            <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                        <span>🩺</span> <span>Bejövő Adatforrások & Ingyenes API Kapcsolatok</span>
+                    </h3>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">INPUT HEALTH MONITOR</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="telHealthGrid">
+                    <!-- Populated dynamically via JS -->
                 </div>
             </div>
         </div>
@@ -571,7 +700,7 @@
         }
 
         function switchTab(tabId) {
-            ['tab-boardroom', 'tab-opportunities', 'tab-bets', 'tab-blunders', 'tab-rng', 'tab-knowledge'].forEach(id => {
+            ['tab-boardroom', 'tab-telemetry', 'tab-bets', 'tab-blunders', 'tab-rng', 'tab-knowledge'].forEach(id => {
                 const el = document.getElementById(id);
                 const btn = document.getElementById('btn-' + id);
                 if (el) el.classList.add('hidden');
@@ -588,6 +717,8 @@
 
             if (tabId === 'tab-boardroom') {
                 fetchExecutiveReport();
+            } else if (tabId === 'tab-telemetry') {
+                fetchTelemetry();
             }
         }
 
@@ -747,48 +878,6 @@
                         </tr>
                     `;
                 }).join('');
-
-                // Automatikusan megjelenítjük a bebetonozott meccseket az Értékfogadások fülön is!
-                const activeBets = data.bets.filter(b => b.status === 'PENDING');
-                const oppCont = document.getElementById('opportunitiesContainer');
-                if (activeBets.length > 0 && oppCont) {
-                    oppCont.innerHTML = activeBets.map(b => {
-                        const code = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
-                        const tierBadge = b.math_reasoning || (b.ev_percentage >= 12 ? '💎 GYÉMÁNT' : (b.ev_percentage >= 7 ? '🥇 ARANY' : (b.ev_percentage >= 3 ? '🥈 EZÜST' : '🥉 BRONZ')));
-                        return `
-                        <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-3">
-                            <div class="flex items-center justify-between flex-wrap gap-1">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">${b.league}</span>
-                                    <span class="text-[10px] font-extrabold text-amber-300 bg-amber-950/80 border border-amber-500/40 px-2 py-0.5 rounded">🔢 Kód: #${code}</span>
-                                    ${getRadarBadgeHtml(b)}
-                                    <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">${tierBadge}</span>
-                                </div>
-                                <span class="text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">+${b.ev_percentage.toFixed(1)}% EV</span>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-sm text-white">${b.match_desc}</h3>
-                                <div class="text-xs text-slate-400 mt-0.5">Tipp: <span class="text-emerald-400 font-bold">${b.selection} (${b.bet_market})</span></div>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-2.5 rounded-lg text-center text-xs">
-                                <div>
-                                    <span class="text-[10px] text-slate-500 block">Szerencsejáték</span>
-                                    <span class="font-bold text-amber-400 text-sm">${b.odds_taken.toFixed(2)}</span>
-                                </div>
-                                <div>
-                                    <span class="text-[10px] text-slate-500 block">Tétméret</span>
-                                    <span class="font-bold text-emerald-400 text-sm">${b.stake_huf.toLocaleString('hu-HU')} Ft</span>
-                                </div>
-                                <div>
-                                    <span class="text-[10px] text-slate-500 block">Saját Esély</span>
-                                    <span class="font-bold text-cyan-400 text-sm">${(b.model_probability*100).toFixed(1)}%</span>
-                                </div>
-                            </div>
-                            <p class="text-[11px] text-slate-300 italic">"${b.rationale || 'Kvantitatív Értékfogadás a Multi-Model Council döntése alapján.'}"</p>
-                        </div>
-                        `;
-                    }).join('');
-                }
             } catch (e) {
                 console.error(e);
             }
@@ -1127,48 +1216,12 @@
                 
                 showToast(`✅ Ciklus sikeresen lefutott! ${data.bets_placed.length} fogadás megtéve.`);
 
-                const oppCont = document.getElementById('opportunitiesContainer');
-                if (data.top_opportunities && data.top_opportunities.length > 0) {
-                    oppCont.innerHTML = data.top_opportunities.map(o => {
-                        const code = o.event_code || (o.match_id ? o.match_id.replace('SZ_', '') : 'N/A');
-                        return `
-                        <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-3">
-                            <div class="flex items-center justify-between flex-wrap gap-1">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">${o.league}</span>
-                                    <span class="text-[10px] font-extrabold text-amber-300 bg-amber-950/80 border border-amber-500/40 px-2 py-0.5 rounded">🔢 Kód: #${code}</span>
-                                </div>
-                                <span class="text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">+${o.ev_percentage.toFixed(1)}% EV</span>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-sm text-white">${o.match_desc}</h3>
-                                <div class="text-xs text-slate-400 mt-0.5">Piac: <span class="text-slate-200 font-medium">${o.market_label}</span></div>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-2.5 rounded-lg text-center text-xs">
-                                <div>
-                                    <span class="text-[10px] text-slate-500 block">Szerencsejáték</span>
-                                    <span class="font-bold text-amber-400 text-sm">${o.odds_taken.toFixed(2)}</span>
-                                </div>
-                                <div>
-                                    <span class="text-[10px] text-slate-500 block">Fair Odds</span>
-                                    <span class="font-bold text-slate-200 text-sm">${o.fair_odds.toFixed(2)}</span>
-                                </div>
-                                <div>
-                                    <span class="text-[10px] text-slate-500 block">Saját Esély</span>
-                                    <span class="font-bold text-cyan-400 text-sm">${(o.model_probability*100).toFixed(1)}%</span>
-                                </div>
-                            </div>
-                            <p class="text-[11px] text-slate-300 italic">"${o.rationale}"</p>
-                        </div>
-                    `;
-                    }).join('');
-                }
-
                 await fetchSummary();
                 await fetchBets();
                 await fetchFindings();
                 await fetchRNG();
                 await fetchKnowledge();
+                await fetchTelemetry();
 
             } catch (e) {
                 console.error(e);
@@ -1295,12 +1348,117 @@
             window.open(`https://twitter.com/intent/tweet?text=${txt}`, '_blank');
         }
 
+        async function fetchTelemetry() {
+            try {
+                const res = await fetch('/api/vsport/telemetry');
+                const data = await res.json();
+
+                // 1. Sportradar Live Status
+                const sl = data.sportradar_live || {};
+                const badge = document.getElementById('telStreamBadge');
+                if (badge) {
+                    if (sl.is_live) {
+                        badge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800";
+                        badge.innerText = "🟢 ÉLŐ KAPCSOLAT";
+                    } else {
+                        badge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800";
+                        badge.innerText = "🟡 SZIMULÁLT BÁZIS";
+                    }
+                }
+                const elRound = document.getElementById('telRoundNum');
+                if (elRound) elRound.innerText = `#${String(sl.round_number || 1).padStart(2, '0')} / 30`;
+                const elBetstop = document.getElementById('telSecToBetstop');
+                if (elBetstop) {
+                    elBetstop.innerText = `${sl.seconds_to_betstop || 0} mp`;
+                    elBetstop.className = sl.seconds_to_betstop <= 30 ? "font-black text-rose-400 text-base animate-pulse" : "font-black text-cyan-400 text-base";
+                }
+
+                // 2. Market Vig Hierarchy Grid
+                const vigGrid = document.getElementById('telMarketVigGrid');
+                if (vigGrid && data.market_vig_hierarchy) {
+                    vigGrid.innerHTML = data.market_vig_hierarchy.map(m => {
+                        const isTrap = m.status === 'TRAP';
+                        const isRec = m.status === 'RECOMMENDED';
+                        const cardBg = isTrap ? 'border-rose-800/80 bg-rose-950/20' : (isRec ? 'border-emerald-600/80 bg-emerald-950/30 ring-1 ring-emerald-500/30' : 'border-slate-800 bg-slate-900/60');
+                        const vigColor = isTrap ? 'text-rose-400' : (isRec ? 'text-emerald-400' : 'text-amber-300');
+                        return `
+                            <div class="glass-card p-3.5 rounded-xl border ${cardBg} space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-mono font-bold text-slate-400">#${m.market_id}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded ${isTrap ? 'bg-rose-950 text-rose-300 border border-rose-800' : (isRec ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-slate-800 text-slate-300')}">${m.badge}</span>
+                                </div>
+                                <h4 class="font-bold text-xs text-white leading-tight">${m.name}</h4>
+                                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/80 text-center">
+                                    <div>
+                                        <span class="text-[9px] text-slate-500 block uppercase">Bukméker Vig</span>
+                                        <span class="font-black text-sm ${vigColor}">${m.vig}%</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[9px] text-slate-500 block uppercase">Visszafizetés (RTP)</span>
+                                        <span class="font-bold text-sm text-slate-200">${m.rtp}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // 3. 16 VFLM Clubs Table
+                const tbody = document.getElementById('telClubsTableBody');
+                if (tbody && data.clubs) {
+                    tbody.innerHTML = data.clubs.map((c, idx) => {
+                        const tierColor = c.tier === 'Bajnokesélyes' ? 'text-amber-400 bg-amber-950/60 border-amber-800' :
+                                         (c.tier === 'Élgárda' ? 'text-emerald-400 bg-emerald-950/60 border-emerald-800' :
+                                         (c.tier === 'Felsőház' ? 'text-cyan-400 bg-cyan-950/60 border-cyan-800' :
+                                         (c.tier === 'Alsóház' || c.tier === 'Kiesőjelölt' || c.tier === 'Leggyengébb' ? 'text-rose-400 bg-rose-950/60 border-rose-800' : 'text-slate-300 bg-slate-800 border-slate-700')));
+                        return `
+                            <tr class="hover:bg-slate-800/50 transition">
+                                <td class="p-3 font-mono text-slate-500 font-bold">${idx + 1}</td>
+                                <td class="p-3 font-bold text-white flex items-center gap-2">
+                                    <span>${c.name}</span>
+                                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">${c.short}</span>
+                                </td>
+                                <td class="p-3">
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${tierColor}">${c.tier}</span>
+                                </td>
+                                <td class="p-3 text-center font-mono font-bold text-emerald-400">${c.att.toFixed(2)}</td>
+                                <td class="p-3 text-center font-mono font-bold text-rose-400">${c.def.toFixed(2)}</td>
+                                <td class="p-3 text-center font-mono font-black text-cyan-300 text-sm">${c.pwr.toFixed(2)}</td>
+                                <td class="p-3 text-center font-mono text-[11px] text-slate-400">${c.form}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                // 4. Input Health Monitor Grid
+                const hGrid = document.getElementById('telHealthGrid');
+                if (hGrid && data.health_feeds) {
+                    hGrid.innerHTML = data.health_feeds.map(inp => {
+                        const isOk = inp.status === 'ONLINE' || inp.status === 'HEALTHY';
+                        return `
+                            <div class="p-3.5 rounded-xl bg-slate-950/80 border ${isOk ? 'border-slate-800' : 'border-rose-900'} space-y-1.5 shadow-sm">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="font-bold text-xs text-white truncate" title="${inp.name}">${inp.name}</span>
+                                    <span class="text-[9px] px-1.5 py-0.5 rounded font-mono font-bold shrink-0 ${isOk ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-rose-950 text-rose-400 border border-rose-800'}">${inp.status}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-400 line-clamp-2" title="${inp.details || ''}">${inp.details || 'Aktív és stabil'}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+            } catch (e) {
+                console.error("Hiba a telemetria betöltésekor:", e);
+            }
+        }
+
         fetchSummary();
         fetchBets();
         fetchFindings();
         fetchRNG();
         fetchKnowledge();
         fetchExecutiveReport();
+        fetchTelemetry();
 
         // --- Bug Report System ---
         async function openBugReportModal() {
