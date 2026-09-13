@@ -684,6 +684,13 @@ async def get_hypothesis_log_api(request: Request, limit: int = 50):
     from auditor.hypothesis_engine import hypothesis_engine
     return {"hypotheses": hypothesis_engine.get_recent_hypotheses(limit=limit)}
 
+@app.get("/api/system/lens-audit")
+async def get_system_lens_audit_api(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from auditor.master_lens_auditor import master_lens_auditor
+    return master_lens_auditor.get_full_system_lens_audit()
+
 @app.post("/api/explain-match-rejection")
 async def explain_match_rejection_api(request: Request, payload: dict = Body(...)):
     if not is_authenticated(request):
