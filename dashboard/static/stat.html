@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A 10 Eves Igazsag (18 010 Meccs Audit) | Autonom Bukmeker AI</title>
+    <title>A 10 Éves Igazság (18 010 Meccs Audit) • Kvantitatív Tippmix Műhely</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -27,7 +27,7 @@
             background-image: 
                 radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.04) 0%, transparent 40%),
                 radial-gradient(circle at 90% 80%, rgba(46, 204, 113, 0.04) 0%, transparent 40%);
-            padding-bottom: 60px;
+            padding-bottom: 90px;
         }
         header {
             background: rgba(24, 34, 30, 0.95);
@@ -55,7 +55,7 @@
             gap: 12px;
             text-decoration: none;
         }
-        .nav-links { display: flex; gap: 16px; }
+        .nav-links { display: flex; gap: 12px; flex-wrap: wrap; }
         .nav-btn {
             background: rgba(212, 175, 55, 0.1);
             color: var(--gold-light);
@@ -203,6 +203,62 @@
         .truth-banner h3 { font-family: 'Cinzel', serif; font-size: 26px; color: var(--gold-light); margin-bottom: 14px; }
         .truth-banner p { font-size: 15px; color: #e2e8f0; max-width: 900px; margin: 0 auto 20px; line-height: 1.7; }
         .truth-highlight { color: var(--gold); font-weight: 700; }
+
+        /* Bottom Fixed Navigation Dock */
+        .bottom-dock {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            background: rgba(11, 15, 25, 0.96);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(212, 175, 55, 0.35);
+            padding: 8px 12px;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+        }
+        .dock-container {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            text-align: center;
+        }
+        .dock-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .dock-item:hover { color: #f8fafc; }
+        .dock-item.active { color: #d4af37; font-weight: 800; }
+        .dock-icon { font-size: 18px; line-height: 1.2; }
+        .dock-btn-center {
+            margin-top: -20px;
+            padding: 6px 10px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #d4af37 0%, #f39c12 50%, #b8860b 100%);
+            border: 2px solid #ffffff;
+            color: #000000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+            text-decoration: none;
+            transition: transform 0.15s ease;
+            flex-shrink: 0;
+        }
+        .dock-btn-center:hover { transform: scale(1.05); }
+        .dock-btn-center:active { transform: scale(0.95); }
+        .dock-btn-center .dock-icon { font-size: 19px; }
+        .dock-btn-center span:last-child { font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.5px; }
     </style>
 </head>
 <body>
@@ -210,88 +266,89 @@
         <div class="header-content">
             <a href="/player" class="logo">
                 <i class="fa-solid fa-shield-halved"></i>
-                AUTONOM BUKMEKER AI
+                ALÍZ / BET • 10 ÉVES IGAZSÁG
             </a>
             <div class="nav-links">
-                <a href="/player" class="nav-btn"><i class="fa-solid fa-ticket"></i> Napi Szelveny</a>
-                <a href="/stat" class="nav-btn" style="background: var(--gold); color: #000;"><i class="fa-solid fa-chart-line"></i> 10 Eves Igazsag</a>
+                <a href="/player" class="nav-btn"><i class="fa-solid fa-ticket"></i> Szelvények</a>
+                <a href="/" class="nav-btn"><i class="fa-solid fa-briefcase"></i> Bankroll</a>
+                <a href="/about" class="nav-btn"><i class="fa-solid fa-compass-drafting"></i> Kódex</a>
             </div>
         </div>
     </header>
 
     <div class="container">
         <div class="hero-banner">
-            <div class="hero-tag"><i class="fa-solid fa-triangle-exclamation"></i> 18 010 Meccs Empirikus Visszatesztelese (2015-2025)</div>
-            <h1>A Piac Meztelen Igazsaga</h1>
+            <div class="hero-tag"><i class="fa-solid fa-triangle-exclamation"></i> 18 010 Meccs Empirikus Visszatesztelése (2015–2025)</div>
+            <h1>A Piac Meztelen Igazsága</h1>
             <p class="hero-desc">
-                Zero penzverde-igeret. Lefuttattuk a modern labdarugas elmult 10 evenek osszes merkozeset a legfobb europai topligakban (Premier League, La Liga, Serie A, Bundesliga, Ligue 1). Ime a feketen-feher bizonyitek: mit muvel a tokevel a piac hosszu tavon.
+                Zéró pénzverde-ígéret. Lefuttattuk a modern labdarúgás elmúlt 10 évének összes mérkőzését a legfőbb európai topligákban (Premier League, La Liga, Serie A, Bundesliga, Ligue 1). Íme a feketén-fehér bizonyíték: mit művel a tőkével a piac hosszú távon.
             </p>
         </div>
 
         <div class="models-grid">
-            <!-- 1. ATLAGOS JATEKOS -->
+            <!-- 1. ÁTLAGOS JÁTÉKOS -->
             <div class="model-card danger">
                 <div>
-                    <span class="model-badge">1. Modell - A Lakossag 99%-a</span>
-                    <h3 class="model-title">Atlagos Sportfogado</h3>
-                    <p class="model-subtitle">Papirforma, kotesek, szimpatia es szorzo-hajhaszas</p>
+                    <span class="model-badge">1. Modell – A Lakosság 99%-a</span>
+                    <h3 class="model-title">Átlagos Sportfogadó</h3>
+                    <p class="model-subtitle">Papírforma, kötések, szimpátia és szorzó-hajhászás</p>
                     <div class="pnl-box">
-                        <div class="pnl-label">100 000 Ft Kezdotoke Vegeredmenye</div>
+                        <div class="pnl-label">100 000 Ft Kezdőtőke Végeredménye</div>
                         <div class="pnl-val red">118 Ft</div>
-                        <div style="font-size: 12px; color: #ff7675; margin-top: 4px; font-weight: 700;">-99.9% (TELJES CSOD)</div>
+                        <div style="font-size: 12px; color: #ff7675; margin-top: 4px; font-weight: 700;">-99.9% (TELJES CSŐD)</div>
                     </div>
                     <ul class="model-specs">
-                        <li><i class="fa-solid fa-circle-xmark"></i> <strong>A Bukmekeri Arres (Vig) ledaralja:</strong> Minden feltett 100 Ft-bol 12-15 Ft automatikusan a haznal marad.</li>
-                        <li><i class="fa-solid fa-circle-xmark"></i> <strong>A Kotes-csapda:</strong> 3-as, 4-es kotesekben a buki matematikai elonye hatvanyozodik.</li>
-                        <li><i class="fa-solid fa-circle-xmark"></i> <strong>Fegyelem hianya:</strong> Vesztes szerianal emelt tet (Martingale-bukas).</li>
+                        <li><i class="fa-solid fa-circle-xmark"></i> <strong>A Bukmékeri Árrés (Vig) ledarálja:</strong> Minden feltett 100 Ft-ból 12–15 Ft automatikusan a háznál marad.</li>
+                        <li><i class="fa-solid fa-circle-xmark"></i> <strong>A Kötés-csapda:</strong> 3-as, 4-es kötésekben a bukméker matematikai előnye hatványozódik.</li>
+                        <li><i class="fa-solid fa-circle-xmark"></i> <strong>Fegyelem hiánya:</strong> Vesztes szériánál emelt tét (Martingale-bukás).</li>
                     </ul>
                 </div>
                 <div style="font-size: 11px; color: #888; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px;">
-                    Matematikai bizonyossag: a jatekos garantaltan elverzik 1-2 ev alatt.
+                    Matematikai bizonyosság: a játékos garantáltan elvérzik 1–2 év alatt.
                 </div>
             </div>
 
             <!-- 2. STATIKUS MATEK -->
             <div class="model-card warning">
                 <div>
-                    <span class="model-badge">2. Modell - Szuretlen Kvant</span>
+                    <span class="model-badge">2. Modell – Szűretlen Kvant</span>
                     <h3 class="model-title">Vak +EV Statika</h3>
-                    <p class="model-subtitle">Barmilyen meccs, ami papiron elarazott, szurok nelkul</p>
+                    <p class="model-subtitle">Bármilyen meccs, ami papíron elárazott, szűrők nélkül</p>
                     <div class="pnl-box">
-                        <div class="pnl-label">100 000 Ft Kezdotoke Vegeredmenye</div>
+                        <div class="pnl-label">100 000 Ft Kezdőtőke Végeredménye</div>
                         <div class="pnl-val red">24 100 Ft</div>
-                        <div style="font-size: 12px; color: #f39c12; margin-top: 4px; font-weight: 700;">-75.9% (TOKEVESZTES)</div>
+                        <div style="font-size: 12px; color: #f39c12; margin-top: 4px; font-weight: 700;">-75.9% (TŐKEVESZTÉS)</div>
                     </div>
                     <ul class="model-specs">
-                        <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>Underdog-csapda:</strong> 4.00 feletti szorzokon papiron +EV van, de a valosagban 31 meccses losing streak-be futott.</li>
-                        <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>Liga-vakfolt:</strong> A Premier League es La Liga szuper-hatekony piacain a modell folyamatosan veszitett.</li>
-                        <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>Bunda es motivacio hianya:</strong> A szezonvegi megegyezeseket nem ismerte fel.</li>
+                        <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>Underdog-csapda:</strong> 4.00 feletti szorzókon papíron +EV van, de a valóságban 31 meccses vesztő szériába (losing streak) futott.</li>
+                        <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>Liga-vakfolt:</strong> A Premier League és La Liga szuper-hatékony piacain a modell folyamatosan veszített.</li>
+                        <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>Bunda és motiváció hiánya:</strong> A szezonvégi megegyezéseket nem ismerte fel.</li>
                     </ul>
                 </div>
                 <div style="font-size: 11px; color: #888; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px;">
-                    Tanulsag: A matek magaban keves, ha a piaci korrupciot nem szurod ki.
+                    Tanulság: A matek magában kevés, ha a piaci korrupciót és a túlfeszített piacokat nem szűröd ki.
                 </div>
             </div>
 
-            <!-- 3. ADAPTIV WALK-FORWARD -->
+            <!-- 3. ADAPTÍV WALK-FORWARD -->
             <div class="model-card success">
                 <div>
-                    <span class="model-badge">3. Modell - A Mi Motorunk</span>
-                    <h3 class="model-title">Adaptiv Walk-Forward</h3>
-                    <p class="model-subtitle">10 eves tanulas, 0.25x Kelly, Biscotto & Odds-plafon szuro</p>
+                    <span class="model-badge">3. Modell – A Mi Motorunk</span>
+                    <h3 class="model-title">Adaptív Walk-Forward</h3>
+                    <p class="model-subtitle">10 éves tanulás, 0.25x Kelly, Biscotto & Odds-plafon szűrő</p>
                     <div class="pnl-box">
-                        <div class="pnl-label">100 000 Ft Kezdotoke Vegeredmenye</div>
+                        <div class="pnl-label">100 000 Ft Kezdőtőke Végeredménye</div>
                         <div class="pnl-val green">107 781 Ft</div>
-                        <div style="font-size: 12px; color: #2ecc71; margin-top: 4px; font-weight: 700;">+7.8% NETTO PROFIT (Max DD: 13.2%)</div>
+                        <div style="font-size: 12px; color: #2ecc71; margin-top: 4px; font-weight: 700;">+7.8% NETTÓ PROFIT (Max DD: 13.2%)</div>
                     </div>
                     <ul class="model-specs">
-                        <li><i class="fa-solid fa-circle-check"></i> <strong>Odds-plafon (1.25 - 3.50):</strong> Kizarja a matematikai illuziot kelto magas underdog szorzokat.</li>
-                        <li><i class="fa-solid fa-circle-check"></i> <strong>Biscotto-karanten:</strong> Dontetlen odds <= 2.25 eseten azonnali zarolas (korrupciovedelem).</li>
-                        <li><i class="fa-solid fa-circle-check"></i> <strong>0.25x Tort-Kelly tokevedelem:</strong> Soha nem kockaztat 3.5%-nal tobbet, igy tulelte a legrosszabb eveket is.</li>
+                        <li><i class="fa-solid fa-circle-check"></i> <strong>Odds-plafon (1.25 – 3.50):</strong> Kizárja a matematikai illúziót keltő magas underdog szorzókat.</li>
+                        <li><i class="fa-solid fa-circle-check"></i> <strong>Biscotto-karantén:</strong> Döntetlen odds &le; 2.25 esetén azonnali zárolás (korrupcióvédelem).</li>
+                        <li><i class="fa-solid fa-circle-check"></i> <strong>0.25x Tört-Kelly tőkevédelem:</strong> Soha nem kockáztat 3.5%-nál többet, így túlélte a legrosszabb éveket is.</li>
                     </ul>
                 </div>
                 <div style="font-size: 11px; color: #2ecc71; border-top: 1px solid rgba(46,204,113,0.2); padding-top: 10px; font-weight: 600;">
-                    Eredmeny: 18 010 meccsen at megvedte a toket es pozitiv hozamot termelt.
+                    Eredmény: 18 010 meccsen át megvédte a tőkét és pozitív hozamot termelt.
                 </div>
             </div>
         </div>
@@ -299,25 +356,25 @@
         <div class="section-box">
             <div class="section-header">
                 <i class="fa-solid fa-microscope"></i>
-                <h2>Mit Tanultunk 10 Ev es 18 010 Meccs Alatt?</h2>
+                <h2>Mit Tanultunk 10 Év és 18 010 Meccs Alatt?</h2>
             </div>
             <div class="insights-grid">
                 <div class="insight-card alert">
-                    <div class="insight-title"><i class="fa-solid fa-handshake-slash"></i> Az Olasz "Biscotto" Jelenseg</div>
+                    <div class="insight-title"><i class="fa-solid fa-handshake-slash"></i> Az Olasz „Biscotto” Jelenség</div>
                     <div class="insight-desc">
-                        A Serie A es B utolso 4 fordulojaban, amikor mindket csapatnak tokeletesen megfelel az 1 pont a kieses elkerulesere, a dontetlen szorzoja 3.20-rol bezuhan 1.60-2.10 koze. A szuretlen algoritmusok itt hazai vagy vendeg gyozelmet tennek fel a magas odds miatt - es elvereznenek. A mi Biscotto-szuronk ezeket azonnal karantenba teszi.
+                        A Serie A és B utolsó 4 fordulójában, amikor mindkét csapatnak tökéletesen megfelel az 1 pont a kiesés elkerülésére, a döntetlen szorzója 3.20-ról bezuhan 1.60–2.10 közé. A szűretlen algoritmusok itt hazai vagy vendég győzelmet tennének fel a magas odds miatt – és elvéreznének. A mi Biscotto-szűrőnk ezeket azonnal karanténba helyezi.
                     </div>
                 </div>
                 <div class="insight-card info">
                     <div class="insight-title"><i class="fa-solid fa-shield-virus"></i> Premier League & La Liga Csapda</div>
                     <div class="insight-desc">
-                        A 10 eves szimulacio igazolta: a vilag legnepszerubb ligaiban (PL, La Liga) a Pinnacle es az azsiai piac annyira tokeletesen araz, hogy a retail bukmekerek arrese szinte ledolgozhatatlan. A valodi, kihasznalhato elarazasok a kisebb figyelemmel kisert piacokon (Ligue 1, del-amerikai ligak, tenisz selejtezok) keletkeznek.
+                        A 10 éves szimuláció igazolta: a világ legnépszerűbb ligáiban (PL, La Liga) a Pinnacle és az ázsiai piac annyira tökéletesen áraz, hogy a lakossági bukmékerek árrése szinte ledolgozhatatlan. A valódi, kihasználható elárazások a kisebb figyelemmel kísért piacokon (Ligue 1, dél-amerikai ligák, tenisz selejtezők) keletkeznek.
                     </div>
                 </div>
                 <div class="insight-card success">
-                    <div class="insight-title"><i class="fa-solid fa-scale-balanced"></i> A 0.25x Kelly Eletbiztositas</div>
+                    <div class="insight-title"><i class="fa-solid fa-scale-balanced"></i> A 0.25x Kelly Életbiztosítás</div>
                     <div class="insight-desc">
-                        A tiszta (1.0x) Kelly-keplet elmeletileg maximalizalja a novekedest, de a gyakorlatban 60-80%-os tokecsokkenest (Drawdown) okoz egy balszerencses heten. A negyed (0.25x) Kelly szigoru gepi korlatja miatt a maximalis visszaeses 10 ev alatt mindossze 13.2% volt.
+                        A tiszta (1.0x) Kelly-képlet elméletileg maximalizálja a növekedést, de a gyakorlatban 60–80%-os tőkecsökkenést (Drawdown) okoz egy balszerencsés héten. A negyed (0.25x) Kelly szigorú gépi korlátja miatt a maximális visszaesés 10 év alatt mindössze 13.2% volt.
                     </div>
                 </div>
             </div>
@@ -326,60 +383,60 @@
         <div class="section-box">
             <div class="section-header">
                 <i class="fa-solid fa-table-list"></i>
-                <h2>Empirikus Eredmenyek Ligankent (10 Eves Walk-Forward)</h2>
+                <h2>Empirikus Eredmények Ligánként (10 Éves Walk-Forward)</h2>
             </div>
             <div class="table-responsive">
                 <table>
                     <thead>
                         <tr>
-                            <th>Bajnoksag</th>
-                            <th>Idoszak</th>
+                            <th>Bajnokság</th>
+                            <th>Időszak</th>
                             <th>Elemzett Meccsek</th>
-                            <th>Nyerési Arany (WR)</th>
-                            <th>Kumulalt P&L</th>
-                            <th>Konyvvizsgaloi Statusz</th>
+                            <th>Nyerési Arány (WR)</th>
+                            <th>Kumulált P&L</th>
+                            <th>Könyvvizsgálói Státusz</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td><strong>Francia Ligue 1</strong></td>
-                            <td class="mono">2015 - 2025</td>
+                            <td class="mono">2015 – 2025</td>
                             <td class="mono">3 800 db</td>
                             <td class="mono">53.8%</td>
                             <td class="mono" style="color: #2ecc71; font-weight: 700;">+19 732 Ft</td>
-                            <td><span class="tag-pill win">EROSEN AJANLOTT (+EV)</span></td>
+                            <td><span class="tag-pill win">ERŐSEN AJÁNLOTT (+EV)</span></td>
                         </tr>
                         <tr>
                             <td><strong>Olasz Serie A</strong></td>
-                            <td class="mono">2015 - 2025</td>
+                            <td class="mono">2015 – 2025</td>
                             <td class="mono">3 800 db</td>
                             <td class="mono">48.2%</td>
                             <td class="mono" style="color: #2ecc71; font-weight: 700;">+1 901 Ft</td>
-                            <td><span class="tag-pill win">POZITIV (Biscotto szurovel)</span></td>
+                            <td><span class="tag-pill win">POZITÍV (Biscotto-szűrővel)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Nemet Bundesliga</strong></td>
-                            <td class="mono">2015 - 2025</td>
+                            <td><strong>Német Bundesliga</strong></td>
+                            <td class="mono">2015 – 2025</td>
                             <td class="mono">3 060 db</td>
                             <td class="mono">44.1%</td>
                             <td class="mono" style="color: #bdc3c7;">-1 167 Ft</td>
-                            <td><span class="tag-pill flat">SEMLEGES / HATARON</span></td>
+                            <td><span class="tag-pill flat">SEMLEGES / HATÁRON</span></td>
                         </tr>
                         <tr>
                             <td><strong>Spanyol La Liga</strong></td>
-                            <td class="mono">2015 - 2025</td>
+                            <td class="mono">2015 – 2025</td>
                             <td class="mono">3 800 db</td>
                             <td class="mono">41.9%</td>
                             <td class="mono" style="color: #e74c3c;">-5 305 Ft</td>
-                            <td><span class="tag-pill loss">KIZARVA (Tul feszes piac)</span></td>
+                            <td><span class="tag-pill loss">KIZÁRVA (Túl feszes piac)</span></td>
                         </tr>
                         <tr>
                             <td><strong>Angol Premier League</strong></td>
-                            <td class="mono">2015 - 2025</td>
+                            <td class="mono">2015 – 2025</td>
                             <td class="mono">3 800 db</td>
                             <td class="mono">39.4%</td>
                             <td class="mono" style="color: #e74c3c;">-11 475 Ft</td>
-                            <td><span class="tag-pill loss">KIZARVA (Bukmekeri csapda)</span></td>
+                            <td><span class="tag-pill loss">KIZÁRVA (Bukmékeri csapda)</span></td>
                         </tr>
                     </tbody>
                 </table>
@@ -387,17 +444,51 @@
         </div>
 
         <div class="truth-banner">
-            <h3><i class="fa-solid fa-scroll"></i> A Nagy Kovetkeztetes: Nem Penzverde, Hanem Fegyelem</h3>
+            <h3><i class="fa-solid fa-scroll"></i> A Nagy Következtetés: Nem Pénzverde, Hanem Fegyelem</h3>
             <p>
-                A sportfogadasban a bukmeker hazi elonye akkora, hogy az amatorok 99%-a teljesen tonkremegy. A mi 10 eves szimulacionk megdonthetetlen bizonyiteka, hogy <span class="truth-highlight">meg a legfejlettebb neuralis es matematikai modellekkel sem lehet "meggazdagodni holnapra"</span>. 
+                A sportfogadásban a bukméker házi előnye akkora, hogy az amatőrök 99%-a teljesen tönkremegy. A mi 10 éves szimulációnk megdönthetetlen bizonyítéka, hogy <span class="truth-highlight">még a legfejlettebb neurális és matematikai modellekkel sem lehet „meggazdagodni holnapra”</span>. 
             </p>
             <p>
-                A rendszer celja nem a csodavaras, hanem a <span class="truth-highlight">kokemeny tokevedelem</span>: kiszurni a csaloka meccseket, kizarolag ott tenni tetet, ahol a Szerencsejatek Zrt. arelmaradasa valos matematikai elonyt (+EV) ad, es a 0.25x Kelly-vel biztositani, hogy a tokenk 10 ev mulva is eletben legyen es novekedjen.
+                A rendszer célja nem a csodavárás, hanem a <span class="truth-highlight">kőkemény tőkevédelem</span>: kiszűrni a csalóka meccseket, kizárólag ott tenni tétet, ahol a Szerencsejáték Zrt. árelmaradása valós matematikai előnyt (+EV) ad, és a 0.25x Kelly-vel biztosítani, hogy a tőkénk 10 év múlva is életben legyen és növekedjen.
             </p>
             <a href="/player" class="nav-btn" style="background: var(--gold); color: #000; font-size: 15px; padding: 12px 28px;">
-                <i class="fa-solid fa-arrow-right"></i> Vissza a Napi Szelvenyhez
+                <i class="fa-solid fa-arrow-right"></i> Vissza a Napi Szelvényhez
             </a>
         </div>
     </div>
+
+    <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ -->
+    <nav class="bottom-dock">
+        <div class="dock-container">
+            <a href="/player" class="dock-item">
+                <span class="dock-icon">⚽</span>
+                <span>Tippmix</span>
+            </a>
+            <a href="/lovi" class="dock-item">
+                <span class="dock-icon">🏇</span>
+                <span>Lovi</span>
+            </a>
+            <a href="/lottoeu" class="dock-item">
+                <span class="dock-icon">⭐</span>
+                <span>Euro</span>
+            </a>
+            <a href="/player?cashier=1" class="dock-btn-center" title="Lottózói Kasszás HUD">
+                <span class="dock-icon">🎰</span>
+                <span>Kassza HUD</span>
+            </a>
+            <a href="/lotto" class="dock-item">
+                <span class="dock-icon">🎱</span>
+                <span>Ötös</span>
+            </a>
+            <a href="/portfolio" class="dock-item">
+                <span class="dock-icon">⚖️</span>
+                <span>Súlyzó</span>
+            </a>
+            <a href="/about" class="dock-item">
+                <span class="dock-icon">📐</span>
+                <span>Kódex</span>
+            </a>
+        </div>
+    </nav>
 </body>
 </html>
