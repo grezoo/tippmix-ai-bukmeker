@@ -371,22 +371,16 @@ async def serve_sw():
 
 @app.get("/api/lovi/daily-race")
 async def get_lovi_daily_race(request: Request):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     race_data = lovi_engine.get_today_featured_kincsem_plus()
     race_data["past_results"] = lovi_engine.get_recent_race_results()
     return race_data
 
 @app.get("/api/lovi/results")
 async def get_lovi_results(request: Request):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     return lovi_engine.get_recent_race_results()
 
 @app.get("/api/lovi/archive")
 async def get_lovi_archive(request: Request, hippo: str = "Deauville", limit: int = 10):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     return lovi_engine.fetch_historical_from_open_pmu(hippo=hippo, limit=limit)
 
 @app.get("/api/lotto/latest")
