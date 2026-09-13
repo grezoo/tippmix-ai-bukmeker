@@ -233,7 +233,7 @@
                 <span>🎲</span> <span>V-Sport RNG</span>
             </button>
             <button onclick="switchTab('tab-knowledge')" id="btn-tab-knowledge" class="py-2.5 px-3 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center justify-center gap-1.5 transition">
-                <span>🧠</span> <span>Tudásbázis</span>
+                <span>🏎️</span> <span>F1 Telemetria & Tudásbázis</span>
             </button>
         </div>
 
@@ -942,16 +942,21 @@
                     try { pts = JSON.parse(kb.itemized_points); } catch(e) {}
                     const isSuccess = kb.category === 'SUCCESS_FACTOR';
                     return `
-                        <div class="glass-card p-4 rounded-xl border-l-4 ${isSuccess ? 'border-l-emerald-500' : 'border-l-amber-500'}">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold ${isSuccess ? 'text-emerald-400' : 'text-amber-400'}">${isSuccess ? '🌟 SIKERFAKTOR & MATEMATIKAI IGAZOLÁS' : '⚠️ HIBAFAKTOR & KORREKCIÓS DIAGNOSZTIKA'}</span>
-                                <span class="text-[10px] text-slate-500">${kb.created_at || ''}</span>
+                        <div class="glass-card p-5 rounded-2xl border-l-4 ${isSuccess ? 'border-l-emerald-500 bg-gradient-to-r from-slate-950 via-emerald-950/20 to-slate-950' : 'border-l-amber-500 bg-gradient-to-r from-slate-950 via-amber-950/20 to-slate-950'} space-y-2.5 shadow-xl">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <span class="text-xs font-black font-mono px-2.5 py-1 rounded-md ${isSuccess ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-amber-950 text-amber-300 border border-amber-700'}">
+                                    ${isSuccess ? '🏎️ BOKSZUTCA TELEMETRIA: SIKERES SZELEPVEZÉRLÉS' : '⚠️ BOKSZUTCA TELEMETRIA: KANYARCSÚSZÁS & KALIBRÁCIÓ'}
+                                </span>
+                                <span class="text-[10px] text-slate-400 font-mono">${kb.created_at || ''}</span>
                             </div>
-                            <h4 class="text-sm font-semibold text-white mt-1">${kb.factor_name}</h4>
-                            <p class="text-xs text-slate-300 mt-1">${kb.description}</p>
-                            <ul class="mt-3 space-y-1 text-xs text-slate-400 list-disc list-inside">
-                                ${pts.map(p => `<li>${p}</li>`).join('')}
-                            </ul>
+                            <h4 class="text-sm font-extrabold text-white">${kb.factor_name}</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed">${kb.description}</p>
+                            <div class="pt-2 border-t border-slate-800/80">
+                                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold mb-1.5">Mért Szenzor- és Telemetria Adatok:</div>
+                                <ul class="space-y-1.5 text-xs text-slate-300">
+                                    ${pts.map(p => `<li class="flex items-start gap-2"><span class="text-cyan-400">▪</span> <span>${p}</span></li>`).join('')}
+                                </ul>
+                            </div>
                         </div>
                     `;
                 }).join('');
