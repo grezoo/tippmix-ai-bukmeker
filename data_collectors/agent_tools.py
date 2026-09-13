@@ -133,7 +133,7 @@ class AgentToolbox:
                 "directive": (
                     f"A(z) '{numeric_code}' kódszám nem található a helyi adatbázisban. "
                     "SZIGORÚ SZABÁLY: TILOS KITALÁLNI BÁRMILYEN MECCSET VAGY SPORTÁGOT! "
-                    "Kérdezd meg Alíztól célirányosan: "
+                    "Kérdezd meg a felhasználótól célirányosan: "
                     "1. Melyik sportág és melyik két csapat játszik ezen a kódon? "
                     "2. Milyen szorzót (oddsot) lát a papíron/terminálon a kimenetelekre? "
                     "Ígérd meg, hogy amint megadja a csapatokat/számokat, azonnal kiszámolod a valós matematikai értéket és kockázatot!"

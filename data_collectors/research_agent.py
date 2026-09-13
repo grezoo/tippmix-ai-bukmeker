@@ -135,8 +135,8 @@ class GeminiAutonomousAgentEngine:
             f"- Today's {len(pending_bets)} Approved Ranked Slips Total Stake: {total_stake:,.0f} HUF (Potential Payout: {total_potential_win:,.0f} HUF, Average +EV: +{avg_ev:.1f}%)\n"
             f"- Matches Detail:\n{matches_text}\n"
             f"- Bookmaker Overrounds Identified: {high_vig_count} | Bookmaker Blunders: {blunder_count} | Open System Issues: {open_bugs_count}\n\n"
-            f"MISSION: Generate a concise, ultra-professional daily executive report for the OWNER (Alíz) in fluent Hungarian from the perspective of the 3 executives.\n"
-            f"CRITICAL RULES:\n"
+            f"MISSION: Generate a concise, ultra-professional quantitative daily briefing in fluent Hungarian.\n"
+            f"RULES:\n"
             f"1. Zero sycophancy, zero roleplay, zero fake executive personas ('CEO', 'Board', 'Owner', 'Alíz'). State raw facts, risk mitigations, and exact mathematical advantages.\n"
             f"2. Focus strictly on statistical edge (xG, Poisson, Understat baselines), Kelly capital preservation (0.25x), and official 5-digit SZRT terminal codes.\n"
             f"3. Return ONLY a valid JSON object matching this schema (all string values in professional, objective Hungarian):\n"
@@ -240,32 +240,32 @@ class GeminiAutonomousAgentEngine:
 
         hypotheses = [
             {
-                "id": "THESIS_1",
-                "title": "📊 1. Stratégia: Kereszt-Sport Szinergia & Volatilitás-Simítás",
-                "status": "🟡 AKTÍV TESZTELÉS",
-                "description": "Nagy bizonyosságú kézilabda és tenisz horgonyok kombinálása magas +EV-s labdarúgással a tőkevisszaesés (drawdown) minimalizálására.",
-                "target_metric": "Max Drawdown < 12% és Win Rate >= 65%"
+                "id": "MODEL_1",
+                "title": "📊 1. Modell: Poisson & Dixon-Coles xG Eloszlás",
+                "status": "🟢 ÉLŐ MOTOR",
+                "description": "Várható gólok (xG) és Poisson eloszlás számítása a csapatok támadó- és védőértékeiből.",
+                "target_metric": "Brier Score < 0.22 és Valós xG Fölény"
             },
             {
-                "id": "THESIS_2",
-                "title": "📊 2. Stratégia: Lakossági Torzítás Kihasználása (Public Herd Bias)",
-                "status": "🔵 KÉSZENLÉTBEN",
-                "description": "A lakosság által túlfizetett favoritok ellenében a nemzetközileg alulértékelt szorzók szisztematikus megjátszása.",
-                "target_metric": "ROI >= +8.5% alulértékelt piacokon"
+                "id": "MODEL_2",
+                "title": "📊 2. Modell: Nemzetközi Sharp Benchmark (+EV)",
+                "status": "🟢 ÉLŐ MOTOR",
+                "description": "A Szerencsejáték Zrt. szorzóinak összevetése a Pinnacle éles piacaival a pozitív várható érték (+EV >= 5%) azonosítására.",
+                "target_metric": "SZRT Odds > Pinnacle Fair Odds (+EV)"
             },
             {
-                "id": "THESIS_3",
-                "title": "📊 3. Stratégia: Döntetlen-Klaszter Modell (Draw Density)",
-                "status": "🔵 KÉSZENLÉTBEN",
-                "description": "Alacsony várható gólszámú ligák szisztematikus 3.00+ szorzójú döntetlenjeinek kiaknázása.",
-                "target_metric": "+10.0% feletti tiszta várható érték (+EV)"
+                "id": "MODEL_3",
+                "title": "📊 3. Modell: 0.25x Tört Kelly Tőkevédelem",
+                "status": "🟢 ÉLŐ MOTOR",
+                "description": "A szórás elleni védelem érdekében a Kelly-kritérium legfeljebb negyedét allokáljuk eseményenként, konzervatív skálázással.",
+                "target_metric": "Max Tét <= 3-4% tőke, Drawdown fegyelem"
             },
             {
-                "id": "THESIS_4",
-                "title": "📊 4. Stratégia: Meteorológiai & Pályasokk Korrekció",
-                "status": "🔵 KÉSZENLÉTBEN",
-                "description": "Élő időjárási radaron észlelt esőzés beépítése a gólszám-modellbe még a lottózói szorzók módosítása előtt.",
-                "target_metric": "Under 2.5 találati arány >= 70%"
+                "id": "MODEL_4",
+                "title": "📊 4. Modell: Terminál-kompatibilis Eseményvalidáció",
+                "status": "🟢 ÉLŐ MOTOR",
+                "description": "Minden szelvény kizárólag a hivatalos Szerencsejáték Zrt. 5-jegyű lottózói kódjaival kerül kiadásra a fizikai terminálon való megjátszhatóságért.",
+                "target_metric": "100% 5-jegyű kód ellenőrzöttség"
             }
         ]
 
@@ -274,9 +274,9 @@ class GeminiAutonomousAgentEngine:
             "owner_summary": owner_summary,
             "employees": [ceo_report, cro_report, cco_report],
             "current_summit_experiment": {
-                "name": "🛡️ Kereszt-Sport Szórásvédelem (Foci + Kézilabda/Tenisz Horgonyok)",
-                "rationale": "A labdarúgás magasabb szórását stabilabb kézilabda és tenisz horgonyokkal ellensúlyozzuk a tőkevisszaesés (drawdown) minimalizálására.",
-                "status": "🟢 ÉLŐ TESZTELÉS ALATT"
+                "name": "🛡️ Szigorú Kvantitatív Szűrés & Tőkevédelem",
+                "rationale": "Csak pozitív várható értékű (+EV), 1.25 és 3.50 közötti szorzójú, 5-jegyű kóddal hitelesített mérkőzések kerülhetnek feladásra.",
+                "status": "🟢 AKTÍV MATEMATIKAI SZŰRÉS"
             },
             "hypotheses": hypotheses
         }

@@ -146,7 +146,7 @@ class SettlementEngine:
         settled_reports = []
 
         for bet in pending:
-            # Szigorú szabály: Csak Alíz által megjátszott szelvény számolható el
+            # Szigorú szabály: Csak a felhasználó által visszaigazoltan megjátszott szelvény számolható el
             if not bet.get("confirmed_by_user"):
                 continue
 

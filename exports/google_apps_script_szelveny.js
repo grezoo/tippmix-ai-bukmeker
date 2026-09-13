@@ -1,13 +1,12 @@
-﻿/**
+/**
  * =============================================================================
- * GOOGLE APPS SCRIPT: AUTONÓM TIPPMIX SZELVÉNY GENERÁTOR A FELESÉGEDNEK
+ * GOOGLE APPS SCRIPT: KVANTITATÍV TIPPMIX SZELVÉNY SZINKRONIZÁLÓ
  * =============================================================================
  * Ezt a kódot másold be a Google Táblázatod "Bővítmények" -> "Apps Script" menüjébe!
- * Így a feleséged a kávézóban, a telefonján lévő Google Táblázatok appban is látja
- * a játszható meccseket, a tippeket és a javasolt téteket!
+ * Valós idejű szinkronizáció a Tippmix kínálatából.
  */
 
-function frissitSzelvenyAFelesegemnek() {
+function frissitTippmixSzelveny() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName("Játszható Szelvény") || ss.insertSheet("Játszható Szelvény");
   

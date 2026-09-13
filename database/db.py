@@ -92,7 +92,7 @@ class DatabaseManager:
                 if "stake_huf" not in shadow_cols:
                     cursor.execute("ALTER TABLE shadow_matches ADD COLUMN stake_huf REAL")
                 
-                # Clean slate reset: start fresh from 100,000 HUF for live Alíz betting
+                # Clean slate reset: start fresh from 100,000 HUF for live betting
                 cursor.execute("CREATE TABLE IF NOT EXISTS system_state (key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
                 cursor.execute("SELECT value FROM system_state WHERE key = 'clean_slate_2026_09_07'")
                 clean_row = cursor.fetchone()
@@ -544,7 +544,7 @@ class DatabaseManager:
                 """, (st, brow["event_code"], brow["match_id"]))
 
             conn.commit()
-            self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Alíz feladta a #{bet_id} szelvényt a lottózói terminálon.")
+            self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Feladott szelvény rögzítve a terminálon: #{bet_id}.")
             return cursor.rowcount > 0
 
     def get_pending_bets(self) -> List[Dict[str, Any]]:
@@ -895,7 +895,7 @@ class DatabaseManager:
                     WHERE id = ?
                 """, (float(stake_huf), float(stake_huf), bet_id))
                 conn.commit()
-                self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Alíz feladta a #{bet_id} szelvényt a lottózói terminálon.")
+                self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Feladott szelvény rögzítve a terminálon: #{bet_id}.")
                 return bet_id
             
             # 3. If not in virtual_bets, copy full record from shadow_matches
@@ -938,7 +938,7 @@ class DatabaseManager:
                 new_id = cursor.lastrowid
                 conn.commit()
                 self.record_bankroll_snapshot("BET_PLACED", f"Placed bet #{new_id} on {m.get('match_desc', '')}")
-                self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Alíz feladta a #{new_id} szelvényt a lottózói terminálon.")
+                self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Feladott szelvény rögzítve a terminálon: #{new_id}.")
                 return new_id
         return None
 

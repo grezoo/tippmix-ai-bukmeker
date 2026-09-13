@@ -522,7 +522,7 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
         selected_bets = daily_bets
 
         if not selected_bets:
-            # Ellenőrizzük, hogy Alíz mazsolázott-e a heti meccsekből
+            # Ellenőrizzük, hogy a felhasználó választott-e a meccsekből
             user_active_bets = [b for b in db.get_all_bets() if b.get("confirmed_by_user") and b.get("status") == "PENDING" and (b.get("sport") or "") != "eurojackpot"]
             if user_active_bets:
                 total_st = sum(float(b.get("stake_huf") or 300) for b in user_active_bets)
@@ -532,12 +532,12 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
                 
                 selected_bets = user_active_bets
                 strategy_decision = {
-                    "strategy_type": "ALIZ_ACTIVE_SLIP",
-                    "badge": f"👑 ALÍZ MAZSOLÁZOTT SZELVÉNYE ({len(user_active_bets)} MECCS)",
+                    "strategy_type": "USER_ACTIVE_SLIP",
+                    "badge": f"🎯 AKTÍV SZELVÉNY ({len(user_active_bets)} MECCS)",
                     "badge_color": "bg-emerald-950 text-emerald-300 border-emerald-500",
                     "suggested_total_stake_huf": total_st,
-                    "cashier_instruction": f"Alíz a heti műsorból kiválasztott {len(user_active_bets)} rangadót. Játékban van a terminálon!",
-                    "reasoning": f"A napi kínálat helyett Alíz a heti műsorból mazsolázott: {', '.join(b.get('match_desc', '') for b in user_active_bets)}. A szelvény játékban van!",
+                    "cashier_instruction": f"A kiválasztott {len(user_active_bets)} rangadó játékban van a terminálon!",
+                    "reasoning": f"Kiválasztott mérkőzések a heti műsorból: {', '.join(b.get('match_desc', '') for b in user_active_bets)}. A szelvény játékban van!",
                     "leg_count": len(user_active_bets),
                     "min_kotes": len(user_active_bets),
                     "max_potential_payout_huf": round(total_st * odds_mult)
