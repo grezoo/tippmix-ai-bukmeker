@@ -45,7 +45,7 @@ BOOKMAKER_BLUNDER_THRESHOLD_PERCENT = 0.08  # 8%+ deviation from sharp Pinnacle 
 ODDS_DELAY_DISCREPANCY_THRESHOLD = 0.12     # 12%+ discrepancy indicating stale line / delayed update
 
 # External API Keys (loaded from .env with fallback)
-ODDS_API_KEYS_RAW = os.getenv("ODDS_API_KEYS", os.getenv("ODDS_API_KEY", "***REDACTED_ODDS_KEY_3***"))
+ODDS_API_KEYS_RAW = os.getenv("ODDS_API_KEYS", os.getenv("ODDS_API_KEY", "***REDACTED_ODDS_KEY_1***,***REDACTED_ODDS_KEY_2***,***REDACTED_ODDS_KEY_3***"))
 ODDS_API_KEYS = [k.strip() for k in ODDS_API_KEYS_RAW.split(",") if k.strip()]
 ODDS_API_KEY = ODDS_API_KEYS[0] if ODDS_API_KEYS else ""
 FOOTBALL_DATA_API_KEY = os.getenv("FOOTBALL_DATA_API_KEY", "")
