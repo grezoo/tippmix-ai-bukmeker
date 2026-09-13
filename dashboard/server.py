@@ -637,25 +637,33 @@ async def explain_match_rejection_api(request: Request, payload: dict = Body(...
     evaluated_odds = payload.get("evaluated_odds", odds_1)
     
     system_instruction = (
-        "Te vagy az Elite Bet AI és Alíz professzionális, emberi, transzparens kvantitatív sportfogadási AI elemzője. "
-        "Kizárólag a közvetlen elemzést írd meg kedves, barátságos, de pénzügyileg 100%-ban őszinte stílusban. "
-        "Soha ne ismételd el a bemenetet, ne írd ki a rendszerutasításokat, hanem egyből a válaszoddal indíts!"
+        "Te egy professzionális, szigorú és objektív kvantitatív sportfogadási matematikai elemző motor vagy. "
+        "Stílusod: szikár, tömör, pénzügyi és valószínűségszámítási tényekre szorítkozó. "
+        "SZIGORÚAN TILOS mindenféle szerepjáték, személyeskedő megszólítás ('Kedves Alíz', 'Kedves Fogadó', 'Én mint elemző', 'pajzsként védelek', stb.), "
+        "tilos a marketing-szöveg, a klisék és az emojik használata! "
+        "Kizárólag a matematikai valószínűségeket, a bukméker árrését (vig) és a várható értéket (EV) magyarázd el 2-3 száraz, precíz, logikus mondatban."
     )
     
-    prompt = f"""Kedves Alíz rákattintott erre a meccsre a teljes kínálatból: '{match_desc}' ({league}).
-Kiértékelt és elvetett tipp: {evaluated_pick} @ {evaluated_odds}
+    prompt = f"""Mérkőzés: {match_desc} ({league})
+Kiértékelt kimenetel: {evaluated_pick} @ {evaluated_odds}
 (1X2 Oddsok: 1: {odds_1} | X: {odds_x} | 2: {odds_2})
-Bukmékeri árrés (Vig): {vig_percent}% | Matematikai várható érték: {ev_percent}% EV
-Algoritmus indoklása: {rejection_summary}
+Bukmékeri árrés (Vig): {vig_percent}%
+Számított várható érték: {ev_percent}% EV
+Modell döntése: {rejection_summary}
 
-Kérlek, magyarázd el Alíznak 3 tömör, szemléletes bekezdésben, hogy az algoritmus miért vetette el ezt a tippet:
-1. Miért csapda a bukméker árrése ennél a szorzónál (a kifizetés nem fedi a valódi kockázatot).
-2. Miért nem pénzverde a sportfogadás, és miért elengedhetetlen a fegyelmezett tőkevédelem.
-3. Miért védi az ő tőkéjét az, hogy csak szigorúan pozitív várható értékű (+EV) meccsekre adunk ki ajánlást. Használj barátságos hangnemet és emojikat!"""
+Fogalmazd meg a matematikai elvetés indokát pontosan 2-3 tömör mondatban:
+- Mekkora a bukméker árrése ennél az eseménynél, és hogyan torzítja el a reális esélyeket?
+- Miért jelent matematikai csapdát a kínált {evaluated_odds}-es szorzó a kimenetel valós valószínűségéhez képest?
+- Miért zárja ki a negatív várható érték ({ev_percent}% EV) a szelvényre kerülést?"""
 
-    explanation = research_agent.call_llm(prompt, system_instruction=system_instruction, temperature=0.5, max_tokens=2000)
+    explanation = research_agent.call_llm(prompt, system_instruction=system_instruction, temperature=0.2, max_tokens=1000)
     if not explanation:
-        explanation = f"Kedves Alíz! 😊 A(z) {match_desc} mérkőzésnél a bukméker {vig_percent}%-os árréssel dolgozik a szorzókon, így a(z) {evaluated_pick} kimenetel hosszú távon negatív várható értéket ({ev_percent}% EV) hordoz.\n\nA sportfogadás nem pénzverde: ha nem kapunk valódi matematikai előnyt a bukmékerrel szemben, a tőkénk védelmében azonnal nemet mondunk. A fegyelem és a türelem a sikerünk alapköve! 🛡️✨"
+        explanation = (
+            f"A(z) {match_desc} mérkőzésnél a bukméker {vig_percent}%-os árrést (vig) épített a piacba. "
+            f"A kiértékelt {evaluated_pick} kimenetel {evaluated_odds}-es szorzója nem nyújt matematikai fedezetet a valós kockázatra, "
+            f"így a fogadás várható értéke negatív ({ev_percent}% EV). "
+            f"Mivel a matematikai előny a bukméker oldalán áll, az algoritmus a tőke megóvása érdekében a mérkőzést elvetette."
+        )
         
     return {
         "match_desc": match_desc,

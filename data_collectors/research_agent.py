@@ -15,8 +15,7 @@ class GeminiAutonomousAgentEngine:
     def __init__(self):
         self.gemini_key = config.GEMINI_API_KEY
         self.groq_key = getattr(config, "GROQ_API_KEY", "")
-        self.github_token = getattr(config, "GITHUB_TOKEN", "")
-        self.gemini_models = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-flash-latest"]
+        self.gemini_models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
 
     def _sanitize_response(self, text: str) -> str:
         if not text:
@@ -89,7 +88,7 @@ class GeminiAutonomousAgentEngine:
             messages.append({"role": "system", "content": system_instruction})
         messages.append({"role": "user", "content": prompt})
 
-        for m in ["qwen/qwen3.6-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]:
+        for m in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"]:
             payload = {"model": m, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
             try:
                 resp = requests.post(url, headers=headers, json=payload, timeout=8)
@@ -401,21 +400,21 @@ class GeminiAutonomousAgentEngine:
         if any(w in q_lower for w in ["vagy már", "itt vagy", "szia", "helló", "hello", "jó napot", "hogy vagy", "élsz", "készen", "mi újság"]):
             if role == "CRO":
                 return (
-                    f"Kedves Alíz és Tulajdonos! Természetesen itt vagyok, aktív kvantitatív felügyelet alatt tartom a kasszát. "
-                    f"A jelenlegi összvagyonunk **{net_worth:,.0f} Ft**, ebből **{vault:,.0f} Ft** van a Széfben garantált biztonságban, a tiszta aktív játéktőkénk pedig **{active_bankroll:,.0f} Ft** ({pnl:+,.0f} Ft PnL).\n\n"
-                    f"A kockázatkezelési plafon (0.25x Kelly) érvényben van, a maximális tét szigorúan 5 000 Ft-ra korlátozva. A drawdown kockázat teljesen kontrollált!"
+                    f"A kockázatkezelési és tőkevédelmi rendszer aktív. "
+                    f"A jelenlegi összvagyon **{net_worth:,.0f} Ft**, ebből **{vault:,.0f} Ft** van a Széfben zárolva, az aktív játéktőke pedig **{active_bankroll:,.0f} Ft** ({pnl:+,.0f} Ft PnL).\n\n"
+                    f"A 0.25x Kelly méretezés és a drawdown-kontroll maximális védelemmel üzemel."
                 )
             elif role == "CCO":
                 return (
-                    f"Kedves Alíz! Igen, szolgálatban vagyok a pénztárnál! "
-                    f"Mára **{matches_count} jóváhagyott esemény** szerepel a listánkon 7-jegyű Szerencsejáték terminálkódokkal. "
-                    f"A szelvények a /player oldalon kényelmesen feladhatók. Bármilyen kötési szabállyal kapcsolatban állok rendelkezésedre!"
+                    f"A rendszer üzemkész. "
+                    f"Mára **{matches_count} jóváhagyott esemény** szerepel a listánkon 5-jegyű Szerencsejáték terminálkódokkal. "
+                    f"A szelvények a /player oldalon érhetők el."
                 )
             else: # CEO / Alkuszkolléga
                 return (
-                    f"Kedves Alíz és Tulajdonos! Természetesen itt vagyok, ébren és folyamatosan elemzem a piacot! "
-                    f"Jelenleg a Himalája-Expedíció **Alaptáborában (100 000 Ft)** haladunk, a demó tesztidőszakban virtuális tétekkel építjük az idősoros mintát. "
-                    f"Mára **{matches_count} jóváhagyott értéktippünk** van terítéken. Kérdezz bátran a szorzókról, a helyszíni hírekről vagy a pénzügyi terveinkről!"
+                    f"A kvantitatív döntéstámogató rendszer éles és folyamatosan elemzi a kínálatot. "
+                    f"Jelenlegi összvagyon: **{net_worth:,.0f} Ft**, aktív tőke: **{active_bankroll:,.0f} Ft**. "
+                    f"Mára **{matches_count} jóváhagyott értéktipp** van a portfólióban."
                 )
 
         # 2. Horse racing / Lovi & Kincsem+ ("ló", "lovi", "kincsem", "futam", "lóverseny", "deauville", "befutó", "pmu")
@@ -476,22 +475,21 @@ class GeminiAutonomousAgentEngine:
                 f"így az alaptőke sosem foroghat kockán."
             )
 
-        # 4. Questions about strategy, expeditions, the 4 theses ("stratégia", "himalája", "tábor", "tézis", "titok", "csúcs")
-        if any(w in q_lower for w in ["stratégia", "himalája", "tábor", "tézis", "titok", "csúcs", "gantt", "demo"]):
+        # 4. Questions about strategy, models, Kelly, portfolio
+        if any(w in q_lower for w in ["stratégia", "modell", "kelly", "tőkevédelem", "barbell", "súlyzó"]):
             return (
-                f"🏔️ **Himalája-Expedíció & A Titok Küldetés:**\n"
-                f"1. **M0:** Rendszerindítás és felhő infrastruktúra (100% Kész).\n"
-                f"2. **M1 (Most aktív):** 50 meccses demó validáció és a 4 tudományos tézis (Kereszt-sport volatilitás, Nép csapdája, Döntetlen-klaszter, Időjárási sokk) tesztelése.\n"
-                f"3. **M2 – M4:** Széf-zárolások és a csúcstámadás (éles lottózói szelvényfeladás Alíznak).\n\n"
-                f"A legfőbb intellektuális célunk 'A Titok': a piac rejtett anomáliáinak felismerése, hogy ne csak a sablonokat ismételjük, hanem valódi, tartós matematikai előnyre tegyünk szert a Szerencsejáték Zrt.-vel szemben!"
+                f"📐 **Kvantitatív Stratégiai Keretrendszer:**\n"
+                f"1. **Poisson & Valószínűségi Szűrés:** Csak szigorúan pozitív várható értékű (+EV) események jóváhagyása.\n"
+                f"2. **0.25x Frakcionált Kelly:** Szigorú tőkevédelmi tétméretezés a szórás minimalizálására.\n"
+                f"3. **Taleb Barbell Architektúra:** A bankroll döntő része védett, a lottó/eurojackpot pedig csak fegyelmezett, kis tételű kombinatorikai szórakozás.\n"
+                f"4. **Széf Védelem:** A realizált profit rendszeres zárolása a tőke megóvására."
             )
 
         # 5. Default intelligent fallback
         return (
-            f"Kedves Alíz és Tulajdonos! A rendszer stabilan és teljes kapacitással üzemel. "
-            f"A jelenlegi összvagyonunk **{net_worth:,.0f} Ft** ({active_bankroll:,.0f} Ft aktív tőke és {vault:,.0f} Ft zárolt Széf-tartalék). "
-            f"Minden döntést a pozitív várható érték (+EV), a Kelly tőkekezelés és a szigorú tőkevédelem irányít.\n\n"
-            f"Kérdezz bátran konkrét mérkőzésekről, tőkeallokációról vagy a 4 tudományos kísérletünkről!"
+            f"A rendszer stabilan és teljes kapacitással üzemel. "
+            f"A jelenlegi összvagyon **{net_worth:,.0f} Ft** ({active_bankroll:,.0f} Ft aktív tőke és {vault:,.0f} Ft zárolt Széf-tartalék). "
+            f"Minden döntést a pozitív várható érték (+EV), a Kelly tőkekezelés és a szigorú tőkevédelem irányít."
         )
 
     def evaluate_and_orchestrate_daily_tickets(self, opportunities: List[Dict[str, Any]], bankroll_state: Dict[str, Any]) -> Dict[str, Any]:

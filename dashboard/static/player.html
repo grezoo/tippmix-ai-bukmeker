@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🍀 ELITE BET | FOR ALÍZ</title>
+    <title>Alíz Tippjei • Kvantitatív Tippmix Műhely</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#059669">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -500,9 +500,9 @@
 
             <!-- Speech bubble greeting -->
             <div class="bg-white/95 text-slate-900 p-4 rounded-2xl shadow-inner text-xs leading-relaxed space-y-1">
-                <strong class="text-gold-700 font-serif font-bold block">Kedves Alíz!</strong>
-                <p id="conciergeGreetingText" class="text-slate-800">
-                    A mai tőkevédett szelvényt és a heti alternatív nagyszelvényt előkészítettem a lottózói feladáshoz. Miben segíthetek a mérkőzésekkel vagy a szorzókkal kapcsolatban?
+                <strong class="text-slate-900 font-bold block">Kvantitatív Asszisztens</strong>
+                <p id="conciergeGreetingText" class="text-slate-700">
+                    A mai tőkevédett szelvény és a heti alternatív nagyszelvény elérhető. Kérdezz bátran a mérkőzések matematikai hátteréről!
                 </p>
             </div>
 
@@ -1731,7 +1731,7 @@
             if (pickEl) pickEl.innerText = `${evaluatedPick} @ ${evaluatedOdds}`;
             
             const explanationEl = document.getElementById('modalAiExplanation');
-            explanationEl.innerText = 'Elemzés és matematikai levezetés lekérése az AI szervertől... ⏳';
+            explanationEl.innerText = 'Matematikai levezetés lekérése a szervertől... ⏳';
 
             document.getElementById('catalogExplainerModal').classList.remove('hidden');
 
@@ -1950,13 +1950,13 @@
             <!-- Modal Header -->
             <div class="flex items-center justify-between border-b border-gold-300 pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="text-2xl clover-spin">🍀</span>
+                    <span class="text-2xl">📐</span>
                     <div>
                         <h3 class="font-serif font-black text-sm sm:text-base text-slate-900">
-                            MIÉRT NEM VÁLASZTOTTA AZ AI?
+                            MIÉRT NEM VÁLASZTOTTA A MODELL?
                         </h3>
                         <p id="modalMatchTitle" class="text-xs font-bold text-gold-800">
-                            Mérkőzés Elemzése
+                            Kvantitatív Elemzés & Matematikai Szűrés
                         </p>
                     </div>
                 </div>
@@ -1991,20 +1991,20 @@
                 <span class="text-[10px] font-mono uppercase bg-rose-200 text-rose-900 px-2 py-0.5 rounded font-bold">Negatív EV</span>
             </div>
 
-            <!-- AI Detailed Explanation Speech Bubble -->
-            <div class="concierge-gold-banner rounded-2xl p-4 text-white space-y-2 shadow-inner">
-                <div class="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-gold-200">
-                    <span>👑</span> <span>Google Gemini & Kvantitatív Stratéga:</span>
+            <!-- Quantitative Analysis Card -->
+            <div class="rounded-2xl p-4 bg-slate-950 border border-gold-400/40 text-white space-y-2 shadow-inner">
+                <div class="flex items-center gap-2 text-xs font-mono font-bold tracking-wider uppercase text-amber-300">
+                    <span>📐</span> <span>Kvantitatív Matematikai Indoklás:</span>
                 </div>
-                <div id="modalAiExplanation" class="bg-black/30 p-4 rounded-xl text-xs leading-relaxed text-slate-100 min-h-[120px] whitespace-pre-line">
-                    Elemzés lekérése az AI szervertől... ⏳
+                <div id="modalAiExplanation" class="bg-black/50 p-4 rounded-xl text-xs leading-relaxed text-slate-200 min-h-[90px] whitespace-pre-line font-sans border border-slate-800">
+                    Matematikai levezetés lekérése... ⏳
                 </div>
             </div>
 
             <!-- Modal Action Buttons -->
             <div class="flex items-center justify-end gap-2 pt-2">
-                <button onclick="closeCatalogExplainerModal()" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-md">
-                    Értem, köszönöm! ✨
+                <button onclick="closeCatalogExplainerModal()" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-md border border-slate-700">
+                    Bezárás
                 </button>
             </div>
 
