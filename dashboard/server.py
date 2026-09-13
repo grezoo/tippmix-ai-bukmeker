@@ -865,6 +865,57 @@ async def get_vsport_telemetry(request: Request):
         "health_feeds": feeds_list
     }
 
+@app.get("/api/vsport/predict")
+async def vsport_predict_api(
+    home_id: Optional[int] = None, 
+    away_id: Optional[int] = None, 
+    channel_id: Optional[int] = None,
+    round_nr: Optional[int] = None
+):
+    from data_collectors.vsport_intelligence import vsport_engine
+    from data_collectors.esports_rng_tracker import esports_rng_tracker
+
+    # Ha konkrét meccsre kértek predikciót
+    if home_id and away_id:
+        ch = channel_id if channel_id is not None else 7
+        rnd = round_nr if round_nr is not None else 25
+        result = vsport_engine.evaluate_match(home_id=home_id, away_id=away_id, channel_id=ch, round_nr=rnd)
+        return {"status": "SUCCESS", "type": "single_match", "prediction": result}
+
+    # Ha teljes fordulóra kértek predikciót
+    v_round = esports_rng_tracker.get_current_v_sport_round(arena_key="v_football")
+    active_round = round_nr if round_nr is not None else v_round.get("round_number", 25)
+    if not active_round or active_round <= 0:
+        active_round = 25 # Alapértelmezett a záró fázis legstabilabb szakasza
+
+    round_matches = vsport_engine.generate_round_predictions(round_nr=active_round)
+    value_picks = []
+    for m in round_matches:
+        for rec in m.get("recommendations", []):
+            value_picks.append({
+                "match": m["match"],
+                "channel_id": m["channel_id"],
+                "channel_status": m["channel_status"],
+                "market_code": rec["market_code"],
+                "market_name": rec["market_name"],
+                "selection": rec["selection"],
+                "odds": rec["odds"],
+                "prob_pct": rec["prob_pct"],
+                "confidence": rec["confidence"],
+                "kelly_stake_pct": rec["kelly_stake_pct"]
+            })
+
+    return {
+        "status": "SUCCESS",
+        "type": "round_overview",
+        "round_nr": active_round,
+        "phase": "🟢 ZÁRÓ FÁZIS (71.1% Találati stabilitás)" if active_round >= 21 else ("🟠 KÖZÉP FÁZIS" if active_round >= 11 else "🟡 NYITÓ FÁZIS"),
+        "total_matches": len(round_matches),
+        "value_picks_count": len(value_picks),
+        "value_picks": value_picks,
+        "matches": round_matches
+    }
+
 @app.post("/api/run-cycle")
 async def run_cycle(request: Request, risk_mode: str = "auto"):
     if not is_authenticated(request):
