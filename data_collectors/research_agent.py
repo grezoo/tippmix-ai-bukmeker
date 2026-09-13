@@ -171,21 +171,21 @@ class GeminiAutonomousAgentEngine:
         ceo_data = {
             "kpi_metric": "Allokált Tét / Várható Bevétel",
             "kpi_value": f"{total_stake:,.0f} Ft / {total_potential_win:,.0f} Ft",
-            "today_action": f"A portfólió {net_worth:,.0f} Ft tőkéjéből {total_stake:,.0f} Ft-ot allokáltam a jóváhagyott értékfogadásokra a tört-Kelly modell szerint. A Széfben lévő {vault:,.0f} Ft teljes védelmet élvez.",
-            "adaptation_learning": f"A napi portfólió kitettsége a játéktőke {((total_stake / max(1.0, active_bankroll)) * 100):.1f}%-ára van korlátozva a szórás minimalizálásáért."
+            "today_action": f"A portfólió {net_worth:,.0f} Ft tőkéjéből {total_stake:,.0f} Ft került allokálásra a jóváhagyott értékfogadásokra a 0.25x tört-Kelly modell szerint. A tőkevédelmi széfben lévő {vault:,.0f} Ft teljes védelmet élvez.",
+            "adaptation_learning": f"Rendszerszabály: A napi portfólió kitettsége a tőke {((total_stake / max(1.0, active_bankroll)) * 100):.1f}%-ára van korlátozva a szórás minimalizálásáért."
         }
         cro_data = {
             "kpi_metric": "Feltárt Bukmékeri Árrések & Bakik",
             "kpi_value": f"{high_vig_count} Árrés / {blunder_count} Baki",
-            "today_action": f"Lefuttattam a Shin vig-free árrésszűrést és a Dixon-Coles korrelációt. Összesen {high_vig_count} db kirívóan magas árrésű (>12% overround) Szerencsejáték piacot azonosítottam.",
-            "adaptation_learning": "A modell szigorúan elvetette a túlárazott tételeket, kizárólag a pozitív matematikai értékű kimenetelek kerültek jóváhagyásra."
+            "today_action": f"Lefutott a Shin vig-free árrésszűrés és a Dixon-Coles korreláció. A szűrő {high_vig_count} db kirívóan magas árrésű (>12% overround) piacot zárt ki a kínálatból.",
+            "adaptation_learning": "Kvantitatív szabály: A túlárazott tételek automatikusan elvetve, kizárólag a matematikai előnnyel rendelkező kimenetelek engedélyezve."
         }
         codes_list = ", ".join([f"#{b.get('event_code', '')}" for b in pending_bets])
         cco_data = {
             "kpi_metric": "Terminál Kódok & Kötésszabályok",
             "kpi_value": f"{len(pending_bets)}/4 Szelvény Validálva",
-            "today_action": f"A szelvényeket egyenként lefordítottam a Szerencsejáték terminál kódjaira ({codes_list}). A minKotes kötésszabályokat ellenőriztem.",
-            "adaptation_learning": "A mobilos nézet (/player) mentes a felesleges szövegektől, csak a tiszta rangjelzés és a pénztári kódok láthatók."
+            "today_action": f"A kiválasztott mérkőzések hivatalos Szerencsejáték terminálkódjai ({codes_list}) és a minKötés szabályok validálva. Egykötéses szelvények feladásra készek.",
+            "adaptation_learning": "Terminál formátum: 5-jegyű kódok és oddsok közvetlen feladási sorrendben a mobilos felületen (/player)."
         }
 
         if raw:
