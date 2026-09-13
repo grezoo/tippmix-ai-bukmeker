@@ -140,8 +140,8 @@
                         <h1 class="font-serif font-black text-lg sm:text-2xl tracking-wide text-slate-900 leading-tight">
                             ALÍZ <span class="text-gold-600 font-light">|</span> TIPPMIX
                         </h1>
-                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800 border border-pink-300 flex items-center gap-1">
-                            <span>🌸</span> <span>BARÁTNŐKNEK</span>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1">
+                            <span>✨</span> <span>AI TIPPEK</span>
                         </span>
                     </div>
                     <p class="text-[11px] sm:text-xs text-slate-600 font-medium">Matematikai Értékfogadások &bull; Hivatalos 5-jegyű Terminálkódok</p>
@@ -151,8 +151,8 @@
             <!-- Right: Action Buttons -->
             <div class="flex items-center gap-2 flex-wrap">
                 <!-- Share with Friends Button -->
-                <button onclick="shareLinkWithFriends()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-pink-500/25 active:scale-95 cursor-pointer">
-                    <span>💖</span> <span>Link Másolása a Lányoknak</span>
+                <button onclick="shareLinkWithFriends()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-amber-500/25 active:scale-95 cursor-pointer">
+                    <span>📤</span> <span>Oldal Megosztása</span>
                 </button>
 
                 <!-- Private Cockpit Link (Password Protected) -->
@@ -200,8 +200,8 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <button onclick="shareSlipToSocial('daily')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white text-xs font-black flex items-center gap-1.5 transition shadow-sm active:scale-95 cursor-pointer" title="Szelvény küldése Viberen, Messengeren vagy WhatsAppon">
-                        <span>📲</span> <span>Küldés a Lányoknak</span>
+                    <button onclick="shareSlipToSocial('daily')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white text-xs font-black flex items-center gap-1.5 transition shadow-sm active:scale-95 cursor-pointer" title="Szelvény küldése Viberen, Messengeren vagy WhatsAppon">
+                        <span>📤</span> <span>Megosztás</span>
                     </button>
                     <button onclick="openCashierModal()" class="px-3.5 py-2 rounded-xl gold-pill-btn text-xs font-black flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
                         <span>💳</span> <span>Lottózói Megmutató</span>
@@ -254,8 +254,8 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <button onclick="shareSlipToSocial('weekly')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white text-xs font-black flex items-center gap-1.5 transition shadow-sm active:scale-95 cursor-pointer" title="Heti szelvény küldése Viberen vagy WhatsAppon">
-                        <span>📲</span> <span>Küldés a Lányoknak</span>
+                    <button onclick="shareSlipToSocial('weekly')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white text-xs font-black flex items-center gap-1.5 transition shadow-sm active:scale-95 cursor-pointer" title="Heti szelvény küldése Viberen vagy WhatsAppon">
+                        <span>📤</span> <span>Megosztás</span>
                     </button>
                     <button onclick="copyTipsheet('weekly')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1 transition shadow-sm active:scale-95 cursor-pointer">
                         <span>📋</span> <span>Heti Szelvény Másolása</span>
@@ -866,8 +866,8 @@
                     </div>
 
                     <!-- Quick Friend Share Button -->
-                    <button onclick="shareSingleBetToFriend('${eventCode}', '${b.match_desc.replace(/'/g, "\\'")}', '${selHu}', ${b.odds_taken.toFixed(2)})" class="w-full py-2 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200/80 text-pink-900 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
-                        <span>🌸</span> <span>Tipp Átküldése Barátnőnek</span>
+                    <button onclick="shareSingleBetToFriend('${eventCode}', '${b.match_desc.replace(/'/g, "\\'")}', '${selHu}', ${b.odds_taken.toFixed(2)})" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-900 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
+                        <span>📤</span> <span>Tipp Megosztása</span>
                     </button>
 
                     <!-- Action: Megjátszottam a lottózóban gomb -->
@@ -1345,21 +1345,21 @@
         }
 
         // ==========================================
-        // ALÍZ & BARÁTNŐK MOBIL / TABLET MEGOSZTÓ MOTOR
+        // MEGOSZTÓ MOTOR
         // ==========================================
         function shareLinkWithFriends() {
             const shareUrl = window.location.origin + '/player';
             const shareData = {
-                title: 'Alíz Tippmix Műhelye ✨',
-                text: 'Szia! Itt vannak a mai ellenőrzött Tippmix tippjeink és a hivatalos 5-jegyű lottózói terminálkódok:',
+                title: 'Tippmix AI Tippek ✨',
+                text: 'Ellenőrzött Tippmix tippek és hivatalos 5-jegyű lottózói terminálkódok:',
                 url: shareUrl
             };
             if (navigator.share) {
                 navigator.share(shareData).catch(() => {
-                    copyToClipboardFallback(shareUrl, "💖 Link kimásolva! Küldd el a lányoknak Messengeren vagy WhatsAppon!");
+                    copyToClipboardFallback(shareUrl, "📤 Link kimásolva! Beillesztheted Messengerbe vagy WhatsAppba.");
                 });
             } else {
-                copyToClipboardFallback(shareUrl, "💖 Link kimásolva! Küldd el a lányoknak Messengeren vagy WhatsAppon!");
+                copyToClipboardFallback(shareUrl, "📤 Link kimásolva! Beillesztheted Messengerbe vagy WhatsAppba.");
             }
         }
 
@@ -1377,16 +1377,16 @@
         }
 
         function shareSingleBetToFriend(eventCode, matchDesc, selection, odds) {
-            const text = `🌸 Szia! Itt egy mai Tippmix tipp Alíztól:\n\n⚽ ${matchDesc}\n🔢 Terminál kód: #${eventCode}\n👉 TIPP: ${selection} (@${odds})\n\n📲 A teljes mai szelvény itt megnézhető:\n${window.location.origin}/player`;
+            const text = `📊 Mai Tippmix tipp:\n\n⚽ ${matchDesc}\n🔢 Terminál kód: #${eventCode}\n👉 TIPP: ${selection} (@${odds})\n\n📲 Teljes napi szelvény:\n${window.location.origin}/player`;
             if (navigator.share) {
                 navigator.share({
                     title: `Tippmix: ${matchDesc}`,
                     text: text
                 }).catch(() => {
-                    copyToClipboardFallback(text, "🌸 Tipp szöveg kimásolva! Beillesztheted a chatbe!");
+                    copyToClipboardFallback(text, "📋 Tipp szöveg kimásolva! Beillesztheted a chatbe.");
                 });
             } else {
-                copyToClipboardFallback(text, "🌸 Tipp szöveg kimásolva! Beillesztheted a chatbe!");
+                copyToClipboardFallback(text, "📋 Tipp szöveg kimásolva! Beillesztheted a chatbe.");
             }
         }
 
@@ -1395,16 +1395,16 @@
                 const res = await fetch(`/api/export/player-tipsheet?package_type=${pkg}`);
                 const data = await res.json();
                 const text = data.tipsheet_text || '';
-                const fullText = text + `\n\n📲 A teljes szelvény megtekinthető:\n${window.location.origin}/player`;
+                const fullText = text + `\n\n📲 Teljes szelvény megtekinthető:\n${window.location.origin}/player`;
                 if (navigator.share) {
                     navigator.share({
-                        title: `🌸 Alíz ${pkg === 'daily' ? 'Napi' : 'Heti'} Tippmix Szelvénye`,
+                        title: `📊 Tippmix AI – ${pkg === 'daily' ? 'Napi' : 'Heti'} Szelvény`,
                         text: fullText
                     }).catch(() => {
-                        copyToClipboardFallback(fullText, "🌸 Szelvény kimásolva a vágólapra! Beillesztheted a chatbe!");
+                        copyToClipboardFallback(fullText, "📋 Szelvény kimásolva! Beillesztheted a chatbe.");
                     });
                 } else {
-                    copyToClipboardFallback(fullText, "🌸 Szelvény kimásolva a vágólapra! Beillesztheted Viberbe, Messengerbe vagy WhatsAppba!");
+                    copyToClipboardFallback(fullText, "📋 Szelvény kimásolva! Beillesztheted Viberbe, Messengerbe vagy WhatsAppba.");
                 }
             } catch (e) {
                 console.error(e);
