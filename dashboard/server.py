@@ -374,7 +374,9 @@ async def serve_sw():
 async def get_lovi_daily_race(request: Request):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    return lovi_engine.get_today_featured_kincsem_plus()
+    race_data = lovi_engine.get_today_featured_kincsem_plus()
+    race_data["past_results"] = lovi_engine.get_recent_race_results()
+    return race_data
 
 @app.get("/api/lovi/results")
 async def get_lovi_results(request: Request):

@@ -448,46 +448,104 @@
 
                 // Render Past Results (Tab 2)
                 const resultsContainer = document.getElementById('resultsList');
-                resultsContainer.innerHTML = '';
-                data.past_results.forEach(r => {
-                    const card = document.createElement('div');
-                    card.className = 'champagne-glass-panel p-5 rounded-3xl space-y-3';
-                    
-                    let horsesHtml = r.finishers.map(f => `
-                        <div class="flex items-center justify-between py-1 border-b border-gold-200/50 text-xs">
-                            <div class="flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-full ${f.pos === 1 ? 'bg-amber-400 text-slate-950 font-black' : 'bg-champagne-100 text-slate-700 font-bold'} flex items-center justify-center font-mono text-[11px] shadow-sm">
-                                    ${f.pos}
-                                </span>
-                                <span class="font-bold text-slate-900">${f.name}</span>
-                                <span class="text-slate-500 font-mono">(#${f.num})</span>
-                            </div>
-                            <span class="text-slate-600 font-mono">${f.driver}</span>
-                        </div>
-                    `).join('');
+                if (resultsContainer) {
+                    resultsContainer.innerHTML = '';
+                    let pastResults = (data && data.past_results && data.past_results.length > 0) ? data.past_results : [];
+                    if (pastResults.length === 0) {
+                        try {
+                            const resPast = await fetch('/api/lovi/results');
+                            if (resPast.ok) {
+                                pastResults = await resPast.json();
+                            }
+                        } catch (err) {
+                            console.warn("Nem sikerült külön lekérni a past results-ot:", err);
+                        }
+                    }
 
-                    card.innerHTML = `
-                        <div class="flex items-center justify-between pb-2 border-b border-gold-300/40">
-                            <div>
-                                <h3 class="font-serif font-black text-sm text-slate-900">${r.race_title || r.track} (${r.track})</h3>
-                                <span class="text-[10px] text-slate-500 font-mono">${r.date_str || r.date || ''}</span>
-                            </div>
-                            <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold font-mono">
-                                Hivatalos Befutó
-                            </span>
-                        </div>
+                    if (pastResults && pastResults.length > 0) {
+                        pastResults.forEach(r => {
+                            const card = document.createElement('div');
+                            card.className = 'champagne-glass-panel p-5 rounded-3xl space-y-3.5 shadow-sm';
+                            
+                            let finishers = r.finishers;
+                            if (!finishers && r.finish_order) {
+                                finishers = r.finish_order.map((num, idx) => {
+                                    const rawName = (r.finish_names && r.finish_names[idx]) ? r.finish_names[idx] : `Ló #${num}`;
+                                    return {
+                                        pos: idx + 1,
+                                        num: num,
+                                        name: rawName,
+                                        driver: ''
+                                    };
+                                });
+                            }
+                            finishers = finishers || [];
 
-                        <div class="space-y-1">
-                            ${horsesHtml}
-                        </div>
+                            let horsesHtml = finishers.map(f => `
+                                <div class="flex items-center justify-between py-1.5 border-b border-gold-200/50 text-xs">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-6 h-6 rounded-full ${f.pos === 1 ? 'bg-amber-400 text-slate-950 font-black' : (f.pos === 2 ? 'bg-slate-300 text-slate-900 font-bold' : (f.pos === 3 ? 'bg-amber-700/80 text-white font-bold' : 'bg-champagne-100 text-slate-700 font-bold'))} flex items-center justify-center font-mono text-[11px] shadow-sm">
+                                            ${f.pos}
+                                        </span>
+                                        <span class="font-bold text-slate-900">${f.name}</span>
+                                        <span class="text-amber-800 font-mono font-bold">(#${f.num})</span>
+                                    </div>
+                                    <span class="text-slate-600 font-mono text-[11px]">${f.driver || ''}</span>
+                                </div>
+                            `).join('');
 
-                        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 flex items-center justify-between">
-                            <span class="text-xs font-bold text-amber-900">💰 Kincsem+ 5-ös Osztalék:</span>
-                            <span class="text-sm font-black text-amber-900 font-mono">${r.dividend_5 || (r.dividends ? r.dividends.sorrendi_5 : 'N/A')}</span>
-                        </div>
-                    `;
-                    resultsContainer.appendChild(card);
-                });
+                            let dividendsHtml = '';
+                            if (r.dividends) {
+                                dividendsHtml = `
+                                    <div class="grid grid-cols-2 gap-2 text-[11px] font-mono pt-1">
+                                        <div class="p-2.5 rounded-xl bg-white/80 border border-gold-200 flex flex-col">
+                                            <span class="text-[10px] text-slate-500 uppercase font-sans font-bold">Sorrend nélküli 5-ös</span>
+                                            <span class="font-black text-amber-900 mt-0.5">${r.dividends.sorrend_nelkuli_5 || '-'}</span>
+                                        </div>
+                                        <div class="p-2.5 rounded-xl bg-white/80 border border-gold-200 flex flex-col">
+                                            <span class="text-[10px] text-slate-500 uppercase font-sans font-bold">Bónusz 4 osztalék</span>
+                                            <span class="font-black text-emerald-800 mt-0.5">${r.dividends.bonusz_4 || '-'}</span>
+                                        </div>
+                                        <div class="p-2.5 rounded-xl bg-white/80 border border-gold-200 flex flex-col">
+                                            <span class="text-[10px] text-slate-500 uppercase font-sans font-bold">Bónusz 3 osztalék</span>
+                                            <span class="font-black text-sky-800 mt-0.5">${r.dividends.bonusz_3 || '-'}</span>
+                                        </div>
+                                        <div class="p-2.5 rounded-xl bg-white/80 border border-gold-200 flex flex-col">
+                                            <span class="text-[10px] text-slate-500 uppercase font-sans font-bold">Hármasbefutó</span>
+                                            <span class="font-black text-purple-800 mt-0.5">${r.dividends.harmasbefuto || '-'}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+
+                            card.innerHTML = `
+                                <div class="flex items-center justify-between pb-2.5 border-b border-gold-300/40">
+                                    <div>
+                                        <h3 class="font-serif font-black text-sm text-slate-900">${r.track || r.race_title}</h3>
+                                        <span class="text-[11px] text-slate-500 font-mono">${r.date_str || r.date || ''} • ${r.race_no || ''}</span>
+                                    </div>
+                                    <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold font-mono">
+                                        ${r.status || '🏆 LEZÁRULT'}
+                                    </span>
+                                </div>
+
+                                <div class="space-y-0.5">
+                                    ${horsesHtml}
+                                </div>
+
+                                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 flex items-center justify-between shadow-inner">
+                                    <span class="text-xs font-bold text-amber-950">💰 Kincsem+ 5-ös Telitalálat / Fődíj:</span>
+                                    <span class="text-sm font-black text-amber-900 font-mono">${r.dividend_5 || (r.dividends ? r.dividends.sorrendi_5 : 'N/A')}</span>
+                                </div>
+
+                                ${dividendsHtml}
+                            `;
+                            resultsContainer.appendChild(card);
+                        });
+                    } else {
+                        resultsContainer.innerHTML = '<div class="p-8 text-center text-xs text-slate-500 bg-white/60 rounded-3xl border border-gold-200">Jelenleg nincs archivált korábbi futameredmény. Kattints a Frissítés gombra!</div>';
+                    }
+                }
             } catch (e) {
                 console.error("Hiba a lovi adatok betöltésekor:", e);
             }

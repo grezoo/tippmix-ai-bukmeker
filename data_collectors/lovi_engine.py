@@ -85,10 +85,20 @@ class LoviEngine:
         if today_settled:
             results.append({
                 "date": f"{today_str} (Ma)",
+                "date_str": f"{today_str} (Ma)",
+                "race_title": "Prix des Terres Noires",
                 "track": "Deauville (Prix des Terres Noires) • R1 / C1",
                 "race_no": "R1 / C1 (Kincsem+)",
                 "finish_order": [4, 1, 2, 3, 9],
                 "finish_names": ["OLYMPIC MESSAGE (P.C. Boudot)", "CALAS (M. Guyon)", "PURPLE LION (H. Boutin)", "FELIX AUX ORMES (C. Demuro)", "HARPER (A. Pouchin)"],
+                "finishers": [
+                    {"pos": 1, "num": 4, "name": "Olympic Message", "driver": "P.C. Boudot"},
+                    {"pos": 2, "num": 1, "name": "Calas", "driver": "Maxime Guyon"},
+                    {"pos": 3, "num": 2, "name": "Purple Lion", "driver": "H. Boutin"},
+                    {"pos": 4, "num": 3, "name": "Felix aux Ormes", "driver": "C. Demuro"},
+                    {"pos": 5, "num": 9, "name": "Harper", "driver": "A. Pouchin"}
+                ],
+                "dividend_5": "Jackpot átvitel (12 480 000 Ft sorrend nélküli)",
                 "dividends": {
                     "sorrendi_5": "Jackpot átvitel (Nincs telitalálat)",
                     "sorrend_nelkuli_5": "12 480 000 Ft (31 200 €)",
@@ -101,10 +111,20 @@ class LoviEngine:
 
         results.append({
             "date": f"{yesterday_str} (Tegnap)" if today_settled else f"{yesterday_str} (Legutóbbi)",
+            "date_str": f"{yesterday_str} (Tegnap)" if today_settled else f"{yesterday_str} (Legutóbbi)",
+            "race_title": "Prix de Saint-Pair-du-Mont",
             "track": "Saint-Cloud (Prix de Saint-Pair-du-Mont) • R1 / C1",
             "race_no": "R1 / C1 (Kincsem+)",
             "finish_order": [1, 2, 15, 14, 13],
             "finish_names": ["COSY BEAR (M. Guyon)", "NITY GALESTE (C. Lecoeuvre)", "GALASSI (H. Journiac)", "EXELMANS (T. Trullier)", "GOOD BYE DAVIER (M. Velon)"],
+            "finishers": [
+                {"pos": 1, "num": 1, "name": "Cosy Bear", "driver": "Maxime Guyon"},
+                {"pos": 2, "num": 2, "name": "Nity Galeste", "driver": "C. Lecoeuvre"},
+                {"pos": 3, "num": 15, "name": "Galassi", "driver": "H. Journiac"},
+                {"pos": 4, "num": 14, "name": "Exelmans", "driver": "T. Trullier"},
+                {"pos": 5, "num": 13, "name": "Good Bye Davier", "driver": "M. Velon"}
+            ],
+            "dividend_5": "Jackpot átvitel (10 044 720 Ft sorrend nélküli)",
             "dividends": {
                 "sorrendi_5": "Jackpot átvitel (Nincs telitalálat)",
                 "sorrend_nelkuli_5": "10 044 720 Ft (25 111 €)",
@@ -117,10 +137,20 @@ class LoviEngine:
 
         results.append({
             "date": two_days_str,
+            "date_str": two_days_str,
+            "race_title": "Prix de la Reconversion",
             "track": "Chantilly (Prix de la Reconversion) • R1 / C3",
             "race_no": "R1 / C3 (Kincsem+)",
             "finish_order": [4, 9, 2, 11, 7],
             "finish_names": ["Big Rock (A. Lemaitre)", "Feed The Flame (C. Soumillon)", "Horizon Dore (M. Barzalona)", "Marhaba Ya Sanafi (M. Guyon)", "Continuous (R. Moore)"],
+            "finishers": [
+                {"pos": 1, "num": 4, "name": "Big Rock", "driver": "A. Lemaitre"},
+                {"pos": 2, "num": 9, "name": "Feed The Flame", "driver": "C. Soumillon"},
+                {"pos": 3, "num": 2, "name": "Horizon Dore", "driver": "M. Barzalona"},
+                {"pos": 4, "num": 11, "name": "Marhaba Ya Sanafi", "driver": "Maxime Guyon"},
+                {"pos": 5, "num": 7, "name": "Continuous", "driver": "Ryan Moore"}
+            ],
+            "dividend_5": "68 120 000 Ft (Telitalálat)",
             "dividends": {
                 "sorrendi_5": "68 120 000 Ft",
                 "sorrend_nelkuli_5": "540 000 Ft",
