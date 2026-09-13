@@ -513,8 +513,12 @@
                                         </span>
                                         <span class="font-bold text-slate-900">${f.name}</span>
                                         <span class="text-amber-800 font-mono font-bold">(#${f.num})</span>
+                                        ${f.draw && f.draw !== '-' ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-champagne-100 text-slate-700 font-mono" title="Startbox (Corde)">Box ${f.draw}</span>` : ''}
                                     </div>
-                                    <span class="text-slate-600 font-mono text-[11px]">${f.driver || ''}</span>
+                                    <div class="text-right">
+                                        <span class="text-slate-600 font-mono text-[11px] block">${f.driver || ''}</span>
+                                        ${f.cotes && f.cotes.length > 1 ? `<span class="text-[9px] text-amber-800 font-mono font-bold block" title="Odds mozgás a futam előtt">Odds: ${f.cotes[0]} ➔ ${f.cotes[f.cotes.length-1]}</span>` : ''}
+                                    </div>
                                 </div>
                             `).join('');
 

@@ -384,6 +384,12 @@ async def get_lovi_results(request: Request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     return lovi_engine.get_recent_race_results()
 
+@app.get("/api/lovi/archive")
+async def get_lovi_archive(request: Request, hippo: str = "Deauville", limit: int = 10):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    return lovi_engine.fetch_historical_from_open_pmu(hippo=hippo, limit=limit)
+
 # --- Bug Reports & Feedback Endpoints ---
 @app.get("/api/bug-reports")
 async def get_bug_reports_api(request: Request, status: str = None):

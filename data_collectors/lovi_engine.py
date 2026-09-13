@@ -346,4 +346,46 @@ class LoviEngine:
 
         return results
 
+    def fetch_historical_from_open_pmu(self, hippo: str = 'Deauville', limit: int = 5) -> List[Dict[str, Any]]:
+        """
+        Fetches authentic historical PMU race results from open-pmu-api.vercel.app.
+        """
+        try:
+            url = f"https://open-pmu-api.vercel.app/api/arrivees?hippo={hippo}"
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = json.loads(resp.read().decode('utf-8'))
+                races = data.get('message', [])
+                formatted = []
+                for r in races[:limit]:
+                    arr = r.get('arrivee', [])
+                    arr_details = r.get('arrivee_details', {})
+                    finishers = []
+                    for pos, num in enumerate(arr[:5], start=1):
+                        h_info = arr_details.get(str(num), {})
+                        finishers.append({
+                            'pos': pos,
+                            'num': num,
+                            'name': h_info.get('nom_cheval', f'Ló #{num}').title(),
+                            'driver': h_info.get('nom_jockey', 'N/A'),
+                            'trainer': h_info.get('nom_entraineur', 'N/A'),
+                            'draw': h_info.get('corde', '-'),
+                            'form': h_info.get('musique', '-').strip(),
+                            'cotes': h_info.get('cotes', [])
+                        })
+                    date_raw = r.get('date', '')[:10].replace('-', '.')
+                    formatted.append({
+                        'race_title': r.get('prix'),
+                        'track': f"{r.get('lieu')} ({r.get('r_c', 'R1/C1')})",
+                        'date_str': date_raw,
+                        'distance': f"{r.get('distance', 1900)} m",
+                        'finishers': finishers,
+                        'finish_order': arr[:5],
+                        'source': 'Open-PMU-API'
+                    })
+                return formatted
+        except Exception as e:
+            logger.warning(f"Failed to fetch open-pmu historical data: {e}")
+            return []
+
 lovi_engine = LoviEngine()
