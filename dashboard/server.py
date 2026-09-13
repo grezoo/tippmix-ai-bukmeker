@@ -665,6 +665,20 @@ async def get_xg_baseline_api(request: Request, league: str = "EPL"):
     from data_collectors.xg_collector import xg_collector
     return xg_collector.get_league_xg(league)
 
+@app.get("/api/system/health-telemetry")
+async def get_health_telemetry_api(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from data_collectors.input_health_monitor import input_health_monitor
+    return input_health_monitor.audit_all_inputs()
+
+@app.get("/api/system/hypothesis-log")
+async def get_hypothesis_log_api(request: Request, limit: int = 50):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from auditor.hypothesis_engine import hypothesis_engine
+    return {"hypotheses": hypothesis_engine.get_recent_hypotheses(limit=limit)}
+
 @app.post("/api/explain-match-rejection")
 async def explain_match_rejection_api(request: Request, payload: dict = Body(...)):
     if not is_authenticated(request):
