@@ -111,11 +111,16 @@ async def nightly_batch_scheduler_worker():
                     pass
                 last_daily_run_date = today_str
                 last_cycle_timestamp = datetime.now(timezone.utc)
-                print(f"[AUTOMATIC NIGHTLY SCHEDULER] Daily recommendations prepared for Alíz!")
+                print(f"[AUTOMATIC NIGHTLY SCHEDULER] Daily recommendations prepared successfully!")
         except Exception as e:
             print(f"[AUTOMATIC NIGHTLY SCHEDULER ERROR] {e}")
             
         await asyncio.sleep(600) # Checks every 10 minutes
+
+@app.on_event("startup")
+async def startup_scheduler_event():
+    print("[SERVER STARTUP] Launching automated Nightly Scheduler background worker...")
+    asyncio.create_task(nightly_batch_scheduler_worker())
 
 async def perform_full_nightly_sync_task():
     global last_daily_run_date, last_cycle_timestamp

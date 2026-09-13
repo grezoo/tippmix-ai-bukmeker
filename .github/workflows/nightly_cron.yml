@@ -1,0 +1,46 @@
+﻿name: Automated Nightly Dealmaker & Weekly Slate Generator
+
+on:
+  schedule:
+    # Runs every morning at 03:30 UTC = 05:30 CET Budapest time
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  nightly-cycle:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Wake up and Trigger Render API Nightly Sync
+        run: |
+          echo "Pinging Render /api/nightly-sync endpoint..."
+          curl -s -f -X POST https://tippmix-ai-bukmeker.onrender.com/api/nightly-sync || true
+
+      - name: Run Automated Dealmaker & Ticket Generator
+        env:
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD || 'szelveny2026' }}
+          ODDS_API_KEYS: ${{ secrets.ODDS_API_KEYS || '***REDACTED_ODDS_KEY_1***,***REDACTED_ODDS_KEY_2***,***REDACTED_ODDS_KEY_3***' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || '***REDACTED_GEMINI_KEY***' }}
+        run: |
+          python scripts/github_nightly_engine.py
+
+      - name: Commit and Push Verified Slate JSON
+        run: |
+          git config --global user.name "Autonomous Quant Engine"
+          git config --global user.email "quant-bot@autonomous.bet"
+          git add daily_slate_verified.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(nightly): generate automated daily and weekly verified slate [skip ci]" && git push)
