@@ -271,8 +271,6 @@ async def serve_index(request: Request):
 @app.api_route("/player", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/tippek", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_player_view(request: Request):
-    if not is_authenticated(request):
-        return RedirectResponse(url="/login?next=/player")
     player_file = STATIC_DIR / "player.html"
     if player_file.exists():
         return HTMLResponse(content=player_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
@@ -473,8 +471,6 @@ async def debug_gemini_api(request: Request):
 
 @app.post("/api/executive-chat")
 async def executive_chat_api(request: Request):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     from data_collectors.research_agent import research_agent
     payload = await request.json()
     role = payload.get("employee", "CEO")
@@ -489,8 +485,6 @@ async def executive_chat_api(request: Request):
 
 @app.get("/api/player-bets")
 async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
     
     fresh_state = db.get_current_bankroll_summary()
@@ -567,9 +561,6 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
 
 @app.post("/api/confirm-bet")
 async def confirm_bet_api(request: Request, payload: dict = Body(...)):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    
     bet_id = payload.get("bet_id")
     stake_huf = payload.get("stake_huf")
     match_id = payload.get("match_id")
@@ -602,9 +593,6 @@ async def confirm_bet_api(request: Request, payload: dict = Body(...)):
 
 @app.get("/api/catalog-matches")
 async def get_catalog_matches_api(request: Request, sport: str = "all", search: str = "", scope: str = "today"):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    
     from data_collectors.szerencsejatek_api import szerencsejatek_api
     if db.count_shadow_matches() < 10:
         await asyncio.to_thread(szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db, 6)
@@ -658,8 +646,6 @@ async def get_market_odds_status(request: Request):
 
 @app.get("/api/match-intelligence/{betradar_id}")
 async def get_match_intelligence(request: Request, betradar_id: str):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     from data_collectors.sportradar_intelligence import sportradar_intel
     return sportradar_intel.fetch_match_intelligence(betradar_id)
 
@@ -693,8 +679,6 @@ async def get_system_lens_audit_api(request: Request):
 
 @app.post("/api/explain-match-rejection")
 async def explain_match_rejection_api(request: Request, payload: dict = Body(...)):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     from data_collectors.research_agent import research_agent
     from data_collectors.xg_collector import xg_collector
     
@@ -774,8 +758,6 @@ async def get_summary(request: Request):
 
 @app.get("/api/bets")
 async def get_bets(request: Request, limit: int = 200):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     try:
         from auditor.settlement import settlement_engine
         await asyncio.to_thread(settlement_engine.settle_pending_bets, False)
@@ -818,8 +800,6 @@ async def get_knowledge_base(request: Request):
 
 @app.get("/api/rng-analytics")
 async def get_rng_analytics(request: Request, arena: str = "v_football"):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     v_round = esports_rng_tracker.get_current_v_sport_round(arena_key=arena)
     return {
         "v_sport_round": v_round,
@@ -918,8 +898,6 @@ async def download_csv(request: Request):
 
 @app.get("/api/export/player-tipsheet")
 async def get_player_tipsheet(request: Request, package_type: str = "daily"):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
     txt = export_service.generate_player_tipsheet_text(package_type=package_type)
     return {"tipsheet_text": txt}
@@ -933,16 +911,12 @@ async def get_email_summary(request: Request):
 
 @app.get("/api/export/twitter-text")
 async def get_twitter_text(request: Request, package_type: str = "daily"):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     await ensure_fresh_cycle_if_stale_async(max_age_minutes=180)
     tweet = export_service.generate_twitter_post_text(package_type=package_type)
     return {"tweet_text": tweet, "char_count": len(tweet)}
 
 @app.get("/api/export/twitter-image")
 async def get_twitter_image(request: Request, package_type: str = "daily"):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     img_path = await asyncio.to_thread(export_service.generate_twitter_card_image, package_type=package_type)
     return FileResponse(
         path=img_path,

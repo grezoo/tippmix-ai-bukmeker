@@ -125,36 +125,40 @@
     <!-- Main Container styled like the Luxury Tablet Mockup -->
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 space-y-6">
 
-        <!-- Top Header: ÉRTÉKFOGADÁS TIPPEK • ELITE BET -->
-        <header class="champagne-glass-panel rounded-3xl p-3 sm:p-4 flex items-center justify-between gap-3">
+        <!-- Top Header: ALÍZ TIPPMIX MŰHELYE -->
+        <header class="champagne-glass-panel rounded-3xl p-3.5 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-md">
             
-            <!-- Left: Subtle link to internal Bankroll Dashboard -->
-            <div class="flex items-center gap-2">
-                <a href="/" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-gold-300/40 flex items-center gap-1.5 text-amber-200 text-xs font-semibold transition shadow-sm" title="Belső Pénzügyi & Bankroll Műszerfal">
-                    <span>💼</span>
-                    <span class="hidden sm:inline">Bankroll</span>
+            <!-- Left: Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 via-rose-300 to-emerald-400 p-0.5 shadow-md flex items-center justify-center shrink-0">
+                    <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-xl">
+                        ✨
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-serif font-black text-lg sm:text-2xl tracking-wide text-slate-900 leading-tight">
+                            ALÍZ <span class="text-gold-600 font-light">|</span> TIPPMIX
+                        </h1>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800 border border-pink-300 flex items-center gap-1">
+                            <span>🌸</span> <span>BARÁTNŐKNEK</span>
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-600 font-medium">Matematikai Értékfogadások &bull; Hivatalos 5-jegyű Terminálkódok</p>
+                </div>
+            </div>
+
+            <!-- Right: Action Buttons -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Share with Friends Button -->
+                <button onclick="shareLinkWithFriends()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-pink-500/25 active:scale-95 cursor-pointer">
+                    <span>💖</span> <span>Link Másolása a Lányoknak</span>
+                </button>
+
+                <!-- Private Cockpit Link (Password Protected) -->
+                <a href="/" target="_blank" class="px-3 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700" title="Belső Mérnöki Irányítópult (Jelszavas Belépés)">
+                    <span>🔒</span> <span class="hidden sm:inline">Vezérlőpult</span>
                 </a>
-            </div>
-
-            <!-- Center: Clean Brand Logo -->
-            <div class="text-center">
-                <div class="flex items-center justify-center gap-1.5">
-                    <span class="font-serif font-black text-xl sm:text-2xl tracking-widest text-slate-900">
-                        QUANT<span class="text-gold-600 font-light">/</span>BET
-                    </span>
-                </div>
-                <div class="text-[10px] font-mono font-bold tracking-widest text-gold-700 uppercase">
-                    KVANTITATÍV TIPPMIX MŰHELY
-                </div>
-            </div>
-
-            <!-- Right: Status Badge -->
-            <div class="flex items-center gap-2">
-                <div class="px-3 py-1.5 rounded-full bg-champagne-100 border border-gold-400/50 flex items-center gap-2 shadow-sm">
-                    <span class="text-sm">🍀</span>
-                    <span class="font-serif font-bold text-xs text-gold-800 tracking-wide">QUANT</span>
-                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" title="Élő rendszer"></span>
-                </div>
             </div>
         </header>
 
@@ -195,14 +199,14 @@
                         Kiemelt Matematikai Értékfogadások • Tőkevédett Modell
                     </p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="shareOnTwitter('daily')" class="px-3 py-1.5 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm" title="Megosztás Twitteren / X-en">
-                        <span>𝕏</span> <span class="hidden sm:inline">Twitter</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="shareSlipToSocial('daily')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white text-xs font-black flex items-center gap-1.5 transition shadow-sm active:scale-95 cursor-pointer" title="Szelvény küldése Viberen, Messengeren vagy WhatsAppon">
+                        <span>📲</span> <span>Küldés a Lányoknak</span>
                     </button>
-                    <button onclick="openCashierModal()" class="px-3.5 py-1.5 rounded-xl gold-pill-btn text-xs font-black flex items-center gap-1.5 transition">
+                    <button onclick="openCashierModal()" class="px-3.5 py-2 rounded-xl gold-pill-btn text-xs font-black flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
                         <span>💳</span> <span>Lottózói Megmutató</span>
                     </button>
-                    <button onclick="copyTipsheet('daily')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm">
+                    <button onclick="copyTipsheet('daily')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1 transition shadow-sm active:scale-95 cursor-pointer">
                         <span>📋</span> <span>Másolás</span>
                     </button>
                 </div>
@@ -249,11 +253,11 @@
                         Hétfőtől Vasárnapig érvényes heti játékforma • 5/7-es Rendszerkötés (2 hiba belefér!)
                     </p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="shareOnTwitter('weekly')" class="px-3 py-1.5 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm" title="Heti Megosztás Twitteren / X-en">
-                        <span>𝕏</span> <span class="hidden sm:inline">Twitter</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="shareSlipToSocial('weekly')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white text-xs font-black flex items-center gap-1.5 transition shadow-sm active:scale-95 cursor-pointer" title="Heti szelvény küldése Viberen vagy WhatsAppon">
+                        <span>📲</span> <span>Küldés a Lányoknak</span>
                     </button>
-                    <button onclick="copyTipsheet('weekly')" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm">
+                    <button onclick="copyTipsheet('weekly')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1 transition shadow-sm active:scale-95 cursor-pointer">
                         <span>📋</span> <span>Heti Szelvény Másolása</span>
                     </button>
                 </div>
@@ -845,24 +849,26 @@
                         </div>
                     </div>
 
-                    <!-- Gold Pill Code Badge + Radar Button -->
-                    <div class="flex items-center justify-center gap-2">
-                        <div class="gold-pill-btn py-2 px-4 rounded-2xl text-xs font-black tracking-wider font-mono inline-block">
-                            Kód: ${eventCode}
-                        </div>
+                    <!-- Gold Pill Code Badge + Copy Button + Radar Button -->
+                    <div class="flex items-center justify-center gap-2 flex-wrap">
+                        <button onclick="copySingleEventCode('${eventCode}', this)" class="gold-pill-btn py-2 px-3.5 rounded-2xl text-xs font-black tracking-wider font-mono flex items-center gap-1.5 shadow-sm active:scale-95 transition cursor-pointer" title="Terminálkód másolása egy érintéssel">
+                            <span>🔢 #${eventCode}</span>
+                            <span class="text-[10px] bg-white/25 px-1.5 py-0.5 rounded font-bold">📋 Másolás</span>
+                        </button>
                         ${getRadarButtonHtml(b, 'normal')}
                     </div>
 
-                    <!-- Decorative mini icons -->
-                    <div class="flex items-center justify-center gap-2 text-xs text-gold-600">
-                        <span>🍀</span> <span>${sportIcon}</span> <span>🏆</span> <span>✨</span>
-                    </div>
                     <!-- 3 Odds Boxes: Highlight the AI selection -->
-                    <div class="p-2.5 rounded-2xl bg-champagne-50 border border-gold-300/40 text-xs">
+                    <div class="p-3 rounded-2xl bg-champagne-50 border border-gold-300/60 text-xs shadow-inner">
                         <div class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Hivatalos AI Tipp:</div>
-                        <div class="text-sm font-black text-emerald-800 mt-0.5">${selHu}</div>
-                        <div class="text-xs text-slate-600 font-bold mt-0.5">Szerencsejáték Odds: <strong class="text-slate-900 text-sm font-serif font-black">${b.odds_taken.toFixed(2)}</strong></div>
+                        <div class="text-base font-black text-emerald-800 mt-0.5">${selHu}</div>
+                        <div class="text-xs text-slate-600 font-bold mt-1">Szerencsejáték Odds: <strong class="text-slate-900 text-base font-serif font-black">${b.odds_taken.toFixed(2)}</strong></div>
                     </div>
+
+                    <!-- Quick Friend Share Button -->
+                    <button onclick="shareSingleBetToFriend('${eventCode}', '${b.match_desc.replace(/'/g, "\\'")}', '${selHu}', ${b.odds_taken.toFixed(2)})" class="w-full py-2 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200/80 text-pink-900 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
+                        <span>🌸</span> <span>Tipp Átküldése Barátnőnek</span>
+                    </button>
 
                     <!-- Action: Megjátszottam a lottózóban gomb -->
                     <div class="space-y-1.5 pt-1">
@@ -875,8 +881,8 @@
                                 <span>✅</span> <span>MEGJÁTSZOTTAM (${(b.stake_huf || (isWeekly ? 300 : 1500)).toLocaleString('hu-HU')} Ft)</span>
                             </button>
                         `}
-                        <button onclick="openCashierModal()" class="w-full py-1.5 rounded-xl border border-gold-300 bg-white hover:bg-champagne-50 text-gold-900 text-[11px] font-bold tracking-wider transition">
-                            🎰 Terminál Kód Megmutatása
+                        <button onclick="openCashierModal()" class="w-full py-2 rounded-xl border border-gold-300 bg-white hover:bg-champagne-50 text-gold-900 text-[11px] font-bold tracking-wider transition cursor-pointer">
+                            🎰 Lottózói Terminál Kód Megmutatása
                         </button>
                     </div>
                 </div>
@@ -1332,11 +1338,102 @@
             try {
                 const res = await fetch(`/api/export/player-tipsheet?package_type=${pkg}`);
                 const data = await res.json();
-                navigator.clipboard.writeText(data.tipsheet_text);
-                showToast(`📋 ${pkg === 'daily' ? 'Napi' : 'Heti'} szelvénycsomag kimásolva a vágólapra!`);
+                copyToClipboardFallback(data.tipsheet_text, `📋 ${pkg === 'daily' ? 'Napi' : 'Heti'} szelvénycsomag kimásolva a vágólapra!`);
             } catch (e) {
                 console.error(e);
             }
+        }
+
+        // ==========================================
+        // ALÍZ & BARÁTNŐK MOBIL / TABLET MEGOSZTÓ MOTOR
+        // ==========================================
+        function shareLinkWithFriends() {
+            const shareUrl = window.location.origin + '/player';
+            const shareData = {
+                title: 'Alíz Tippmix Műhelye ✨',
+                text: 'Szia! Itt vannak a mai ellenőrzött Tippmix tippjeink és a hivatalos 5-jegyű lottózói terminálkódok:',
+                url: shareUrl
+            };
+            if (navigator.share) {
+                navigator.share(shareData).catch(() => {
+                    copyToClipboardFallback(shareUrl, "💖 Link kimásolva! Küldd el a lányoknak Messengeren vagy WhatsAppon!");
+                });
+            } else {
+                copyToClipboardFallback(shareUrl, "💖 Link kimásolva! Küldd el a lányoknak Messengeren vagy WhatsAppon!");
+            }
+        }
+
+        function copySingleEventCode(code, btnElement) {
+            copyToClipboardFallback(code, `🔢 #${code} terminálkód kimásolva!`);
+            if (btnElement) {
+                const originalHtml = btnElement.innerHTML;
+                btnElement.classList.add('bg-emerald-600', 'text-white');
+                btnElement.innerHTML = `<span>✓ #${code} Másolva!</span>`;
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHtml;
+                    btnElement.classList.remove('bg-emerald-600', 'text-white');
+                }, 1600);
+            }
+        }
+
+        function shareSingleBetToFriend(eventCode, matchDesc, selection, odds) {
+            const text = `🌸 Szia! Itt egy mai Tippmix tipp Alíztól:\n\n⚽ ${matchDesc}\n🔢 Terminál kód: #${eventCode}\n👉 TIPP: ${selection} (@${odds})\n\n📲 A teljes mai szelvény itt megnézhető:\n${window.location.origin}/player`;
+            if (navigator.share) {
+                navigator.share({
+                    title: `Tippmix: ${matchDesc}`,
+                    text: text
+                }).catch(() => {
+                    copyToClipboardFallback(text, "🌸 Tipp szöveg kimásolva! Beillesztheted a chatbe!");
+                });
+            } else {
+                copyToClipboardFallback(text, "🌸 Tipp szöveg kimásolva! Beillesztheted a chatbe!");
+            }
+        }
+
+        async function shareSlipToSocial(pkg = 'daily') {
+            try {
+                const res = await fetch(`/api/export/player-tipsheet?package_type=${pkg}`);
+                const data = await res.json();
+                const text = data.tipsheet_text || '';
+                const fullText = text + `\n\n📲 A teljes szelvény megtekinthető:\n${window.location.origin}/player`;
+                if (navigator.share) {
+                    navigator.share({
+                        title: `🌸 Alíz ${pkg === 'daily' ? 'Napi' : 'Heti'} Tippmix Szelvénye`,
+                        text: fullText
+                    }).catch(() => {
+                        copyToClipboardFallback(fullText, "🌸 Szelvény kimásolva a vágólapra! Beillesztheted a chatbe!");
+                    });
+                } else {
+                    copyToClipboardFallback(fullText, "🌸 Szelvény kimásolva a vágólapra! Beillesztheted Viberbe, Messengerbe vagy WhatsAppba!");
+                }
+            } catch (e) {
+                console.error(e);
+                showToast("Hiba a szelvény megosztásakor.");
+            }
+        }
+
+        function copyToClipboardFallback(text, successMsg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMsg);
+                }).catch(() => {
+                    promptFallback(text);
+                });
+            } else {
+                promptFallback(text);
+            }
+        }
+
+        function promptFallback(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast("📋 Másolva a vágólapra!");
         }
 
         async function settleAndRefreshHistory() {

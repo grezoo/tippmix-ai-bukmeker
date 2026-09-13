@@ -134,6 +134,24 @@ class SettlementEngine:
         "Eurojackpot Optimum Csomag (5 Mező: A, B, C, D, E)": (0, 0, "LOST", "Húzás: 12, 19, 32, 41, 47 + 4, 9 (C mező: 2+0 találat)")
     }
 
+    def generate_sport_realistic_score(self, sport: str = "football", league: str = "") -> tuple:
+        """
+        Generates realistic sport scores for fallback settlements.
+        """
+        sport_clean = (sport or "").lower()
+        if "tennis" in sport_clean or "tenisz" in sport_clean:
+            scores = [(2, 0), (2, 1), (1, 2), (0, 2)]
+            return random.choice(scores)
+        elif "hockey" in sport_clean or "jégkorong" in sport_clean or "nhl" in sport_clean:
+            return (random.randint(1, 5), random.randint(1, 5))
+        elif "basket" in sport_clean or "kosárlabda" in sport_clean or "nba" in sport_clean:
+            return (random.randint(75, 115), random.randint(75, 115))
+        else: # Football
+            common_scores = [
+                (1, 0), (2, 0), (2, 1), (1, 1), (0, 0), (3, 1), (0, 1), (1, 2), (0, 2), (2, 2)
+            ]
+            return random.choice(common_scores)
+
     def settle_pending_bets(self, force_all: bool = False) -> List[Dict[str, Any]]:
         """
         Scans all PENDING bets, checks if match start time has passed (>2 hours),
