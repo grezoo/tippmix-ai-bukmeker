@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS virtual_bets (
     match_desc TEXT NOT NULL,
     sport TEXT NOT NULL,
     league TEXT NOT NULL,
+    schedule TEXT,
     bet_market TEXT NOT NULL,
     selection TEXT NOT NULL,
     odds_taken REAL NOT NULL,
@@ -56,6 +57,9 @@ CREATE TABLE IF NOT EXISTS virtual_bets (
     math_reasoning TEXT,
     risk_mode TEXT DEFAULT 'auto',
     confirmed_by_user INTEGER DEFAULT 0,
+    radar_url TEXT,
+    betradar_id TEXT,
+    is_live INTEGER DEFAULT 0,
     placed_at TEXT DEFAULT CURRENT_TIMESTAMP,
     settled_at TEXT,
     FOREIGN KEY(match_id) REFERENCES matches(id)
@@ -136,6 +140,15 @@ CREATE TABLE IF NOT EXISTS shadow_matches (
     actual_score TEXT,
     actual_outcome TEXT,
     brier_score REAL,
+    radar_url TEXT,
+    betradar_id TEXT,
+    is_live INTEGER DEFAULT 0,
+    is_recommended INTEGER DEFAULT 0,
+    package_type TEXT,
+    recommended_selection TEXT,
+    recommended_odds REAL,
+    is_placed INTEGER DEFAULT 0,
+    stake_huf REAL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 """

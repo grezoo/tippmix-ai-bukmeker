@@ -100,8 +100,8 @@ class SzerencsejatekCollector:
             except Exception:
                 pass
 
-        # Fallback to simulated catalog if network is down
-        return self._generate_authentic_szerencsejatek_feed()
+        # Return empty if network is down
+        return []
 
     def parse_tippmix_events(self, events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """

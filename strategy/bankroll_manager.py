@@ -220,8 +220,8 @@ class BankrollManager:
 
         n = len(candidate_bets)
         effective_mode = self.determine_effective_risk_mode(bankroll_state)
-        total_stake = sum(b.get("stake_huf", 1000.0) for b in candidate_bets)
-        has_extreme_longshots = any(b.get("odds_taken", 1.0) >= 3.50 for b in candidate_bets)
+        total_stake = sum(float(b.get("stake_huf") or 1500.0) for b in candidate_bets)
+        has_extreme_longshots = any(float(b.get("odds_taken") or 1.0) >= 3.50 for b in candidate_bets)
 
         # 1 Match: Strictly SOLO
         if n == 1:
