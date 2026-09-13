@@ -104,7 +104,7 @@ class DatabaseManager:
                             bankroll_huf, free_capital_huf, locked_capital_huf,
                             total_pnl_huf, roi_percentage, drawdown_percentage,
                             event_type, notes, timestamp
-                        ) VALUES (100000.0, 100000.0, 0.0, 0.0, 0.0, 0.0, 'CLEAN_SLATE_RESET', 'Tiszta lap indítás: 100 000 Ft éles alaptőke Alíznak.', CURRENT_TIMESTAMP)
+                        ) VALUES (100000.0, 100000.0, 0.0, 0.0, 0.0, 0.0, 'CLEAN_SLATE_RESET', 'Tiszta lap indítás: 100 000 Ft éles alaptőke.', CURRENT_TIMESTAMP)
                     """)
                     cursor.execute("INSERT INTO system_state (key, value, updated_at) VALUES ('clean_slate_2026_09_07', 'DONE', CURRENT_TIMESTAMP)")
                     conn.commit()

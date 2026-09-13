@@ -79,7 +79,7 @@ def run_github_engine_benchmark():
 
     print("\n[3/3] Számítás sikeresen befejezve!")
     print(f"⏱️ Teljes futásidő: {t_elapsed:.3f} másodperc")
-    print(f"🎟️ Rögzített fogadások Alíznak: {len(pending_bets)} db")
+    print(f"🎟️ Rögzített validált fogadások: {len(pending_bets)} db")
     for b in pending_bets:
         print(f"   ⚽ #{b.get('event_code')} | {b.get('match_desc')} ({b.get('selection')}) @ {b.get('odds_taken', 1.0):.2f} | Tét: {b.get('stake_huf', 0):,.0f} Ft")
 

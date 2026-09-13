@@ -137,41 +137,41 @@ class GeminiAutonomousAgentEngine:
             f"- Bookmaker Overrounds Identified: {high_vig_count} | Bookmaker Blunders: {blunder_count} | Open System Issues: {open_bugs_count}\n\n"
             f"MISSION: Generate a concise, ultra-professional daily executive report for the OWNER (Alíz) in fluent Hungarian from the perspective of the 3 executives.\n"
             f"CRITICAL RULES:\n"
-            f"1. Zero sycophancy or fake numbers. State raw facts, risk mitigations, and exact mathematical advantages.\n"
-            f"2. Emphasize proprietary edge discovery ('The Secret' - subtle market nuances), the 4-camp Himalayan ascent framework, and capital protection.\n"
-            f"3. Return ONLY a valid JSON object matching this schema (all string values in natural Hungarian):\n"
+            f"1. Zero sycophancy, zero roleplay, zero fake executive personas ('CEO', 'Board', 'Owner', 'Alíz'). State raw facts, risk mitigations, and exact mathematical advantages.\n"
+            f"2. Focus strictly on statistical edge (xG, Poisson, Understat baselines), Kelly capital preservation (0.25x), and official 5-digit SZRT terminal codes.\n"
+            f"3. Return ONLY a valid JSON object matching this schema (all string values in professional, objective Hungarian):\n"
             f"```json\n"
             f"{{\n"
-            f'  "owner_summary": "Concise high-level briefing in Hungarian for Owner Alíz...",\n'
+            f'  "owner_summary": "Tömör kvantitatív összefoglaló a mai mérkőzésekről és a matematikai előnyről...",\n'
             f'  "ceo": {{\n'
             f'    "kpi_metric": "Allokált Tét / Várható Bevétel",\n'
             f'    "kpi_value": "{total_stake:,.0f} Ft / {total_potential_win:,.0f} Ft",\n'
-            f'    "today_action": "CEO actions in Hungarian regarding capital deployment and proprietary edge discovery...",\n'
-            f'    "adaptation_learning": "Strategic take-away in Hungarian from today\'s market behavior..."\n'
+            f'    "today_action": "Statisztikai szűrési lépések és piacok elemzése...",\n'
+            f'    "adaptation_learning": "Modell finomítási észrevételek a szorzókról..."\n'
             f'  }},\n'
             f'  "cro": {{\n'
             f'    "kpi_metric": "Feltárt Bukmékeri Árrések & Bakik",\n'
             f'    "kpi_value": "{high_vig_count} Árrés / {blunder_count} Baki",\n'
-            f'    "today_action": "Quantitative risk containment in Hungarian (Shin, Dixon-Coles, Kelly drawdown control)...",\n'
-            f'    "adaptation_learning": "Mathematical lesson in Hungarian on odds pricing and variance..."\n'
+            f'    "today_action": "Kvantitatív kockázatkezelés (Shin, Poisson xG, Kelly szórásvédelem)...",\n'
+            f'    "adaptation_learning": "Matematikai tapasztalatok a szórásról és a bukmékeri túlárazásról..."\n'
             f'  }},\n'
             f'  "cco": {{\n'
             f'    "kpi_metric": "Terminál Kódok & Kötésszabályok",\n'
             f'    "kpi_value": "{len(pending_bets)}/4 Szelvény Validálva",\n'
-            f'    "today_action": "Cashier operations and 7-digit terminal code validation in Hungarian...",\n'
-            f'    "adaptation_learning": "Practical slip placement insight in Hungarian..."\n'
+            f'    "today_action": "Hivatalos 5-jegyű sorszámok ellenőrzése és kötésszabályok validálása...",\n'
+            f'    "adaptation_learning": "Gyakorlati feladási tapasztalatok a lottózói terminálokon..."\n'
             f'  }}\n'
             f"}}\n"
             f"```"
         )
 
-        raw = self.call_gemini(prompt, system_instruction="You are an elite quantitative sports hedge fund analyst. Output strictly valid JSON with Hungarian content.", max_tokens=1000)
+        raw = self.call_gemini(prompt, system_instruction="You are an elite quantitative sports hedge fund analyst. Output strictly valid JSON with objective Hungarian content.", max_tokens=1000)
         
-        owner_summary = f"Tisztelt Tulajdonos! A Vezetői Tanács a mai napra {total_stake:,.0f} Ft tétet allokált a 4 jóváhagyott mérkőzésre. Várható kifizetés: {total_potential_win:,.0f} Ft (+{avg_ev:.1f}% átlagos EV mellett). A Széf és a kockázatok zárolva vannak."
+        owner_summary = f"Kvantitatív döntési összefoglaló: A matematikai modell {total_stake:,.0f} Ft tétet allokált a jóváhagyott mérkőzésekre (0.25x Kelly tőkevédelem). Várható kifizetés: {total_potential_win:,.0f} Ft (+{avg_ev:.1f}% átlagos EV mellett). A tőkevédelmi széf zárolva."
         ceo_data = {
             "kpi_metric": "Allokált Tét / Várható Bevétel",
             "kpi_value": f"{total_stake:,.0f} Ft / {total_potential_win:,.0f} Ft",
-            "today_action": f"A portfólió {net_worth:,.0f} Ft tőkéjéből {total_stake:,.0f} Ft-ot allokáltam a 4 legmagasabb rangú értékfogadásra a CPPI Kelly modell szerint. A Széfben lévő {vault:,.0f} Ft teljes védelmet élvez.",
+            "today_action": f"A portfólió {net_worth:,.0f} Ft tőkéjéből {total_stake:,.0f} Ft-ot allokáltam a jóváhagyott értékfogadásokra a tört-Kelly modell szerint. A Széfben lévő {vault:,.0f} Ft teljes védelmet élvez.",
             "adaptation_learning": f"A napi portfólió kitettsége a játéktőke {((total_stake / max(1.0, active_bankroll)) * 100):.1f}%-ára van korlátozva a szórás minimalizálásáért."
         }
         cro_data = {
@@ -184,8 +184,8 @@ class GeminiAutonomousAgentEngine:
         cco_data = {
             "kpi_metric": "Terminál Kódok & Kötésszabályok",
             "kpi_value": f"{len(pending_bets)}/4 Szelvény Validálva",
-            "today_action": f"A 4 db szelvényt egyenként lefordítottam a Szerencsejáték terminál kódjaira ({codes_list}). A minKotes kötésszabályokat ellenőriztem.",
-            "adaptation_learning": "A mobilos nézet (/player) mentes a felesleges szövegektől, csak a tiszta Gyémánt / Arany / Ezüst rangjelzés és a pénztári kódok láthatók."
+            "today_action": f"A szelvényeket egyenként lefordítottam a Szerencsejáték terminál kódjaira ({codes_list}). A minKotes kötésszabályokat ellenőriztem.",
+            "adaptation_learning": "A mobilos nézet (/player) mentes a felesleges szövegektől, csak a tiszta rangjelzés és a pénztári kódok láthatók."
         }
 
         if raw:
@@ -193,7 +193,9 @@ class GeminiAutonomousAgentEngine:
             if m:
                 try:
                     p = json.loads(m.group(1))
-                    if p.get("owner_summary"): owner_summary = p["owner_summary"]
+                    if p.get("owner_summary"):
+                        clean_summary = p["owner_summary"].replace("Tisztelt Tulajdonos!", "Kvantitatív döntési összefoglaló:").replace("A Vezetői Tanács", "A matematikai modell").replace("Alíznak", "").replace("Alíz", "").strip()
+                        owner_summary = clean_summary
                     if p.get("ceo"): ceo_data.update(p["ceo"])
                     if p.get("cro"): cro_data.update(p["cro"])
                     if p.get("cco"): cco_data.update(p["cco"])
@@ -335,7 +337,7 @@ class GeminiAutonomousAgentEngine:
             "🛡️ 10 ÉVES EMPIRIKUS ARANYSZABÁLYOK (18 009 EURÓPAI MECCS VALÓS VISSZATESZTJE ALAPJÁN):\n"
             "- A vak +EV vadászat a 7.00–15.00-ös underdogokra halálos csapda: 31 meccses vesztő szériát és tőkevesztést hoz.\n"
             "- A valódi profit és tőkevédelem a szórásvédett szorzókban (odds <= 3.50), a 0.25x tört-Kelly tétméretben és a tiszta piaci előnyben rejlik (55-66% nyerési arány, 1.3% alatti visszaesés).\n"
-            "- A magyar lottózókban KIZÁRÓLAG 5-jegyű hivatalos sorszámok (#24392) léteznek. Alíznak a döntések fizikai következményét (mennyire biztonságos, mi a kockázat, miért éri meg) magyarázd el.\n"
+            "- A magyar lottózókban KIZÁRÓLAG 5-jegyű hivatalos sorszámok (#24392) léteznek. A döntések fizikai következményét (mennyire biztonságos, mi a kockázat, miért éri meg) magyarázd el.\n"
             "- Ha egy meccs nincs a mai kínálatban vagy válogatott szünet van, azt mondd, ami a valóság, soha ne találj ki mérkőzést!"
         )
 
@@ -353,7 +355,7 @@ class GeminiAutonomousAgentEngine:
             "CCO": {
                 "name": "Szelvény & Pénztári Elemző",
                 "avatar": "🎟️",
-                "system": master_system_prompt + "\nFókuszod: 5-jegyű Tippmix terminálkódok, gyakorlati feladási szabályok Alíznak."
+                "system": master_system_prompt + "\nFókuszod: 5-jegyű Tippmix terminálkódok, gyakorlati feladási szabályok és kötések."
             },
             "COUNCIL": {
                 "name": "Teljes Elemző Csapat",

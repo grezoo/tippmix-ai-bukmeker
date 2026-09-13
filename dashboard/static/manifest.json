@@ -1,8 +1,8 @@
 {
-  "name": "Alíz Sport & Lottó Menedzser",
-  "short_name": "Alíz App",
-  "description": "Villámgyors szelvénykezelő és matematikai lottóasszisztens Alíznak",
-  "start_url": "/player",
+  "name": "Kvantitatív Portfólió & Szelvény Menedzser",
+  "short_name": "Tippmix AI",
+  "description": "Villámgyors szelvénykezelő és kvantitatív döntéstámogató rendszer",
+  "start_url": "/portfolio",
   "display": "standalone",
   "background_color": "#0b0f19",
   "theme_color": "#059669",

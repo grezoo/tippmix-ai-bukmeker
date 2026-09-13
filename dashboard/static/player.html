@@ -125,7 +125,7 @@
     <!-- Main Container styled like the Luxury Tablet Mockup -->
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 space-y-6">
 
-        <!-- Top Header: ALÍZ TIPPJEI • ELITE BET -->
+        <!-- Top Header: ÉRTÉKFOGADÁS TIPPEK • ELITE BET -->
         <header class="champagne-glass-panel rounded-3xl p-3 sm:p-4 flex items-center justify-between gap-3">
             
             <!-- Left: Subtle link to internal Bankroll Dashboard -->
@@ -140,7 +140,7 @@
             <div class="text-center">
                 <div class="flex items-center justify-center gap-1.5">
                     <span class="font-serif font-black text-xl sm:text-2xl tracking-widest text-slate-900">
-                        ALÍZ<span class="text-gold-600 font-light">/</span>BET
+                        QUANT<span class="text-gold-600 font-light">/</span>BET
                     </span>
                 </div>
                 <div class="text-[10px] font-mono font-bold tracking-widest text-gold-700 uppercase">
@@ -152,7 +152,7 @@
             <div class="flex items-center gap-2">
                 <div class="px-3 py-1.5 rounded-full bg-champagne-100 border border-gold-400/50 flex items-center gap-2 shadow-sm">
                     <span class="text-sm">🍀</span>
-                    <span class="font-serif font-bold text-xs text-gold-800 tracking-wide">ALÍZ</span>
+                    <span class="font-serif font-bold text-xs text-gold-800 tracking-wide">QUANT</span>
                     <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" title="Élő rendszer"></span>
                 </div>
             </div>
@@ -340,7 +340,7 @@
                     <span class="text-3xl">🏇</span>
                     <div>
                         <h3 class="font-serif font-black text-lg text-slate-900">
-                            KINCSEM+ & PMU VERSENYINTELLIGENCIA
+                            FRANCIA PMU QUINTÉ+ VERSENYINTELLIGENCIA
                         </h3>
                         <p class="text-xs text-slate-600">
                             Prix des Terres Noires (Deauville, 1600m Síkverseny) • Terminálkód: <strong class="text-gold-700 font-mono font-bold">#5449821</strong>
@@ -541,7 +541,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ ALÍZNAK -->
+    <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ -->
     <!-- ========================================== -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-2 py-2 shadow-2xl">
         <div class="max-w-lg mx-auto flex items-center justify-around text-center text-xs">
@@ -638,7 +638,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js').then(reg => {
-                    console.log('Alíz PWA ServiceWorker aktív:', reg.scope);
+                    console.log('PWA ServiceWorker aktív:', reg.scope);
                 }).catch(err => {
                     console.log('PWA SW regisztráció nem sikerült:', err);
                 });
@@ -1156,7 +1156,7 @@
             if (confirmBtn && confirmBtnText) {
                 if (allConfirmed) {
                     confirmBtn.className = "w-full py-3.5 px-4 rounded-2xl bg-emerald-950 border-2 border-emerald-500 text-emerald-300 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-default";
-                    confirmBtnText.innerText = "✅ ALÍZ MÁR FELADTA EZT A SZELVÉNYT (Játékban)";
+                    confirmBtnText.innerText = "✅ A SZELVÉNY FELADVA A TERMINÁLON (Játékban)";
                     confirmBtn.disabled = true;
                 } else {
                     const totalStake = dailyStrategyData.suggested_total_stake_huf || dataToUse.reduce((acc, b) => acc + (b.stake_huf || 1500), 0);
