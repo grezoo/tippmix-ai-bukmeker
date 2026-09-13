@@ -11,5 +11,6 @@ __pycache__/
 *.log
 database/sportradar_cache/
 database/the_odds_api_cache.json
+database/understat_xg_cache.json
 database/*.db
 

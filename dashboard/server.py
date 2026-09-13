@@ -658,11 +658,19 @@ async def get_match_intelligence(request: Request, betradar_id: str):
     from data_collectors.sportradar_intelligence import sportradar_intel
     return sportradar_intel.fetch_match_intelligence(betradar_id)
 
+@app.get("/api/xg-baseline")
+async def get_xg_baseline_api(request: Request, league: str = "EPL"):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from data_collectors.xg_collector import xg_collector
+    return xg_collector.get_league_xg(league)
+
 @app.post("/api/explain-match-rejection")
 async def explain_match_rejection_api(request: Request, payload: dict = Body(...)):
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     from data_collectors.research_agent import research_agent
+    from data_collectors.xg_collector import xg_collector
     
     match_desc = payload.get("match_desc", "Ismeretlen mérkőzés")
     league = payload.get("league", "Általános Liga")
@@ -675,12 +683,15 @@ async def explain_match_rejection_api(request: Request, payload: dict = Body(...
     evaluated_pick = payload.get("evaluated_pick", "1 (Hazai)")
     evaluated_odds = payload.get("evaluated_odds", odds_1)
     
+    xg_data = xg_collector.get_league_xg(league)
+    xg_str = f"Understat liga-alapadatok: Hazai várható gól (HxG): {xg_data.get('avg_home_xg')}, Vendég (AxG): {xg_data.get('avg_away_xg')}, Meccsenkénti összvárható gól: {xg_data.get('total_expected_goals')}."
+
     system_instruction = (
         "Te egy professzionális, szigorú és objektív kvantitatív sportfogadási matematikai elemző motor vagy. "
         "Stílusod: szikár, tömör, pénzügyi és valószínűségszámítási tényekre szorítkozó. "
         "SZIGORÚAN TILOS mindenféle szerepjáték, személyeskedő megszólítás ('Kedves Alíz', 'Kedves Fogadó', 'Én mint elemző', 'pajzsként védelek', stb.), "
         "tilos a marketing-szöveg, a klisék és az emojik használata! "
-        "Kizárólag a matematikai valószínűségeket, a bukméker árrését (vig) és a várható értéket (EV) magyarázd el 2-3 száraz, precíz, logikus mondatban."
+        "Kizárólag a matematikai valószínűségeket, az Understat valós xG mutatóit, a bukméker árrését (vig) és a várható értéket (EV) magyarázd el 2-3 száraz, precíz, logikus mondatban."
     )
     
     prompt = f"""Mérkőzés: {match_desc} ({league})
@@ -688,11 +699,12 @@ Kiértékelt kimenetel: {evaluated_pick} @ {evaluated_odds}
 (1X2 Oddsok: 1: {odds_1} | X: {odds_x} | 2: {odds_2})
 Bukmékeri árrés (Vig): {vig_percent}%
 Számított várható érték: {ev_percent}% EV
+{xg_str}
 Modell döntése: {rejection_summary}
 
 Fogalmazd meg a matematikai elvetés indokát pontosan 2-3 tömör mondatban:
 - Mekkora a bukméker árrése ennél az eseménynél, és hogyan torzítja el a reális esélyeket?
-- Miért jelent matematikai csapdát a kínált {evaluated_odds}-es szorzó a kimenetel valós valószínűségéhez képest?
+- Miért jelent matematikai csapdát a kínált {evaluated_odds}-es szorzó a kimenetel valós valószínűségéhez képest (figyelembe véve a gól- és xG várható értékeket is)?
 - Miért zárja ki a negatív várható érték ({ev_percent}% EV) a szelvényre kerülést?"""
 
     explanation = research_agent.call_llm(prompt, system_instruction=system_instruction, temperature=0.2, max_tokens=1000)
