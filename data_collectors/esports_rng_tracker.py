@@ -15,8 +15,8 @@ from typing import Dict, Any, List
 from scipy import stats
 import config
 
-VFLM_TIMINGS_URL = "https://vfscigaming.aitcloud.de/vflmshop/timeline/get-timings/get-timings.json"
-VFNC_TIMINGS_URL = "https://vfscigaming.aitcloud.de/vfncshop/timeline/get-timings/get-timings.json"
+VFLM_TIMINGS_URL = "https://vfscigaming.aitcloud.de/vflmshop/timeline/get-timings/get-timings.json?clientid=4997&channel=0"
+VFNC_TIMINGS_URL = "https://vfscigaming.aitcloud.de/vfncshop/timeline/get-timings/get-timings.json?clientid=4997&channel=0"
 
 # ⚽ VFLM 16 Hivatalos Sportradar Csapat (Empirikus MLE erősségi vektorok 14 szezon / 3040 meccs alapján)
 V_SPORT_CLUBS = {
