@@ -121,8 +121,8 @@
                 <span class="text-[10px] opacity-80 font-normal">Hivatalos Eredmények</span>
             </button>
             <button onclick="switchTab('tabModel')" id="btnTabModel" class="py-2.5 rounded-xl text-slate-700 hover:text-slate-900 transition flex flex-col items-center justify-center">
-                <span>🧠 AI Modell & Tanulás</span>
-                <span class="text-[10px] opacity-80 font-normal">Hogyan működik?</span>
+                <span>🧠 Döntéstámogatás</span>
+                <span class="text-[10px] opacity-80 font-normal">Info vs. Vak szerencse</span>
             </button>
         </div>
 
@@ -239,33 +239,57 @@
             </div>
         </div>
 
-        <!-- TAB 3: AI MODELL & TANULÁS -->
+        <!-- TAB 3: DÖNTÉSTÁMOGATÁS & ELEMZÉSI LOGIKA -->
         <div id="tabModel" class="hidden space-y-4">
             <div class="champagne-glass-panel p-6 rounded-3xl space-y-4">
-                <h2 class="text-lg font-serif font-black text-slate-900 flex items-center gap-2">
-                    <span>🧠 Hogyan Tanul és Elemzi a Lóversenyt az AI?</span>
-                </h2>
-                <p class="text-xs text-slate-700 leading-relaxed">
-                    A lóversenyzés nem lutri, hanem a világ legbonyolultabb kvantitatív sportja. Az AI minden reggel és futam után automatikusan feldolgozza az adatokat:
-                </p>
+                <div class="border-b border-gold-300/40 pb-3">
+                    <h2 class="text-lg font-serif font-black text-slate-900 flex items-center gap-2">
+                        <span>🧠 Döntéstámogatás: Információ vs. Vak Szerencse</span>
+                    </h2>
+                    <p class="text-xs text-slate-600 mt-1 font-mono">Dotcom 2.0 • Kvantitatív Adatösszesítés és Tőkevédelem</p>
+                </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                    <div class="p-4 rounded-2xl bg-white/90 border border-gold-300 shadow-sm">
-                        <span class="text-xs font-bold text-amber-800 font-mono">1. 🐎 Ló & Zsoké Szinergia</span>
-                        <p class="text-[11px] text-slate-600 mt-1">Méri a hajtó és a ló közös győzelmi arányát, valamint a tréner 30 napos istállófomáját.</p>
+                <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-slate-800 space-y-1.5">
+                    <p class="font-bold text-amber-950">A döntéshozatal alapszabálya:</p>
+                    <p class="leading-relaxed">
+                        A lóversenyzésben nincs garantáltan jó döntés – a Kincsem+ 5-ös befutó 524 160 lehetséges sorrendkombinációjával magas szórású szórakozás. 
+                        <strong>A garantáltan rossz döntés azonban a vakon, információk nélkül megtett tét.</strong>
+                    </p>
+                    <p class="leading-relaxed text-slate-600">
+                        Az algoritmus célja a nyilvános francia és nemzetközi versenyadatok szisztematikus összesítése, amelyeket egy amatőr fogadó képtelen lenne fejben párhuzamosan elemezni:
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div class="p-4 rounded-2xl bg-white/90 border border-gold-300 shadow-sm space-y-1.5">
+                        <span class="text-xs font-bold text-amber-900 font-mono block">1. 🌧️ Pályatalaj (Pénétromètre Index)</span>
+                        <p class="text-[11px] text-slate-700 leading-relaxed">
+                            A France Galop hivatalos bejárási értéke. Az esőzés miatti nehéz talajon (pl. 4.0+ Collant / Lourd) a könnyű léptű favoritok jelentős része elvérzik, miközben a tapasztalt sárkedvelő lovak esélyei megugranak.
+                        </p>
                     </div>
-                    <div class="p-4 rounded-2xl bg-white/90 border border-gold-300 shadow-sm">
-                        <span class="text-xs font-bold text-emerald-800 font-mono">2. 🌧️ Pályatalaj & Távolság</span>
-                        <p class="text-[11px] text-slate-600 mt-1">Elemzi, hogy a ló salakon, füvön vagy mély homokon gyorsabb-e, és bírja-e a 2700 méteres távot.</p>
+                    <div class="p-4 rounded-2xl bg-white/90 border border-gold-300 shadow-sm space-y-1.5">
+                        <span class="text-xs font-bold text-emerald-900 font-mono block">2. 🐎 Zsoké & Tréner Forma (30 napos)</span>
+                        <p class="text-[11px] text-slate-700 leading-relaxed">
+                            Nem kizárólag a ló fizikai adottságai döntenek: a hajtó taktikai rutinja és a tréner istállójának elmúlt 30 napos győzelmi és helyezési aránya alapvetően meghatározza a felkészültséget.
+                        </p>
                     </div>
-                    <div class="p-4 rounded-2xl bg-white/90 border border-gold-300 shadow-sm">
-                        <span class="text-xs font-bold text-sky-800 font-mono">3. ⏱️ Versenytempó (Pace)</span>
-                        <p class="text-[11px] text-slate-600 mt-1">Modellezi az élen futók és a végén hajrázó lovak dinamikáját az utolsó 500 méteren.</p>
+                    <div class="p-4 rounded-2xl bg-white/90 border border-gold-300 shadow-sm space-y-1.5">
+                        <span class="text-xs font-bold text-sky-900 font-mono block">3. ⏱️ Futási Stílus & Mezőnydinamika</span>
+                        <p class="text-[11px] text-slate-700 leading-relaxed">
+                            A lovak profilja: <em>Animateur</em> (élre törő) vs. <em>Finisseur</em> (hajrázó). Ha a mezőnyben több élen futó ló van, korai tempóharc alakul ki, ami a végén lesben álló meglepetéslovaknak nyit utat.
+                        </p>
                     </div>
-                    <div class="p-4 rounded-2xl bg-white/90 border border-gold-300 shadow-sm">
-                        <span class="text-xs font-bold text-rose-800 font-mono">4. 💰 Okos Pénz & Odds-figyelés</span>
-                        <p class="text-[11px] text-slate-600 mt-1">Érzékeli a reggeli hirtelen nemzetközi tétáramlásokat a magas szorzójú meglepetés lovakra (+EV).</p>
+                    <div class="p-4 rounded-2xl bg-white/90 border border-gold-300 shadow-sm space-y-1.5">
+                        <span class="text-xs font-bold text-rose-900 font-mono block">4. 💰 Nemzetközi Odds-mozgások (Értékkeresés)</span>
+                        <p class="text-[11px] text-slate-700 leading-relaxed">
+                            A reggeli nyitó szorzók és az élő PMU tétek összehasonlítása. Az algoritmus azokat a lovakat keresi, ahol a piac árazási hibát vétett, és a magas nyereményszorzó mellé reális helyezési esély társul (+EV).
+                        </p>
                     </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white/80 border border-gold-300 flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-900">🛡️ Tőkevédelmi korlát:</span>
+                    <span class="font-mono font-bold text-amber-900">Fix 800 Ft alaptét (szigorú bankroll-védelem)</span>
                 </div>
             </div>
         </div>
