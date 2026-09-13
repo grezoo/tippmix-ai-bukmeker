@@ -218,12 +218,7 @@ class EsportsRngTracker:
 
             arena["round_number"] = best_round_num
             
-            counts = {"1": history_buf.count("1"), "X": history_buf.count("X"), "2": history_buf.count("2")}
-            n_total = len(history_buf) or 1
-            observed = [counts["1"], counts["X"], counts["2"]]
-            expected = [n_total * 0.45, n_total * 0.25, n_total * 0.30]
-            chi2_stat, p_val = stats.chisquare(observed, f_exp=expected)
-            
+            macro_analysis = self.analyze_rng_anomalies({"league": arena["name"]})
             return {
                 "arena_id": arena_key,
                 "arena_name": arena["name"],
@@ -233,12 +228,7 @@ class EsportsRngTracker:
                 "is_betstop_active": is_betstop_active,
                 "matches": matches,
                 "recent_buffer": history_buf[-15:],
-                "macro_anomaly": {
-                    "p_value": round(float(p_val), 4),
-                    "is_statistically_significant": bool(p_val < getattr(config, 'RNG_SIGNIFICANCE_ALPHA', 0.05)),
-                    "chi2_stat": round(float(chi2_stat), 2),
-                    "dominant_wave": "1 (Hazai dominancia)" if counts["1"] > max(counts["X"], counts["2"]) else ("2 (Vendég hullám)" if counts["2"] > counts["X"] else "X (Döntetlen sűrűsödés)")
-                },
+                "macro_anomaly": macro_analysis,
                 "available_arenas": [
                     {"id": "v_football", "name": "⚽ Angol V-Liga (16 Klub • 8 Csatorna)"},
                     {"id": "v_nations", "name": "🌍 Nemzetek Kupája (24 Válogatott • 4 Csatorna)"}
@@ -246,6 +236,7 @@ class EsportsRngTracker:
             }
 
         round_num = arena["round_number"]
+        macro_analysis = self.analyze_rng_anomalies({"league": arena["name"]})
         return {
             "arena_id": arena_key,
             "arena_name": arena["name"],
@@ -255,7 +246,7 @@ class EsportsRngTracker:
             "is_betstop_active": False,
             "matches": [],
             "recent_buffer": history_buf[-15:],
-            "macro_anomaly": {"p_value": 0.5, "is_statistically_significant": False, "chi2_stat": 0.0, "dominant_wave": "Normál szórás"},
+            "macro_anomaly": macro_analysis,
             "available_arenas": [
                 {"id": "v_football", "name": "⚽ Angol V-Liga (16 Klub • 8 Csatorna)"},
                 {"id": "v_nations", "name": "🌍 Nemzetek Kupája (24 Válogatott • 4 Csatorna)"}
@@ -264,7 +255,8 @@ class EsportsRngTracker:
 
     def analyze_rng_anomalies(self, match: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Calculates RNG Chi-Square frequency anomalies and streak deviations for virtual / esports matches.
+        Calculates RNG Chi-Square frequency anomalies and streak distribution for virtual / esports matches.
+        Strict mathematical independence respected: no Gambler's Fallacy / fake mean-reversion claims.
         """
         league_str = (match.get("league") or "").lower()
         arena_key = "v_nations" if ("nemzet" in league_str or "nation" in league_str) else "v_football"
@@ -274,9 +266,16 @@ class EsportsRngTracker:
         if n < 10:
             return {
                 "window_size": n,
+                "streak_outcome": history_buf[-1] if history_buf else "-",
+                "streak_length": 1,
+                "chi2_statistic": 0.0,
+                "chi2_stat": 0.0,
+                "p_value": 0.5,
                 "is_anomaly": False,
-                "wave_recommendation": "Gyűjtés alatt, normál tartomány.",
-                "p_value": 0.5
+                "is_statistically_significant": False,
+                "trend_type": "BALANCED_RANDOM",
+                "dominant_wave": "Adatgyűjtés folyamatban",
+                "wave_recommendation": "Adatgyűjtési fázis: a kimenetelek a normál szórás tartományában mozognak."
             }
         
         counts = {"1": history_buf.count("1"), "X": history_buf.count("X"), "2": history_buf.count("2")}
@@ -289,7 +288,7 @@ class EsportsRngTracker:
         except Exception:
             chi2_float, p_val_float = 0.0, 0.5
             
-        last_outcome = history_buf[-1] if history_buf else ""
+        last_outcome = history_buf[-1] if history_buf else "-"
         streak_len = 0
         for x in reversed(history_buf):
             if x == last_outcome:
@@ -299,23 +298,24 @@ class EsportsRngTracker:
                 
         alpha = getattr(config, 'RNG_SIGNIFICANCE_ALPHA', 0.05)
         is_statistically_anomalous = bool(p_val_float < alpha)
-        is_anomaly = is_statistically_anomalous or streak_len >= 4
-        
-        if streak_len >= 4:
-            rec_text = f"Szélsőséges hullám-torlódás: {streak_len} egymást követő '{last_outcome}' kimenetel. Mean reversion várható."
-        elif is_statistically_anomalous:
-            rec_text = f"Gyakorisági anomália (p = {p_val_float:.4f}): szignifikáns eltérés a normál modelltől."
+        dominant = "1 (Hazai dominancia)" if counts["1"] > max(counts["X"], counts["2"]) else ("2 (Vendég arány)" if counts["2"] > counts["X"] else "X (Döntetlen arány)")
+
+        if is_statistically_anomalous:
+            rec_text = f"Eloszlási anomália (p = {p_val_float:.4f}): A generált minta statisztikailag szignifikáns torzítást mutat az elméleti arányoktól."
         else:
-            rec_text = f"A kimenetel-eloszlás a normál Gauss-véletlen tartományban mozog."
+            rec_text = f"Kiegyensúlyozott véletlen eloszlás (&chi;&sup2; = {chi2_float:.2f}, p = {p_val_float:.3f}). Független események: korábbi szériák nem befolyásolják a következő esélyét."
             
         return {
             "window_size": int(n),
             "streak_outcome": last_outcome,
             "streak_length": int(streak_len),
-            "chi2_statistic": round(chi2_float, 4),
+            "chi2_statistic": round(chi2_float, 2),
+            "chi2_stat": round(chi2_float, 2),
             "p_value": round(p_val_float, 4),
-            "is_anomaly": is_anomaly,
-            "trend_type": "MEAN_REVERSION" if streak_len >= 4 else ("SKEWED_DISTRIBUTION" if is_statistically_anomalous else "BALANCED_RANDOM"),
+            "is_anomaly": is_statistically_anomalous,
+            "is_statistically_significant": is_statistically_anomalous,
+            "trend_type": "SKEWED_DISTRIBUTION" if is_statistically_anomalous else "BALANCED_RANDOM",
+            "dominant_wave": dominant,
             "wave_recommendation": rec_text
         }
 

@@ -367,16 +367,6 @@ class MarketOddsCollector:
             if not bench_odds:
                 continue
 
-            implied_sz_margin = sum(1.0 / v for v in sz_odds.values() if v > 0)
-            if implied_sz_margin > 1.12:
-                findings.append({
-                    "match_id": match_id,
-                    "finding_type": "BOOKMAKER_GREED_HIGH_VIG",
-                    "severity": "MEDIUM",
-                    "description": f"Szerencsejáték kirívóan magas árrést alkalmaz ({((implied_sz_margin-1)*100):.1f}% overround) ezen a piacon: {m_type} ({match_desc}).",
-                    "discrepancy_data": {"sz_odds": sz_odds, "overround_pct": round((implied_sz_margin - 1) * 100, 2)}
-                })
-
             for sel, sz_val in sz_odds.items():
                 bench_val = bench_odds.get(sel)
                 if not bench_val:

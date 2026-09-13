@@ -117,7 +117,7 @@ class GeminiAutonomousAgentEngine:
         avg_ev = (sum(b.get("ev_percentage", 0) for b in pending_bets) / len(pending_bets)) if pending_bets else 0.0
         
         findings = db.get_recent_findings(limit=50)
-        high_vig_count = sum(1 for f in findings if f.get("finding_type") == "BOOKMAKER_GREED_HIGH_VIG")
+        anomaly_count = len(findings)
         blunder_count = sum(1 for f in findings if f.get("finding_type") == "BOOKMAKER_BLUNDER")
         bug_reports = db.get_bug_reports()
         open_bugs_count = sum(1 for b in bug_reports if b.get("status") == "OPEN")
@@ -134,7 +134,7 @@ class GeminiAutonomousAgentEngine:
             f"- Total Net Worth: {net_worth:,.0f} HUF | Active Bankroll: {active_bankroll:,.0f} HUF | Locked Vault: {vault:,.0f} HUF | PnL: {pnl:+,.0f} HUF\n"
             f"- Today's {len(pending_bets)} Approved Ranked Slips Total Stake: {total_stake:,.0f} HUF (Potential Payout: {total_potential_win:,.0f} HUF, Average +EV: +{avg_ev:.1f}%)\n"
             f"- Matches Detail:\n{matches_text}\n"
-            f"- Bookmaker Overrounds Identified: {high_vig_count} | Bookmaker Blunders: {blunder_count} | Open System Issues: {open_bugs_count}\n\n"
+            f"- Bookmaker Anomalies Identified: {anomaly_count} | Bookmaker Blunders: {blunder_count} | Open System Issues: {open_bugs_count}\n\n"
             f"MISSION: Generate a concise, ultra-professional quantitative daily briefing in fluent Hungarian.\n"
             f"RULES:\n"
             f"1. Zero sycophancy, zero roleplay, zero fake executive personas ('CEO', 'Board', 'Owner', 'Alíz'). State raw facts, risk mitigations, and exact mathematical advantages.\n"
@@ -150,8 +150,8 @@ class GeminiAutonomousAgentEngine:
             f'    "adaptation_learning": "Modell finomítási észrevételek a szorzókról..."\n'
             f'  }},\n'
             f'  "cro": {{\n'
-            f'    "kpi_metric": "Feltárt Bukmékeri Árrések & Bakik",\n'
-            f'    "kpi_value": "{high_vig_count} Árrés / {blunder_count} Baki",\n'
+            f'    "kpi_metric": "Feltárt Piaci Anomáliák & Bakik",\n'
+            f'    "kpi_value": "{anomaly_count} Anomália / {blunder_count} Baki",\n'
             f'    "today_action": "Kvantitatív kockázatkezelés (Shin, Poisson xG, Kelly szórásvédelem)...",\n'
             f'    "adaptation_learning": "Matematikai tapasztalatok a szórásról és a bukmékeri túlárazásról..."\n'
             f'  }},\n'

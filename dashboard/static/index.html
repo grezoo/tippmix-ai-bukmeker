@@ -318,15 +318,15 @@
                     </div>
                 </div>
 
-                <!-- Hogyan nyerünk ebből? -->
+                <!-- Matematikai Háttér & Tények -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
                     <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
-                        <strong class="text-emerald-400 block mb-1">🌊 1. Széria & Hullámtörés (Mean-Reversion)</strong>
-                        <p class="text-slate-400">Ha a szalagon pl. egymás után 4-5 alkalommal piros '1' (Hazai) jön ki, a matematikai visszahúzó törvény miatt a <strong>Döntetlen (X)</strong> vagy a <strong>Vendég (2)</strong> értéke ugrásszerűen megnő (+EV).</p>
+                        <strong class="text-emerald-400 block mb-1">⚖️ 1. Független Események (Zéró Szerencsejátékos-tévedés)</strong>
+                        <p class="text-slate-400">A virtuális sportokban minden meccs független RNG kimenetel. Egy megelőző széria <strong>nem növeli meg</strong> az ellenkező kimenetel esélyét (Monte Carlo-i tévedés kizárva).</p>
                     </div>
                     <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
-                        <strong class="text-cyan-400 block mb-1">📊 2. Chi-Négyzet (&chi;&sup2;) Anomália Teszt</strong>
-                        <p class="text-slate-400">A statisztikai modul figyeli, hogy az eloszlás kiegyensúlyozott-e. Ha a p-érték &lt; 0.05, a generátor torzítást mutat, amit az AI azonnal profitra vált.</p>
+                        <strong class="text-cyan-400 block mb-1">📊 2. Chi-Négyzet (&chi;&sup2;) Homogenitás Teszt</strong>
+                        <p class="text-slate-400">A statisztikai modul azt vizsgálja, hogy a kimenetelek aránya illeszkedik-e az elméleti valószínűségekhez, vagy szignifikáns eltérés tapasztalható.</p>
                     </div>
                 </div>
             </div>
@@ -335,7 +335,7 @@
             <div class="glass-card p-5 rounded-2xl space-y-4">
                 <div class="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-slate-800">
                     <h4 class="font-bold text-sm text-white flex items-center gap-2">
-                        ⚡ Pillanatnyi E-Sport Hullámállapot
+                        ⚡ V-Sport Mintavételezési Eloszlás
                     </h4>
                     <div class="flex items-center gap-2">
                         <label class="text-xs text-slate-400 font-bold">Pálya / Asztal:</label>
@@ -364,23 +364,22 @@
                         <span class="text-3xl">🎲</span>
                         <div>
                             <strong class="text-white block text-sm font-bold flex items-center gap-2">
-                                <span>AI Élő Hullám-Predikció</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">SZRT LIVE</span>
+                                <span>V-Sport Eloszlásállapot</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">SZRT SZIMULÁCIÓ</span>
                             </strong>
-                            <span id="rngRecommendationText" class="text-xs text-slate-400 mt-0.5 block">A szimulációs eloszlások stabilak, normál értékkeresési modell aktív.</span>
+                            <span id="rngRecommendationText" class="text-xs text-slate-400 mt-0.5 block">A szimulációs eloszlások stabilak, független események törvénye érvényesül.</span>
                         </div>
                     </div>
                     
-                    <!-- Fool-proof Prediction Badge with Glowing Dot -->
                     <div class="flex items-center gap-3 bg-slate-950 p-2.5 px-4 rounded-xl border border-slate-800 shadow-inner">
-                        <span class="w-4 h-4 rounded-full bg-cyan-400 animate-pulse shadow-md shadow-cyan-400/50" id="rngPredictionDot"></span>
+                        <span class="w-4 h-4 rounded-full bg-cyan-400" id="rngPredictionDot"></span>
                         <div class="text-left">
-                            <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-wider">Következő Tipp:</span>
-                            <span class="font-black text-sm font-mono text-cyan-400" id="rngPredictionBadge">🔵 1 (HAZAI)</span>
+                            <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-wider">Mintavételi Állapot:</span>
+                            <span class="font-black text-sm font-mono text-cyan-400" id="rngPredictionBadge">KIEGYENSÚLYOZOTT</span>
                         </div>
                         <div class="pl-3 border-l border-slate-800 text-right">
-                            <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-wider">Bizonyosság:</span>
-                            <span class="font-black text-sm font-mono text-emerald-400" id="rngConfidenceBadge">74%</span>
+                            <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-wider">Teszt p-érték:</span>
+                            <span class="font-black text-sm font-mono text-emerald-400" id="rngConfidenceBadge">p: 0.50</span>
                         </div>
                     </div>
                 </div>
@@ -828,18 +827,19 @@
                 const data = await res.json();
                 const a = data.rng_analysis;
                 const dDiv = document.getElementById('rngDetails');
+                const isAnom = a.is_anomaly || a.is_statistically_significant;
                 dDiv.innerHTML = `
                     <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
-                        <span class="text-slate-400 block text-[11px]">Aktuális Széria / Hullám:</span>
-                        <div class="text-base font-extrabold text-white mt-0.5">${a.streak_length}x egymást követő '${a.streak_outcome}'</div>
+                        <span class="text-slate-400 block text-[11px]">Legutóbbi széria a mintában:</span>
+                        <div class="text-base font-extrabold text-white mt-0.5">${a.streak_length || 1}x egymást követő '${a.streak_outcome || '-'}'</div>
                     </div>
                     <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
                         <span class="text-slate-400 block text-[11px]">Chi-Négyzet & p-érték:</span>
-                        <div class="text-base font-extrabold ${a.is_anomaly ? 'text-rose-400' : 'text-emerald-400'} mt-0.5">&chi;&sup2;: ${a.chi2_statistic} | p: ${a.p_value}</div>
+                        <div class="text-base font-extrabold ${isAnom ? 'text-rose-400' : 'text-emerald-400'} mt-0.5">&chi;&sup2;: ${a.chi2_statistic != null ? a.chi2_statistic : (a.chi2_stat || '0.00')} | p: ${a.p_value != null ? a.p_value : '0.50'}</div>
                     </div>
                     <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
-                        <span class="text-slate-400 block text-[11px]">Trend Irány:</span>
-                        <div class="text-base font-extrabold text-cyan-400 mt-0.5">${a.trend_type === 'MEAN_REVERTING' ? '🌊 Hullámtörés Várható' : '⚖️ Kiegyensúlyozott'}</div>
+                        <span class="text-slate-400 block text-[11px]">Eloszlási Állapot:</span>
+                        <div class="text-base font-extrabold ${isAnom ? 'text-amber-400' : 'text-cyan-400'} mt-0.5">${isAnom ? '⚠️ Szignifikáns torzítás' : '⚖️ Kiegyensúlyozott véletlen'}</div>
                     </div>
                 `;
 
@@ -848,28 +848,19 @@
                     recElem.innerText = a.wave_recommendation;
                 }
 
-                // Dinamikus színes világító pötty & predikció
                 const predDot = document.getElementById('rngPredictionDot');
                 const predBadge = document.getElementById('rngPredictionBadge');
                 const confBadge = document.getElementById('rngConfidenceBadge');
 
-                let nextOutcome = a.streak_outcome || '1';
-                if (a.trend_type === 'MEAN_REVERTING') {
-                    nextOutcome = (a.streak_outcome === '1') ? '2' : ((a.streak_outcome === '2') ? '1' : '1');
+                if (predDot) {
+                    predDot.className = isAnom ? 'w-4 h-4 rounded-full bg-amber-400 animate-pulse shadow-md shadow-amber-400/50' : 'w-4 h-4 rounded-full bg-emerald-400 shadow-md shadow-emerald-400/50';
                 }
-
-                if (nextOutcome === '1' || nextOutcome === 'Red') {
-                    if (predDot) predDot.className = 'w-4 h-4 rounded-full bg-cyan-400 animate-pulse shadow-md shadow-cyan-400/50';
-                    if (predBadge) { predBadge.innerText = '🔵 1 (HAZAI)'; predBadge.className = 'font-black text-sm font-mono text-cyan-400'; }
-                    if (confBadge) confBadge.innerText = '74%';
-                } else if (nextOutcome === 'X') {
-                    if (predDot) predDot.className = 'w-4 h-4 rounded-full bg-amber-400 animate-pulse shadow-md shadow-amber-400/50';
-                    if (predBadge) { predBadge.innerText = '🟡 X (DÖNTETLEN)'; predBadge.className = 'font-black text-sm font-mono text-amber-400'; }
-                    if (confBadge) confBadge.innerText = '68%';
-                } else {
-                    if (predDot) predDot.className = 'w-4 h-4 rounded-full bg-rose-500 animate-pulse shadow-md shadow-rose-500/50';
-                    if (predBadge) { predBadge.innerText = '🔴 2 (VENDÉG)'; predBadge.className = 'font-black text-sm font-mono text-rose-400'; }
-                    if (confBadge) confBadge.innerText = '71%';
+                if (predBadge) {
+                    predBadge.innerText = isAnom ? 'ELTÉRÉS ÉSZLELVE' : 'KIEGYENSÚLYOZOTT';
+                    predBadge.className = isAnom ? 'font-black text-sm font-mono text-amber-400' : 'font-black text-sm font-mono text-emerald-400';
+                }
+                if (confBadge) {
+                    confBadge.innerText = `p: ${a.p_value != null ? a.p_value : '0.50'}`;
                 }
 
                 const bufDiv = document.getElementById('rngBufferBar');
