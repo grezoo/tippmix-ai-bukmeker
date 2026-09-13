@@ -321,8 +321,6 @@ async def serve_lotto_view(request: Request):
 @app.api_route("/eurojackpot", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/eurojackpot/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_lottoeu_view(request: Request):
-    if not is_authenticated(request):
-        return RedirectResponse(url="/login?next=/lottoeu")
     lottoeu_file = STATIC_DIR / "lottoeu.html"
     if lottoeu_file.exists():
         return HTMLResponse(content=lottoeu_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
@@ -400,8 +398,6 @@ async def get_lotto_latest(request: Request):
 @app.get("/api/eurojackpot/latest")
 @app.get("/api/lottoeu/latest-draw")
 async def get_eurojackpot_latest(request: Request):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     return eurojackpot_engine.fetch_latest_draw()
 
 # --- Bug Reports & Feedback Endpoints ---
@@ -623,8 +619,6 @@ async def get_lotto_latest_draw_api(request: Request):
 
 @app.get("/api/lottoeu/latest-draw")
 async def get_lottoeu_latest_draw_api(request: Request):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     from data_collectors.eurojackpot_engine import eurojackpot_engine
     draw = eurojackpot_engine.fetch_latest_draw()
     return draw
