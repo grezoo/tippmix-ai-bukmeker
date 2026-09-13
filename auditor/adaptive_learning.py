@@ -81,17 +81,17 @@ class AdaptiveLearner:
         is_esport = sport in ("esports", "e-sport")
 
         if status == "WON":
-            # Success Factor extraction (F1 Telemetry: Optimal Engine & Valve Control)
-            factor_name = f"🏎️ TELEMETRIA: SIKERES MOTOR- ÉS SZELEPVEZÉRLÉS ({match_desc})"
+            # Success Factor extraction: Quantitative +EV Realization & Verification
+            factor_name = f"📊 KVANTITATÍV IGAZOLÁS: SIKERES +EV ÉRTÉKREALIZÁCIÓ ({match_desc})"
             description = (
-                f"Bokszutca telemetriai igazolás: A modell helyesen kalibrálta a szelepeket a(z) {match_desc} mérkőzésen "
+                f"Utólagos modellvalidáció: A valószínűségi modell pontos értékelést adott a(z) {match_desc} eseményre "
                 f"({score} végeredmény). A Szerencsejáték Zrt. által kínált {odds:.2f}-es szorzó valós matematikai előnyt képviselt."
             )
             itemized_points = [
-                f"⚙️ Szelepvezérlés & Modell P(E): Saját becsült esély: {model_p*100:.1f}% vs. Bukméker implicit esély: {(1/odds)*100:.1f}% (+{ev:.1f}% nettó matematikai él realizálva).",
-                f"📊 Pályatelemetria & Végeredmény: {score} ({'szettgyőzelem' if is_tennis else 'mérkőzéskimenetel'}). A valós játékdinamika pontosan lefedte a Dixon-Coles xG görbét.",
-                f"🌧️ Szenzorok & Környezeti Faktorok: Időjárási szél/eső szűrő és liga-klaszter korreláció sikeresen validálva.",
-                f"🛡️ Tőkevédelmi Telemetria: 0.25x tört-Kelly tőkeallokáció betartva, a szóráskockázat lesimítva."
+                f"📈 Modell P(E) vs. Piac: Saját becsült esély: {model_p*100:.1f}% vs. Bukméker implicit esély: {(1/odds)*100:.1f}% (+{ev:.1f}% nettó matematikai él realizálva).",
+                f"⚽ Tényadatok & Végeredmény: {score} ({'szettgyőzelem' if is_tennis else 'mérkőzéskimenetel'}). A valós meccsfolyamat és kimenetel visszaigazolta a predikciós modellt.",
+                f"🌦️ Környezeti és Strukturális Faktorok: Időjárási korrekciók és liga-specifikus klaszterparaméterek helytállónak bizonyultak.",
+                f"🛡️ Tőkefegyelem: 0.25x tört-Kelly tőkeallokáció szigorúan betartva, a bankroll védve a szórás ellen."
             ]
             
             self.market_calibrations[market_key] = round(min(1.35, self.market_calibrations.get(market_key, 1.0) + 0.05), 3)
@@ -108,43 +108,43 @@ class AdaptiveLearner:
             })
 
         elif status == "LOST":
-            # Failure Factor & Diagnostic extraction (F1 Telemetry: Corner Slip & Valve Anomaly)
-            factor_name = f"🏎️ TELEMETRIA: KANYARCSÚSZÁS & HIBADIAGNOSZTIKA ({match_desc})"
+            # Failure Factor extraction: Quantitative Post-Mortem & Variance Analysis
+            factor_name = f"⚠️ UTÓLAGOS HIBAANALÍZIS (POST-MORTEM): VARIANCIA / MODELL ELTÉRÉS ({match_desc})"
             description = (
-                f"Bokszutca telemetriai hibaanalízis a(z) {match_desc} mérkőzésről ({score} végeredmény). "
-                f"A modell +{ev:.1f}% EV matematikai előnyt látott a {odds:.2f}-es oddson, de a fizikai kimenetel elmaradt a várakozástól."
+                f"Utólagos hibaanalízis a(z) {match_desc} mérkőzésről ({score} végeredmény). "
+                f"A modell +{ev:.1f}% EV matematikai előnyt kalkulált a {odds:.2f}-es oddson, a végeredmény azonban a negatív kimeneteli kockázatot realizálta."
             )
             
             telemetry_diagnostics = []
             if odds >= 3.0:
-                telemetry_diagnostics.append(f"📊 Szórási Telemetria (Magas szorzó: {odds:.2f}): Elkerülhetetlen matematikai variancia. A modell helyesen kalkulált, a valószínűség {model_p*100:.1f}% volt, de a véletlen faktor dominált.")
+                telemetry_diagnostics.append(f"📊 Szórás- és Variancia-analízis (Magas szorzó: {odds:.2f}): Természetes matematikai variancia. A modell helyesen kalkulált, a becsült esély {model_p*100:.1f}% volt, de a véletlen faktor dominált.")
             else:
-                telemetry_diagnostics.append(f"⚙️ Szelep- és Formáció Eltérés: A mérkőzés váratlan fordulatot vett ({score}), ami eltért a Dixon-Coles gólvárható értékeitől.")
+                telemetry_diagnostics.append(f"📉 Kvantitatív Eltérés: A mérkőzés lefolyása ({score}) eltért a Poisson / Dixon-Coles gólvárható értékektől.")
 
             if is_tennis:
                 telemetry_diagnostics.extend([
-                    "🎾 Adogatójáték Telemetria: Az 1. szervák aránya és a bréklabda-kihasználás elmaradt az Elo-várttól (szoros szett-döntő vagy tie-break hiba).",
-                    f"🔧 Kalibrációs Beavatkozás: A szelep szűkítve: +EV küszöb emelve, Kelly tét 10%-kal visszavéve a(z) {league} ligában."
+                    "🎾 Adogatóstatisztika és Konverzió: Az 1. szervák pontossága és a fogadási hatékonyság elmaradt az Elo-kalkulációtól.",
+                    f"🔧 Modellkalibráció: +EV küszöb szigorítva, Kelly kitettség és modellsúly csökkentve a(z) {league} mezőnyben."
                 ])
             elif is_basketball:
                 telemetry_diagnostics.extend([
-                    "🏀 Tempó- és Dobóforma Telemetria: A 3-pontos hatékonyság és a támadólepattanók száma szignifikánsan elmaradt a modelltől.",
-                    f"🔧 Kalibrációs Beavatkozás: Tétméret 10%-kal csökkentve a(z) {league} kosárlabda ligában."
+                    "🏀 Tempó és Dobóforma: A 3-pontos hatékonyság és a támadólepattanók aránya alulmúlta a korábbi átlagokat.",
+                    f"🔧 Modellkalibráció: Tétméretezési ráhagyás és ligasúly 10%-kal csökkentve a(z) {league} ligában."
                 ])
             elif is_horse:
                 telemetry_diagnostics.extend([
-                    "🏇 Pálya- és Zsoké Telemetria: A korai tempó vagy a felázott talaj felőrölte a lovat a kanyarban.",
-                    "🔧 Kalibrációs Beavatkozás: Pályaminőségi súlyok növelve a PMU motorban."
+                    "🏇 Versenydinamika: A pályaminőség és a részidők alakulása felülírta az elméleti hendikep-rangsort.",
+                    "🔧 Modellkalibráció: Pályaminőségi súlykorrekció frissítve a PMU motorban."
                 ])
             elif is_esport:
                 telemetry_diagnostics.extend([
-                    "🎮 RNG Szerver Telemetria: Mikro-reflex ingadozás és szerveroldali szórási spike.",
-                    f"🔧 Kalibrációs Beavatkozás: RNG büntetés növelve a(z) {league} ligában."
+                    "🎮 E-sport Variancia: Fordulónkénti mikrodinamika és magasabb belső szórás.",
+                    f"🔧 Modellkalibráció: Biztonsági ráhagyás növelve a(z) {league} ligában."
                 ])
             else: # Football
                 telemetry_diagnostics.extend([
-                    "⚽ Taktikai & Kapu előtti Telemetria: A befejezések minősége vagy a kapusbravúrok felülírták az xG várakozást (alulteljesítés a tizenhatoson belül).",
-                    f"🔧 Kalibrációs Beavatkozás: Szigorúbb biztonsági ráhagyás és súlykorrekció (-0.10) a(z) {league} ligában."
+                    "⚽ Játékdinamika és Befejezési Hatékonyság: A kapu előtti konverziós ráta alulteljesítette az elvárt xG mutatókat.",
+                    f"🔧 Modellkalibráció: Biztonsági ráhagyás növelve és ligasúly-korrekció (-0.10) érvényesítve a(z) {league} ligában."
                 ])
 
             # Apply protective downward calibration

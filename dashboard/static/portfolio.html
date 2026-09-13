@@ -154,14 +154,14 @@
         </div>
     </header>
 
-    <!-- 0. ADATFOLYAM TELEMETRIA & KVANTITATÍV HIPOTÉZIS AUDIT -->
+    <!-- 0. ADATFOLYAM & RENDSZERÁLLAPOT, KVANTITATÍV HIPOTÉZIS AUDIT -->
     <section class="space-y-4" id="telemetrySection">
         <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
                 <h2 class="text-xl font-serif font-black text-slate-900 flex items-center gap-2">
                     <span>📡</span> <span>0. Valós Idejű Adatfolyam-Monitor & Hipotézis Audit</span>
                 </h2>
-                <p class="text-xs text-slate-600 mt-0.5">Zéró bullshit • Élő API, scraping és kvótavédelmi telemetria • Matematikai modellek & Brier kalibráció</p>
+                <p class="text-xs text-slate-600 mt-0.5">Zéró bullshit • Élő API, scraping és adatfolyam-diagnosztika • Matematikai modellek & Brier kalibráció</p>
             </div>
             <div class="flex items-center gap-3">
                 <span id="telemetryOverallBadge" class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-300 px-3 py-1 rounded-full font-mono font-bold flex items-center gap-1.5 shadow-sm">
@@ -1153,12 +1153,12 @@ Fegyelmezett tőkekezelést és felelős döntéshozatalt kíván a kvantitatív
                 }
 
                 if (manual) {
-                    showToast("📡 Adatfolyam telemetria és hipotézisek frissítve!");
+                    showToast("📡 Adatfolyam-állapot és hipotézisek frissítve!");
                 }
             } catch (err) {
-                console.error("Hiba a telemetria lekérésekor:", err);
+                console.error("Hiba az adatfolyam-állapot lekérésekor:", err);
                 if (manual) {
-                    showToast("⚠️ Nem sikerült a telemetria frissítése!");
+                    showToast("⚠️ Nem sikerült az adatfolyam-állapot frissítése!");
                 }
             } finally {
                 if (spin) {
