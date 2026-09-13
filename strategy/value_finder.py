@@ -89,7 +89,8 @@ class ValueFinder:
                         "pinnacle_benchmark_odds": pinnacle_raw_odds,
                         "ev_percentage": edge_percent,
                         "math_reasoning": math_reasoning,
-                        "rationale": rationale
+                        "rationale": rationale,
+                        "factor_snapshot": match.get("factor_snapshot", {})
                     })
 
         # Sort by highest Expected Value

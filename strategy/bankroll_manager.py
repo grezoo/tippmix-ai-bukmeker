@@ -236,6 +236,29 @@ class BankrollManager:
                 "cashier_instruction": f"1 db SZÓLÓ fogadás (#{code}), Tét: {total_stake:,.0f} Ft (Kötés tilos!)"
             }
 
+        # Cross-Sport Hedging Check: If non-football anchor + football +EV exists
+        from strategy.cross_sport_hedger import cross_sport_hedger
+        anchors = cross_sport_hedger.identify_potential_anchors(candidate_bets)
+        football_bets = [
+            b for b in candidate_bets 
+            if any(s in str(b.get("sport", "")).lower() for s in ["football", "foci", "labdarúgás"]) 
+            or b.get("sport") in [None, ""]
+        ]
+        if anchors and football_bets and len(candidate_bets) >= 2:
+            hedged_slip = cross_sport_hedger.construct_cross_sport_slip(football_bets, anchors)
+            if hedged_slip:
+                return {
+                    "strategy_type": "CROSS_SPORT_HEDGED",
+                    "badge": "🛡️ KERESZT-SPORT SZÓRÁSVÉDELEM",
+                    "action_title": "Horgony-alapú Kereszt-Sport Szelvény",
+                    "suggested_total_stake_huf": total_stake,
+                    "reasoning": hedged_slip["rationale"],
+                    "cashier_instruction": f"A pénztárosnak: 'Kérem ezen {hedged_slip['total_legs']} eseményt egy szelvényen megjátszani!'",
+                    "leg_count": hedged_slip["total_legs"],
+                    "min_kotes": hedged_slip["total_legs"],
+                    "hedged_info": hedged_slip
+                }
+
         # 2 Matches or Conservative mode or Longshots: Strictly SINGLES
         if effective_mode == "conservative" or n == 2 or has_extreme_longshots:
             return {

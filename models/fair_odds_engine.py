@@ -1,24 +1,32 @@
-﻿"""
+"""
 Bayesian Quantitative Fair Odds Engine
 """
 from typing import Dict, Any
 from models.dixon_coles import dixon_coles
 from models.elo_rating import elo_engine
 from data_collectors.market_odds import market_odds_collector
+from models.factors.weather_factor import weather_factor
+from models.factors.league_cluster_factor import league_cluster_factor
+from models.factors.news_squad_factor import news_squad_factor
 
 class FairOddsEngine:
     def __init__(self):
         pass
 
-    def compute_fair_probabilities(self, match: Dict[str, Any], research: Dict[str, Any], market_benchmark: Dict[str, Any]) -> Dict[str, Dict[str, float]]:
+    def compute_fair_probabilities(self, match: Dict[str, Any], research: Dict[str, Any] = None, market_benchmark: Dict[str, Any] = None) -> Dict[str, Dict[str, float]]:
         """
         Synthesizes:
         1. Pure Statistical Prior: Dixon-Coles goal expectancy from Elo difference.
-        2. Market Consensus Prior: Vig-free probabilities from sharp benchmark odds.
-        3. Qualitative Bayesian Update: Injury delta, motivation, fatigue.
+        2. League Cluster Factor: Dynamic rho correlation and low-scoring/draw tendency adjustment.
+        3. Environmental & Weather Factor: Precipitation and gale force wind xG shrinkage.
+        4. Squad & Injury Intelligence: Positional delta (Goalkeeper/Striker absences).
+        5. Market Consensus Prior: Vig-free probabilities from sharp benchmark odds.
         """
+        research = research or {}
+        market_benchmark = market_benchmark or {}
         home = match["home_team"]
         away = match["away_team"]
+        league = match.get("league", "")
         match_type = match.get("match_type", "traditional")
 
         if match_type == "esports_rng":
@@ -35,13 +43,43 @@ class FairOddsEngine:
         # 1. Elo expected goals
         lambda_h, mu_a = elo_engine.predict_expected_goals(home, away)
 
-        # 2. Qualitative adjustment
+        # 2. Factor: League Cluster & Draw Density
+        cluster_eval = league_cluster_factor.evaluate_league_cluster(league)
+        current_rho = cluster_eval.get("adjusted_rho", -0.11)
+        if cluster_eval.get("is_active"):
+            lambda_h *= cluster_eval.get("lambda_multiplier", 1.0)
+            mu_a *= cluster_eval.get("lambda_multiplier", 1.0)
+
+        # 3. Factor: Environmental & Weather Impact
+        weather_data = research.get("weather") or match.get("weather")
+        stadium_info = research.get("stadium") or match.get("stadium")
+        weather_eval = weather_factor.evaluate_weather_impact(weather_data, stadium_info)
+        if weather_eval.get("is_active"):
+            lambda_h *= weather_eval.get("lambda_multiplier", 1.0)
+            mu_a *= weather_eval.get("lambda_multiplier", 1.0)
+
+        # 4. Factor: Squad & Injury Intelligence
+        intel_report = research.get("intel_report") or match.get("intel_report")
+        news_eval = news_squad_factor.evaluate_squad_impact(home, away, intel_report)
+        if news_eval.get("is_active"):
+            lambda_h = max(0.30, lambda_h + news_eval.get("delta_lambda_home", 0.0))
+            mu_a = max(0.30, mu_a + news_eval.get("delta_mu_away", 0.0))
+
+        # 5. Qualitative delta (backwards-compatible)
         q_delta = research.get("qualitative_delta_home", 0.0)
-        lambda_h = max(0.4, lambda_h + (q_delta * 0.8))
+        lambda_h = max(0.35, lambda_h + (q_delta * 0.8))
         mu_a = max(0.35, mu_a - (q_delta * 0.4))
 
-        # 3. Dixon-Coles statistical market probabilities
-        stat_probs = dixon_coles.calculate_all_market_probabilities(lambda_h, mu_a)
+        # Record factor snapshot on match dict for empirical auditing
+        match["factor_snapshot"] = {
+            "cluster": cluster_eval,
+            "weather": weather_eval,
+            "news": news_eval,
+            "effective_rho": current_rho
+        }
+
+        # 6. Dixon-Coles statistical market probabilities with calibrated rho
+        stat_probs = dixon_coles.calculate_all_market_probabilities(lambda_h, mu_a, rho=current_rho)
 
         # 4. Bayesian fusion with sharp market consensus (if available)
         final_probs = {}
