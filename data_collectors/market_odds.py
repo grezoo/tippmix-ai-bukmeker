@@ -17,8 +17,33 @@ CACHE_TTL_HOURS = 4  # Strict 4-hour cache to protect free tier quota (500 req/m
 
 class MarketOddsCollector:
     def __init__(self):
-        self.api_key = config.ODDS_API_KEY
+        self.api_keys: List[str] = config.ODDS_API_KEYS
+        self.current_key_idx: int = 0
         self.cache: Dict[str, Any] = self._load_cache()
+
+    @property
+    def api_key(self) -> str:
+        if not self.api_keys:
+            return ""
+        return self.api_keys[self.current_key_idx % len(self.api_keys)]
+
+    def rotate_key(self) -> str:
+        if len(self.api_keys) <= 1:
+            return self.api_key
+        self.current_key_idx = (self.current_key_idx + 1) % len(self.api_keys)
+        new_key = self.api_key
+        print(f"[MarketOddsCollector] Rotated to Odds API key #{self.current_key_idx + 1}/{len(self.api_keys)}: ...{new_key[-4:] if len(new_key)>=4 else ''}")
+        return new_key
+
+    def get_quota_status(self) -> Dict[str, Any]:
+        return {
+            "total_keys": len(self.api_keys),
+            "active_key_index": (self.current_key_idx % len(self.api_keys)) + 1 if self.api_keys else 0,
+            "quota_remaining": self.cache.get("quota_remaining"),
+            "call_count": self.cache.get("call_count", 0),
+            "last_fetched": self.cache.get("last_fetched"),
+            "cached_matches_count": len(self.cache.get("sports_odds", []))
+        }
 
     def _load_cache(self) -> Dict[str, Any]:
         if CACHE_FILE.exists():
@@ -27,7 +52,7 @@ class MarketOddsCollector:
                     return json.load(f)
             except Exception:
                 pass
-        return {"last_fetched": None, "sports_odds": {}, "call_count": 0}
+        return {"last_fetched": None, "sports_odds": {}, "call_count": 0, "quota_remaining": None}
 
     def _save_cache(self):
         try:
@@ -223,8 +248,18 @@ class MarketOddsCollector:
                 calls_made += 1
                 quota_remaining = int(resp.headers.get("x-requests-remaining", -1))
 
-                if resp.status_code == 401:
-                    break  # API kulcs ervenytelen / kvota 0
+                if resp.status_code in [401, 429] or quota_remaining == 0:
+                    if len(self.api_keys) > 1:
+                        self.rotate_key()
+                        # Retry once with rotated key
+                        odds_url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?apiKey={self.api_key}&regions=eu&markets=h2h&bookmakers=pinnacle"
+                        resp = requests.get(odds_url, timeout=8)
+                        calls_made += 1
+                        quota_remaining = int(resp.headers.get("x-requests-remaining", -1))
+                        if resp.status_code != 200:
+                            break
+                    else:
+                        break  # API kulcs ervenytelen / kvota 0
 
                 if resp.status_code == 200:
                     data = resp.json()

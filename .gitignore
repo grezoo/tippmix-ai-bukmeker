@@ -9,3 +9,7 @@ __pycache__/
 .system_generated/
 .cache/
 *.log
+database/sportradar_cache/
+database/the_odds_api_cache.json
+database/*.db
+

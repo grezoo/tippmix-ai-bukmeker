@@ -644,6 +644,20 @@ async def get_lottoeu_latest_draw_api(request: Request):
     draw = eurojackpot_engine.fetch_latest_draw()
     return draw
 
+@app.get("/api/market-odds/status")
+async def get_market_odds_status(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from data_collectors.market_odds import market_odds_collector
+    return market_odds_collector.get_quota_status()
+
+@app.get("/api/match-intelligence/{betradar_id}")
+async def get_match_intelligence(request: Request, betradar_id: str):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    from data_collectors.sportradar_intelligence import sportradar_intel
+    return sportradar_intel.fetch_match_intelligence(betradar_id)
+
 @app.post("/api/explain-match-rejection")
 async def explain_match_rejection_api(request: Request, payload: dict = Body(...)):
     if not is_authenticated(request):
