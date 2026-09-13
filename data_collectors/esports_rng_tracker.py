@@ -241,41 +241,23 @@ class EsportsRngTracker:
                     away_att = away_info.get("att", away_info.get("pwr", 85) / 85.0)
                     away_def = away_info.get("def", 85.0 / away_info.get("pwr", 85))
 
-                    poisson_res = self.poisson_engine.calculate_match_probabilities(
-                        home_att=home_att,
-                        home_def=home_def,
-                        away_att=away_att,
-                        away_def=away_def
-                    )
-                    probs = poisson_res["probabilities"]
-                    fair = poisson_res["fair_odds"]
+                    # Használjuk az új, 3 040 meccses kalibrált Dixon-Coles motort
+                    from data_collectors.vsport_intelligence import vsport_engine, BLACKLISTED_TEAMS
 
-                    # Szintetikus bukmékeri odds hivatalos SZRT 10.8% 1X2 árréssel
-                    margin_1x2 = 1.108
-                    p_h = probs["home_win"]
-                    p_x = probs["draw"]
-                    p_a = probs["away_win"]
+                    v_eval = vsport_engine.evaluate_match(home_id=h_id, away_id=a_id, channel_id=ch_id, round_nr=round_num)
+                    probs = v_eval["probabilities"]
+                    b_odds = v_eval["bookmaker_odds"]
+                    recs = v_eval["recommendations"]
 
-                    odds_1 = round(max(1.05, 1.0 / (p_h * margin_1x2)), 2)
-                    odds_x = round(max(1.05, 1.0 / (p_x * margin_1x2)), 2)
-                    odds_2 = round(max(1.05, 1.0 / (p_a * margin_1x2)), 2)
+                    odds_1 = b_odds["1X2_1"]
+                    odds_x = b_odds["1X2_X"]
+                    odds_2 = b_odds["1X2_2"]
+                    odds_1x = b_odds["1X"]
+                    odds_dnb_1 = b_odds["DNB_1"]
 
-                    # DNB odds hivatalos alacsony 5.8% árréssel (RTP 94.2%)
-                    dnb_margin = 1.058
-                    p_dnb_1 = probs["dnb_1"]
-                    p_dnb_2 = probs["dnb_2"]
-                    odds_dnb_1 = round(max(1.02, 1.0 / (p_dnb_1 * dnb_margin)), 2)
-                    odds_dnb_2 = round(max(1.02, 1.0 / (p_dnb_2 * dnb_margin)), 2)
-
-                    if p_h >= p_a and p_h >= p_x:
-                        pred = "1"
-                        conf = round(p_h * 100, 1)
-                    elif p_a >= p_h and p_a >= p_x:
-                        pred = "2"
-                        conf = round(p_a * 100, 1)
-                    else:
-                        pred = "X"
-                        conf = round(p_x * 100, 1)
+                    # Értéktipp kiválasztása
+                    has_val = len(recs) > 0
+                    primary_rec = recs[0] if has_val else None
 
                     stage_info = target_m.get("matchset", {}).get("competitionstage", {}).get("competitionstage_type", {}).get("competitionstage_name", "")
 
@@ -292,9 +274,18 @@ class EsportsRngTracker:
                         "odds_1": odds_1,
                         "odds_x": odds_x,
                         "odds_2": odds_2,
-                        "ai_prediction": pred,
-                        "ai_confidence": conf,
-                        "ai_rationale": f"Dixon-Coles Poisson (xG H:{poisson_res['expected_goals']['home']:.2f}, V:{poisson_res['expected_goals']['away']:.2f}). Fair odds: 1: {fair['home_win']:.2f} | X: {fair['draw']:.2f} | 2: {fair['away_win']:.2f}. Ajánlott piac: DNB 1 ({odds_dnb_1:.2f}) / DNB 2 ({odds_dnb_2:.2f}, 5.8% vig)."
+                        "odds_1x": odds_1x,
+                        "odds_dnb_1": odds_dnb_1,
+                        "has_value_pick": has_val,
+                        "value_recommendation": primary_rec,
+                        "recommendations": recs,
+                        "is_channel_7": ch_id == 7,
+                        "is_london_united": "London United" in (home_info.get("name", "") + away_info.get("name", "")),
+                        "channel_status": v_eval["channel_status"],
+                        "phase": v_eval["phase"],
+                        "ai_prediction": primary_rec["selection"] if primary_rec else "TŐKEVÉDELEM",
+                        "ai_confidence": primary_rec["prob_pct"] if primary_rec else 0.0,
+                        "ai_rationale": primary_rec["confidence"] if primary_rec else "Zajos 1X2 alappiac elkerülve (Tőkevédelem)"
                     })
 
             arena["round_number"] = best_round_num

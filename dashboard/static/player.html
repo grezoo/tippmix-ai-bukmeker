@@ -1022,26 +1022,68 @@
                     return;
                 }
 
-                container.innerHTML = matches.map(m => `
-                    <div class="match-card-white p-4 rounded-3xl text-center space-y-3 shadow-sm hover:border-gold-400 transition">
-                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 font-bold">
-                            <span>📺 Csatorna #${m.match_number}</span>
-                            <span class="text-gold-700">⚽ V-Futball</span>
+                container.innerHTML = matches.map(m => {
+                    const hasValue = m.has_value_pick;
+                    const rec = m.value_recommendation;
+                    const isCh7 = m.is_channel_7 || m.match_number === 7;
+                    const isLondon = m.is_london_united || (m.home_team && m.home_team.includes('London United'));
+
+                    let badgeSpecial = '';
+                    if (isLondon) {
+                        badgeSpecial = '<span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">🥇 LONDON UNITED (80% WIN)</span>';
+                    } else if (isCh7) {
+                        badgeSpecial = '<span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">🏆 CH #7 (+1.98% ROI)</span>';
+                    }
+
+                    const cardBorder = hasValue ? 'border-2 border-emerald-500 bg-gradient-to-b from-white to-emerald-50/40 shadow-md' : 'match-card-white shadow-sm opacity-90';
+
+                    let pickHtml = '';
+                    if (hasValue && rec) {
+                        pickHtml = `
+                            <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-left space-y-1">
+                                <div class="flex items-center justify-between text-[10px] font-bold text-emerald-900 font-mono">
+                                    <span>🎯 ${rec.market_name}</span>
+                                    <span class="bg-emerald-200/80 px-1.5 py-0.2 rounded">${rec.prob_pct}% P(E)</span>
+                                </div>
+                                <div class="text-xs font-black text-slate-900">
+                                    Tipp: <span class="text-emerald-800">${rec.selection}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] font-mono text-slate-700 pt-0.5 border-t border-emerald-200/60">
+                                    <span>Szorzó: <strong class="text-slate-900 font-bold">@${rec.odds}</strong></span>
+                                    <span class="text-[10px] text-emerald-700 font-bold">0.25x Kelly: ${rec.kelly_stake_pct}%</span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        pickHtml = `
+                            <div class="p-2 rounded-xl bg-slate-100/90 border border-slate-200 text-slate-500 text-[10px] font-medium flex items-center justify-center gap-1.5">
+                                <span>🛡️</span> <span>TŐKEVÉDELEM: Nem fogadható (Zajos 1X2 elkerülve)</span>
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="${cardBorder} p-4 rounded-3xl text-center space-y-2.5 transition hover:scale-[1.01]">
+                            <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 font-bold">
+                                <span>📺 Csatorna #${m.match_number}</span>
+                                ${badgeSpecial || '<span class="text-gold-700">⚽ V-Futball</span>'}
+                            </div>
+                            <h4 class="font-bold text-xs text-slate-900 leading-tight">${m.home_team} vs ${m.away_team}</h4>
+                            <div class="gold-pill-btn py-1 px-3 rounded-xl text-[11px] font-black font-mono inline-block">
+                                #${m.event_code}
+                            </div>
+                            
+                            <!-- 1X2 és Biztonsági Oddsok -->
+                            <div class="grid grid-cols-3 gap-1 text-center text-[11px] font-mono pt-0.5">
+                                <div class="p-1 rounded-lg bg-slate-50 text-slate-600 border border-slate-200">1: ${m.odds_1.toFixed(2)}</div>
+                                <div class="p-1 rounded-lg bg-slate-50 text-slate-600 border border-slate-200">X: ${m.odds_x.toFixed(2)}</div>
+                                <div class="p-1 rounded-lg bg-slate-50 text-slate-600 border border-slate-200">2: ${m.odds_2.toFixed(2)}</div>
+                            </div>
+
+                            ${pickHtml}
                         </div>
-                        <h4 class="font-bold text-xs text-slate-900 leading-tight">${m.home_team} vs ${m.away_team}</h4>
-                        <div class="gold-pill-btn py-1.5 px-3 rounded-xl text-[11px] font-black font-mono inline-block">
-                            Terminál Kód: ${m.event_code}
-                        </div>
-                        <div class="grid grid-cols-3 gap-1 text-center text-xs font-mono pt-1">
-                            <div class="p-1.5 rounded-lg border ${m.ai_prediction === '1' ? 'bg-gold-200 border-gold-500 font-bold text-slate-900' : 'bg-slate-50 text-slate-600'}">1: ${m.odds_1.toFixed(2)}</div>
-                            <div class="p-1.5 rounded-lg border ${m.ai_prediction === 'X' ? 'bg-gold-200 border-gold-500 font-bold text-slate-900' : 'bg-slate-50 text-slate-600'}">X: ${m.odds_x.toFixed(2)}</div>
-                            <div class="p-1.5 rounded-lg border ${m.ai_prediction === '2' ? 'bg-gold-200 border-gold-500 font-bold text-slate-900' : 'bg-slate-50 text-slate-600'}">2: ${m.odds_2.toFixed(2)}</div>
-                        </div>
-                        <div class="text-[10px] text-emerald-800 font-bold bg-champagne-50 p-1.5 rounded-lg border border-gold-200">
-                            AI Tipp: ${m.ai_prediction} (${m.ai_confidence}% konfidencia)
-                        </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             } catch (e) {
                 console.error(e);
             }
