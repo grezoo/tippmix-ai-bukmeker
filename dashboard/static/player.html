@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alíz Tippjei • Kvantitatív Tippmix Műhely</title>
+    <title>Kvantitatív Tippmix Műhely • Matematikai Döntéstámogató Rendszer</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#059669">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Alíz App">
+    <meta name="apple-mobile-web-app-title" content="Tippmix AI">
     <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/53/53283.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1078,7 +1078,7 @@
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">KÓD: #${eventCode}</span>
                                     ${getRadarButtonHtml(b, 'mini')}
                                     <span class="text-[10px] font-bold text-slate-600 bg-champagne-100 px-2 py-0.5 rounded font-mono">🕒 ${schedule}</span>
-                                    ${b.confirmed_by_user ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">✅ Alíz feladta</span>' : ''}
+                                    ${b.confirmed_by_user ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">✅ Rögzítve (Éles játékban)</span>' : ''}
                                 </div>
                                 ${statusBadge}
                             </div>
@@ -1309,7 +1309,7 @@
                 return;
             }
 
-            let msg = `🎰 SZIA ALÍZ! ITT A MAI TIPPMIX MEGOLDÓKULCS A LOTTÓZÓBA:\n\n`;
+            let msg = `🎰 TIPPMIX TERMINÁLKÓDOK & HIVATALOS AJÁNLÁS:\n\n`;
             dataToUse.forEach((b, idx) => {
                 const code = b.event_code || 'N/A';
                 const sel = formatSelectionHu(b.bet_market, b.selection);
@@ -1318,7 +1318,7 @@
             });
             const totalStake = dailyStrategyData.suggested_total_stake_huf || dataToUse.reduce((acc, b) => acc + (b.stake_huf || 1500), 0);
             msg += `💰 AJÁNLOTT ÖSSZTÉT: ${totalStake.toLocaleString('hu-HU')} Ft\n`;
-            msg += `🍀 Sok sikert a feladáshoz!`;
+            msg += `Felelős döntéshozatal és szigorú tőkekövetés!`;
 
             navigator.clipboard.writeText(msg);
             showToast("📱 Viber / SMS szöveg sikeresen kimásolva!");
