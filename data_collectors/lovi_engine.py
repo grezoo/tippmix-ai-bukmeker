@@ -4,17 +4,61 @@ Live real-world PMU and Kincsem Park data with 800 Ft base stake, exact finish o
 and Post-Mortem race audit verification.
 """
 from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 import urllib.request
 import json
 import logging
+import os
 
 logger = logging.getLogger(__name__)
+
+LEDGER_PATH = os.path.join(os.path.dirname(__file__), "lovi_bets_ledger.json")
 
 class LoviEngine:
     def __init__(self):
         self.cached_race = None
         self.last_fetch_date = None
+
+    def get_recorded_bet_for_date(self, date_str: str) -> Optional[Dict[str, Any]]:
+        """Returns the logged pre-race bet if one was placed prior to the race for date_str."""
+        if not date_str or not os.path.exists(LEDGER_PATH):
+            return None
+        try:
+            norm_target = date_str.replace(".", "-").strip()
+            with open(LEDGER_PATH, "r", encoding="utf-8") as f:
+                ledger = json.load(f)
+            for entry in ledger:
+                entry_date = entry.get("date_str", "").replace(".", "-").strip()
+                if entry_date == norm_target:
+                    return entry
+        except Exception as e:
+            logger.debug(f"Could not read lovi bet ledger: {e}")
+        return None
+
+    def record_pre_race_bet(self, date_str: str, race_title: str, horses: List[int], stake: int = 800) -> None:
+        """Persists a pre-race prediction before race post time to ensure audited settlement."""
+        try:
+            norm_date = date_str.replace(".", "-").strip()
+            ledger = []
+            if os.path.exists(LEDGER_PATH):
+                with open(LEDGER_PATH, "r", encoding="utf-8") as f:
+                    ledger = json.load(f)
+            # Avoid duplicate recordings
+            for entry in ledger:
+                if entry.get("date_str", "").replace(".", "-").strip() == norm_date:
+                    return
+            ledger.append({
+                "date_str": date_str,
+                "race_title": race_title,
+                "horses": horses,
+                "stake": stake,
+                "recorded_at": datetime.now().isoformat()
+            })
+            with open(LEDGER_PATH, "w", encoding="utf-8") as f:
+                json.dump(ledger, f, indent=2, ensure_ascii=False)
+        except Exception as e:
+            logger.warning(f"Failed to record pre-race bet: {e}")
+
 
     def fetch_live_pmu_race(self) -> Dict[str, Any]:
         """
@@ -352,37 +396,62 @@ class LoviEngine:
         # 2. HIVATALOS LEZÁRULT FUTAMOK ELMÚLT NAPOKRÓL (SZRT CSV ALAPJÁN)
         for race in official_races:
             fin_order = race.get("finish_order", [])
-            hit_horses = [num for num in fin_order if num in current_ai_horses]
-            hit_count = len(hit_horses)
 
-            # Számítás: 800 Ft alaptét
-            base_stake = 800
+            # Audit: Ellenőrizzük, volt-e előzetesen leadott szelvény erre a futamra
+            # Csak akkor számolunk PnL-t és nyereményt, ha volt valódi, futam előtt rögzített tét!
+            recorded_bet = self.get_recorded_bet_for_date(race.get("date_str"))
+            
             divs = race.get("dividends", {})
 
-            # Kinyerjük a hivatalos osztalék számszerű értékét
-            def parse_ft(val_str: str) -> int:
-                clean = val_str.replace("Ft", "").replace(" ", "").strip()
-                return int(clean) if clean.isdigit() else 0
+            if recorded_bet:
+                bet_horses = recorded_bet.get("horses", [])
+                hit_horses = [num for num in fin_order if num in bet_horses]
+                hit_count = len(hit_horses)
+                base_stake = recorded_bet.get("stake", 800)
 
-            if hit_count == 5:
-                verdict = "🏆 5-ÖS TELITALÁLAT"
-                win_amt = parse_ft(divs.get("sorrendi_5", "0")) or 15000000
-                pnl = win_amt - base_stake
-                pnl_text = f"+{pnl:,} Ft (Kincsem+ Fődíj)".replace(',', ' ')
-            elif hit_count == 4:
-                verdict = "🎯 BÓNUSZ 4 TALÁLAT"
-                win_amt = parse_ft(divs.get("bonusz_4", "0")) or 1520
-                pnl = win_amt - base_stake
-                pnl_text = f"{'+' if pnl >= 0 else ''}{pnl:,} Ft (Bónusz 4 osztalék: {divs.get('bonusz_4', '1 520 Ft')})".replace(',', ' ')
-            elif hit_count == 3:
-                verdict = "🟡 BÓNUSZ 3 TALÁLAT"
-                win_amt = parse_ft(divs.get("bonusz_3", "0")) or 1280
-                pnl = win_amt - base_stake
-                pnl_text = f"{'+' if pnl >= 0 else ''}{pnl:,} Ft (Bónusz 3 osztalék: {divs.get('bonusz_3', '1 280 Ft')})".replace(',', ' ')
+                def parse_ft(val_str: str) -> int:
+                    clean = val_str.replace("Ft", "").replace(" ", "").strip()
+                    return int(clean) if clean.isdigit() else 0
+
+                if hit_count == 5:
+                    verdict = "🏆 5-ÖS TELITALÁLAT"
+                    win_amt = parse_ft(divs.get("sorrendi_5", "0")) or 3795360
+                    pnl = win_amt - base_stake
+                    pnl_text = f"+{pnl:,} Ft (Kincsem+ Fődíj)".replace(',', ' ')
+                elif hit_count == 4:
+                    verdict = "🎯 BÓNUSZ 4 TALÁLAT"
+                    win_amt = parse_ft(divs.get("bonusz_4", "0")) or 1520
+                    pnl = win_amt - base_stake
+                    pnl_text = f"{'+' if pnl >= 0 else ''}{pnl:,} Ft (Bónusz 4: {divs.get('bonusz_4', '1 520 Ft')})".replace(',', ' ')
+                elif hit_count == 3:
+                    verdict = "🟡 BÓNUSZ 3 TALÁLAT"
+                    win_amt = parse_ft(divs.get("bonusz_3", "0")) or 1280
+                    pnl = win_amt - base_stake
+                    pnl_text = f"{'+' if pnl >= 0 else ''}{pnl:,} Ft (Bónusz 3: {divs.get('bonusz_3', '1 280 Ft')})".replace(',', ' ')
+                else:
+                    verdict = f"❌ NEM NYERT ({hit_count} / 5 LÓ)"
+                    pnl = -base_stake
+                    pnl_text = f"-{base_stake} Ft (Alaptét veszteség)"
+
+                audit_critique = (
+                    f"Előzetesen Rögzített Szelvény Ellenőrzése: A futam előtt megjátszott lovak: #{', #'.join(map(str, bet_horses))}. "
+                    f"Hivatalos befutó: {race.get('finish_combo_str')}. Találatok száma: {hit_count}/5. "
+                    f"{'A szelvény elérte a hivatalos SZRT nyereményosztalékot!' if hit_count >= 3 else 'A szelvény nem ért el fizetős helyezést, az alaptét elveszett.'}"
+                )
+                our_bet_str = f"#{', #'.join(map(str, bet_horses))}"
             else:
-                verdict = f"❌ NEM NYERT ({hit_count} / 5 LÓ)"
-                pnl = -base_stake
-                pnl_text = "-800 Ft (Alaptét veszteség)"
+                # Historikus adat Szerencsejáték Zrt. archívumból — nem volt előtte leadott szelvény!
+                verdict = "🏛️ HIVATALOS SZRT ADATTÁR"
+                hit_count = 0
+                pnl = 0
+                pnl_text = "0 Ft (Nem volt aktív szelvény)"
+                audit_critique = (
+                    f"Hivatalos Szerencsejáték Zrt. Eredményadatbázis ({race.get('date_str')}, {race.get('track')}): "
+                    f"A hivatalos befutási sorrend: {race.get('finish_combo_str')}. "
+                    f"Erre a korábbi futamra a rendszer még nem rendelkezett előzetesen leadott szelvénnyel, így nem keletkezett se nyereség, se veszteség. "
+                    f"A feltüntetett nyereményosztalékok a Szerencsejáték Zrt. termináljain ténylegesen kifizetett hivatalos összegek."
+                )
+                our_bet_str = "Nem volt rögzített tét"
 
             finish_names = [f"#{num} Helyezett Ló" for num in fin_order]
 
@@ -398,16 +467,13 @@ class LoviEngine:
                 "dividend_5": f"Sorrendi 5-ös: {divs.get('sorrendi_5', 'N/A')}",
                 "dividends": divs,
                 "status": "🏁 LEZÁRULT HIVATALOS FUTAM",
+                "our_bet": our_bet_str,
                 "post_mortem": {
                     "verdict": verdict,
-                    "hits": str(hit_count),
+                    "hits": str(hit_count) if recorded_bet else "-",
                     "pnl_huf": pnl,
                     "pnl_text": pnl_text,
-                    "critique": (
-                        f"Hivatalos Szerencsejáték Zrt. Befutási Audit ({race.get('date_str')}, {race.get('track')}): "
-                        f"A befutási sorrend: {race.get('finish_combo_str')}. Az AI által vizsgált bázislovakból {hit_count} ló végzett az első 5-ben. "
-                        f"{'A szelvény nem érte el a bónusz küszöböt (min. 3 találat), az alaptét (800 Ft) elveszett. A szigorú 800 Ft-os tőkevédelem megvédte a bankrollt a felelőtlen kombi-veszteségektől.' if hit_count < 3 else 'A szelvény elérte a hivatalos nyereményosztalékot!'}"
-                    )
+                    "critique": audit_critique
                 }
             })
 

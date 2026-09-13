@@ -548,12 +548,13 @@
 
                             let postMortemHtml = '';
                             if (r.post_mortem) {
+                                const isRealBetAudit = r.our_bet && r.our_bet !== 'Nem volt rögzített tét';
                                 postMortemHtml = `
                                     <div class="p-3.5 rounded-2xl bg-slate-900 text-white text-xs space-y-2 shadow-md border border-amber-500/30">
                                         <div class="flex items-center justify-between text-[11px] font-mono font-bold">
                                             <span class="text-amber-400 flex items-center gap-1.5">
-                                                <span>🔍</span>
-                                                <span>FUTAM UTÁNI AUDIT (POST-MORTEM)</span>
+                                                <span>${isRealBetAudit ? '🔍' : '🏛️'}</span>
+                                                <span>${isRealBetAudit ? 'FUTAM UTÁNI SZELVÉNY AUDIT' : 'SZERENCSEJÁTÉK ZRT. HIVATALOS ADATBÁZIS'}</span>
                                             </span>
                                             <span class="px-2 py-0.5 rounded bg-slate-800 border border-amber-400/40 text-amber-300 text-[10px]">${r.post_mortem.verdict}</span>
                                         </div>
@@ -561,8 +562,8 @@
                                             ${r.post_mortem.critique}
                                         </p>
                                         <div class="flex items-center justify-between pt-1.5 border-t border-slate-800 text-[10px] font-mono text-slate-400">
-                                            <span>Tőkevédelmi mérleg: <strong class="${r.post_mortem.pnl_huf >= 0 ? 'text-emerald-400' : 'text-amber-400'} font-bold">${r.post_mortem.pnl_text}</strong></span>
-                                            <span>Találat: <strong class="text-white font-bold">${r.post_mortem.hits} / 5 ló</strong></span>
+                                            <span>Mérleg: <strong class="${r.post_mortem.pnl_huf > 0 ? 'text-emerald-400' : (r.post_mortem.pnl_huf < 0 ? 'text-amber-400' : 'text-slate-300')} font-bold">${r.post_mortem.pnl_text}</strong></span>
+                                            <span>${isRealBetAudit ? `Találat: <strong class="text-white font-bold">${r.post_mortem.hits} / 5 ló</strong>` : `<span class="text-slate-400">Hivatalos befutó: </span><strong class="text-amber-300 font-bold">${r.finish_order ? r.finish_order.join(' - ') : '-'}</strong>`}</span>
                                         </div>
                                     </div>
                                 `;
