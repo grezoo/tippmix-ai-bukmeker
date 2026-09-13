@@ -1,5 +1,15 @@
 [
   {
+    "id": 12,
+    "title": "Teszt",
+    "description": "Teszt",
+    "category": "💡 Ötlet / Észrevétel",
+    "status": "OPEN",
+    "created_at": "2026-09-13 20:47:43",
+    "resolved_at": null,
+    "resolution_notes": null
+  },
+  {
     "id": 11,
     "title": "QA Teszt Hibajegy",
     "description": "Automatikus rendszer-integritási minőségbiztosítási próba",
