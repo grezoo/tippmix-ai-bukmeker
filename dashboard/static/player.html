@@ -125,76 +125,41 @@
     <!-- Main Container styled like the Luxury Tablet Mockup -->
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 space-y-6">
 
-        <!-- Top Header: ELITE BET FOR ALÍZ -->
-        <header class="champagne-glass-panel rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-4">
+        <!-- Top Header: ALÍZ TIPPJEI • ELITE BET -->
+        <header class="champagne-glass-panel rounded-3xl p-3 sm:p-4 flex items-center justify-between gap-3">
             
-            <!-- Left Controls: Investor Terminal Link & Cashier Card -->
+            <!-- Left: Subtle link to internal Bankroll Dashboard -->
             <div class="flex items-center gap-2">
-                <a href="/" class="px-3.5 py-2 rounded-2xl bg-champagne-100 hover:bg-champagne-200 border border-gold-300/80 flex items-center gap-1.5 text-slate-800 text-xs font-bold transition shadow-sm hover:scale-[1.02] active:scale-[0.98]" title="Kvantitatív Befektetői Terminál">
-                    <span>📈</span>
-                    <span class="hidden sm:inline">Befektetői Terminál</span>
+                <a href="/" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-gold-300/40 flex items-center gap-1.5 text-amber-200 text-xs font-semibold transition shadow-sm" title="Belső Pénzügyi & Bankroll Műszerfal">
+                    <span>💼</span>
+                    <span class="hidden sm:inline">Bankroll</span>
                 </a>
-                <a href="/lotto" class="px-3 py-2 rounded-2xl bg-amber-100/90 hover:bg-amber-200 border border-amber-300/80 flex items-center gap-1.5 text-amber-950 text-xs font-bold transition shadow-sm hover:scale-[1.02] active:scale-[0.98]" title="Ötöslottó Mesterstratégia">
-                    <span>🎱</span>
-                    <span class="hidden md:inline">Ötöslottó</span>
-                </a>
-                <a href="/lottoeu" class="px-3 py-2 rounded-2xl bg-purple-100/90 hover:bg-purple-200 border border-purple-300/80 flex items-center gap-1.5 text-purple-950 text-xs font-bold transition shadow-sm hover:scale-[1.02] active:scale-[0.98]" title="Eurojackpot Mesterstratégia">
-                    <span>⭐</span>
-                    <span class="hidden md:inline">Eurojackpot</span>
-                </a>
-                <a href="/portfolio" class="px-3 py-2 rounded-2xl bg-emerald-100/90 hover:bg-emerald-200 border border-emerald-300/80 flex items-center gap-1.5 text-emerald-950 text-xs font-bold transition shadow-sm hover:scale-[1.02] active:scale-[0.98]" title="Nassim Taleb Barbell Súlyzó Portfólió">
-                    <span>⚖️</span>
-                    <span class="hidden md:inline">Súlyzó Portfólió</span>
-                </a>
-                <a href="/about" class="px-3 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-gold-300/80 flex items-center gap-1.5 text-white text-xs font-bold transition shadow-sm hover:scale-[1.02] active:scale-[0.98]" title="Matematikai Specifikáció & Whitepaper">
-                    <span>📐</span>
-                    <span class="hidden md:inline">Whitepaper</span>
-                </a>
-                <button onclick="openCashierModal()" class="w-10 h-10 rounded-2xl bg-champagne-100 hover:bg-champagne-200 border border-gold-300/80 flex items-center justify-center text-slate-700 transition shadow-sm hover:scale-105 active:scale-95 text-base" title="Lottózói Megmutató Kártya">
-                    💳
-                </button>
             </div>
 
-            <!-- Center Brand Logo -->
+            <!-- Center: Clean Brand Logo -->
             <div class="text-center">
                 <div class="flex items-center justify-center gap-1.5">
                     <span class="font-serif font-black text-xl sm:text-2xl tracking-widest text-slate-900">
-                        ELITE<span class="text-gold-600 font-light">/</span>BET
+                        ALÍZ<span class="text-gold-600 font-light">/</span>BET
                     </span>
                 </div>
-                <div class="text-[11px] font-serif font-bold tracking-widest text-gold-700 uppercase mt-0.5">
-                    FOR ALÍZ
+                <div class="text-[10px] font-mono font-bold tracking-widest text-gold-700 uppercase">
+                    KVANTITATÍV TIPPMIX MŰHELY
                 </div>
             </div>
 
-            <!-- Right Status Badge -->
+            <!-- Right: Status Badge -->
             <div class="flex items-center gap-2">
-                <div class="px-3.5 py-1.5 rounded-full bg-champagne-100 border border-gold-400/50 flex items-center gap-2 shadow-sm">
-                    <span class="text-base clover-spin cursor-pointer">🍀</span>
-                    <span class="font-serif font-bold text-xs text-gold-800 tracking-wide">KEDVES ALÍZ!</span>
-                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                <div class="px-3 py-1.5 rounded-full bg-champagne-100 border border-gold-400/50 flex items-center gap-2 shadow-sm">
+                    <span class="text-sm">🍀</span>
+                    <span class="font-serif font-bold text-xs text-gold-800 tracking-wide">ALÍZ</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" title="Élő rendszer"></span>
                 </div>
             </div>
         </header>
 
-        <!-- TOP QUICK-ACTION: LOTTÓZÓI GYORSTÁRCSÁZÓ (KASSZÁS HUD) -->
-        <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 p-3.5 rounded-2xl border-2 border-amber-400 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-3 text-left">
-                <div class="w-11 h-11 rounded-xl bg-amber-400 text-black flex items-center justify-center text-2xl shadow-lg shrink-0">
-                    🎰
-                </div>
-                <div>
-                    <h3 class="text-sm font-black uppercase tracking-wider text-amber-300">LOTTÓZÓI GYORSTÁRCSÁZÓ (KASSZÁS HUD)</h3>
-                    <p class="text-xs text-slate-300">Óriási, kontrasztos 5-jegyű kódok a lottózói pultnál 15 másodperces feladáshoz!</p>
-                </div>
-            </div>
-            <button onclick="openCashierModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-black text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 hover:scale-105 active:scale-95 shrink-0">
-                <span>⚡ Megnyitás Most</span>
-            </button>
-        </div>
-
-        <!-- Navigation Tabs: Napi Szelvény / Heti Portfólió / Lovi / V-Sport / Napló / 10 Éves Igazság -->
-        <div class="grid grid-cols-2 sm:grid-cols-7 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
+        <!-- Navigation Tabs: Tippmix specifikus nézetek -->
+        <div class="grid grid-cols-2 sm:grid-cols-6 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
             <button onclick="switchTab('tab-napi')" id="btnTabNapi" class="py-2 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-800 to-teal-900 text-white shadow-md flex items-center justify-center gap-1 transition">
                 <span>🌞</span> <span>Napi Szelvény</span>
             </button>
@@ -204,9 +169,6 @@
             <button onclick="switchTab('tab-catalog')" id="btnTabCatalog" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition bg-amber-50/60 border border-amber-200">
                 <span>📚</span> <span>Teljes Kínálat</span>
             </button>
-            <button onclick="switchTab('tab-lovi')" id="btnTabLovi" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
-                <span>🏇</span> <span>Lovi</span>
-            </button>
             <button onclick="switchTab('tab-vsport')" id="btnTabVsport" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
                 <span>⚡</span> <span>V-Sport</span>
             </button>
@@ -214,7 +176,7 @@
                 <span>📜</span> <span>Napló</span>
             </button>
             <a href="/stat" class="py-2 rounded-xl text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 flex items-center justify-center gap-1 transition text-center">
-                <span>📊</span> <span>10 Éves Igazság</span>
+                <span>📊</span> <span>10 Éves Stat</span>
             </a>
         </div>
 
@@ -581,8 +543,8 @@
     <!-- ========================================== -->
     <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ ALÍZNAK -->
     <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-3 py-2 shadow-2xl">
-        <div class="max-w-md mx-auto flex items-center justify-around text-center text-xs">
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-2 py-2 shadow-2xl">
+        <div class="max-w-lg mx-auto flex items-center justify-around text-center text-xs">
             <a href="/player" class="flex flex-col items-center gap-0.5 text-amber-400 font-bold">
                 <span class="text-xl">⚽</span>
                 <span class="text-[10px]">Tippmix</span>
@@ -591,17 +553,17 @@
                 <span class="text-xl">🏇</span>
                 <span class="text-[10px]">Lovi</span>
             </a>
-            
-            <!-- Floating Center Round Cashier HUD Button -->
-            <button onclick="openCashierModal()" class="w-13 h-13 -mt-5 px-3 py-1.5 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 border-2 border-white text-black flex flex-col items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition" title="Lottózói Kasszás HUD">
-                <span class="text-xl leading-none">🎰</span>
-                <span class="text-[8px] font-black uppercase tracking-tighter mt-0.5">Kassza HUD</span>
-            </button>
-
             <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-purple-300 transition">
                 <span class="text-xl">⭐</span>
                 <span class="text-[10px]">Euro</span>
             </a>
+            
+            <!-- Floating Center Round Cashier HUD Button -->
+            <button onclick="openCashierModal()" class="w-13 h-13 -mt-5 px-2 py-1.5 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 border-2 border-white text-black flex flex-col items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition shrink-0" title="Lottózói Kasszás HUD">
+                <span class="text-xl leading-none">🎰</span>
+                <span class="text-[8px] font-black uppercase tracking-tighter mt-0.5">Kassza HUD</span>
+            </button>
+
             <a href="/lotto" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
                 <span class="text-xl">🎱</span>
                 <span class="text-[10px]">Ötös</span>
@@ -609,6 +571,10 @@
             <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-300 transition">
                 <span class="text-xl">⚖️</span>
                 <span class="text-[10px]">Súlyzó</span>
+            </a>
+            <a href="/about" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
+                <span class="text-xl">📐</span>
+                <span class="text-[10px]">Kódex</span>
             </a>
         </div>
     </nav>
@@ -1966,7 +1932,12 @@
             document.getElementById('catalogExplainerModal').classList.add('hidden');
         }
 
-        loadAllBets();
+        loadAllBets().then(() => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('cashier') === '1') {
+                openCashierModal();
+            }
+        });
         loadVsportData();
         setInterval(loadVsportData, 10000); // 10 masodpercenkent elo Sportradar szinkronizacio
     </script>

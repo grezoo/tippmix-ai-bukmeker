@@ -645,33 +645,6 @@
         </div>
     </footer>
 
-    <!-- ========================================== -->
-    <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ ALÍZNAK -->
-    <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-slate-950/95 backdrop-blur-xl border-t border-purple-500/30 px-3 py-2 shadow-2xl">
-        <div class="max-w-md mx-auto flex items-center justify-around text-center text-xs">
-            <a href="/player" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-slate-950 font-bold transition">
-                <span class="text-xl">⚽</span>
-                <span class="text-[10px]">Tippmix</span>
-            </a>
-            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-slate-950 font-bold transition">
-                <span class="text-xl">🏇</span>
-                <span class="text-[10px]">Lovi</span>
-            </a>
-            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-purple-400 font-bold">
-                <span class="text-xl">⭐</span>
-                <span class="text-[10px]">Euro</span>
-            </a>
-            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
-                <span class="text-xl">🎱</span>
-                <span class="text-[10px]">Ötös</span>
-            </a>
-            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-300 transition">
-                <span class="text-xl">⚖️</span>
-                <span class="text-[10px]">Súlyzó</span>
-            </a>
-        </div>
-    </nav>
 
     <script>
         let latestWinning = {
@@ -1080,33 +1053,38 @@
     <!-- ========================================== -->
     <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ ALÍZNAK -->
     <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-gold-300/60 shadow-2xl">
-        <div class="max-w-md mx-auto px-4 py-2.5 flex items-center justify-between text-xs font-bold">
-            <a href="/player" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-slate-900 transition">
+    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-2 py-2 shadow-2xl">
+        <div class="max-w-lg mx-auto flex items-center justify-around text-center text-xs">
+            <a href="/player" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
                 <span class="text-xl">⚽</span>
                 <span class="text-[10px]">Tippmix</span>
             </a>
-            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-slate-900 transition">
+            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
                 <span class="text-xl">🏇</span>
                 <span class="text-[10px]">Lovi</span>
             </a>
-            
-            <a href="/player" class="w-12 h-12 -mt-4 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 border-2 border-white text-slate-950 flex flex-col items-center justify-center shadow-xl hover:scale-105 transition" title="Kassza HUD">
-                <span class="text-lg leading-none">🎰</span>
-                <span class="text-[7px] font-black uppercase tracking-tighter mt-0.5">Kassza</span>
-            </a>
-
-            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-gold-700 font-bold">
+            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-purple-400 font-bold">
                 <span class="text-xl">⭐</span>
                 <span class="text-[10px]">Euro</span>
             </a>
-            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-600 transition">
+            
+            <!-- Floating Center Round Cashier HUD Button -->
+            <a href="/player?cashier=1" class="w-13 h-13 -mt-5 px-2 py-1.5 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 border-2 border-white text-black flex flex-col items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition shrink-0" title="Lottózói Kasszás HUD">
+                <span class="text-xl leading-none">🎰</span>
+                <span class="text-[8px] font-black uppercase tracking-tighter mt-0.5">Kassza HUD</span>
+            </a>
+
+            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
                 <span class="text-xl">🎱</span>
                 <span class="text-[10px]">Ötös</span>
             </a>
-            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-600 transition">
+            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-300 transition">
                 <span class="text-xl">⚖️</span>
                 <span class="text-[10px]">Súlyzó</span>
+            </a>
+            <a href="/about" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
+                <span class="text-xl">📐</span>
+                <span class="text-[10px]">Kódex</span>
             </a>
         </div>
     </nav>
