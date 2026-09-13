@@ -313,8 +313,6 @@ async def serve_stat_view(request: Request):
 @app.api_route("/lottó", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/lottó/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_lotto_view(request: Request):
-    if not is_authenticated(request):
-        return RedirectResponse(url="/login?next=/lotto")
     lotto_file = STATIC_DIR / "lotto.html"
     if lotto_file.exists():
         return HTMLResponse(content=lotto_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
@@ -397,8 +395,6 @@ async def get_lovi_archive(request: Request, hippo: str = "Deauville", limit: in
 
 @app.get("/api/lotto/latest")
 async def get_lotto_latest(request: Request):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     draw = lotto_engine.fetch_latest_draw()
     audit = lotto_engine.audit_draw_against_strategies(draw)
     return audit
@@ -622,8 +618,6 @@ async def shadow_learning_audit_api(request: Request):
 
 @app.get("/api/lotto/latest-draw")
 async def get_lotto_latest_draw_api(request: Request):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     from data_collectors.lotto_engine import lotto_engine
     draw = lotto_engine.fetch_latest_draw()
     audit = lotto_engine.audit_draw_against_strategies(draw)
