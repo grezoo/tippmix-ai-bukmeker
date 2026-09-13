@@ -301,8 +301,6 @@ async def serve_demo_view(request: Request):
 @app.api_route("/stat/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/statisztika", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_stat_view(request: Request):
-    if not is_authenticated(request):
-        return RedirectResponse(url="/login?next=/stat")
     stat_file = STATIC_DIR / "stat.html"
     if stat_file.exists():
         return HTMLResponse(content=stat_file.read_text(encoding="utf-8"), headers=NO_CACHE_HEADERS)
