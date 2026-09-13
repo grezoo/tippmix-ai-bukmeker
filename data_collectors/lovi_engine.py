@@ -9,6 +9,7 @@ import urllib.request
 import json
 import logging
 import os
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +19,10 @@ class LoviEngine:
     def __init__(self):
         self.cached_race = None
         self.last_fetch_date = None
+        self._cached_szrt_races = None
+        self._szrt_cache_time = 0
+        self._cached_pmu_race = None
+        self._pmu_cache_time = 0
 
     def get_recorded_bet_for_date(self, date_str: str) -> Optional[Dict[str, Any]]:
         """Returns the logged pre-race bet if one was placed prior to the race for date_str."""
@@ -260,12 +265,17 @@ class LoviEngine:
         """Returns today's active Kincsem+ race, attempting live PMU query first."""
         return self.fetch_live_pmu_race()
 
-    def fetch_official_szrt_kincsem_history(self, limit: int = 10) -> List[Dict[str, Any]]:
+    def fetch_official_szrt_kincsem_history(self, limit: int = 5) -> List[Dict[str, Any]]:
         """
         Fetches authentic historical and latest settled race results from the official
         Szerencsejatek Zrt. database (https://bet.szerencsejatek.hu/cmsfiles/kincsem.csv).
+        Uses a 15-minute cache to avoid overloading SZRT servers.
         Falls back to local verified copy if connection fails.
         """
+        now_ts = time.time()
+        if self._cached_szrt_races and (now_ts - self._szrt_cache_time < 900):
+            return self._cached_szrt_races[:limit]
+
         lines = []
         try:
             url = "https://bet.szerencsejatek.hu/cmsfiles/kincsem.csv"
@@ -339,6 +349,10 @@ class LoviEngine:
             except Exception as err:
                 logger.debug(f"Error parsing kincsem line: {err}")
                 continue
+
+        if parsed_races:
+            self._cached_szrt_races = parsed_races
+            self._szrt_cache_time = now_ts
 
         return parsed_races
 
