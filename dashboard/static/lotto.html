@@ -1209,7 +1209,51 @@
             const a = document.createElement('a');
             a.href = url;
             a.download = 'lotto_master_strategy_data.json';
-            a.click();
+        async function loadLiveLottoAudit() {
+            const expEl = document.getElementById('liveAiExplanation');
+            if (expEl) expEl.innerText = 'Élő Szerencsejáték Zrt. hivatalos húzási adatok lekérése és ellenőrzése folyamatban... ⏳';
+
+            try {
+                const res = await fetch('/api/lotto/latest');
+                if (!res.ok) throw new Error(`HTTP hiba: ${res.status}`);
+                const data = await res.json();
+                const draw = data.draw;
+                const comp = data.compliance;
+
+                if (document.getElementById('headerDrawDate')) {
+                    document.getElementById('headerDrawDate').innerText = `Hivatalos SZRT: ${draw.year}. ${draw.week}. hét (${draw.date})`;
+                }
+                if (document.getElementById('liveDrawWeek')) {
+                    document.getElementById('liveDrawWeek').innerText = `${draw.year}. ${draw.week}. hét • ${draw.date}`;
+                }
+
+                const ballsContainer = document.getElementById('liveWinningBallsContainer');
+                if (ballsContainer && draw.numbers) {
+                    ballsContainer.innerHTML = draw.numbers.map(n => `
+                        <span class="ball ${n <= 45 ? 'ball-yellow' : 'ball-blue'} text-lg shadow-md">${n}</span>
+                    `).join('');
+                }
+
+                if (document.getElementById('statSum')) {
+                    document.getElementById('statSum').innerHTML = `${comp.sum} <span class="text-xs font-normal">(${comp.sum_passed ? '✅ 180-265 Közép' : '⚠️ Eltér'})</span>`;
+                }
+                if (document.getElementById('statParity')) {
+                    document.getElementById('statParity').innerHTML = `${comp.parity_str} <span class="text-xs font-normal">(${comp.parity_passed ? '✅ Optimális' : '⚠️ Aszimmetrikus'})</span>`;
+                }
+                if (document.getElementById('statLowHigh')) {
+                    document.getElementById('statLowHigh').innerHTML = `${comp.low_high_str} <span class="text-xs font-normal">(${comp.low_high_passed ? '✅ Kiegyensúlyozott' : '⚠️ Aszimmetrikus'})</span>`;
+                }
+                if (document.getElementById('statZones')) {
+                    document.getElementById('statZones').innerHTML = `${comp.high_tier_count} db szám > 31 <span class="text-xs font-normal font-sans">(${comp.high_tier_count >= 3 ? '✅ Halmozódás' : '⚠️ Sok nyertes'})</span>`;
+                }
+
+                if (expEl && data.ai_explanation) {
+                    expEl.innerHTML = data.ai_explanation.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                }
+            } catch (err) {
+                console.error("Lottó audit betöltési hiba:", err);
+                if (expEl) expEl.innerText = 'Nem sikerült elérni a szervert. Kérlek kattints a Frissítés gombra!';
+            }
         }
 
         window.addEventListener('load', () => {

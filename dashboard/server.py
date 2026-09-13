@@ -19,6 +19,8 @@ from agent_orchestrator import orchestrator
 from dashboard.export_service import export_service
 from data_collectors.esports_rng_tracker import esports_rng_tracker
 from data_collectors.lovi_engine import lovi_engine
+from data_collectors.lotto_engine import lotto_engine
+from data_collectors.eurojackpot_engine import eurojackpot_engine
 
 app = FastAPI(title="Autonóm Bukméker & Könyvvizsgáló AI")
 
@@ -389,6 +391,21 @@ async def get_lovi_archive(request: Request, hippo: str = "Deauville", limit: in
     if not is_authenticated(request):
         return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
     return lovi_engine.fetch_historical_from_open_pmu(hippo=hippo, limit=limit)
+
+@app.get("/api/lotto/latest")
+async def get_lotto_latest(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    draw = lotto_engine.fetch_latest_draw()
+    audit = lotto_engine.audit_draw_against_strategies(draw)
+    return audit
+
+@app.get("/api/eurojackpot/latest")
+@app.get("/api/lottoeu/latest-draw")
+async def get_eurojackpot_latest(request: Request):
+    if not is_authenticated(request):
+        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
+    return eurojackpot_engine.fetch_latest_draw()
 
 # --- Bug Reports & Feedback Endpoints ---
 @app.get("/api/bug-reports")

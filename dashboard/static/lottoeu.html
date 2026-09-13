@@ -361,6 +361,18 @@
                 </div>
             </div>
 
+            <!-- Kvantitatív Matematikai Audit & Anti-Crowd Doboz -->
+            <div id="eurojackpot-audit-box" class="p-4 rounded-2xl border border-purple-300/40 bg-purple-50/70 text-xs text-slate-800 space-y-2 shadow-sm">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="font-black text-purple-800 font-mono">🧠 KVANTITATÍV DÖNTÉSTÁMOGATÓ AUDIT:</span>
+                        <span id="euro-metrics-badges" class="inline-flex gap-1.5 font-mono text-[11px]"></span>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-500 font-mono">Forrás: Szerencsejáték Zrt. Hivatalos CSV</span>
+                </div>
+                <p id="euro-audit-text" class="text-slate-700 font-medium leading-relaxed">Hivatalos sorsolási adatok betöltése...</p>
+            </div>
+
             <!-- Highlighted Hits Tickets Container -->
             <div id="auditTicketsContainer" class="space-y-3">
                 <!-- Populated dynamically with glowing green hits -->
@@ -656,19 +668,29 @@
 
         async function fetchLiveEuroDraw() {
             try {
-                const res = await fetch('/api/lottoeu/latest-draw');
+                const res = await fetch('/api/eurojackpot/latest');
                 const data = await res.json();
                 if (data && data.main_numbers && data.main_numbers.length === 5) {
                     latestWinning.date = data.date;
                     latestWinning.drawText = data.draw_text;
                     latestWinning.main = data.main_numbers;
                     latestWinning.euro = data.euro_numbers;
+                    latestWinning.payout_1_2 = data.payout_1_2;
+                    latestWinning.payout_2_1 = data.payout_2_1;
+                    latestWinning.payout_2_2 = data.payout_2_2;
+                    latestWinning.metrics = data.metrics;
+                    latestWinning.audit_verdict = data.audit_verdict;
 
-                    // Update drawHistoryDB[0] with the verified live API numbers
+                    // Update drawHistoryDB[0] with the verified live API numbers & audit
                     drawHistoryDB[0] = {
                         dateText: data.draw_text || `2026. ${data.week || '37'}. hét (${data.day || 'Péntek'}, ${data.date})`,
                         main: data.main_numbers,
-                        euro: data.euro_numbers
+                        euro: data.euro_numbers,
+                        payout_1_2: data.payout_1_2,
+                        payout_2_1: data.payout_2_1,
+                        payout_2_2: data.payout_2_2,
+                        metrics: data.metrics,
+                        audit_verdict: data.audit_verdict
                     };
 
                     // Re-sync the dropdown so option 0 shows the exact live date
@@ -680,7 +702,7 @@
                     }
                 }
             } catch (e) {
-                console.log("Cached fallback loaded.");
+                console.log("Cached fallback loaded.", e);
             }
         }
 
@@ -813,7 +835,34 @@
                 `;
             }
 
-            // 4. Evaluate tickets with green glowing hits
+            // 4. Update Quantitative Audit Box
+            const auditBadges = document.getElementById('euro-metrics-badges');
+            const auditText = document.getElementById('euro-audit-text');
+            if (draw.metrics && auditBadges && auditText) {
+                const sumClass = draw.metrics.sum_optimal ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-amber-100 text-amber-800 border-amber-300';
+                const parClass = draw.metrics.parity_balanced ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-slate-200 text-slate-700 border-slate-300';
+                const crowdClass = draw.metrics.anti_crowd_favorable ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-rose-100 text-rose-800 border-rose-300';
+                
+                auditBadges.innerHTML = `
+                    <span class="px-2 py-0.5 rounded border ${sumClass}">Összeg: ${draw.metrics.sum}</span>
+                    <span class="px-2 py-0.5 rounded border ${parClass}">Paritás: ${draw.metrics.parity}</span>
+                    <span class="px-2 py-0.5 rounded border ${crowdClass}">31 felett: ${draw.metrics.numbers_over_31} db</span>
+                `;
+                auditText.innerText = draw.audit_verdict || "A sorsolási adatok feldolgozva.";
+            } else if (auditText) {
+                const s = draw.main.reduce((a, b) => a + b, 0);
+                const ev = draw.main.filter(n => n % 2 === 0).length;
+                const o31 = draw.main.filter(n => n > 31).length;
+                auditText.innerText = `Archív sorsolási adatok: Főszámok összege ${s}, Paritás: ${ev}P / ${5-ev}Pt, 31 feletti számok száma: ${o31} db.`;
+                if (auditBadges) {
+                    auditBadges.innerHTML = `
+                        <span class="px-2 py-0.5 rounded border bg-slate-100 text-slate-700 border-slate-300">Összeg: ${s}</span>
+                        <span class="px-2 py-0.5 rounded border bg-slate-100 text-slate-700 border-slate-300">Paritás: ${ev}P / ${5-ev}Pt</span>
+                    `;
+                }
+            }
+
+            // 5. Evaluate tickets with green glowing hits
             renderAuditTickets();
         }
 
@@ -888,11 +937,11 @@
                 else if (hitM.length === 4 && hitE.length === 1) { isWinner = true; tierText = "V. (4+1)"; payText = "~130e Ft"; }
                 else if (hitM.length === 3 && hitE.length === 2) { isWinner = true; tierText = "VI. (3+2)"; payText = "~64e Ft"; }
                 else if (hitM.length === 4 && hitE.length === 0) { isWinner = true; tierText = "VII. (4+0)"; payText = "~44e Ft"; }
-                else if (hitM.length === 2 && hitE.length === 2) { isWinner = true; tierText = "VIII. (2+2)"; payText = "~10e Ft"; }
+                else if (hitM.length === 2 && hitE.length === 2) { isWinner = true; tierText = "VIII. (2+2)"; payText = draw.payout_2_2 || "12 615 Ft"; }
                 else if (hitM.length === 3 && hitE.length === 1) { isWinner = true; tierText = "IX. (3+1)"; payText = "~8e Ft"; }
                 else if (hitM.length === 3 && hitE.length === 0) { isWinner = true; tierText = "X. (3+0)"; payText = "~6.8e Ft"; }
-                else if (hitM.length === 1 && hitE.length === 2) { isWinner = true; tierText = "XI. (1+2)"; payText = "3 725 Ft"; }
-                else if (hitM.length === 2 && hitE.length === 1) { isWinner = true; tierText = "XII. (2+1)"; payText = "3 725 Ft"; }
+                else if (hitM.length === 1 && hitE.length === 2) { isWinner = true; tierText = "XI. (1+2)"; payText = draw.payout_1_2 || "5 890 Ft"; }
+                else if (hitM.length === 2 && hitE.length === 1) { isWinner = true; tierText = "XII. (2+1)"; payText = draw.payout_2_1 || "4 600 Ft"; }
 
                 if (isWinner) {
                     totalWins++;

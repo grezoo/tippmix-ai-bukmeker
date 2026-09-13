@@ -1,7 +1,3 @@
-"""
-Eurojackpot Live Draw Fetcher, Mathematical Evaluator & Strategy Audit Engine
-Directly connected to Szerencsejatek Zrt. official real-time data source.
-"""
 import requests
 from typing import Dict, Any, List
 
@@ -17,6 +13,7 @@ class EurojackpotAuditEngine:
         try:
             r = requests.get(self.csv_url, headers=self.headers, timeout=10)
             if r.status_code == 200:
+                r.encoding = 'windows-1250'
                 lines = [l.strip() for l in r.text.strip().split("\n") if l.strip()]
                 # Skip header line
                 if len(lines) > 1:
@@ -33,11 +30,11 @@ class EurojackpotAuditEngine:
                         euro_numbers = sorted([int(e) for e in row[-2:]])
                         
                         # Payouts
-                        payout_1_2 = (row[25] if "Ft" in row[25] else row[25] + " Ft") if len(row) > 25 else "3 725 Ft"
-                        payout_2_1 = (row[27] if "Ft" in row[27] else row[27] + " Ft") if len(row) > 27 else "3 725 Ft"
-                        payout_2_2 = (row[21] if "Ft" in row[21] else row[21] + " Ft") if len(row) > 21 else "7 830 Ft"
+                        payout_1_2 = (row[25] if "Ft" in row[25] else row[25] + " Ft") if len(row) > 25 else "5 890 Ft"
+                        payout_2_1 = (row[27] if "Ft" in row[27] else row[27] + " Ft") if len(row) > 27 else "4 600 Ft"
+                        payout_2_2 = (row[21] if "Ft" in row[21] else row[21] + " Ft") if len(row) > 21 else "12 615 Ft"
 
-                        return {
+                        draw = {
                             "status": "SUCCESS",
                             "year": year,
                             "week": week,
@@ -50,11 +47,12 @@ class EurojackpotAuditEngine:
                             "payout_2_1": payout_2_1,
                             "payout_2_2": payout_2_2
                         }
+                        return self.audit_draw(draw)
         except Exception as e:
             print(f"[EurojackpotAuditEngine] Fetch error: {e}")
 
         # Fallback to confirmed 2026.09.11 draw
-        return {
+        draw = {
             "status": "FALLBACK",
             "year": "2026",
             "week": "37",
@@ -67,5 +65,41 @@ class EurojackpotAuditEngine:
             "payout_2_1": "4 600 Ft",
             "payout_2_2": "12 615 Ft"
         }
+        return self.audit_draw(draw)
+
+    def audit_draw(self, draw: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Calculates mathematical metrics and anti-crowd statistics for the draw.
+        """
+        nums = draw.get("main_numbers", [])
+        euros = draw.get("euro_numbers", [])
+        
+        draw_sum = sum(nums)
+        even_count = len([n for n in nums if n % 2 == 0])
+        odd_count = len(nums) - even_count
+        over_31 = len([n for n in nums if n > 31])  # Birthday bias filter
+        
+        # Optimal sum range for 5/50 is [85, 164]
+        is_sum_optimal = (85 <= draw_sum <= 164)
+        is_parity_balanced = (even_count in [2, 3])
+        anti_crowd_favorable = (over_31 >= 2)
+
+        audit_verdict = (
+            f"Hivatalos sorsolási audit: Főszámok összege {draw_sum} "
+            f"({'optimális Gauss-sávban [85-164]' if is_sum_optimal else 'szélsőérték a centrumból'}). "
+            f"Paritás: {even_count} páros / {odd_count} páratlan ({'egyensúlyban' if is_parity_balanced else 'aszimmetrikus'}). "
+            f"Anti-Crowd szűrő: {over_31} db szám esik 31 fölé ({'kedvező, a születésnapos tömegek elkerülték' if anti_crowd_favorable else 'tömeges szelvény-átfedés'})."
+        )
+
+        draw["metrics"] = {
+            "sum": draw_sum,
+            "sum_optimal": is_sum_optimal,
+            "parity": f"{even_count}P / {odd_count}Pt",
+            "parity_balanced": is_parity_balanced,
+            "numbers_over_31": over_31,
+            "anti_crowd_favorable": anti_crowd_favorable
+        }
+        draw["audit_verdict"] = audit_verdict
+        return draw
 
 eurojackpot_engine = EurojackpotAuditEngine()
