@@ -12,8 +12,9 @@ import math
 import json
 from typing import Dict, List, Any, Tuple, Optional
 
-# 1. HIVATALOS 16 KLUB ÉS KALIBRÁLT LATENT VEKTOROK (14 Szezon / 3 040 Meccs MLE illesztés)
+# 1. HIVATALOS 16 KLUB ÉS 24 VÁLOGATOTT LATENT VEKTORAI
 V_SPORT_CLUBS = {
+    # Angol V-Liga (16 Klub)
     8982001: {"name": "Berlin Stars", "short": "BER", "att": 1.35, "def": 0.80, "pwr": 1.69, "tier": "Felsőház"},
     8982002: {"name": "Madrid Royals", "short": "MAD", "att": 1.45, "def": 0.70, "pwr": 2.07, "tier": "Top Bajnokesélyes"},
     8982003: {"name": "London United", "short": "LON", "att": 1.40, "def": 0.75, "pwr": 1.87, "tier": "Top Bajnokesélyes (Legstabilabb)"},
@@ -29,7 +30,33 @@ V_SPORT_CLUBS = {
     8982013: {"name": "Budapest Hawks", "short": "BUD", "att": 0.82, "def": 1.25, "pwr": 0.66, "tier": "Alsóház"},
     8982014: {"name": "Stockholm Vikings", "short": "STO", "att": 0.80, "def": 1.28, "pwr": 0.62, "tier": "Alsóház"},
     8982015: {"name": "Athens Warriors", "short": "ATH", "att": 0.78, "def": 1.32, "pwr": 0.59, "tier": "Kiesőjelölt (Tiltólista)"},
-    8982016: {"name": "Copenhagen Giants", "short": "CPH", "att": 0.75, "def": 1.35, "pwr": 0.56, "tier": "Legsebezhetőbb (Tiltólista)"}
+    8982016: {"name": "Copenhagen Giants", "short": "CPH", "att": 0.75, "def": 1.35, "pwr": 0.56, "tier": "Legsebezhetőbb (Tiltólista)"},
+    
+    # Nemzetek Kupája (24 Nemzetközi Válogatott)
+    8895001: {"name": "Németország", "short": "GER", "att": 1.06, "def": 0.94, "pwr": 1.13, "tier": "Top Válogatott"},
+    8895002: {"name": "Spanyolország", "short": "ESP", "att": 1.09, "def": 0.91, "pwr": 1.20, "tier": "Top Válogatott"},
+    8895003: {"name": "Franciaország", "short": "FRA", "att": 1.08, "def": 0.92, "pwr": 1.17, "tier": "Top Válogatott"},
+    8895004: {"name": "Anglia", "short": "ENG", "att": 1.07, "def": 0.93, "pwr": 1.15, "tier": "Top Válogatott"},
+    8895005: {"name": "Olaszország", "short": "ITA", "att": 1.04, "def": 0.97, "pwr": 1.07, "tier": "Erős Középmezőny"},
+    8895006: {"name": "Portugália", "short": "POR", "att": 1.06, "def": 0.94, "pwr": 1.13, "tier": "Erős Középmezőny"},
+    8895007: {"name": "Hollandia", "short": "NED", "att": 1.05, "def": 0.96, "pwr": 1.09, "tier": "Erős Középmezőny"},
+    8895008: {"name": "Belgium", "short": "BEL", "att": 1.02, "def": 0.98, "pwr": 1.04, "tier": "Középmezőny"},
+    8895009: {"name": "Magyarország", "short": "HUN", "att": 0.98, "def": 1.02, "pwr": 0.96, "tier": "Középmezőny"},
+    8895010: {"name": "Horvátország", "short": "CRO", "att": 1.01, "def": 0.99, "pwr": 1.02, "tier": "Középmezőny"},
+    8895011: {"name": "Svájc", "short": "SUI", "att": 0.99, "def": 1.01, "pwr": 0.98, "tier": "Középmezőny"},
+    8895012: {"name": "Dánia", "short": "DEN", "att": 1.00, "def": 1.00, "pwr": 1.00, "tier": "Középmezőny"},
+    8895013: {"name": "Ausztria", "short": "AUT", "att": 0.99, "def": 1.01, "pwr": 0.98, "tier": "Középmezőny"},
+    8895014: {"name": "Svédország", "short": "SWE", "att": 0.96, "def": 1.04, "pwr": 0.92, "tier": "Alsó Közép"},
+    8895015: {"name": "Lengyelország", "short": "POL", "att": 0.95, "def": 1.05, "pwr": 0.90, "tier": "Alsó Közép"},
+    8895016: {"name": "Szerbia", "short": "SRB", "att": 0.96, "def": 1.04, "pwr": 0.92, "tier": "Alsó Közép"},
+    8895017: {"name": "Törökország", "short": "TUR", "att": 0.98, "def": 1.02, "pwr": 0.96, "tier": "Középmezőny"},
+    8895018: {"name": "Csehország", "short": "CZE", "att": 0.96, "def": 1.04, "pwr": 0.92, "tier": "Alsó Közép"},
+    8895019: {"name": "Románia", "short": "ROU", "att": 0.94, "def": 1.06, "pwr": 0.89, "tier": "Alsó Közép"},
+    8895020: {"name": "Skócia", "short": "SCO", "att": 0.95, "def": 1.05, "pwr": 0.90, "tier": "Alsó Közép"},
+    8895021: {"name": "Szlovákia", "short": "SVK", "att": 0.93, "def": 1.08, "pwr": 0.86, "tier": "Alsóház"},
+    8895022: {"name": "Szlovénia", "short": "SVN", "att": 0.94, "def": 1.06, "pwr": 0.89, "tier": "Alsó Közép"},
+    8895023: {"name": "Ukrajna", "short": "UKR", "att": 0.98, "def": 1.02, "pwr": 0.96, "tier": "Középmezőny"},
+    8895024: {"name": "Görögország", "short": "GRE", "att": 0.94, "def": 1.06, "pwr": 0.89, "tier": "Alsó Közép"}
 }
 
 # 2. HIVATALOS SZERENCSEJÁTÉK ZRT. TIPPMIX PIACKÓDOK ÉS BUKMÉKERI ÁRRÉSEK
@@ -151,8 +178,10 @@ class VSportIntelligenceEngine:
 
         odds_btts_yes = 1.0 / (p_btts_yes * (1.0 + V_SPORT_MARKET_MARGINS["101107"]["margin"])) if p_btts_yes > 0 else 99.0
 
-        home_name = self.clubs[home_id]["name"]
-        away_name = self.clubs[away_id]["name"]
+        home_info = self.clubs.get(home_id, {"name": f"Csapat #{home_id}", "short": "HAZ", "att": 1.0, "def": 1.0, "pwr": 1.0, "tier": "Ismeretlen"})
+        away_info = self.clubs.get(away_id, {"name": f"Csapat #{away_id}", "short": "VEN", "att": 1.0, "def": 1.0, "pwr": 1.0, "tier": "Ismeretlen"})
+        home_name = home_info["name"]
+        away_name = away_info["name"]
 
         # Stratégiai szűrők alkalmazása (Visszateszt alapján bizonyított szabályok)
         recommendations = []
@@ -197,8 +226,8 @@ class VSportIntelligenceEngine:
 
         return {
             "match": f"{home_name} vs {away_name}",
-            "home_club": self.clubs[home_id],
-            "away_club": self.clubs[away_id],
+            "home_club": home_info,
+            "away_club": away_info,
             "channel_id": channel_id,
             "channel_status": channel_desc,
             "round_nr": round_nr,
