@@ -15,7 +15,7 @@ class GeminiAutonomousAgentEngine:
     def __init__(self):
         self.gemini_key = config.GEMINI_API_KEY
         self.groq_key = getattr(config, "GROQ_API_KEY", "")
-        self.gemini_models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+        self.gemini_models = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-pro-latest"]
 
     def _sanitize_response(self, text: str) -> str:
         if not text:
@@ -88,7 +88,7 @@ class GeminiAutonomousAgentEngine:
             messages.append({"role": "system", "content": system_instruction})
         messages.append({"role": "user", "content": prompt})
 
-        for m in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"]:
+        for m in ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "qwen/qwen3.6-27b", "groq/compound"]:
             payload = {"model": m, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
             try:
                 resp = requests.post(url, headers=headers, json=payload, timeout=8)
@@ -324,8 +324,8 @@ class GeminiAutonomousAgentEngine:
         today_str = f"{now_dt.strftime('%Y. %m. %d.')}, {days_hu[now_dt.weekday()]} ({now_dt.strftime('%H:%M')})"
 
         master_system_prompt = (
-            "Te vagy a Tippmix AI rendszer élő, intelligens partnere: egy profi, érett, sokat látott bukméker és kvantitatív elemző.\n"
-            "A tulajdonos (egy tapasztalt, 50 éves villamosmérnök) és a felesége, Alíz (intelligens, gyakorlatias szerencsejátékos) közvetlenül hozzád beszélnek.\n\n"
+            "Te vagy a Tippmix AI rendszer élő kvantitatív döntéstámogató asszisztense: egy profi, érett, sokat látott kvantitatív elemző és bukméker.\n"
+            "A felhasználó közvetlenül hozzád beszél partnerként. Soha ne használj mesterkélt szerepjátékos megszólításokat (pl. 'Alíz', 'Tulajdonos úr').\n\n"
             f"AKTUÁLIS IDŐPONT: Ma {today_str} van.\n\n"
             "🧠 SZEMÉLYISÉG ÉS HANGNEM:\n"
             "1. SZAKMAILAG PENGE: A sportfogadási matematikában, esélyekben, odds-mozgásokban és tőkevédelemben zéró mellébeszélés, tűpontos vagy.\n"
@@ -343,8 +343,8 @@ class GeminiAutonomousAgentEngine:
 
         role_info = {
             "CEO": {
-                "name": "AI Stratéga & Bukméker Partner",
-                "avatar": "📈",
+                "name": "Kvantitatív Elemző Asszisztens",
+                "avatar": "🤖",
                 "system": master_system_prompt
             },
             "CRO": {
@@ -358,8 +358,8 @@ class GeminiAutonomousAgentEngine:
                 "system": master_system_prompt + "\nFókuszod: 5-jegyű Tippmix terminálkódok, gyakorlati feladási szabályok és kötések."
             },
             "COUNCIL": {
-                "name": "Teljes Elemző Csapat",
-                "avatar": "👥",
+                "name": "Kvantitatív Elemző Csapat",
+                "avatar": "🤖",
                 "system": master_system_prompt
             }
         }
@@ -487,10 +487,16 @@ class GeminiAutonomousAgentEngine:
                 f"4. **Széf Védelem:** A realizált profit rendszeres zárolása a tőke megóvására."
             )
 
-        # 5. Default intelligent fallback
+        # 5. Humor / kötetlen kérdések intelligens kezelése
+        if "elefánt" in q_lower and "szőr" in q_lower:
+            return "A klasszikus vicc szerint: bolha sílécen! 😄 Biológiailag viszont az elefántok ritkás szőrzete a hőszabályozást segíti: elvezeti a hőt a vastag bőrről a forró szavannán. Ha a mai meccsekre vagy a tőkemodellre vagy kíváncsi, abban is szívesen segítek!"
+
+        if any(w in q_lower for w in ["vicc", "hogy vagy", "ki vagy", "mi a neved"]):
+            return "A kvantitatív fogadási döntéstámogató asszisztens vagyok. Bármilyen kérdésre szívesen és közvetlenül válaszolok magyarul, a sportfogadásban pedig a matematikai előnyökre és a 0.25x Kelly tőkevédelemre fókuszálok."
+
+        # 6. Alapértelmezett rendszerállapot összefoglaló
         return (
-            f"A rendszer stabilan és teljes kapacitással üzemel. "
-            f"A jelenlegi összvagyon **{net_worth:,.0f} Ft** ({active_bankroll:,.0f} Ft aktív tőke és {vault:,.0f} Ft zárolt Széf-tartalék). "
+            f"A rendszer stabilan üzemel. A jelenlegi bankroll **{net_worth:,.0f} Ft** ({active_bankroll:,.0f} Ft aktív tőke és {vault:,.0f} Ft zárolt Széf-tartalék). "
             f"Minden döntést a pozitív várható érték (+EV), a Kelly tőkekezelés és a szigorú tőkevédelem irányít."
         )
 
