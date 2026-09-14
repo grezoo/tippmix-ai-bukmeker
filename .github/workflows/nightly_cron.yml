@@ -1,4 +1,4 @@
-﻿name: Automated Nightly Dealmaker & Weekly Slate Generator
+name: Automated Nightly Dealmaker & Weekly Slate Generator
 
 on:
   schedule:
@@ -9,6 +9,8 @@ on:
 jobs:
   nightly-cycle:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout Repository
