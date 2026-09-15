@@ -495,16 +495,40 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
         }
         daily_bets = []
     else:
-        daily_bets = db.get_recommended_matches(package_type="daily")
+        # 1. First priority: Load verified daily slate produced by nightly engine
+        from pathlib import Path
+        slate_path = Path(__file__).resolve().parent.parent / "daily_slate_verified.json"
+        daily_bets = []
+        today_iso = datetime.now().strftime("%Y-%m-%d")
+
+        if slate_path.exists():
+            try:
+                with open(slate_path, "r", encoding="utf-8") as f:
+                    slate_data = json.load(f)
+                slate_bets = slate_data.get("pending_bets", [])
+                if slate_bets and len(slate_bets) >= 3:
+                    daily_bets = slate_bets
+            except Exception as e:
+                logger.warning(f"Error loading daily_slate_verified.json: {e}")
+
+        # 2. Fallback to DB if slate not available
         if not daily_bets or len(daily_bets) < 3:
-            daily_bets = db.refresh_recommended_matches(package_type="daily", limit=4)
+            daily_bets = db.get_recommended_matches(package_type="daily")
+            if not daily_bets or len(daily_bets) < 3:
+                daily_bets = db.refresh_recommended_matches(package_type="daily", limit=4)
         
         weekly_bets = []
         selected_bets = daily_bets
 
         if not selected_bets:
-            # Ellenőrizzük, hogy a felhasználó választott-e a meccsekből
-            user_active_bets = [b for b in db.get_all_bets() if b.get("confirmed_by_user") and b.get("status") == "PENDING" and (b.get("sport") or "") != "eurojackpot"]
+            # Csak a MAI vagy jövőbeli aktív meccsek jöhetnek szóba, a múltbeliek NEM!
+            user_active_bets = [
+                b for b in db.get_all_bets() 
+                if b.get("confirmed_by_user") 
+                and b.get("status") == "PENDING" 
+                and (b.get("sport") or "") != "eurojackpot"
+                and str(b.get("schedule", "") or b.get("placed_at", "")) >= today_iso
+            ]
             if user_active_bets:
                 total_st = sum(float(b.get("stake_huf") or 300) for b in user_active_bets)
                 odds_mult = 1.0
@@ -518,7 +542,7 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
                     "badge_color": "bg-emerald-950 text-emerald-300 border-emerald-500",
                     "suggested_total_stake_huf": total_st,
                     "cashier_instruction": f"A kiválasztott {len(user_active_bets)} rangadó játékban van a terminálon!",
-                    "reasoning": f"Kiválasztott mérkőzések a heti műsorból: {', '.join(b.get('match_desc', '') for b in user_active_bets)}. A szelvény játékban van!",
+                    "reasoning": f"Kiválasztott mérkőzések a mai műsorból: {', '.join(b.get('match_desc', '') for b in user_active_bets)}. A szelvény játékban van!",
                     "leg_count": len(user_active_bets),
                     "min_kotes": len(user_active_bets),
                     "max_potential_payout_huf": round(total_st * odds_mult)
