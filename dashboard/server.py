@@ -164,11 +164,14 @@ async def api_settle_bets(force: bool = True):
     Settles all past matches, records PnL, updates performance metrics and adaptive learning.
     """
     from auditor.settlement import settlement_engine
+    from database.db import db
     settled_reports = await asyncio.to_thread(settlement_engine.settle_pending_bets, force)
+    summary = db.get_current_bankroll_summary()
     return {
         "status": "SUCCESS",
         "settled_count": len(settled_reports),
-        "reports": settled_reports
+        "reports": settled_reports,
+        "bankroll_summary": summary
     }
 
 async def vsport_realtime_stream_worker():
@@ -746,19 +749,6 @@ async def get_bets(request: Request, limit: int = 200):
     bets = db.get_all_bets(limit=limit, confirmed_only=True)
     return {"bets": bets}
 
-@app.api_route("/api/settle-bets", methods=["GET", "POST"])
-async def api_settle_bets(request: Request, force: bool = False):
-    if not is_authenticated(request):
-        return JSONResponse(status_code=401, content={"status": "UNAUTHORIZED"})
-    from auditor.settlement import settlement_engine
-    reports = await asyncio.to_thread(settlement_engine.settle_pending_bets, force)
-    summary = db.get_current_bankroll_summary()
-    return {
-        "status": "SUCCESS",
-        "settled_count": len(reports),
-        "reports": reports,
-        "bankroll_summary": summary
-    }
 
 @app.get("/api/findings")
 async def get_findings(request: Request):

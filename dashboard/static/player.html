@@ -1483,11 +1483,15 @@
             try {
                 const res = await fetch('/api/settle-bets?force=true', { method: 'POST' });
                 const data = await res.json();
-                await loadHistoryData();
-                await loadDashboardData();
+                if (typeof loadHistoryData === 'function') {
+                    await loadHistoryData();
+                }
+                if (typeof loadAllBets === 'function') {
+                    await loadAllBets();
+                }
                 showToast(`✅ Eredmények elszámolva (${data.settled_count || 0} db szelvény frissítve)!`);
             } catch (e) {
-                console.error(e);
+                console.error("Hiba az elszámoláskor:", e);
                 showToast("Hiba történt az elszámolás során.");
             }
         }
