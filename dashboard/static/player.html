@@ -150,17 +150,29 @@
 
             <!-- Right: Action Buttons -->
             <div class="flex items-center gap-2 flex-wrap">
+                <!-- Main Menu Hub Button -->
+                <a href="/" class="px-3.5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black transition flex items-center gap-1.5 shadow-md border border-amber-500/40 active:scale-95" title="Vissza a Főmenübe">
+                    <span>🏠</span> <span>Főmenü</span>
+                </a>
+
                 <!-- Share with Friends Button -->
-                <button onclick="shareLinkWithFriends()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-amber-500/25 active:scale-95 cursor-pointer">
-                    <span>📤</span> <span>Oldal Megosztása</span>
+                <button onclick="shareLinkWithFriends()" class="px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-amber-500/25 active:scale-95 cursor-pointer">
+                    <span>📤</span> <span class="hidden sm:inline">Megosztás</span>
                 </button>
 
                 <!-- Private Cockpit Link (Password Protected) -->
-                <a href="/" target="_blank" class="px-3 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700" title="Belső Mérnöki Irányítópult (Jelszavas Belépés)">
+                <a href="/" target="_blank" class="px-3 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700" title="Belső Mérnöki Irányítópult (Jelszavas Belépés)">
                     <span>🔒</span> <span class="hidden sm:inline">Vezérlőpult</span>
                 </a>
             </div>
         </header>
+
+        <!-- UNIVERSAL LIVE SEARCH BAR (Matches, Event Codes, Teams) -->
+        <div class="champagne-glass-panel p-2.5 sm:p-3 rounded-2xl flex items-center gap-2.5 shadow-sm border border-gold-300">
+            <span class="text-amber-700 text-base pl-1">🔍</span>
+            <input type="text" id="universalBetsSearchInput" oninput="filterUniversalBets(this.value)" placeholder="Gyorskereső: Csapatnév (pl. Coventry, Metz, Sparta) vagy 5-jegyű kód (#38457)..." class="w-full bg-transparent border-none text-xs sm:text-sm font-bold text-slate-900 placeholder:text-slate-500 focus:outline-none">
+            <button onclick="clearUniversalBetsSearch()" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-black/5" title="Keresés törlése">✕</button>
+        </div>
 
         <!-- Navigation Tabs: Tippmix specifikus nézetek -->
         <div class="grid grid-cols-2 sm:grid-cols-6 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
@@ -548,7 +560,11 @@
     <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ -->
     <!-- ========================================== -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-2 py-2 shadow-2xl">
-        <div class="max-w-lg mx-auto flex items-center justify-around text-center text-xs">
+        <div class="max-w-xl mx-auto flex items-center justify-around text-center text-xs">
+            <a href="/" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition" title="Főmenü Hub">
+                <span class="text-xl">🏠</span>
+                <span class="text-[10px]">Főmenü</span>
+            </a>
             <a href="/player" class="flex flex-col items-center gap-0.5 text-amber-400 font-bold">
                 <span class="text-xl">⚽</span>
                 <span class="text-[10px]">Tippmix</span>
@@ -651,12 +667,76 @@
 
         let dailyBetsData = [];
         let weeklyBetsData = [];
+        let allHistoryBetsData = [];
 
         function showToast(msg) {
             const t = document.getElementById('toast');
             t.innerText = msg;
             t.classList.remove('hidden');
             setTimeout(() => { t.classList.add('hidden'); }, 3000);
+        }
+
+        function clearUniversalBetsSearch() {
+            const inp = document.getElementById('universalBetsSearchInput');
+            if (inp) {
+                inp.value = '';
+                filterUniversalBets('');
+            }
+        }
+
+        function filterUniversalBets(query) {
+            const q = (query || '').toLowerCase().trim().replace('#', '');
+            
+            // 1. Filter Daily matches
+            const dailyGrid = document.getElementById('napiMatchesGrid');
+            if (dailyGrid && dailyBetsData && dailyBetsData.length > 0) {
+                const filteredDaily = q ? dailyBetsData.filter(b => {
+                    const desc = String(b.match_desc || '').toLowerCase();
+                    const code = String(b.event_code || b.match_id || '').toLowerCase();
+                    const league = String(b.league || '').toLowerCase();
+                    return desc.includes(q) || code.includes(q) || league.includes(q);
+                }) : dailyBetsData;
+                
+                if (filteredDaily.length === 0) {
+                    dailyGrid.innerHTML = `<div class="col-span-1 sm:col-span-2 lg:col-span-4 p-8 text-center text-slate-500 text-xs bg-white/70 rounded-3xl border border-amber-200">Nincs napi találat erre a keresésre: <strong>"${query}"</strong></div>`;
+                } else {
+                    dailyGrid.innerHTML = filteredDaily.map((b, idx) => renderVerticalMatchCard(b, idx)).join('');
+                }
+            }
+
+            // 2. Filter Weekly matches
+            const hetiGrid = document.getElementById('hetiMatchesGrid');
+            if (hetiGrid && weeklyBetsData && weeklyBetsData.length > 0) {
+                const filteredWeekly = q ? weeklyBetsData.filter(b => {
+                    const desc = String(b.match_desc || '').toLowerCase();
+                    const code = String(b.event_code || b.match_id || '').toLowerCase();
+                    const league = String(b.league || '').toLowerCase();
+                    return desc.includes(q) || code.includes(q) || league.includes(q);
+                }) : weeklyBetsData;
+
+                if (filteredWeekly.length === 0) {
+                    hetiGrid.innerHTML = `<div class="col-span-1 sm:col-span-2 lg:col-span-4 p-8 text-center text-slate-500 text-xs bg-white/70 rounded-3xl border border-amber-200">Nincs heti találat erre a keresésre: <strong>"${query}"</strong></div>`;
+                } else {
+                    hetiGrid.innerHTML = filteredWeekly.map((b, idx) => renderVerticalMatchCard(b, idx, true)).join('');
+                }
+            }
+
+            // 3. Sync with Catalog if on catalog tab
+            const catInp = document.getElementById('catalogSearchInput');
+            if (catInp && catInp.value !== query) {
+                catInp.value = query;
+                if (typeof loadCatalogMatches === 'function') loadCatalogMatches();
+            }
+
+            // 4. Filter History
+            if (allHistoryBetsData && allHistoryBetsData.length > 0) {
+                const filteredHist = q ? allHistoryBetsData.filter(b => {
+                    const desc = String(b.match_desc || b.match || '').toLowerCase();
+                    const code = String(b.event_code || b.match_id || '').toLowerCase();
+                    return desc.includes(q) || code.includes(q);
+                }) : allHistoryBetsData;
+                renderHistoryCards(filteredHist);
+            }
         }
 
         function switchTab(tabId) {
@@ -1089,55 +1169,59 @@
             }
         }
 
-        async function loadHistoryData() {
+        function renderHistoryCards(allBets) {
             const container = document.getElementById('historyCardsGrid');
+            if (!container) return;
+            if (!allBets || allBets.length === 0) {
+                container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs col-span-2">Nincsenek rögzített előzmények erre a szűrésre.</div>';
+                return;
+            }
+
+            container.innerHTML = allBets.map(b => {
+                const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
+                const schedule = getMatchSchedule(b);
+                const selHu = formatSelectionHu(b.bet_market, b.selection);
+                let statusBadge = '';
+                let pnlDisplay = '';
+
+                if (b.status === 'WON') {
+                    statusBadge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">🏆 NYERT (${b.final_score || 'Eredmény'})</span>`;
+                    pnlDisplay = `<strong class="text-emerald-700 font-bold">+${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</strong>`;
+                } else if (b.status === 'LOST') {
+                    statusBadge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300">❌ VESZTETT (${b.final_score || 'Eredmény'})</span>`;
+                    pnlDisplay = `<strong class="text-rose-700 font-bold">${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</strong>`;
+                } else {
+                    statusBadge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-800 border border-gold-300 font-mono">⏳ NYITOTT (Kezdés: ${schedule})</span>`;
+                    pnlDisplay = `<span class="text-xs text-slate-500">Tét: <strong class="text-slate-900 font-bold">${b.stake_huf.toLocaleString('hu-HU')} Ft</strong></span>`;
+                }
+
+                return `
+                    <div class="match-card-white p-4 rounded-2xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">KÓD: #${eventCode}</span>
+                                ${getRadarButtonHtml(b, 'mini')}
+                                <span class="text-[10px] font-bold text-slate-600 bg-champagne-100 px-2 py-0.5 rounded font-mono">🕒 ${schedule}</span>
+                                ${b.confirmed_by_user ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">✅ Rögzítve (Éles játékban)</span>' : ''}
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        <h4 class="font-serif font-bold text-sm text-slate-900">${b.match_desc}</h4>
+                        <div class="flex items-center justify-between text-xs text-slate-600 pt-2 border-t border-gold-200">
+                            <span>Tipp: <strong class="text-slate-900">${selHu}</strong> @ ${b.odds_taken.toFixed(2)}</span>
+                            ${pnlDisplay}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadHistoryData() {
             try {
                 const res = await fetch('/api/bets?limit=50');
                 const data = await res.json();
-                const allBets = data.bets || [];
-
-                if (allBets.length === 0) {
-                    container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs col-span-2">Nincsenek rögzített előzmények.</div>';
-                    return;
-                }
-
-                container.innerHTML = allBets.map(b => {
-                    const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
-                    const schedule = getMatchSchedule(b);
-                    const selHu = formatSelectionHu(b.bet_market, b.selection);
-                    let statusBadge = '';
-                    let pnlDisplay = '';
-
-                    if (b.status === 'WON') {
-                        statusBadge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">🏆 NYERT (${b.final_score || 'Eredmény'})</span>`;
-                        pnlDisplay = `<strong class="text-emerald-700 font-bold">+${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</strong>`;
-                    } else if (b.status === 'LOST') {
-                        statusBadge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300">❌ VESZTETT (${b.final_score || 'Eredmény'})</span>`;
-                        pnlDisplay = `<strong class="text-rose-700 font-bold">${b.profit_loss_huf.toLocaleString('hu-HU')} Ft</strong>`;
-                    } else {
-                        statusBadge = `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-800 border border-gold-300 font-mono">⏳ NYITOTT (Kezdés: ${schedule})</span>`;
-                        pnlDisplay = `<span class="text-xs text-slate-500">Tét: <strong class="text-slate-900 font-bold">${b.stake_huf.toLocaleString('hu-HU')} Ft</strong></span>`;
-                    }
-
-                    return `
-                        <div class="match-card-white p-4 rounded-2xl space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">KÓD: #${eventCode}</span>
-                                    ${getRadarButtonHtml(b, 'mini')}
-                                    <span class="text-[10px] font-bold text-slate-600 bg-champagne-100 px-2 py-0.5 rounded font-mono">🕒 ${schedule}</span>
-                                    ${b.confirmed_by_user ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">✅ Rögzítve (Éles játékban)</span>' : ''}
-                                </div>
-                                ${statusBadge}
-                            </div>
-                            <h4 class="font-serif font-bold text-sm text-slate-900">${b.match_desc}</h4>
-                            <div class="flex items-center justify-between text-xs text-slate-600 pt-2 border-t border-gold-200">
-                                <span>Tipp: <strong class="text-slate-900">${selHu}</strong> @ ${b.odds_taken.toFixed(2)}</span>
-                                ${pnlDisplay}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                allHistoryBetsData = data.bets || [];
+                renderHistoryCards(allHistoryBetsData);
             } catch (e) {
                 console.error(e);
             }
