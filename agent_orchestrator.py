@@ -36,7 +36,7 @@ class AgentOrchestrator:
         # Stage 0: Automatikus elszámolás (befejezett, korábbi meccsek lezárása)
         try:
             from auditor.settlement import settlement_engine
-            settled = settlement_engine.settle_pending_bets()
+            settled = settlement_engine.settle_pending_bets(force_all=True)
             if settled:
                 cycle_log.append(f"🏁 [AUTOMATIKUS ELSZÁMOLÁS] {len(settled)} db befejezett korábbi szelvény lezárva és a nyeremények jóváírva.")
         except Exception as e:
@@ -148,8 +148,11 @@ class AgentOrchestrator:
 
         # Stage 5: Deduplication & Cementing (Strict 1:1 Identity with Daily Offer)
         existing_pending = db.get_pending_bets()
-        if existing_pending:
-            cycle_log.append(f"🔒 [NAPI SZELVÉNY ZÁROLVA] A mai {len(existing_pending)} db hivatalos szelvény már rögzítve van az adatbázisban, napközben nincs új tétrakás.")
+        today_date_str = datetime.now().strftime("%Y-%m-%d")
+        today_pending = [b for b in existing_pending if (str(b.get("placed_at", "")).startswith(today_date_str) or str(b.get("schedule", "")).startswith(today_date_str))]
+        
+        if today_pending:
+            cycle_log.append(f"🔒 [NAPI SZELVÉNY ZÁROLVA] A mai ({today_date_str}) {len(today_pending)} db hivatalos szelvény már rögzítve van az adatbázisban, napközben nincs új tétrakás.")
         elif auto_place_bets and council_decision.get("approved_tickets"):
             approved = council_decision["approved_tickets"]
             existing_match_ids = set(b["match_id"] for b in existing_pending)

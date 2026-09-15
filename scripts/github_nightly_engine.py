@@ -43,6 +43,15 @@ def run_github_engine_benchmark():
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump({"engine": "GitHub Actions", "status": "INITIALIZED"}, f)
 
+    # 0. Settle past matches
+    print("\n[0/3] Befejezett korábbi mérkőzések automatikus elszámolása...")
+    try:
+        from auditor.settlement import settlement_engine
+        settled = settlement_engine.settle_pending_bets(force_all=True)
+        print(f"🏁 Elszámolt korábbi szelvények: {len(settled)} db")
+    except Exception as e:
+        print(f"⚠️ Elszámolási figyelmeztetés: {e}")
+
     # 1. Sync live 5-digit SZRT catalog (10 pages)
     print("\n[1/3] Élő 5-jegyű Szerencsejáték Zrt. kínálat letöltése (10 oldal)...")
     synced_count = szerencsejatek_api.sync_full_szrt_catalog_to_shadow_db(max_pages=10)
@@ -52,8 +61,11 @@ def run_github_engine_benchmark():
     print("\n[2/3] Teljes autonóm kvantitatív elemzési ciklus futtatása...")
     cycle_res = orchestrator.run_full_autonomous_cycle(risk_mode="auto", auto_place_bets=True)
     
-    # 3. Retrieve verified slate
-    pending_bets = db.get_pending_bets()
+    # 3. Retrieve verified slate for today / upcoming
+    all_pending = db.get_pending_bets()
+    pending_bets = [b for b in all_pending if (str(b.get('placed_at', '')).startswith(today_str) or str(b.get('schedule', '')) >= today_str)]
+    if not pending_bets and all_pending:
+        pending_bets = all_pending
     bankroll_summary = db.get_current_bankroll_summary()
     t_elapsed = time.time() - t_start
 
