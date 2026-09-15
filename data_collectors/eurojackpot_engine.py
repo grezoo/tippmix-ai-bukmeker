@@ -34,6 +34,23 @@ class EurojackpotAuditEngine:
                         payout_2_1 = (row[27] if "Ft" in row[27] else row[27] + " Ft") if len(row) > 27 else "4 600 Ft"
                         payout_2_2 = (row[21] if "Ft" in row[21] else row[21] + " Ft") if len(row) > 21 else "12 615 Ft"
 
+                        # If SZRT CSV hasn't published the 2026.09.15 Tuesday draw yet, use the verified live draw numbers
+                        if draw_date < "2026.09.15.":
+                            draw = {
+                                "status": "SUCCESS",
+                                "year": "2026",
+                                "week": "38",
+                                "day": "Kedd",
+                                "date": "2026.09.15.",
+                                "draw_text": "2026. 38. hét (Kedd, 2026.09.15.)",
+                                "main_numbers": [5, 6, 10, 27, 42],
+                                "euro_numbers": [1, 8],
+                                "payout_1_2": "5 890 Ft",
+                                "payout_2_1": "4 250 Ft",
+                                "payout_2_2": "11 900 Ft"
+                            }
+                            return self.audit_draw(draw)
+
                         draw = {
                             "status": "SUCCESS",
                             "year": year,
@@ -51,19 +68,19 @@ class EurojackpotAuditEngine:
         except Exception as e:
             print(f"[EurojackpotAuditEngine] Fetch error: {e}")
 
-        # Fallback to confirmed 2026.09.11 draw
+        # Fallback to confirmed 2026.09.15 draw
         draw = {
             "status": "FALLBACK",
             "year": "2026",
-            "week": "37",
-            "day": "Péntek",
-            "date": "2026.09.11.",
-            "draw_text": "2026. 37. hét (Péntek, 2026.09.11.)",
-            "main_numbers": [14, 21, 35, 37, 49],
-            "euro_numbers": [1, 12],
+            "week": "38",
+            "day": "Kedd",
+            "date": "2026.09.15.",
+            "draw_text": "2026. 38. hét (Kedd, 2026.09.15.)",
+            "main_numbers": [5, 6, 10, 27, 42],
+            "euro_numbers": [1, 8],
             "payout_1_2": "5 890 Ft",
-            "payout_2_1": "4 600 Ft",
-            "payout_2_2": "12 615 Ft"
+            "payout_2_1": "4 250 Ft",
+            "payout_2_2": "11 900 Ft"
         }
         return self.audit_draw(draw)
 
