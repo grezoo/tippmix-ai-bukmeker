@@ -291,7 +291,7 @@ class GeminiAutonomousAgentEngine:
         pnl = bankroll_state.get("total_profit_loss_huf", 0.0)
         
         matches_text = "\n".join([
-            f"- #{b.get('event_code', '')} {b.get('match_desc', '')} ({b.get('selection', '')} @ {b.get('odds_taken', 1.0):.2f}) | Kezdés: {b.get('start_time', b.get('placed_at', 'Hamarosan'))} | Tét: {b.get('stake_huf', 0):,.0f} Ft | EV: +{b.get('ev_percentage', 0):.1f}% | {b.get('math_reasoning', '')}"
+            f"- #{b.get('event_code', '')} {b.get('match_desc', '')} ({b.get('selection', '')} @ {float(b.get('odds_taken') or b.get('odds') or 1.0):.2f}) | Kezdés: {b.get('start_time', b.get('schedule', b.get('placed_at', 'Hamarosan')))} | Tét: {float(b.get('stake_huf') or 0):,.0f} Ft | EV: +{float(b.get('ev_percentage') or 0):.1f}% | {b.get('math_reasoning', '')}"
             for b in pending_bets
         ]) if pending_bets else "Nincsenek nyitott szelvények mára (Tőkevédelem aktív)."
 
@@ -368,9 +368,9 @@ class GeminiAutonomousAgentEngine:
         prompt = (
             f"Adatbázis Kontextus (csak akkor használd, ha a kérdés a pénzre, meccsekre vagy fogadásokra vonatkozik):\n"
             f"- Összvagyon: {net_worth:,.0f} Ft | Széf: {vault:,.0f} Ft | Aktív tőke: {active_bankroll:,.0f} Ft | PnL: {pnl:+,.0f} Ft\n"
-            f"- Mai meccsek és tétek:\n{matches_text}\n\n"
+            f"- A felhasználó képernyőjén megjelenített hivatalos szelvény mérkőzései ({len(pending_bets)} db jóváhagyott tipp):\n{matches_text}\n\n"
             f"A FELHASZNÁLÓ KÉRDÉSE / MONDATA:\n\"{user_question}\"\n\n"
-            f"Válaszolj közvetlenül, intelligensen, emberi módon és szakmailag penge stílusban magyarul!"
+            f"Válaszolj közvetlenül, intelligensen, emberi módon és szakmailag penge stílusban magyarul! Ha a felhasználó a képernyőn lévő meccsekről vagy szelvényekről kérdez, a fenti listában lévő pontos mérkőzésekre, oddsokra és tétekre hivatkozz (és erősítsd meg, hogy pontosan ez a {len(pending_bets)} mérkőzés van terítéken mára)!"
         )
 
         ans = self.call_llm(prompt, system_instruction=selected_role["system"], temperature=0.6, max_tokens=600)

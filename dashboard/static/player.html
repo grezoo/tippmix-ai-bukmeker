@@ -1540,7 +1540,12 @@
                 const res = await fetch('/api/executive-chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ employee: 'CEO', question: q })
+                    body: JSON.stringify({ 
+                        employee: 'CEO', 
+                        question: q, 
+                        package_type: 'daily',
+                        client_bets: (dailyBetsData && dailyBetsData.length > 0) ? dailyBetsData : []
+                    })
                 });
                 const data = await res.json();
                 const reply = data.answer || data.response || 'Nincs válasz.';

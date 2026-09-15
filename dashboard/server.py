@@ -462,11 +462,34 @@ async def executive_chat_api(request: Request):
     payload = await request.json()
     role = payload.get("employee", "CEO")
     question = payload.get("question", "").strip()
+    package_type = payload.get("package_type", "daily")
+    client_bets = payload.get("client_bets")
     if not question:
         return JSONResponse(status_code=400, content={"status": "ERROR", "message": "A kérdés mező nem lehet üres!"})
     
     fresh_state = db.get_current_bankroll_summary()
-    pending = db.get_pending_bets()
+    
+    # 1. Load the exact active bets displayed on player dashboard
+    pending = []
+    if client_bets and isinstance(client_bets, list) and len(client_bets) > 0:
+        pending = client_bets
+
+    if not pending:
+        from pathlib import Path
+        slate_path = Path(__file__).resolve().parent.parent / "daily_slate_verified.json"
+        if slate_path.exists():
+            try:
+                with open(slate_path, "r", encoding="utf-8") as f:
+                    sdata = json.load(f)
+                pending = sdata.get("pending_bets", [])
+            except Exception as e:
+                logger.warning(f"Failed to read daily_slate_verified in chat: {e}")
+
+    if not pending:
+        pending = db.get_pending_bets()
+    if not pending:
+        pending = db.get_recommended_matches(package_type=package_type)
+
     res = research_agent.chat_with_executive(role, question, fresh_state, pending)
     return res
 
