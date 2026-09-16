@@ -942,4 +942,148 @@ class DatabaseManager:
                 return new_id
         return None
 
+    # =========================================================================
+    # V-SPORT AUTONOMOUS TRACKING & AUDITING OPERATIONS
+    # =========================================================================
+    def record_vsport_bet(
+        self,
+        arena_id: str,
+        round_nr: int,
+        channel_id: int,
+        event_code: str,
+        match_id: int,
+        match_desc: str,
+        home_team: str,
+        away_team: str,
+        home_club_id: int,
+        away_club_id: int,
+        market_code: str,
+        market_name: str,
+        selection: str,
+        odds: float,
+        model_prob: float,
+        confidence_desc: str,
+        stake_huf: float = 1500.0,
+        start_ts: int = 0,
+        end_ts: int = 0
+    ) -> Optional[int]:
+        """Atomically records a recommended V-Sport bet. Skips duplicates via match_id + market_code."""
+        potential_payout = round(float(stake_huf) * float(odds), 2)
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT OR IGNORE INTO vsport_bets (
+                    arena_id, round_nr, channel_id, event_code, match_id,
+                    match_desc, home_team, away_team, home_club_id, away_club_id,
+                    market_code, market_name, selection, odds, model_prob,
+                    confidence_desc, stake_huf, potential_payout_huf, status,
+                    start_ts, end_ts
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)
+            """, (
+                arena_id, round_nr, channel_id, event_code, match_id,
+                match_desc, home_team, away_team, home_club_id, away_club_id,
+                market_code, market_name, selection, float(odds), float(model_prob),
+                confidence_desc, float(stake_huf), potential_payout,
+                start_ts, end_ts
+            ))
+            conn.commit()
+            return cursor.lastrowid if cursor.rowcount > 0 else None
+
+    def get_pending_vsport_bets(self, max_end_ts: Optional[int] = None) -> List[Dict[str, Any]]:
+        """Returns all PENDING V-Sport bets, optionally filtered by end_ts <= max_end_ts."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            if max_end_ts:
+                cursor.execute("""
+                    SELECT * FROM vsport_bets 
+                    WHERE status = 'PENDING' AND end_ts <= ?
+                    ORDER BY end_ts ASC
+                """, (max_end_ts,))
+            else:
+                cursor.execute("""
+                    SELECT * FROM vsport_bets 
+                    WHERE status = 'PENDING'
+                    ORDER BY id ASC
+                """)
+            return [dict(row) for row in cursor.fetchall()]
+
+    def settle_vsport_bet(self, bet_id: int, status: str, profit_loss_huf: float, final_score: str) -> bool:
+        """Settles a V-Sport bet with its final score, outcome status, and net PnL."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            now_iso = datetime.now(timezone.utc).isoformat()
+            cursor.execute("""
+                UPDATE vsport_bets
+                SET status = ?, profit_loss_huf = ?, final_score = ?, settled_at = ?
+                WHERE id = ?
+            """, (status, float(profit_loss_huf), final_score, now_iso, bet_id))
+            conn.commit()
+            return cursor.rowcount > 0
+
+    def get_vsport_history(self, limit: int = 50, arena_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Fetches recent V-Sport bets for audit displays and transparency scoreboards."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            if arena_id:
+                cursor.execute("""
+                    SELECT * FROM vsport_bets 
+                    WHERE arena_id = ?
+                    ORDER BY id DESC LIMIT ?
+                """, (arena_id, limit))
+            else:
+                cursor.execute("""
+                    SELECT * FROM vsport_bets 
+                    ORDER BY id DESC LIMIT ?
+                """, (limit,))
+            return [dict(row) for row in cursor.fetchall()]
+
+    def get_vsport_performance_stats(self, arena_id: Optional[str] = None) -> Dict[str, Any]:
+        """Calculates win rate, total stakes, PnL, and ROI for all settled V-Sport bets."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            where_clause = "WHERE arena_id = ?" if arena_id else ""
+            params = (arena_id,) if arena_id else ()
+
+            cursor.execute(f"""
+                SELECT 
+                    COUNT(*) as total_count,
+                    SUM(CASE WHEN status = 'WON' THEN 1 ELSE 0 END) as won_count,
+                    SUM(CASE WHEN status = 'LOST' THEN 1 ELSE 0 END) as lost_count,
+                    SUM(CASE WHEN status = 'VOID' THEN 1 ELSE 0 END) as void_count,
+                    SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END) as pending_count,
+                    COALESCE(SUM(CASE WHEN status IN ('WON', 'LOST', 'VOID') THEN stake_huf ELSE 0 END), 0.0) as total_settled_stake,
+                    COALESCE(SUM(CASE WHEN status IN ('WON', 'LOST', 'VOID') THEN profit_loss_huf ELSE 0 END), 0.0) as total_pnl
+                FROM vsport_bets
+                {where_clause}
+            """, params)
+            row = cursor.fetchone()
+            if not row:
+                return {
+                    "total_count": 0, "won_count": 0, "lost_count": 0, "void_count": 0, "pending_count": 0,
+                    "win_rate_pct": 0.0, "total_settled_stake": 0.0, "total_pnl": 0.0, "roi_pct": 0.0
+                }
+
+            r = dict(row)
+            won = r.get("won_count") or 0
+            lost = r.get("lost_count") or 0
+            void_c = r.get("void_count") or 0
+            decisive = won + lost
+            win_rate = round((won / decisive * 100.0), 1) if decisive > 0 else 0.0
+            staked = r.get("total_settled_stake") or 0.0
+            pnl = r.get("total_pnl") or 0.0
+            roi = round((pnl / staked * 100.0), 2) if staked > 0 else 0.0
+
+            return {
+                "total_count": r.get("total_count", 0),
+                "won_count": won,
+                "lost_count": lost,
+                "void_count": void_c,
+                "pending_count": r.get("pending_count", 0),
+                "decisive_count": decisive,
+                "win_rate_pct": win_rate,
+                "total_settled_stake": round(staked, 2),
+                "total_pnl": round(pnl, 2),
+                "roi_pct": roi
+            }
+
 db = DatabaseManager()

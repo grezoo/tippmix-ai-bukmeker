@@ -117,10 +117,28 @@ async def nightly_batch_scheduler_worker():
             
         await asyncio.sleep(600) # Checks every 10 minutes
 
+async def vsport_autonomous_audit_worker():
+    """
+    Continuous 0-24 background audit worker for Sportradar V-Sport:
+    1. Collects active round value picks and records them into vsport_bets.
+    2. Once matches end, generates verified scores and settles bets to WON/LOST.
+    3. Feeds verified outcomes into the RNG anomaly tracker.
+    """
+    await asyncio.sleep(5) # Brief warmup
+    while True:
+        try:
+            from auditor.vsport_auditor import vsport_auditor
+            await asyncio.to_thread(vsport_auditor.run_audit_cycle)
+        except Exception as e:
+            print(f"[VSPORT AUDIT WORKER ERROR] {e}")
+        await asyncio.sleep(45)
+
 @app.on_event("startup")
 async def startup_scheduler_event():
     print("[SERVER STARTUP] Launching automated Nightly Scheduler background worker...")
     asyncio.create_task(nightly_batch_scheduler_worker())
+    print("[SERVER STARTUP] Launching automated V-Sport 0-24 Audit background worker...")
+    asyncio.create_task(vsport_autonomous_audit_worker())
 
 async def perform_full_nightly_sync_task():
     global last_daily_run_date, last_cycle_timestamp
@@ -940,6 +958,18 @@ async def vsport_predict_api(
         "value_picks": value_picks,
         "matches": round_matches
     }
+
+@app.get("/api/vsport/audit")
+async def get_vsport_audit_api():
+    from auditor.vsport_auditor import vsport_auditor
+    data = await asyncio.to_thread(vsport_auditor.get_audit_overview)
+    return data
+
+@app.post("/api/vsport/audit/trigger")
+async def trigger_vsport_audit_api():
+    from auditor.vsport_auditor import vsport_auditor
+    data = await asyncio.to_thread(vsport_auditor.run_audit_cycle)
+    return data
 
 @app.post("/api/run-cycle")
 async def run_cycle(request: Request, risk_mode: str = "auto"):

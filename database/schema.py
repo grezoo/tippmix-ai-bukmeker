@@ -151,6 +151,36 @@ CREATE TABLE IF NOT EXISTS shadow_matches (
     stake_huf REAL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS vsport_bets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    arena_id TEXT NOT NULL,
+    round_nr INTEGER NOT NULL,
+    channel_id INTEGER NOT NULL,
+    event_code TEXT,
+    match_id INTEGER,
+    match_desc TEXT NOT NULL,
+    home_team TEXT NOT NULL,
+    away_team TEXT NOT NULL,
+    home_club_id INTEGER,
+    away_club_id INTEGER,
+    market_code TEXT NOT NULL,
+    market_name TEXT NOT NULL,
+    selection TEXT NOT NULL,
+    odds REAL NOT NULL,
+    model_prob REAL NOT NULL,
+    confidence_desc TEXT,
+    stake_huf REAL DEFAULT 1500.0,
+    potential_payout_huf REAL,
+    status TEXT DEFAULT 'PENDING',
+    final_score TEXT,
+    profit_loss_huf REAL DEFAULT 0.0,
+    start_ts INTEGER,
+    end_ts INTEGER,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    settled_at TIMESTAMP,
+    UNIQUE(match_id, market_code)
+);
 """
 
 def init_db():

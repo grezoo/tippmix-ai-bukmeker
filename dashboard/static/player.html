@@ -467,6 +467,99 @@
                     </a>
                 </div>
             </div>
+
+            <!-- 📊 AUTONÓM 0-24 V-SPORT EREDMÉNYESSÉGI AUDIT & STATISZTIKA -->
+            <div class="p-5 sm:p-6 rounded-3xl bg-slate-950 border-2 border-gold-400 text-white shadow-2xl space-y-5 mt-6">
+                <div class="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-gold-400/30">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🤖</span>
+                        <div>
+                            <h4 class="font-serif font-black text-base text-amber-300 flex items-center gap-2 flex-wrap">
+                                <span>AUTONÓM 0-24 V-SPORT EREDMÉNYESSÉGI AUDIT</span>
+                                <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-400/40 font-mono font-bold animate-pulse">● ÉLŐ HÁTTÉR-MOTOR</span>
+                            </h4>
+                            <p class="text-xs text-slate-300">
+                                A rendszer minden +EV tippet adatbázisba ment, és a meccs lefutásakor automatikusan ellenőrzi a találatot. Nem kell a lottózóban töltened a napot!
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="refreshVsportAuditData()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-gold-300 text-xs font-bold font-mono border border-gold-400/30 transition flex items-center gap-1.5 cursor-pointer">
+                        <span id="auditRefreshIcon">🔄</span> <span>Azonnali Ellenőrzés</span>
+                    </button>
+                </div>
+
+                <!-- KPI Scoreboard -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30 text-left">
+                        <span class="text-[10px] text-slate-400 block font-mono">VALÓS TALÁLATI ARÁNY</span>
+                        <strong id="vsportWinRate" class="text-2xl font-black text-emerald-400 font-mono">0.0%</strong>
+                        <span id="vsportDecisiveRatio" class="text-[10px] text-slate-400 block mt-0.5">0 nyert / 0 lezárt</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-amber-500/30 text-left">
+                        <span class="text-[10px] text-slate-400 block font-mono">ÖSSZES TIPP & ÁLLAPOT</span>
+                        <strong id="vsportTotalBets" class="text-2xl font-black text-amber-300 font-mono">0 db</strong>
+                        <span id="vsportPendingCount" class="text-[10px] text-amber-400/90 block mt-0.5">0 futó meccs</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-gold-400/30 text-left">
+                        <span class="text-[10px] text-slate-400 block font-mono">NETTÓ P&L (EGYENLEG)</span>
+                        <strong id="vsportTotalPnl" class="text-2xl font-black text-gold-400 font-mono">0 Ft</strong>
+                        <span id="vsportTotalStake" class="text-[10px] text-slate-400 block mt-0.5">Össztét: 0 Ft</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-cyan-500/30 text-left">
+                        <span class="text-[10px] text-slate-400 block font-mono">VALÓDI HOZAM (ROI)</span>
+                        <strong id="vsportRoi" class="text-2xl font-black text-cyan-400 font-mono">0.0%</strong>
+                        <span class="text-[10px] text-cyan-300/80 block mt-0.5">0.25x Kelly Tőkevédelem</span>
+                    </div>
+                </div>
+
+                <!-- 🤖 AI SZAKÉRTŐI ÉRTÉKELÉS & SZŰRÉSI AUDIT -->
+                <div id="vsportAiVerdictContainer" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/90 to-purple-950/40 border border-purple-500/30 text-left space-y-3 shadow-inner">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🧠</span>
+                            <span class="text-xs font-bold font-mono uppercase tracking-wider text-purple-300">AI Szűrési Auditor Szakvélemény:</span>
+                        </div>
+                        <span id="aiVerdictBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-900/60 text-purple-200 border border-purple-400/40 font-mono font-bold">
+                            🔍 ELEMZÉS FOLYAMATBAN
+                        </span>
+                    </div>
+                    <h5 id="aiVerdictHeadline" class="font-serif font-black text-sm sm:text-base text-white tracking-wide">
+                        Audit adatok elemzése...
+                    </h5>
+                    <p id="aiVerdictSummary" class="text-xs text-slate-300 leading-relaxed">
+                        Az algoritmus folyamatosan értékeli a leadott tippeket a hivatalos Szerencsejáték Zrt. árrések és a Dixon-Coles Poisson valószínűségi mátrix tükrében.
+                    </p>
+                    <div id="aiVerdictInsights" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px] text-slate-300 font-sans">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Settled & Pending Bets History Table -->
+                <div class="space-y-2 pt-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 font-mono uppercase tracking-wider">📋 Automatizált V-Sport Tippnapló:</span>
+                        <span id="vsportLastAuditTime" class="text-[10px] text-slate-400 font-mono">Utolsó audit: most</span>
+                    </div>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/60 max-h-96">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead class="bg-slate-950/90 text-slate-400 border-b border-slate-800 uppercase text-[10px] sticky top-0">
+                                <tr>
+                                    <th class="p-3">#</th>
+                                    <th class="p-3">Esemény / Meccs</th>
+                                    <th class="p-3">Piac & Tipp</th>
+                                    <th class="p-3 text-right">Odds</th>
+                                    <th class="p-3 text-center">Eredmény</th>
+                                    <th class="p-3 text-center">Státusz</th>
+                                    <th class="p-3 text-right">Profit / Veszteség</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vsportAuditTableBody" class="divide-y divide-slate-800/60">
+                                <tr><td colspan="7" class="p-4 text-center text-slate-500">Adatok betöltése...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- ========================================== -->
@@ -2172,6 +2265,149 @@
         });
         loadVsportData();
         setInterval(loadVsportData, 10000); // 10 masodpercenkent elo Sportradar szinkronizacio
+
+        // ==========================================
+        // 0-24 V-SPORT AUTONOMOUS AUDIT & VERDICT ENGINE
+        // ==========================================
+        async function loadVsportAudit() {
+            try {
+                const res = await fetch('/api/vsport/audit');
+                if (!res.ok) return;
+                const data = await res.json();
+                const perf = data.performance || {};
+                const verdict = data.ai_verdict || {};
+                const recent = data.recent_bets || [];
+
+                // 1. Update KPI Scorecard
+                const winRateEl = document.getElementById('vsportWinRate');
+                const decisiveEl = document.getElementById('vsportDecisiveRatio');
+                const totalBetsEl = document.getElementById('vsportTotalBets');
+                const pendingCountEl = document.getElementById('vsportPendingCount');
+                const totalPnlEl = document.getElementById('vsportTotalPnl');
+                const totalStakeEl = document.getElementById('vsportTotalStake');
+                const roiEl = document.getElementById('vsportRoi');
+                const lastAuditEl = document.getElementById('vsportLastAuditTime');
+
+                if (winRateEl) winRateEl.innerText = (perf.win_rate_pct || 0).toFixed(1) + '%';
+                if (decisiveEl) decisiveEl.innerText = `${perf.won_count || 0} nyert / ${perf.decisive_count || 0} lezárt (${perf.void_count || 0} void)`;
+                if (totalBetsEl) totalBetsEl.innerText = `${perf.total_count || 0} db`;
+                if (pendingCountEl) pendingCountEl.innerText = `${perf.pending_count || 0} futó meccs`;
+                
+                const pnl = Number(perf.total_pnl || 0);
+                if (totalPnlEl) {
+                    totalPnlEl.innerText = (pnl >= 0 ? '+' : '') + Math.round(pnl).toLocaleString('hu-HU') + ' Ft';
+                    totalPnlEl.className = `text-2xl font-black font-mono ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+                }
+                if (totalStakeEl) totalStakeEl.innerText = 'Össztét: ' + Math.round(Number(perf.total_settled_stake || 0)).toLocaleString('hu-HU') + ' Ft';
+                
+                const roi = Number(perf.roi_pct || 0);
+                if (roiEl) {
+                    roiEl.innerText = (roi >= 0 ? '+' : '') + roi.toFixed(1) + '%';
+                    roiEl.className = `text-2xl font-black font-mono ${roi >= 0 ? 'text-cyan-400' : 'text-rose-400'}`;
+                }
+                if (lastAuditEl) {
+                    const now = new Date();
+                    lastAuditEl.innerText = 'Utolsó audit: ' + now.toLocaleTimeString('hu-HU');
+                }
+
+                // 2. Update AI Verdict Card
+                const headlineEl = document.getElementById('aiVerdictHeadline');
+                const summaryEl = document.getElementById('aiVerdictSummary');
+                const badgeEl = document.getElementById('aiVerdictBadge');
+                const insightsEl = document.getElementById('aiVerdictInsights');
+
+                if (headlineEl && verdict.headline) headlineEl.innerText = verdict.headline;
+                if (summaryEl && verdict.summary) summaryEl.innerText = verdict.summary;
+                if (badgeEl && verdict.rating) {
+                    badgeEl.innerText = verdict.rating === 'EXCELLENT' ? '🏆 KIVÁLÓ SZŰRÉS' : (verdict.rating === 'GOOD' ? '🟢 STABIL +EV' : '🔍 SZŰRÉSI KONTROLL');
+                    badgeEl.className = `text-[10px] px-2.5 py-0.5 rounded-full border font-mono font-bold ${verdict.badge_color === 'emerald' ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40' : 'bg-purple-900/60 text-purple-200 border-purple-400/40'}`;
+                }
+                if (insightsEl && Array.isArray(verdict.insights)) {
+                    insightsEl.innerHTML = verdict.insights.map(item => `
+                        <div class="p-2.5 rounded-xl bg-slate-950/60 border border-purple-500/20 leading-relaxed">
+                            ${item}
+                        </div>
+                    `).join('');
+                }
+
+                // 3. Populate Recent Szelvények Table
+                const tbody = document.getElementById('vsportAuditTableBody');
+                if (tbody) {
+                    if (recent.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500">Még nincs rögzített V-Sport szelvény. A háttérmotor automatikusan naplózza a futó fordulót.</td></tr>`;
+                    } else {
+                        tbody.innerHTML = recent.map(b => {
+                            let statusBadge = '';
+                            let pnlText = '-';
+                            let pnlClass = 'text-slate-400';
+                            
+                            if (b.status === 'WON') {
+                                statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">🟢 NYERT</span>`;
+                                pnlText = `+${Math.round(b.profit_loss_huf).toLocaleString('hu-HU')} Ft`;
+                                pnlClass = 'text-emerald-400 font-black';
+                            } else if (b.status === 'LOST') {
+                                statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px] font-bold">🔴 VESZTETT</span>`;
+                                pnlText = `${Math.round(b.profit_loss_huf).toLocaleString('hu-HU')} Ft`;
+                                pnlClass = 'text-rose-400 font-bold';
+                            } else if (b.status === 'VOID') {
+                                statusBadge = `<span class="px-2 py-0.5 rounded bg-slate-700/40 text-slate-300 border border-slate-600/30 text-[10px] font-bold">⚪ DNB VÉDVE (VOID)</span>`;
+                                pnlText = `0 Ft (Visszajárt)`;
+                                pnlClass = 'text-slate-300 font-mono';
+                            } else {
+                                statusBadge = `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold animate-pulse">⏳ FOLYAMATBAN</span>`;
+                                pnlText = `Tét: ${Math.round(b.stake_huf).toLocaleString('hu-HU')} Ft`;
+                                pnlClass = 'text-amber-300/80 font-mono';
+                            }
+
+                            const scoreDisplay = b.final_score 
+                                ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-white font-black">${b.final_score}</span>`
+                                : `<span class="text-slate-500 italic">Élő meccs...</span>`;
+
+                            return `
+                                <tr class="hover:bg-slate-900/40 transition">
+                                    <td class="p-3 text-slate-500 text-[11px]">#${b.id}</td>
+                                    <td class="p-3">
+                                        <div class="font-bold text-white text-xs">${b.match_desc}</div>
+                                        <div class="text-[10px] text-slate-400 font-mono flex items-center gap-1.5 mt-0.5">
+                                            <span class="text-amber-400 font-semibold">${b.event_code || ''}</span>
+                                            <span>•</span>
+                                            <span>${b.round_nr}. Forduló (CH #${b.channel_id})</span>
+                                        </div>
+                                    </td>
+                                    <td class="p-3">
+                                        <span class="text-amber-300 font-bold block text-xs">${b.selection}</span>
+                                        <span class="text-[10px] text-slate-400 block">${b.market_name}</span>
+                                    </td>
+                                    <td class="p-3 text-right font-bold text-slate-200">${Number(b.odds).toFixed(2)}</td>
+                                    <td class="p-3 text-center">${scoreDisplay}</td>
+                                    <td class="p-3 text-center">${statusBadge}</td>
+                                    <td class="p-3 text-right ${pnlClass}">${pnlText}</td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading V-Sport audit:", err);
+            }
+        }
+
+        async function refreshVsportAuditData() {
+            const icon = document.getElementById('auditRefreshIcon');
+            if (icon) icon.classList.add('animate-spin');
+            try {
+                await fetch('/api/vsport/audit/trigger', { method: 'POST' });
+                await loadVsportAudit();
+            } finally {
+                setTimeout(() => {
+                    if (icon) icon.classList.remove('animate-spin');
+                }, 500);
+            }
+        }
+
+        // Initialize V-Sport audit on load and poll every 15 seconds
+        loadVsportAudit();
+        setInterval(loadVsportAudit, 15000);
     </script>
     <!-- ========================================== -->
     <!-- AI REJECTION EXPLAINER MODAL -->
