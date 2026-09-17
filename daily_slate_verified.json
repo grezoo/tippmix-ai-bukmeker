@@ -1,8 +1,8 @@
 {
   "engine": "GitHub Actions Serverless Runner (Ubuntu 2 vCPU / 7 GB RAM)",
-  "generated_at": "2026-09-16 10:44:52",
-  "date": "2026-09-16",
-  "execution_time_seconds": 15.857,
+  "generated_at": "2026-09-17 10:48:28",
+  "date": "2026-09-17",
+  "execution_time_seconds": 13.932,
   "matches_synced_count": 991,
   "bankroll_status": {
     "current_bankroll_huf": 96169.0,
@@ -10,7 +10,7 @@
     "vault_profit_huf": 0.0
   },
   "cycle_status": "SUCCESS",
-  "pending_bets_count": 4,
+  "pending_bets_count": 3,
   "pending_bets": [
     {
       "id": 175,
@@ -41,36 +41,6 @@
       "is_live": 0,
       "schedule": null,
       "start_time": "2026-09-20 15:00"
-    },
-    {
-      "id": 174,
-      "match_id": "SZ_5444839",
-      "match_desc": "Coventry vs Aston Villa",
-      "sport": "football",
-      "league": "Angol Liga-kupa",
-      "bet_market": "1X2",
-      "selection": "1",
-      "odds_taken": 3.0,
-      "model_probability": 0.4029,
-      "market_vig_free_prob": 0.4029,
-      "ev_percentage": 20.87,
-      "stake_huf": 2499.0,
-      "potential_payout_huf": 7497.0,
-      "status": "PENDING",
-      "profit_loss_huf": 0.0,
-      "rationale": "Szilárd matematikai előny: A számított fair odds lényegesen alacsonyabb a bukmékeri ajánlatnál.",
-      "math_reasoning": "💎 GYÉMÁNT (PIACI ARBITRÁZS / ROLEX) | +20.9% EV",
-      "risk_mode": "balanced",
-      "placed_at": "2026-09-15 15:36:14",
-      "settled_at": null,
-      "event_code": "38457",
-      "final_score": null,
-      "confirmed_by_user": 0,
-      "radar_url": "https://s5.sir.sportradar.com/tippmix/hu/match/74158490",
-      "betradar_id": "74158490",
-      "is_live": 0,
-      "schedule": "2026-09-16 21:00",
-      "start_time": "2026-09-16 21:00"
     },
     {
       "id": 173,
