@@ -1,8 +1,8 @@
 {
   "engine": "GitHub Actions Serverless Runner (Ubuntu 2 vCPU / 7 GB RAM)",
-  "generated_at": "2026-09-17 10:48:28",
-  "date": "2026-09-17",
-  "execution_time_seconds": 13.932,
+  "generated_at": "2026-09-18 10:24:12",
+  "date": "2026-09-18",
+  "execution_time_seconds": 11.541,
   "matches_synced_count": 991,
   "bankroll_status": {
     "current_bankroll_huf": 96169.0,
@@ -10,7 +10,7 @@
     "vault_profit_huf": 0.0
   },
   "cycle_status": "SUCCESS",
-  "pending_bets_count": 3,
+  "pending_bets_count": 2,
   "pending_bets": [
     {
       "id": 175,
@@ -41,36 +41,6 @@
       "is_live": 0,
       "schedule": null,
       "start_time": "2026-09-20 15:00"
-    },
-    {
-      "id": 173,
-      "match_id": "SZ_5392784",
-      "match_desc": "Giana Erminio vs Trento",
-      "sport": "football",
-      "league": "Olasz C, A csoport",
-      "bet_market": "1X2",
-      "selection": "1",
-      "odds_taken": 3.1,
-      "model_probability": 0.3954,
-      "market_vig_free_prob": 0.3954,
-      "ev_percentage": 22.57,
-      "stake_huf": 2341.0,
-      "potential_payout_huf": 7257.1,
-      "status": "PENDING",
-      "profit_loss_huf": 0.0,
-      "rationale": "Szilárd matematikai előny: A számított fair odds lényegesen alacsonyabb a bukmékeri ajánlatnál.",
-      "math_reasoning": "💎 GYÉMÁNT (PIACI ARBITRÁZS / ROLEX) | +22.6% EV",
-      "risk_mode": "balanced",
-      "placed_at": "2026-09-15 15:36:14",
-      "settled_at": null,
-      "event_code": "87741",
-      "final_score": null,
-      "confirmed_by_user": 0,
-      "radar_url": "https://s5.sir.sportradar.com/tippmix/hu/match/73293162",
-      "betradar_id": "73293162",
-      "is_live": 0,
-      "schedule": "2026-09-17 21:00",
-      "start_time": "2026-09-17 21:00"
     },
     {
       "id": 172,
