@@ -546,13 +546,24 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
             try:
                 with open(slate_path, "r", encoding="utf-8") as f:
                     slate_data = json.load(f)
-                slate_bets = slate_data.get("pending_bets", [])
-                if slate_bets and len(slate_bets) >= 3:
-                    daily_bets = slate_bets
+                slate_date = slate_data.get("date", "")
+                # Only use slate file if it was generated TODAY!
+                if slate_date == today_iso:
+                    slate_bets = slate_data.get("pending_bets", [])
+                    now_utc = datetime.now(timezone.utc)
+                    valid_slate_bets = []
+                    for b in slate_bets:
+                        start_raw = b.get("start_time") or b.get("schedule")
+                        start_dt = db._parse_datetime_utc(start_raw)
+                        # Keep only matches starting at least 5 minutes in the future!
+                        if start_dt and start_dt > now_utc + timedelta(minutes=5):
+                            valid_slate_bets.append(b)
+                    if valid_slate_bets and len(valid_slate_bets) >= 3:
+                        daily_bets = valid_slate_bets
             except Exception as e:
                 logger.warning(f"Error loading daily_slate_verified.json: {e}")
 
-        # 2. Fallback to DB if slate not available
+        # 2. Fallback to DB if slate not available, outdated, or matches already kicked off
         if not daily_bets or len(daily_bets) < 3:
             daily_bets = db.get_recommended_matches(package_type="daily")
             if not daily_bets or len(daily_bets) < 3:
@@ -609,6 +620,16 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
         "daily_bets": daily_bets,
         "weekly_bets": weekly_bets,
         "bets": selected_bets
+    }
+
+@app.post("/api/settle-bets")
+async def settle_bets_api(request: Request, force: bool = False):
+    from auditor.settlement import settlement_engine
+    settled_reports = await asyncio.to_thread(settlement_engine.settle_pending_bets)
+    return {
+        "status": "SUCCESS",
+        "settled_count": len(settled_reports),
+        "reports": settled_reports
     }
 
 @app.post("/api/confirm-bet")

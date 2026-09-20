@@ -566,6 +566,53 @@ class DatabaseManager:
             rows = [dict(row) for row in cursor.fetchall()]
             return rows
 
+    @staticmethod
+    def _parse_datetime_utc(dt_str: Optional[str]) -> Optional[datetime]:
+        if not dt_str:
+            return None
+        s = str(dt_str).strip()
+        if ' ' in s and 'T' not in s:
+            s = s.replace(' ', 'T')
+        if s.endswith('Z'):
+            s = s[:-1] + '+00:00'
+        try:
+            dt = datetime.fromisoformat(s)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt
+        except Exception:
+            return None
+
+    def get_playable_pending_bets(self, buffer_minutes: int = 5) -> List[Dict[str, Any]]:
+        """
+        Returns only PENDING bets for matches whose start time has NOT passed yet,
+        leaving at least `buffer_minutes` for Alíz to place the slip at the counter.
+        Sorts earliest kickoff first.
+        """
+        all_pending = self.get_pending_bets()
+        now_utc = datetime.now(timezone.utc)
+        min_allowed_time = now_utc + timedelta(minutes=buffer_minutes)
+
+        playable = []
+        for bet in all_pending:
+            start_raw = bet.get("start_time") or bet.get("schedule")
+            start_dt = self._parse_datetime_utc(start_raw)
+            if start_dt is None:
+                placed_dt = self._parse_datetime_utc(bet.get("placed_at"))
+                if placed_dt and (now_utc - placed_dt).total_seconds() > 4 * 3600:
+                    continue
+                playable.append(bet)
+            else:
+                if start_dt > min_allowed_time:
+                    playable.append(bet)
+
+        def _get_ts(b):
+            s = self._parse_datetime_utc(b.get("start_time") or b.get("schedule"))
+            return s.timestamp() if s else float('inf')
+
+        playable.sort(key=_get_ts)
+        return playable
+
     def settle_bet(self, bet_id: int, status: str, profit_loss_huf: float, final_score: Optional[str] = None):
         with self.get_connection() as conn:
             cursor = conn.cursor()
@@ -779,6 +826,9 @@ class DatabaseManager:
         Zero dictionary re-packaging, returns complete schema with radar_url and schedule.
         """
         default_stake = 300.0 if package_type == "weekly" else 1500.0
+        now_utc = datetime.now(timezone.utc)
+        now_local = now_utc + timedelta(hours=2) # Budapest CET/CEST
+        min_allowed_time = (now_local + timedelta(minutes=5)).strftime("%Y-%m-%d %H:%M")
         with self.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -793,9 +843,11 @@ class DatabaseManager:
                        v.id AS bet_id
                 FROM shadow_matches s
                 LEFT JOIN virtual_bets v ON (s.event_code = v.event_code AND v.status = 'PENDING')
-                WHERE s.is_recommended = 1 AND s.package_type = ?
+                WHERE s.is_recommended = 1 
+                  AND s.package_type = ?
+                  AND (s.schedule IS NULL OR s.schedule >= ?)
                 ORDER BY s.ev_percent DESC, s.vig_percent ASC
-            """, (default_stake, default_stake, package_type))
+            """, (default_stake, default_stake, package_type, min_allowed_time))
             rows = [dict(row) for row in cursor.fetchall()]
             for r in rows:
                 if not r.get("stake_huf"):

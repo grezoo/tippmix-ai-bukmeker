@@ -155,6 +155,12 @@
                     <span>🏠</span> <span>Főmenü</span>
                 </a>
 
+                <!-- Refresh Slip Button -->
+                <button onclick="refreshPlayerBets()" id="playerRefreshBtn" class="px-3.5 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-md active:scale-95 cursor-pointer" title="Friss meccsek lekérése és elszámolás">
+                    <span id="playerRefreshSpinner" class="hidden animate-spin">⏳</span>
+                    <span>🔄</span> <span>Frissítés</span>
+                </button>
+
                 <!-- Share with Friends Button -->
                 <button onclick="shareLinkWithFriends()" class="px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-amber-500/25 active:scale-95 cursor-pointer">
                     <span>📤</span> <span class="hidden sm:inline">Megosztás</span>

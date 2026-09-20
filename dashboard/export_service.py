@@ -59,7 +59,7 @@ class ExportService:
         Generates a clean, friendly WhatsApp / Messenger / SMS ready betting slip for the player.
         Supports both 'daily' (3-4 bets) and 'weekly' (5-7 bets) package modes.
         """
-        all_pending = db.get_pending_bets()
+        all_pending = db.get_playable_pending_bets(buffer_minutes=5) or db.get_pending_bets()
         now_str = datetime.now().strftime("%Y.%m.%d")
 
         if package_type == "daily":

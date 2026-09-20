@@ -93,9 +93,9 @@
                     <span class="text-cyan-300 font-mono text-[11px] font-semibold">0.25x Kelly &bull; max. 5 000 Ft</span>
                 </div>
 
-                <button onclick="refreshDashboardData()" id="runCycleBtn" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs shadow-md transition">
+                <button onclick="triggerRunCycle()" id="runCycleBtn" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs shadow-md transition">
                     <span id="btnSpinner" class="hidden animate-spin">⏳</span>
-                    <span>🔄 Képernyő Frissítése</span>
+                    <span>🔄 Ciklus Futtatása & Frissítés</span>
                 </button>
 
                 <div class="relative">
@@ -1301,6 +1301,7 @@
                 spinner.classList.add('hidden');
             }
         }
+        window.refreshDashboardData = triggerRunCycle;
 
         function toggleShareMenu(e) {
             e.stopPropagation();
