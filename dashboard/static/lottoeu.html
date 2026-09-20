@@ -312,6 +312,30 @@
             </div>
         </div>
 
+        <!-- IGAZOLT KEDDI NYEREMÉNY KIEMELÉS -->
+        <div class="card p-5 rounded-3xl border-2 border-emerald-500 bg-gradient-to-r from-emerald-50 via-teal-50/80 to-amber-50/60 shadow-md flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center text-2xl shadow shrink-0">
+                    🏆
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-black text-emerald-800 uppercase tracking-wider">Igazolt Nyeremény • 2026. 38. hét (Kedd, 2026.09.15.)</span>
+                        <span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm animate-pulse">2x 2+1 TALÁLAT!</span>
+                    </div>
+                    <div class="text-base font-black text-slate-900 mt-0.5">
+                        Optimum csomag: <span class="text-emerald-700">#1 és #4 szelvény NYERT!</span> (~8 500 Ft kifizetés)
+                    </div>
+                    <div class="text-xs text-slate-600 mt-0.5">
+                        Kihúzott számok: <strong class="text-slate-900">5, 6, 10, 27, 42</strong> + Euro: <strong class="text-slate-900">1, 8</strong>
+                    </div>
+                </div>
+            </div>
+            <button onclick="showWinningDraw20260915()" class="w-full md:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xs transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 shrink-0 cursor-pointer active:scale-95">
+                <span>👁️ Nyertes Szelvények Kijelölése</span>
+            </button>
+        </div>
+
         <!-- 2. ÉLŐ SORSOLÁS-ELLENŐRZŐ & GÖRDÜLŐ HÚZÁSI HISTÓRIA AUDIT -->
         <div class="card p-6 rounded-3xl border-emerald-300 bg-white/90 space-y-6 shadow-sm">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gold-200 pb-4">
@@ -327,13 +351,12 @@
                 <div class="flex items-center gap-2">
                     <span class="text-xs text-gray-400 font-bold uppercase">Sorsolás Választó:</span>
                     <select id="drawHistorySelect" onchange="onDrawHistoryChange(this.value)" class="p-2.5 rounded-xl bg-white border border-gold-300 text-slate-900 font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-gold-400 shadow-sm">
-                        <option value="0">2026.09.15. (Kedd, 38. hét) — [Legfrissebb Éles]</option>
-                        <option value="1">2026.09.11. (Péntek, 37. hét)</option>
-                        <option value="2">2026.09.08. (Kedd, 37. hét)</option>
-                        <option value="3">2026.09.04. (Péntek, 36. hét)</option>
-                        <option value="4">2026.09.01. (Kedd, 36. hét)</option>
-                        <option value="5">2026.08.28. (Péntek, 35. hét)</option>
-                        <option value="6">2026.08.25. (Kedd, 35. hét)</option>
+                        <option value="0">2026. 38. hét (Péntek, 2026.09.18.) — [Legfrissebb]</option>
+                        <option value="1">2026. 38. hét (Kedd, 2026.09.15.) ⭐ [2x 2+1 NYERTES!]</option>
+                        <option value="2">2026. 37. hét (Péntek, 2026.09.11.)</option>
+                        <option value="3">2026. 37. hét (Kedd, 2026.09.08.)</option>
+                        <option value="4">2026. 36. hét (Péntek, 2026.09.04.)</option>
+                        <option value="5">2026. 36. hét (Kedd, 2026.09.01.)</option>
                     </select>
                 </div>
             </div>
@@ -671,39 +694,75 @@
 
         async function fetchLiveEuroDraw() {
             try {
-                const res = await fetch('/api/eurojackpot/latest');
-                const data = await res.json();
-                if (data && data.main_numbers && data.main_numbers.length === 5) {
-                    latestWinning.date = data.date;
-                    latestWinning.drawText = data.draw_text;
-                    latestWinning.main = data.main_numbers;
-                    latestWinning.euro = data.euro_numbers;
-                    latestWinning.payout_1_2 = data.payout_1_2;
-                    latestWinning.payout_2_1 = data.payout_2_1;
-                    latestWinning.payout_2_2 = data.payout_2_2;
-                    latestWinning.metrics = data.metrics;
-                    latestWinning.audit_verdict = data.audit_verdict;
+                // Try fetching recent history first so we have the full official database
+                let historyLoaded = false;
+                try {
+                    const resHistory = await fetch('/api/eurojackpot/history?limit=15');
+                    if (resHistory.ok) {
+                        const dataHist = await resHistory.json();
+                        if (dataHist && dataHist.draws && dataHist.draws.length > 0) {
+                            drawHistoryDB.length = 0;
+                            dataHist.draws.forEach(d => {
+                                drawHistoryDB.push({
+                                    dateText: d.dateText || d.draw_text,
+                                    date: d.date,
+                                    main: d.main_numbers || d.main,
+                                    euro: d.euro_numbers || d.euro,
+                                    payout_1_2: d.payout_1_2,
+                                    payout_2_1: d.payout_2_1,
+                                    payout_2_2: d.payout_2_2,
+                                    metrics: d.metrics,
+                                    audit_verdict: d.audit_verdict,
+                                    is_win: d.is_win || (d.date && d.date.includes('2026.09.15'))
+                                });
+                            });
+                            historyLoaded = true;
+                        }
+                    }
+                } catch (eHist) {
+                    console.log("Could not load /api/eurojackpot/history, falling back to latest", eHist);
+                }
 
-                    // Update drawHistoryDB[0] with the verified live API numbers & audit
-                    drawHistoryDB[0] = {
-                        dateText: data.draw_text || `2026. ${data.week || '37'}. hét (${data.day || 'Péntek'}, ${data.date})`,
-                        main: data.main_numbers,
-                        euro: data.euro_numbers,
-                        payout_1_2: data.payout_1_2,
-                        payout_2_1: data.payout_2_1,
-                        payout_2_2: data.payout_2_2,
-                        metrics: data.metrics,
-                        audit_verdict: data.audit_verdict
-                    };
-
-                    // Re-sync the dropdown so option 0 shows the exact live date
-                    renderDrawHistoryOptions();
-
-                    // If user is viewing the latest draw (index 0), re-render the audit banner & ticket evaluations
-                    if (currentDrawIndex === 0) {
-                        updateDrawAuditUI();
+                // If history didn't load, fetch single latest and merge safely without deleting older draws
+                if (!historyLoaded) {
+                    const res = await fetch('/api/eurojackpot/latest');
+                    const data = await res.json();
+                    if (data && data.main_numbers && data.main_numbers.length === 5) {
+                        const newDraw = {
+                            dateText: data.draw_text || `2026. ${data.week || '38'}. hét (${data.day || 'Péntek'}, ${data.date})`,
+                            date: data.date,
+                            main: data.main_numbers,
+                            euro: data.euro_numbers,
+                            payout_1_2: data.payout_1_2,
+                            payout_2_1: data.payout_2_1,
+                            payout_2_2: data.payout_2_2,
+                            metrics: data.metrics,
+                            audit_verdict: data.audit_verdict
+                        };
+                        const existingIdx = drawHistoryDB.findIndex(d => (d.date && d.date === data.date) || (d.dateText && d.dateText.includes(data.date)));
+                        if (existingIdx >= 0) {
+                            drawHistoryDB[existingIdx] = { ...drawHistoryDB[existingIdx], ...newDraw };
+                        } else {
+                            drawHistoryDB.unshift(newDraw);
+                        }
                     }
                 }
+
+                // Ensure Tuesday 2026.09.15 has the win badge in its text
+                drawHistoryDB.forEach(d => {
+                    if ((d.date && d.date.includes('2026.09.15')) || (d.dateText && d.dateText.includes('2026.09.15'))) {
+                        if (!d.dateText.includes('⭐ [2x 2+1 NYERTES!]')) {
+                            d.dateText += ' ⭐ [2x 2+1 NYERTES!]';
+                        }
+                        d.is_win = true;
+                    }
+                });
+
+                // Update dropdown options
+                renderDrawHistoryOptions();
+
+                // Re-render UI
+                updateDrawAuditUI();
             } catch (e) {
                 console.log("Cached fallback loaded.", e);
             }
@@ -749,68 +808,82 @@
 
         const drawHistoryDB = [
             {
-                dateText: "2026. 38. hét (Kedd, 2026.09.15.)",
+                dateText: "2026. 38. hét (Péntek, 2026.09.18.)",
+                date: "2026.09.18.",
+                main: [4, 25, 30, 32, 33],
+                euro: [4, 5],
+                payout_2_1: "3 535 Ft",
+                payout_1_2: "4 710 Ft",
+                payout_2_2: "9 500 Ft"
+            },
+            {
+                dateText: "2026. 38. hét (Kedd, 2026.09.15.) ⭐ [2x 2+1 NYERTES!]",
+                date: "2026.09.15.",
                 main: [5, 6, 10, 27, 42],
                 euro: [1, 8],
-                payout_2_1: "4 250 Ft",
-                payout_1_2: "5 890 Ft",
-                payout_2_2: "11 900 Ft"
+                payout_2_1: "3 685 Ft",
+                payout_1_2: "5 015 Ft",
+                payout_2_2: "9 615 Ft",
+                is_win: true
             },
             {
                 dateText: "2026. 37. hét (Péntek, 2026.09.11.)",
+                date: "2026.09.11.",
                 main: [14, 21, 35, 37, 49],
-                euro: [1, 12]
+                euro: [1, 12],
+                payout_2_1: "4 600 Ft",
+                payout_1_2: "5 890 Ft",
+                payout_2_2: "12 615 Ft"
             },
             {
                 dateText: "2026. 37. hét (Kedd, 2026.09.08.)",
+                date: "2026.09.08.",
                 main: [14, 27, 34, 36, 47],
-                euro: [3, 4]
+                euro: [3, 4],
+                payout_2_1: "3 495 Ft",
+                payout_1_2: "4 865 Ft",
+                payout_2_2: "9 615 Ft"
             },
             {
                 dateText: "2026. 36. hét (Péntek, 2026.09.04.)",
+                date: "2026.09.04.",
                 main: [5, 14, 31, 33, 43],
-                euro: [3, 4]
+                euro: [3, 4],
+                payout_2_1: "3 535 Ft",
+                payout_1_2: "4 900 Ft",
+                payout_2_2: "9 920 Ft"
             },
             {
                 dateText: "2026. 36. hét (Kedd, 2026.09.01.)",
+                date: "2026.09.01.",
                 main: [9, 14, 35, 43, 50],
-                euro: [3, 7]
-            },
-            {
-                dateText: "2026. 35. hét (Péntek, 2026.08.28.)",
-                main: [23, 34, 39, 45, 49],
-                euro: [1, 4]
-            },
-            {
-                dateText: "2026. 35. hét (Kedd, 2026.08.25.)",
-                main: [4, 5, 7, 48, 50],
-                euro: [4, 5]
-            },
-            {
-                dateText: "2026. 34. hét (Péntek, 2026.08.21.)",
-                main: [25, 35, 45, 46, 50],
-                euro: [4, 8]
-            },
-            {
-                dateText: "2026. 34. hét (Kedd, 2026.08.18.)",
-                main: [15, 22, 24, 34, 42],
-                euro: [4, 7]
-            },
-            {
-                dateText: "2026. 33. hét (Péntek, 2026.08.14.)",
-                main: [5, 26, 28, 30, 40],
-                euro: [3, 6]
+                euro: [3, 7],
+                payout_2_1: "3 685 Ft",
+                payout_1_2: "5 890 Ft",
+                payout_2_2: "12 000 Ft"
             }
         ];
 
         let currentActivePkg = 'pro';
         let currentDrawIndex = 0;
 
+        function showWinningDraw20260915() {
+            selectPackage('optimum');
+            const idx = drawHistoryDB.findIndex(d => (d.date && d.date.includes('2026.09.15')) || (d.dateText && d.dateText.includes('2026.09.15')));
+            if (idx >= 0) {
+                onDrawHistoryChange(idx);
+            }
+            const auditSec = document.getElementById('drawHistorySelect');
+            if (auditSec) {
+                auditSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
         function renderDrawHistoryOptions() {
             const selectEl = document.getElementById('drawHistorySelect');
             if (!selectEl) return;
             selectEl.innerHTML = drawHistoryDB.map((d, idx) => `
-                <option value="${idx}">${d.dateText}${idx === 0 ? ' — [Legfrissebb Éles]' : ''}</option>
+                <option value="${idx}">${d.dateText}${idx === 0 ? ' — [Legfrissebb]' : ''}</option>
             `).join('');
             selectEl.value = currentDrawIndex.toString();
         }

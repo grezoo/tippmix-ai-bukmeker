@@ -415,6 +415,11 @@ async def get_lotto_latest(request: Request):
 async def get_eurojackpot_latest(request: Request):
     return eurojackpot_engine.fetch_latest_draw()
 
+@app.get("/api/eurojackpot/history")
+@app.get("/api/lottoeu/history")
+async def get_eurojackpot_history(request: Request, limit: int = 15):
+    return {"status": "SUCCESS", "draws": eurojackpot_engine.fetch_recent_draws(limit=limit)}
+
 # --- Bug Reports & Feedback Endpoints ---
 @app.get("/api/bug-reports")
 async def get_bug_reports_api(request: Request, status: str = None):
