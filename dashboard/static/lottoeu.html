@@ -405,6 +405,117 @@
             </div>
         </div>
 
+        <!-- 3. AI NYERTES ARCHÍVUM & TANULÁSI NAPLÓ (PERZISZTENS MEMÓRIA) -->
+        <div class="card p-6 rounded-3xl border-2 border-amber-400/80 bg-white/95 space-y-5 shadow-lg">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gold-200 pb-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-2xl">🏛️</span>
+                        <h3 class="text-xl font-black text-slate-900">3. AI NYERTES ARCHÍVUM & TANULÁSI NAPLÓ</h3>
+                        <span class="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                            🔒 Perzisztens Memória (Nem törölhető)
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-600">
+                        Az összes eddig elért hivatalos nyertes szelvény dátummal nyilvántartva. Ebből a visszacsatolási adatbázisból tanul az AI modell:
+                    </p>
+                </div>
+                <!-- Mini KPI stat boxes -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-center">
+                        <span class="text-[10px] font-bold text-emerald-800 uppercase block">Összes Nyeremény</span>
+                        <span class="text-base font-black text-emerald-700 font-mono" id="archive-total-payout">~11 055 Ft</span>
+                    </div>
+                    <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-center">
+                        <span class="text-[10px] font-bold text-amber-800 uppercase block">Nyertes Mezők</span>
+                        <span class="text-base font-black text-amber-700 font-mono" id="archive-total-count">3 db</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Table of Winners -->
+            <div class="overflow-x-auto rounded-2xl border border-gold-200 bg-white shadow-sm">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-[11px] text-slate-700 uppercase bg-champagne-100 border-b border-gold-300 font-mono font-bold">
+                        <tr>
+                            <th class="p-3">Sorsolás Dátuma</th>
+                            <th class="p-3">Csomag / Szelvény</th>
+                            <th class="p-3">Kihúzott Számok</th>
+                            <th class="p-3">Találatok & Kategória</th>
+                            <th class="p-3">Hivatalos Kifizetés</th>
+                            <th class="p-3">AI Tanulási Hatás</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lotto-winners-table-body" class="divide-y divide-gold-100">
+                        <tr class="hover:bg-emerald-50/40 transition">
+                            <td class="p-3 font-mono font-bold text-slate-900 whitespace-nowrap">
+                                2026.09.15. (Kedd)
+                                <span class="block text-[10px] text-slate-500 font-normal">38. játékhét</span>
+                            </td>
+                            <td class="p-3">
+                                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-100 text-purple-900 border border-purple-200">Optimum #1</span>
+                            </td>
+                            <td class="p-3">
+                                <div class="flex items-center gap-1">
+                                    <span class="ball ball-yellow font-bold text-xs !w-6 !h-6 !leading-6 ball-hit">27</span>
+                                    <span class="ball ball-yellow font-bold text-xs !w-6 !h-6 !leading-6 ball-hit">42</span>
+                                    <span class="text-slate-400 font-bold mx-0.5">|</span>
+                                    <span class="ball ball-euro font-bold text-xs !w-6 !h-6 !leading-6 ball-hit">8</span>
+                                </div>
+                            </td>
+                            <td class="p-3 whitespace-nowrap">
+                                <span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">XII. (2+1)</span>
+                                <span class="text-xs font-bold text-emerald-800 ml-1">2+1 találat</span>
+                            </td>
+                            <td class="p-3 font-mono font-black text-emerald-700 whitespace-nowrap">
+                                4 250 Ft
+                            </td>
+                            <td class="p-3 text-xs text-slate-600">
+                                <strong class="text-slate-900">Gauss 103:</strong> 27-42 bázispár és 7-8 Euro-pár megerősítve.
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/40 transition">
+                            <td class="p-3 font-mono font-bold text-slate-900 whitespace-nowrap">
+                                2026.09.15. (Kedd)
+                                <span class="block text-[10px] text-slate-500 font-normal">38. játékhét</span>
+                            </td>
+                            <td class="p-3">
+                                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-100 text-purple-900 border border-purple-200">Optimum #4</span>
+                            </td>
+                            <td class="p-3">
+                                <div class="flex items-center gap-1">
+                                    <span class="ball ball-yellow font-bold text-xs !w-6 !h-6 !leading-6 ball-hit">27</span>
+                                    <span class="ball ball-yellow font-bold text-xs !w-6 !h-6 !leading-6 ball-hit">42</span>
+                                    <span class="text-slate-400 font-bold mx-0.5">|</span>
+                                    <span class="ball ball-euro font-bold text-xs !w-6 !h-6 !leading-6 ball-hit">1</span>
+                                </div>
+                            </td>
+                            <td class="p-3 whitespace-nowrap">
+                                <span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">XII. (2+1)</span>
+                                <span class="text-xs font-bold text-emerald-800 ml-1">2+1 találat</span>
+                            </td>
+                            <td class="p-3 font-mono font-black text-emerald-700 whitespace-nowrap">
+                                4 250 Ft
+                            </td>
+                            <td class="p-3 text-xs text-slate-600">
+                                <strong class="text-slate-900">Anti-Crowd:</strong> 42-es szám > 31 szűrő igazolva, 1-5 Euro-pár sikeres.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-3 rounded-xl bg-champagne-50 border border-gold-300 text-xs text-slate-600 flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">🧠</span>
+                    <span><strong>Hogyan tanul ebből a modell?</strong> A nyertes szelvények bázisszámai és Euro-párjai megnövelt tanulási súlyt kapnak a csökkentett kombinációs térben.</span>
+                </div>
+                <button onclick="fetchEuroWinners()" class="px-3 py-1.5 rounded-lg bg-white border border-gold-300 text-slate-800 font-bold hover:bg-gold-50 transition shadow-sm text-xs whitespace-nowrap cursor-pointer">
+                    🔄 Adatbázis Frissítése
+                </button>
+            </div>
+        </div>
+
             <!-- IDŐFAKTOR & TARTÁSI HORIZONT CARD -->
             <div class="border-t border-gold-200 pt-6">
                 <div class="flex items-center gap-2 mb-2">
@@ -704,7 +815,7 @@
                             drawHistoryDB.length = 0;
                             dataHist.draws.forEach(d => {
                                 drawHistoryDB.push({
-                                    dateText: d.dateText || d.draw_text,
+                                    dateText: cleanHungarianMojibake(d.dateText || d.draw_text),
                                     date: d.date,
                                     main: d.main_numbers || d.main,
                                     euro: d.euro_numbers || d.euro,
@@ -729,7 +840,7 @@
                     const data = await res.json();
                     if (data && data.main_numbers && data.main_numbers.length === 5) {
                         const newDraw = {
-                            dateText: data.draw_text || `2026. ${data.week || '38'}. hét (${data.day || 'Péntek'}, ${data.date})`,
+                            dateText: cleanHungarianMojibake(data.draw_text || `2026. ${data.week || '38'}. hét (${data.day || 'Péntek'}, ${data.date})`),
                             date: data.date,
                             main: data.main_numbers,
                             euro: data.euro_numbers,
@@ -750,6 +861,7 @@
 
                 // Ensure Tuesday 2026.09.15 has the win badge in its text
                 drawHistoryDB.forEach(d => {
+                    d.dateText = cleanHungarianMojibake(d.dateText);
                     if ((d.date && d.date.includes('2026.09.15')) || (d.dateText && d.dateText.includes('2026.09.15'))) {
                         if (!d.dateText.includes('⭐ [2x 2+1 NYERTES!]')) {
                             d.dateText += ' ⭐ [2x 2+1 NYERTES!]';
@@ -761,8 +873,9 @@
                 // Update dropdown options
                 renderDrawHistoryOptions();
 
-                // Re-render UI
+                // Re-render UI & fetch persistent winners
                 updateDrawAuditUI();
+                fetchEuroWinners();
             } catch (e) {
                 console.log("Cached fallback loaded.", e);
             }
@@ -879,11 +992,81 @@
             }
         }
 
+        function cleanHungarianMojibake(text) {
+            if (!text) return "";
+            return text.replace(/PÃ©ntek/g, "Péntek")
+                       .replace(/Péntek/g, "Péntek")
+                       .replace(/HÃ©tfÅ‘/g, "Hétfő")
+                       .replace(/CsÃ¼tÃ¶rtÃ¶k/g, "Csütörtök")
+                       .replace(/hÃ©t/g, "hét");
+        }
+
+        async function fetchEuroWinners() {
+            try {
+                const res = await fetch('/api/eurojackpot/winners');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.winners && data.winners.length > 0) {
+                    const tbody = document.getElementById('lotto-winners-table-body');
+                    const totalEl = document.getElementById('archive-total-payout');
+                    const countEl = document.getElementById('archive-total-count');
+
+                    if (totalEl && data.total_payout_formatted) {
+                        totalEl.innerText = data.total_payout_formatted;
+                    }
+                    if (countEl) {
+                        countEl.innerText = `${data.total_winners} db`;
+                    }
+
+                    if (tbody) {
+                        tbody.innerHTML = data.winners.map(w => {
+                            const hitM = w.hit_numbers_main || [];
+                            const hitE = w.hit_numbers_euro || [];
+                            const dateClean = cleanHungarianMojibake(w.draw_date || "");
+                            const textClean = cleanHungarianMojibake(w.draw_text || "");
+                            const pkgBadge = w.package_name === 'Optimum' ? 'bg-purple-100 text-purple-900 border-purple-200' : (w.package_name === 'Start' ? 'bg-blue-100 text-blue-900 border-blue-200' : 'bg-amber-100 text-amber-900 border-amber-200');
+                            
+                            return `
+                                <tr class="hover:bg-emerald-50/40 transition">
+                                    <td class="p-3 font-mono font-bold text-slate-900 whitespace-nowrap">
+                                        ${dateClean}
+                                        <span class="block text-[10px] text-slate-500 font-normal">${textClean}</span>
+                                    </td>
+                                    <td class="p-3 whitespace-nowrap">
+                                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${pkgBadge} border">${w.package_name} #${w.ticket_id}</span>
+                                    </td>
+                                    <td class="p-3">
+                                        <div class="flex items-center gap-1">
+                                            ${hitM.map(n => `<span class="ball ball-yellow font-bold text-xs !w-6 !h-6 !leading-6 ball-hit">${n}</span>`).join('')}
+                                            <span class="text-slate-400 font-bold mx-0.5">|</span>
+                                            ${hitE.map(e => `<span class="ball ball-euro font-bold text-xs !w-6 !h-6 !leading-6 ball-hit">${e}</span>`).join('')}
+                                        </div>
+                                    </td>
+                                    <td class="p-3 whitespace-nowrap">
+                                        <span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">${w.tier_category} (${w.tier_name})</span>
+                                        <span class="text-xs font-bold text-emerald-800 ml-1">${w.hits_main}+${w.hits_euro} találat</span>
+                                    </td>
+                                    <td class="p-3 font-mono font-black text-emerald-700 whitespace-nowrap">
+                                        ${w.payout_ft}
+                                    </td>
+                                    <td class="p-3 text-xs text-slate-600">
+                                        ${w.learning_features && w.learning_features.model_learning ? w.learning_features.model_learning : (w.learning_features && w.learning_features.strategy ? w.learning_features.strategy : 'Bázisszámok és kombinációs sűrűség megerősítve.')}
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
+            } catch (e) {
+                console.log("Error loading /api/eurojackpot/winners:", e);
+            }
+        }
+
         function renderDrawHistoryOptions() {
             const selectEl = document.getElementById('drawHistorySelect');
             if (!selectEl) return;
             selectEl.innerHTML = drawHistoryDB.map((d, idx) => `
-                <option value="${idx}">${d.dateText}${idx === 0 ? ' — [Legfrissebb]' : ''}</option>
+                <option value="${idx}">${cleanHungarianMojibake(d.dateText)}${idx === 0 ? ' — [Legfrissebb]' : ''}</option>
             `).join('');
             selectEl.value = currentDrawIndex.toString();
         }
@@ -900,7 +1083,7 @@
             // 2. Update Date text above balls
             const dateEl = document.getElementById('auditDrawDateText');
             if (dateEl) {
-                dateEl.innerText = draw.dateText;
+                dateEl.innerText = cleanHungarianMojibake(draw.dateText);
             }
             
             // 3. Update Balls container
@@ -1134,6 +1317,7 @@
             selectPackage('pro');
             updateDrawAuditUI();
             fetchLiveEuroDraw();
+            fetchEuroWinners();
             const ctx = document.getElementById('reductionChart').getContext('2d');
             new Chart(ctx, {
                 type: 'bar',

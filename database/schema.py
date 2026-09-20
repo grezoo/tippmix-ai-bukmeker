@@ -181,6 +181,31 @@ CREATE TABLE IF NOT EXISTS vsport_bets (
     settled_at TIMESTAMP,
     UNIQUE(match_id, market_code)
 );
+
+CREATE TABLE IF NOT EXISTS lotto_winning_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    game_type TEXT NOT NULL,
+    draw_date TEXT NOT NULL,
+    draw_week TEXT,
+    draw_text TEXT,
+    package_name TEXT NOT NULL,
+    ticket_id INTEGER NOT NULL,
+    played_main TEXT NOT NULL,
+    played_euro TEXT,
+    drawn_main TEXT NOT NULL,
+    drawn_euro TEXT,
+    hits_main INTEGER NOT NULL,
+    hits_euro INTEGER DEFAULT 0,
+    hit_numbers_main TEXT,
+    hit_numbers_euro TEXT,
+    tier_category TEXT NOT NULL,
+    tier_name TEXT NOT NULL,
+    payout_ft TEXT NOT NULL,
+    payout_amount REAL DEFAULT 0.0,
+    learning_features TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(game_type, draw_date, package_name, ticket_id)
+);
 """
 
 def init_db():

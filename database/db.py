@@ -122,6 +122,71 @@ class DatabaseManager:
                         resolution_notes TEXT
                     )
                 """)
+
+                # Lotto winning history table for permanent AI learning and verification
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS lotto_winning_history (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        game_type TEXT NOT NULL,
+                        draw_date TEXT NOT NULL,
+                        draw_week TEXT,
+                        draw_text TEXT,
+                        package_name TEXT NOT NULL,
+                        ticket_id INTEGER NOT NULL,
+                        played_main TEXT NOT NULL,
+                        played_euro TEXT,
+                        drawn_main TEXT NOT NULL,
+                        drawn_euro TEXT,
+                        hits_main INTEGER NOT NULL,
+                        hits_euro INTEGER DEFAULT 0,
+                        hit_numbers_main TEXT,
+                        hit_numbers_euro TEXT,
+                        tier_category TEXT NOT NULL,
+                        tier_name TEXT NOT NULL,
+                        payout_ft TEXT NOT NULL,
+                        payout_amount REAL DEFAULT 0.0,
+                        learning_features TEXT,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        UNIQUE(game_type, draw_date, package_name, ticket_id)
+                    )
+                """)
+
+                # Seed the confirmed 2026.09.15 Tuesday Optimum double win (#1 and #4)
+                cursor.execute("""
+                    INSERT OR IGNORE INTO lotto_winning_history (
+                        game_type, draw_date, draw_week, draw_text,
+                        package_name, ticket_id,
+                        played_main, played_euro,
+                        drawn_main, drawn_euro,
+                        hits_main, hits_euro,
+                        hit_numbers_main, hit_numbers_euro,
+                        tier_category, tier_name,
+                        payout_ft, payout_amount,
+                        learning_features
+                    ) VALUES 
+                    (
+                        'Eurojackpot', '2026.09.15.', '38', '2026. 38. hét (Kedd, 2026.09.15.)',
+                        'Optimum', 1,
+                        '[7, 11, 16, 27, 42]', '[7, 8]',
+                        '[5, 6, 10, 27, 42]', '[1, 8]',
+                        2, 1,
+                        '[27, 42]', '[8]',
+                        'XII.', '2+1',
+                        '4 250 Ft', 4250.0,
+                        '{"strategy": "Gauss_Sum_103", "pair": "27-42", "euro_pair": "7-8", "model_learning": "Bázisszámok 27 és 42 igazolva, Gauss 103 centrum"}'
+                    ),
+                    (
+                        'Eurojackpot', '2026.09.15.', '38', '2026. 38. hét (Kedd, 2026.09.15.)',
+                        'Optimum', 4,
+                        '[11, 16, 27, 32, 42]', '[1, 5]',
+                        '[5, 6, 10, 27, 42]', '[1, 8]',
+                        2, 1,
+                        '[27, 42]', '[1]',
+                        'XII.', '2+1',
+                        '4 250 Ft', 4250.0,
+                        '{"strategy": "Gauss_Sum_128", "pair": "27-42", "euro_pair": "1-5", "model_learning": "Anti-crowd filter és 42-es bázisszám megerősítve"}'
+                    )
+                """)
                 conn.commit()
         except Exception:
             pass
@@ -1137,5 +1202,92 @@ class DatabaseManager:
                 "total_pnl": round(pnl, 2),
                 "roi_pct": roi
             }
+
+    def record_lotto_winner(
+        self,
+        game_type: str,
+        draw_date: str,
+        package_name: str,
+        ticket_id: int,
+        played_main: List[int],
+        played_euro: List[int],
+        drawn_main: List[int],
+        drawn_euro: List[int],
+        hits_main: int,
+        hits_euro: int,
+        hit_numbers_main: List[int],
+        hit_numbers_euro: List[int],
+        tier_category: str,
+        tier_name: str,
+        payout_ft: str,
+        payout_amount: float = 0.0,
+        draw_week: str = "",
+        draw_text: str = "",
+        learning_features: Optional[Dict[str, Any]] = None
+    ) -> int:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO lotto_winning_history (
+                    game_type, draw_date, draw_week, draw_text,
+                    package_name, ticket_id,
+                    played_main, played_euro,
+                    drawn_main, drawn_euro,
+                    hits_main, hits_euro,
+                    hit_numbers_main, hit_numbers_euro,
+                    tier_category, tier_name,
+                    payout_ft, payout_amount,
+                    learning_features
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(game_type, draw_date, package_name, ticket_id) 
+                DO UPDATE SET 
+                    payout_ft = excluded.payout_ft,
+                    payout_amount = excluded.payout_amount,
+                    learning_features = excluded.learning_features
+            """, (
+                game_type,
+                draw_date,
+                draw_week,
+                draw_text,
+                package_name,
+                ticket_id,
+                json.dumps(played_main),
+                json.dumps(played_euro),
+                json.dumps(drawn_main),
+                json.dumps(drawn_euro),
+                hits_main,
+                hits_euro,
+                json.dumps(hit_numbers_main),
+                json.dumps(hit_numbers_euro),
+                tier_category,
+                tier_name,
+                payout_ft,
+                payout_amount,
+                json.dumps(learning_features or {})
+            ))
+            conn.commit()
+            return cursor.lastrowid
+
+    def get_lotto_winners(self, game_type: str = "Eurojackpot") -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT * FROM lotto_winning_history
+                WHERE game_type = ?
+                ORDER BY draw_date DESC, id DESC
+            """, (game_type,))
+            rows = cursor.fetchall()
+            results = []
+            for r in rows:
+                d = dict(r)
+                d["played_main"] = json.loads(d["played_main"]) if d.get("played_main") else []
+                d["played_euro"] = json.loads(d["played_euro"]) if d.get("played_euro") else []
+                d["drawn_main"] = json.loads(d["drawn_main"]) if d.get("drawn_main") else []
+                d["drawn_euro"] = json.loads(d["drawn_euro"]) if d.get("drawn_euro") else []
+                d["hit_numbers_main"] = json.loads(d["hit_numbers_main"]) if d.get("hit_numbers_main") else []
+                d["hit_numbers_euro"] = json.loads(d["hit_numbers_euro"]) if d.get("hit_numbers_euro") else []
+                d["learning_features"] = json.loads(d["learning_features"]) if d.get("learning_features") else {}
+                results.append(d)
+            return results
 
 db = DatabaseManager()

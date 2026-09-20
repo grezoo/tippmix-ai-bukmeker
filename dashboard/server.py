@@ -420,6 +420,19 @@ async def get_eurojackpot_latest(request: Request):
 async def get_eurojackpot_history(request: Request, limit: int = 15):
     return {"status": "SUCCESS", "draws": eurojackpot_engine.fetch_recent_draws(limit=limit)}
 
+@app.get("/api/eurojackpot/winners")
+@app.get("/api/lottoeu/winners")
+async def get_eurojackpot_winners(request: Request):
+    winners = db.get_lotto_winners(game_type="Eurojackpot")
+    total_payout = sum(w.get("payout_amount", 0.0) for w in winners)
+    return {
+        "status": "SUCCESS",
+        "winners": winners,
+        "total_winners": len(winners),
+        "total_payout_amount": total_payout,
+        "total_payout_formatted": f"{int(total_payout):,} Ft".replace(",", " ") if total_payout > 0 else "0 Ft"
+    }
+
 # --- Bug Reports & Feedback Endpoints ---
 @app.get("/api/bug-reports")
 async def get_bug_reports_api(request: Request, status: str = None):
