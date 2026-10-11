@@ -14,3 +14,7 @@ database/the_odds_api_cache.json
 database/understat_xg_cache.json
 database/*.db
 
+
+# Chat media exports
+media_*.*
+README_PROJEKT_SZABALYOK.md
