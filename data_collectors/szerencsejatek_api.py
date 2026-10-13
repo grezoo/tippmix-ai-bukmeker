@@ -21,6 +21,30 @@ class SzerencsejatekCollector:
         }
         self.tz_budapest = zoneinfo.ZoneInfo("Europe/Budapest")
 
+    @staticmethod
+    def sanitize_5digit_code(raw_code: Any) -> str:
+        """
+        Extracts a clean, valid 5-digit Szerencsejáték Zrt. terminal event code.
+        In the Szerencsejáték Zrt API, marketRealNo is either a 5-digit string (e.g. '20401'),
+        a 6-digit string where the 6th digit is an outcome index (e.g. '294001' -> '29400'),
+        or a padded integer (e.g. '4914' -> '04914').
+        Returns exactly 5 digits if resolvable, otherwise an empty string.
+        """
+        if not raw_code:
+            return ""
+        code_str = str(raw_code).strip()
+        if not code_str.isdigit():
+            return ""
+        if len(code_str) == 5:
+            return code_str
+        if len(code_str) == 6:
+            return code_str[:5]
+        if 1 <= len(code_str) < 5:
+            return code_str.zfill(5)
+        if len(code_str) > 6:
+            return code_str[:5]
+        return ""
+
     def format_local_schedule(self, event_date_str: str) -> str:
         """
         Converts any ISO-8601 UTC / ISO string from SZRT to accurate Budapest local time (YYYY-MM-DD HH:MM).
@@ -216,8 +240,9 @@ class SzerencsejatekCollector:
             for m in raw_markets:
                 if not isinstance(m, dict):
                     continue
-                if m.get("marketRealNo"):
-                    market_real_no = str(m.get("marketRealNo")).strip()
+                cand = self.sanitize_5digit_code(m.get("marketRealNo"))
+                if cand:
+                    market_real_no = cand
                     break
 
             # Only add if at least 1 market with odds was parsed
@@ -225,7 +250,7 @@ class SzerencsejatekCollector:
                 if "EvenOdd" not in markets:
                     markets["EvenOdd"] = {"Even": 1.90, "Odd": 1.90}
 
-                display_code = market_real_no if market_real_no else event_id
+                display_code = market_real_no or self.sanitize_5digit_code(event_id) or (market_real_no if market_real_no else event_id)
                 betradar_id = str(ev.get("betradarId") or "").strip()
                 radar_url = f"https://s5.sir.sportradar.com/tippmix/hu/match/{betradar_id}" if betradar_id else None
 
@@ -258,6 +283,8 @@ class SzerencsejatekCollector:
         calculates market vig and fair EV, and populates SQLite shadow_matches table.
         """
         from database.db import db
+        from models.fair_odds_engine import fair_odds_engine
+        from data_collectors.market_odds import market_odds_collector
         parsed_matches = []
         for page in range(1, max_pages + 1):
             payload = {"search": "", "eventTypes": ["live", "prematch"], "pageSize": 100, "page": page}
@@ -297,8 +324,9 @@ class SzerencsejatekCollector:
                         for mkt in ev.get("markets", []):
                             if not isinstance(mkt, dict):
                                 continue
-                            if mkt.get("marketRealNo") and not market_real_no:
-                                market_real_no = str(mkt.get("marketRealNo")).strip()
+                            cand = self.sanitize_5digit_code(mkt.get("marketRealNo"))
+                            if cand and not market_real_no:
+                                market_real_no = cand
                             outs = mkt.get("outcomes", [])
                             if not isinstance(outs, list):
                                 continue
@@ -312,33 +340,105 @@ class SzerencsejatekCollector:
                                 odds_2 = float(outs[1].get("fixedOdds") or outs[1].get("odds") or 1.0)
                                 break
                         
-                        display_code = market_real_no if market_real_no else event_id
+                        display_code = market_real_no or self.sanitize_5digit_code(event_id)
+                        if not (display_code and len(display_code) == 5 and display_code.isdigit()):
+                            continue
 
                         if odds_1 > 1.0 and odds_2 > 1.0:
+                            # 1. Market overround (vig) and de-vigged implied baseline probabilities
                             inv_sum = (1.0 / odds_1) + ((1.0 / odds_x) if odds_x > 1.0 else 0.0) + (1.0 / odds_2)
                             vig_pct = round((inv_sum - 1.0) * 100, 1) if inv_sum > 1.0 else 6.5
-                            fair_p1 = (1.0 / odds_1) / inv_sum
-                            fair_px = ((1.0 / odds_x) / inv_sum) if odds_x > 1.0 else 0.0
-                            fair_p2 = (1.0 / odds_2) / inv_sum
-                            ev_pct = round((fair_p1 * odds_1 - 1.0) * 100, 1)
-                            
+                            implied_p1 = (1.0 / odds_1) / inv_sum
+                            implied_px = ((1.0 / odds_x) / inv_sum) if odds_x > 1.0 else 0.0
+                            implied_p2 = (1.0 / odds_2) / inv_sum
+
+                            # 2. Extract Home & Away team names for model resolution
+                            parts = event_name.split(" - ")
+                            if len(parts) >= 2:
+                                home_team = parts[0].strip()
+                                away_team = parts[1].strip()
+                            else:
+                                home_team = event_name.strip()
+                                away_team = "Ellenfel"
+
+                            match_stub = {
+                                "id": f"SZ_{display_code}",
+                                "event_code": display_code,
+                                "home_team": home_team,
+                                "away_team": away_team,
+                                "league": comp_name,
+                                "sport": sport_code,
+                                "start_time": self.format_local_schedule(event_date),
+                                "match_type": "esports_rng" if (sport_code == "esports" or "virtuális" in comp_name.lower()) else "traditional"
+                            }
+
+                            # 3. Resolve true model probabilities via FairOddsEngine & Sharp Pinnacle Benchmark
+                            try:
+                                bench_markets = market_odds_collector.fetch_market_benchmark(match_stub)
+                            except Exception:
+                                bench_markets = {}
+
+                            if sport_code == "football" or match_stub["match_type"] == "esports_rng":
+                                try:
+                                    fair_probs = fair_odds_engine.compute_fair_probabilities(match_stub, market_benchmark=bench_markets)
+                                    m_1x2 = fair_probs.get("1X2", {})
+                                    fair_p1 = float(m_1x2.get("1", implied_p1))
+                                    fair_px = float(m_1x2.get("X", implied_px)) if odds_x > 1.0 else 0.0
+                                    fair_p2 = float(m_1x2.get("2", implied_p2))
+                                except Exception:
+                                    fair_p1, fair_px, fair_p2 = implied_p1, implied_px, implied_p2
+                            else:
+                                # For non-football sports, use sharp Pinnacle benchmark if available, else implied baseline
+                                bench_1x2 = bench_markets.get("1X2", {}) if bench_markets else {}
+                                if bench_1x2:
+                                    try:
+                                        bench_probs = market_odds_collector.remove_vig_multiplicative(bench_1x2)
+                                        fair_p1 = float(bench_probs.get("1", implied_p1))
+                                        fair_px = float(bench_probs.get("X", implied_px)) if odds_x > 1.0 else 0.0
+                                        fair_p2 = float(bench_probs.get("2", implied_p2))
+                                    except Exception:
+                                        fair_p1, fair_px, fair_p2 = implied_p1, implied_px, implied_p2
+                                else:
+                                    fair_p1, fair_px, fair_p2 = implied_p1, implied_px, implied_p2
+
+                            # 4. Multi-Outcome Scanning (1, X, 2) for maximum Expected Value (EV = p * Odds - 1)
+                            eval_candidates = [
+                                ("1", fair_p1, odds_1, (fair_p1 * odds_1 - 1.0) * 100.0),
+                                ("2", fair_p2, odds_2, (fair_p2 * odds_2 - 1.0) * 100.0)
+                            ]
+                            if odds_x > 1.0 and fair_px > 0:
+                                eval_candidates.append(("X", fair_px, odds_x, (fair_px * odds_x - 1.0) * 100.0))
+
+                            best_sel, best_prob, best_odds, best_ev = max(eval_candidates, key=lambda x: x[3])
+                            ev_pct = round(best_ev, 1)
+
+                            # 5. Capital Protection & 0.25x Kelly Validation (Bounds: 1.25 - 3.50 odds)
                             status = "REJECTED"
-                            badge_text = "❌ ELVETVE"
                             badge_color = "rose"
-                            rej_reason = "Bukmékeri árrés levonás, nincs tiszta +EV él."
-                            
-                            if ev_pct > 8.0:
+
+                            if ev_pct >= 5.0 and (config.MIN_ODDS_FLOOR <= best_odds <= config.MAX_ODDS_CEILING) and vig_pct <= 10.0:
                                 status = "SELECTED_DAILY"
                                 badge_text = f"💎 KIVÁLASZTVA (+{ev_pct}% EV)"
                                 badge_color = "emerald"
-                                rej_reason = "Pozitív várható értékű értékfogadás."
-                            elif odds_1 < 1.30:
+                                sel_name = "Hazai (1)" if best_sel == "1" else ("Döntetlen (X)" if best_sel == "X" else "Vendég (2)")
+                                rej_reason = (
+                                    f"Pozitív várható értékű értékfogadás (+{ev_pct}% EV): "
+                                    f"{sel_name} @ {best_odds:.2f} (Modellezett esély: {best_prob*100:.1f}%, Fair odds: {1.0/best_prob:.2f})."
+                                )
+                            elif best_odds < 1.30:
                                 badge_text = "❌ BUKMÉKERI CSAPDA (Alacsony odds)"
-                                rej_reason = f"Túl alacsony ({odds_1:.2f}) odds, {vig_pct}% bukmékeri árrés."
+                                rej_reason = f"Túl alacsony ({best_odds:.2f}) odds, {vig_pct}% bukmékeri árrés."
                             elif vig_pct > 10.0:
                                 badge_text = f"❌ MAGAS ÁRRÉS ({vig_pct}% Vig)"
                                 rej_reason = f"A bukméker {vig_pct}%-os levonással dolgozik ezen a piacon."
-                            
+                            elif ev_pct < 0:
+                                badge_text = "❌ ELVETVE"
+                                rej_reason = f"Bukmékeri árrés ({vig_pct}% Vig), nincs tiszta +EV él ({ev_pct}% EV)."
+                            else:
+                                badge_text = f"⚠️ HATÁRESET (+{ev_pct}% EV)"
+                                badge_color = "amber"
+                                rej_reason = f"Az él (+{ev_pct}%) nem éri el a szigorú +5.0%-os tőkevédelmi küszöböt."
+
                             parsed_matches.append({
                                 "event_code": display_code,
                                 "match_id": f"SZ_{display_code}",
@@ -349,9 +449,9 @@ class SzerencsejatekCollector:
                                 "odds_1": odds_1,
                                 "odds_x": odds_x,
                                 "odds_2": odds_2,
-                                "model_p_1": fair_p1,
-                                "model_p_x": fair_px,
-                                "model_p_2": fair_p2,
+                                "model_p_1": round(fair_p1, 4),
+                                "model_p_x": round(fair_px, 4),
+                                "model_p_2": round(fair_p2, 4),
                                 "vig_percent": vig_pct,
                                 "ev_percent": ev_pct,
                                 "status": status,

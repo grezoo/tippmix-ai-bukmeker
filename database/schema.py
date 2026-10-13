@@ -206,11 +206,40 @@ CREATE TABLE IF NOT EXISTS lotto_winning_history (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(game_type, draw_date, package_name, ticket_id)
 );
+
+CREATE TABLE IF NOT EXISTS engine_run_diagnostics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_date TEXT NOT NULL,
+    last_updated TEXT,
+    run_timestamp TEXT,
+    matches_scanned INTEGER NOT NULL DEFAULT 0,
+    matches_evaluated INTEGER NOT NULL DEFAULT 0,
+    plus_ev_count INTEGER NOT NULL DEFAULT 0,
+    execution_time_seconds REAL DEFAULT 0.0,
+    status_code TEXT NOT NULL DEFAULT 'PENDING_RUN',
+    status_message TEXT NOT NULL,
+    raw_payload TEXT,
+    cycle_log_json TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS daily_tickets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticket_type TEXT NOT NULL DEFAULT 'daily',
+    ticket_date TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'SUBMITTED',
+    event_codes TEXT NOT NULL,
+    total_stake_huf REAL NOT NULL DEFAULT 0.0,
+    strategy_badge TEXT,
+    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(ticket_type, ticket_date)
+);
 """
 
-def init_db():
-    config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(config.DB_PATH)
+def init_db(db_path=None):
+    target_path = Path(db_path) if db_path else config.DB_PATH
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(target_path)
     cursor = conn.cursor()
     cursor.executescript(SCHEMA_SQL)
     conn.commit()
@@ -219,3 +248,4 @@ def init_db():
 if __name__ == "__main__":
     init_db()
     print(f"Database initialized successfully at {config.DB_PATH}")
+

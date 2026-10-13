@@ -10,183 +10,271 @@ from database.schema import init_db
 
 class DatabaseManager:
     def __init__(self, db_path=None):
-        self.db_path = db_path or config.DB_PATH
-        init_db()
+        from pathlib import Path
+        self.db_path = Path(db_path) if db_path else config.DB_PATH
+        init_db(self.db_path)
         self._ensure_migrations()
 
     def _ensure_migrations(self):
         try:
             with self.get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("PRAGMA table_info(virtual_bets)")
-                columns = [row[1] for row in cursor.fetchall()]
-                if "schedule" not in columns:
-                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN schedule TEXT")
-                if "event_code" not in columns:
-                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN event_code TEXT")
-                if "final_score" not in columns:
-                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN final_score TEXT")
-                if "radar_url" not in columns:
-                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN radar_url TEXT")
-                if "betradar_id" not in columns:
-                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN betradar_id TEXT")
-                if "is_live" not in columns:
-                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN is_live INTEGER DEFAULT 0")
-                if "confirmed_by_user" not in columns:
-                    cursor.execute("ALTER TABLE virtual_bets ADD COLUMN confirmed_by_user INTEGER DEFAULT 0")
-                    cursor.execute("UPDATE virtual_bets SET confirmed_by_user = 1 WHERE status IN ('WON', 'LOST', 'VOID')")
+                cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
+                existing_tables = set(row[0] for row in cursor.fetchall())
 
-                # Backfill virtual_bets schedule & radar from shadow_matches
+                # 1. System state table
                 cursor.execute("""
-                    UPDATE virtual_bets 
-                    SET schedule = (
-                        SELECT COALESCE(s.schedule, s.created_at) 
-                        FROM shadow_matches s 
-                        WHERE s.event_code = virtual_bets.event_code 
-                           OR s.match_id = virtual_bets.match_id 
-                        LIMIT 1
+                    CREATE TABLE IF NOT EXISTS system_state (
+                        key TEXT PRIMARY KEY,
+                        value TEXT,
+                        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                     )
-                    WHERE (schedule IS NULL OR schedule = '') AND event_code != 'EU_OPT'
-                """)
-                cursor.execute("""
-                    UPDATE virtual_bets 
-                    SET radar_url = (
-                        SELECT s.radar_url 
-                        FROM shadow_matches s 
-                        WHERE s.event_code = virtual_bets.event_code 
-                           OR s.match_id = virtual_bets.match_id 
-                        LIMIT 1
-                    )
-                    WHERE (radar_url IS NULL OR radar_url = '') AND event_code != 'EU_OPT'
-                """)
-                cursor.execute("""
-                    UPDATE virtual_bets 
-                    SET betradar_id = (
-                        SELECT s.betradar_id 
-                        FROM shadow_matches s 
-                        WHERE s.event_code = virtual_bets.event_code 
-                           OR s.match_id = virtual_bets.match_id 
-                        LIMIT 1
-                    )
-                    WHERE (betradar_id IS NULL OR betradar_id = '') AND event_code != 'EU_OPT'
                 """)
 
-                cursor.execute("PRAGMA table_info(shadow_matches)")
-                shadow_cols = [row[1] for row in cursor.fetchall()]
-                if "radar_url" not in shadow_cols:
-                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN radar_url TEXT")
-                if "betradar_id" not in shadow_cols:
-                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN betradar_id TEXT")
-                if "is_live" not in shadow_cols:
-                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN is_live INTEGER DEFAULT 0")
-                if "is_recommended" not in shadow_cols:
-                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN is_recommended INTEGER DEFAULT 0")
-                if "package_type" not in shadow_cols:
-                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN package_type TEXT")
-                if "recommended_selection" not in shadow_cols:
-                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN recommended_selection TEXT")
-                if "recommended_odds" not in shadow_cols:
-                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN recommended_odds REAL")
-                if "is_placed" not in shadow_cols:
-                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN is_placed INTEGER DEFAULT 0")
-                if "stake_huf" not in shadow_cols:
-                    cursor.execute("ALTER TABLE shadow_matches ADD COLUMN stake_huf REAL")
-                
-                # Clean slate reset: start fresh from 100,000 HUF for live betting
-                cursor.execute("CREATE TABLE IF NOT EXISTS system_state (key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
-                cursor.execute("SELECT value FROM system_state WHERE key = 'clean_slate_2026_09_07'")
-                clean_row = cursor.fetchone()
-                if not clean_row:
-                    cursor.execute("DELETE FROM virtual_bets")
-                    cursor.execute("DELETE FROM bankroll_history")
+                # 2. Engine run diagnostics table
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS engine_run_diagnostics (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        run_date TEXT NOT NULL,
+                        last_updated TEXT,
+                        run_timestamp TEXT,
+                        matches_scanned INTEGER NOT NULL DEFAULT 0,
+                        matches_evaluated INTEGER NOT NULL DEFAULT 0,
+                        plus_ev_count INTEGER NOT NULL DEFAULT 0,
+                        execution_time_seconds REAL DEFAULT 0.0,
+                        status_code TEXT NOT NULL DEFAULT 'PENDING_RUN',
+                        status_message TEXT NOT NULL,
+                        raw_payload TEXT,
+                        cycle_log_json TEXT,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    )
+                """)
+                try:
+                    cursor.execute("PRAGMA table_info(engine_run_diagnostics)")
+                    diag_cols = set(r[1] for r in cursor.fetchall())
+                    for col_name, col_type in [
+                        ("execution_time_seconds", "REAL DEFAULT 0.0"),
+                        ("run_timestamp", "TEXT"),
+                        ("cycle_log_json", "TEXT"),
+                        ("raw_payload", "TEXT"),
+                        ("last_updated", "TEXT"),
+                    ]:
+                        if col_name not in diag_cols:
+                            cursor.execute(f"ALTER TABLE engine_run_diagnostics ADD COLUMN {col_name} {col_type}")
+                except Exception:
+                    pass
+
+                # 3. Daily tickets table
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS daily_tickets (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        ticket_type TEXT NOT NULL DEFAULT 'daily',
+                        ticket_date TEXT NOT NULL,
+                        status TEXT NOT NULL DEFAULT 'SUBMITTED',
+                        event_codes TEXT NOT NULL,
+                        total_stake_huf REAL NOT NULL DEFAULT 0.0,
+                        strategy_badge TEXT,
+                        submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        UNIQUE(ticket_type, ticket_date)
+                    )
+                """)
+
+                # 4. Virtual bets migrations
+                if "virtual_bets" in existing_tables:
+                    try:
+                        cursor.execute("PRAGMA table_info(virtual_bets)")
+                        columns = [row[1] for row in cursor.fetchall()]
+                        for col_name, col_type in [
+                            ("schedule", "TEXT"),
+                            ("event_code", "TEXT"),
+                            ("final_score", "TEXT"),
+                            ("radar_url", "TEXT"),
+                            ("betradar_id", "TEXT"),
+                            ("is_live", "INTEGER DEFAULT 0"),
+                            ("confirmed_by_user", "INTEGER DEFAULT 0"),
+                        ]:
+                            if col_name not in columns:
+                                cursor.execute(f"ALTER TABLE virtual_bets ADD COLUMN {col_name} {col_type}")
+                        if "confirmed_by_user" not in columns:
+                            cursor.execute("UPDATE virtual_bets SET confirmed_by_user = 1 WHERE status IN ('WON', 'LOST', 'VOID')")
+
+                        # Auto-void ancient expired unconfirmed virtual bets older than 2 days
+                        cursor.execute("""
+                            UPDATE virtual_bets 
+                            SET status = 'VOID' 
+                            WHERE status = 'PENDING' 
+                              AND confirmed_by_user = 0 
+                              AND (
+                                  (schedule IS NOT NULL AND schedule != '' AND schedule < date('now', '-2 days'))
+                                  OR ((schedule IS NULL OR schedule = '') AND placed_at IS NOT NULL AND placed_at < date('now', '-2 days'))
+                              )
+                        """)
+                    except Exception:
+                        pass
+
+
+                    # Backfill from shadow_matches if shadow_matches exists
+                    if "shadow_matches" in existing_tables:
+                        try:
+                            cursor.execute("""
+                                UPDATE virtual_bets 
+                                SET schedule = (
+                                    SELECT COALESCE(s.schedule, s.created_at) 
+                                    FROM shadow_matches s 
+                                    WHERE s.event_code = virtual_bets.event_code 
+                                       OR s.match_id = virtual_bets.match_id 
+                                    LIMIT 1
+                                )
+                                WHERE (schedule IS NULL OR schedule = '') AND event_code != 'EU_OPT'
+                            """)
+                            cursor.execute("""
+                                UPDATE virtual_bets 
+                                SET radar_url = (
+                                    SELECT s.radar_url 
+                                    FROM shadow_matches s 
+                                    WHERE s.event_code = virtual_bets.event_code 
+                                       OR s.match_id = virtual_bets.match_id 
+                                    LIMIT 1
+                                )
+                                WHERE (radar_url IS NULL OR radar_url = '') AND event_code != 'EU_OPT'
+                            """)
+                            cursor.execute("""
+                                UPDATE virtual_bets 
+                                SET betradar_id = (
+                                    SELECT s.betradar_id 
+                                    FROM shadow_matches s 
+                                    WHERE s.event_code = virtual_bets.event_code 
+                                       OR s.match_id = virtual_bets.match_id 
+                                    LIMIT 1
+                                )
+                                WHERE (betradar_id IS NULL OR betradar_id = '') AND event_code != 'EU_OPT'
+                            """)
+                        except Exception:
+                            pass
+
+                # 5. Shadow matches migrations
+                if "shadow_matches" in existing_tables:
+                    try:
+                        cursor.execute("PRAGMA table_info(shadow_matches)")
+                        shadow_cols = [row[1] for row in cursor.fetchall()]
+                        for col_name, col_type in [
+                            ("radar_url", "TEXT"),
+                            ("betradar_id", "TEXT"),
+                            ("is_live", "INTEGER DEFAULT 0"),
+                            ("is_recommended", "INTEGER DEFAULT 0"),
+                            ("package_type", "TEXT"),
+                            ("recommended_selection", "TEXT"),
+                            ("recommended_odds", "REAL"),
+                            ("is_placed", "INTEGER DEFAULT 0"),
+                            ("stake_huf", "REAL"),
+                        ]:
+                            if col_name not in shadow_cols:
+                                cursor.execute(f"ALTER TABLE shadow_matches ADD COLUMN {col_name} {col_type}")
+                    except Exception:
+                        pass
+
+                # 6. Clean slate reset
+                if "virtual_bets" in existing_tables and "bankroll_history" in existing_tables:
+                    try:
+                        cursor.execute("SELECT value FROM system_state WHERE key = 'clean_slate_2026_09_07'")
+                        clean_row = cursor.fetchone()
+                        if not clean_row:
+                            cursor.execute("DELETE FROM virtual_bets")
+                            cursor.execute("DELETE FROM bankroll_history")
+                            cursor.execute("""
+                                INSERT INTO bankroll_history (
+                                    bankroll_huf, free_capital_huf, locked_capital_huf,
+                                    total_pnl_huf, roi_percentage, drawdown_percentage,
+                                    event_type, notes, timestamp
+                                ) VALUES (100000.0, 100000.0, 0.0, 0.0, 0.0, 0.0, 'CLEAN_SLATE_RESET', 'Tiszta lap indítás: 100 000 Ft éles alaptőke.', CURRENT_TIMESTAMP)
+                            """)
+                            cursor.execute("INSERT INTO system_state (key, value, updated_at) VALUES ('clean_slate_2026_09_07', 'DONE', CURRENT_TIMESTAMP)")
+                    except Exception:
+                        pass
+
+                # 7. Bug reports table
+                try:
                     cursor.execute("""
-                        INSERT INTO bankroll_history (
-                            bankroll_huf, free_capital_huf, locked_capital_huf,
-                            total_pnl_huf, roi_percentage, drawdown_percentage,
-                            event_type, notes, timestamp
-                        ) VALUES (100000.0, 100000.0, 0.0, 0.0, 0.0, 0.0, 'CLEAN_SLATE_RESET', 'Tiszta lap indítás: 100 000 Ft éles alaptőke.', CURRENT_TIMESTAMP)
+                        CREATE TABLE IF NOT EXISTS bug_reports (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            title TEXT,
+                            description TEXT NOT NULL,
+                            category TEXT DEFAULT 'Általános',
+                            status TEXT DEFAULT 'OPEN',
+                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                            resolved_at TIMESTAMP,
+                            resolution_notes TEXT
+                        )
                     """)
-                    cursor.execute("INSERT INTO system_state (key, value, updated_at) VALUES ('clean_slate_2026_09_07', 'DONE', CURRENT_TIMESTAMP)")
-                    conn.commit()
-                
-                # Bug reports table for user feedback and error tracking
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS bug_reports (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        title TEXT,
-                        description TEXT NOT NULL,
-                        category TEXT DEFAULT 'Általános',
-                        status TEXT DEFAULT 'OPEN',
-                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                        resolved_at TIMESTAMP,
-                        resolution_notes TEXT
-                    )
-                """)
+                except Exception:
+                    pass
 
-                # Lotto winning history table for permanent AI learning and verification
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS lotto_winning_history (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        game_type TEXT NOT NULL,
-                        draw_date TEXT NOT NULL,
-                        draw_week TEXT,
-                        draw_text TEXT,
-                        package_name TEXT NOT NULL,
-                        ticket_id INTEGER NOT NULL,
-                        played_main TEXT NOT NULL,
-                        played_euro TEXT,
-                        drawn_main TEXT NOT NULL,
-                        drawn_euro TEXT,
-                        hits_main INTEGER NOT NULL,
-                        hits_euro INTEGER DEFAULT 0,
-                        hit_numbers_main TEXT,
-                        hit_numbers_euro TEXT,
-                        tier_category TEXT NOT NULL,
-                        tier_name TEXT NOT NULL,
-                        payout_ft TEXT NOT NULL,
-                        payout_amount REAL DEFAULT 0.0,
-                        learning_features TEXT,
-                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                        UNIQUE(game_type, draw_date, package_name, ticket_id)
-                    )
-                """)
+                # 8. Lotto winning history table and seed
+                try:
+                    cursor.execute("""
+                        CREATE TABLE IF NOT EXISTS lotto_winning_history (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            game_type TEXT NOT NULL,
+                            draw_date TEXT NOT NULL,
+                            draw_week TEXT,
+                            draw_text TEXT,
+                            package_name TEXT NOT NULL,
+                            ticket_id INTEGER NOT NULL,
+                            played_main TEXT NOT NULL,
+                            played_euro TEXT,
+                            drawn_main TEXT NOT NULL,
+                            drawn_euro TEXT,
+                            hits_main INTEGER NOT NULL,
+                            hits_euro INTEGER DEFAULT 0,
+                            hit_numbers_main TEXT,
+                            hit_numbers_euro TEXT,
+                            tier_category TEXT NOT NULL,
+                            tier_name TEXT NOT NULL,
+                            payout_ft TEXT NOT NULL,
+                            payout_amount REAL DEFAULT 0.0,
+                            learning_features TEXT,
+                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                            UNIQUE(game_type, draw_date, package_name, ticket_id)
+                        )
+                    """)
+                    cursor.execute("""
+                        INSERT OR IGNORE INTO lotto_winning_history (
+                            game_type, draw_date, draw_week, draw_text,
+                            package_name, ticket_id,
+                            played_main, played_euro,
+                            drawn_main, drawn_euro,
+                            hits_main, hits_euro,
+                            hit_numbers_main, hit_numbers_euro,
+                            tier_category, tier_name,
+                            payout_ft, payout_amount,
+                            learning_features
+                        ) VALUES 
+                        (
+                            'Eurojackpot', '2026.09.15.', '38', '2026. 38. hét (Kedd, 2026.09.15.)',
+                            'Optimum', 1,
+                            '[7, 11, 16, 27, 42]', '[7, 8]',
+                            '[5, 6, 10, 27, 42]', '[1, 8]',
+                            2, 1,
+                            '[27, 42]', '[8]',
+                            'XII.', '2+1',
+                            '4 250 Ft', 4250.0,
+                            '{"strategy": "Gauss_Sum_103", "pair": "27-42", "euro_pair": "7-8", "model_learning": "Bázisszámok 27 és 42 igazolva, Gauss 103 centrum"}'
+                        ),
+                        (
+                            'Eurojackpot', '2026.09.15.', '38', '2026. 38. hét (Kedd, 2026.09.15.)',
+                            'Optimum', 4,
+                            '[11, 16, 27, 32, 42]', '[1, 5]',
+                            '[5, 6, 10, 27, 42]', '[1, 8]',
+                            2, 1,
+                            '[27, 42]', '[1]',
+                            'XII.', '2+1',
+                            '4 250 Ft', 4250.0,
+                            '{"strategy": "Gauss_Sum_128", "pair": "27-42", "euro_pair": "1-5", "model_learning": "Anti-crowd filter és 42-es bázisszám megerősítve"}'
+                        )
+                    """)
+                except Exception:
+                    pass
 
-                # Seed the confirmed 2026.09.15 Tuesday Optimum double win (#1 and #4)
-                cursor.execute("""
-                    INSERT OR IGNORE INTO lotto_winning_history (
-                        game_type, draw_date, draw_week, draw_text,
-                        package_name, ticket_id,
-                        played_main, played_euro,
-                        drawn_main, drawn_euro,
-                        hits_main, hits_euro,
-                        hit_numbers_main, hit_numbers_euro,
-                        tier_category, tier_name,
-                        payout_ft, payout_amount,
-                        learning_features
-                    ) VALUES 
-                    (
-                        'Eurojackpot', '2026.09.15.', '38', '2026. 38. hét (Kedd, 2026.09.15.)',
-                        'Optimum', 1,
-                        '[7, 11, 16, 27, 42]', '[7, 8]',
-                        '[5, 6, 10, 27, 42]', '[1, 8]',
-                        2, 1,
-                        '[27, 42]', '[8]',
-                        'XII.', '2+1',
-                        '4 250 Ft', 4250.0,
-                        '{"strategy": "Gauss_Sum_103", "pair": "27-42", "euro_pair": "7-8", "model_learning": "Bázisszámok 27 és 42 igazolva, Gauss 103 centrum"}'
-                    ),
-                    (
-                        'Eurojackpot', '2026.09.15.', '38', '2026. 38. hét (Kedd, 2026.09.15.)',
-                        'Optimum', 4,
-                        '[11, 16, 27, 32, 42]', '[1, 5]',
-                        '[5, 6, 10, 27, 42]', '[1, 8]',
-                        2, 1,
-                        '[27, 42]', '[1]',
-                        'XII.', '2+1',
-                        '4 250 Ft', 4250.0,
-                        '{"strategy": "Gauss_Sum_128", "pair": "27-42", "euro_pair": "1-5", "model_learning": "Anti-crowd filter és 42-es bázisszám megerősítve"}'
-                    )
-                """)
                 conn.commit()
         except Exception:
             pass
@@ -581,36 +669,369 @@ class DatabaseManager:
             self.record_bankroll_snapshot("BET_PLACED", f"Placed bet #{bet_id} on {bet_data['match_desc']} ({bet_data['selection']} @ {bet_data['odds_taken']})")
             return bet_id
 
-    def confirm_bet(self, bet_id: int, stake_huf: Optional[float] = None) -> bool:
+    def confirm_bet(
+        self,
+        target: Optional[Any] = None,
+        stake_huf: Optional[float] = None,
+        confirmed: bool = True,
+        match_id: Optional[str] = None,
+        bet_id: Optional[int] = None,
+        event_code: Optional[str] = None,
+        **kwargs
+    ) -> bool:
+        """
+        Unified bet confirmation & toggle method.
+        Supports:
+        - Bidirectional toggling (confirmed=True/False)
+        - Identification by event_code, match_id, or integer bet_id
+        - Automatic stake clamping (stake_huf >= 0.0, no negative values)
+        - Seamless insertion into virtual_bets from shadow_matches if not yet created
+        Returns True if successful, False if target not found.
+        """
+        if "confirmed" in kwargs:
+            confirmed = bool(kwargs["confirmed"])
+
+        if isinstance(target, bool):
+            confirmed = target
+            target = None
+        if isinstance(stake_huf, bool):
+            confirmed = stake_huf
+            stake_huf = None
+
+        if target is not None:
+            if isinstance(target, int):
+                if bet_id is None:
+                    bet_id = target
+            elif isinstance(target, str):
+                t_str = target.strip()
+                if t_str.isdigit() and len(t_str) < 5 and not match_id and not event_code and bet_id is None:
+                    bet_id = int(t_str)
+                else:
+                    if not event_code:
+                        event_code = t_str
+
+        clean_event_code = str(event_code).strip() if event_code is not None else ""
+        if clean_event_code.startswith("SZ_"):
+            if not match_id:
+                match_id = clean_event_code
+            clean_event_code = clean_event_code.replace("SZ_", "")
+
+        clean_match_id = str(match_id).strip() if match_id is not None else ""
+        if clean_match_id and not clean_event_code and clean_match_id.startswith("SZ_"):
+            clean_event_code = clean_match_id.replace("SZ_", "")
+        if clean_event_code and not clean_match_id:
+            clean_match_id = f"SZ_{clean_event_code}"
+
+        clamped_stake = None
+        if stake_huf is not None:
+            try:
+                clamped_stake = max(0.0, float(stake_huf))
+            except (ValueError, TypeError):
+                clamped_stake = None
+
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            if stake_huf and float(stake_huf) > 0:
+
+            # --- CASE A: UNCONFIRM / TOGGLE OFF (confirmed == False) ---
+            if not confirmed:
+                updated_count = 0
+                if bet_id:
+                    cursor.execute("UPDATE virtual_bets SET confirmed_by_user = 0 WHERE id = ?", (bet_id,))
+                    updated_count += cursor.rowcount
+                    cursor.execute("SELECT event_code, match_id FROM virtual_bets WHERE id = ?", (bet_id,))
+                    r = cursor.fetchone()
+                    if r:
+                        cursor.execute("UPDATE shadow_matches SET is_placed = 0 WHERE event_code = ? OR match_id = ?", (r["event_code"], r["match_id"]))
+                        updated_count += cursor.rowcount
+                if clean_event_code or clean_match_id:
+                    cursor.execute("""
+                        UPDATE virtual_bets
+                        SET confirmed_by_user = 0
+                        WHERE event_code = ? OR match_id = ?
+                    """, (clean_event_code, clean_match_id))
+                    updated_count += cursor.rowcount
+
+                    cursor.execute("""
+                        UPDATE shadow_matches
+                        SET is_placed = 0
+                        WHERE event_code = ? OR match_id = ?
+                    """, (clean_event_code, clean_match_id))
+                    updated_count += cursor.rowcount
+
+                conn.commit()
+                if updated_count > 0:
+                    self.record_bankroll_snapshot("BET_UNCONFIRMED_BY_USER", f"Visszavont fogadás: {clean_event_code or clean_match_id or bet_id}.")
+                    return True
+                return False
+
+            # --- CASE B: CONFIRM / TOGGLE ON (confirmed == True) ---
+            # Step B1: Look up in virtual_bets first
+            target_row = None
+            if bet_id:
+                cursor.execute("SELECT id, odds_taken, stake_huf, event_code, match_id FROM virtual_bets WHERE id = ?", (bet_id,))
+                target_row = cursor.fetchone()
+            if not target_row and (clean_event_code or clean_match_id):
+                cursor.execute("""
+                    SELECT id, odds_taken, stake_huf, event_code, match_id FROM virtual_bets
+                    WHERE event_code = ? OR match_id = ?
+                    ORDER BY id DESC LIMIT 1
+                """, (clean_event_code, clean_match_id))
+                target_row = cursor.fetchone()
+
+            if target_row:
+                b_id = target_row["id"]
+                odds = float(target_row["odds_taken"] or 1.5)
+                final_stake = clamped_stake if clamped_stake is not None else float(target_row["stake_huf"] or 1500.0)
+
                 cursor.execute("""
                     UPDATE virtual_bets
-                    SET confirmed_by_user = 1, stake_huf = ?, potential_payout_huf = ? * odds_taken
+                    SET confirmed_by_user = 1,
+                        stake_huf = ?,
+                        potential_payout_huf = ROUND(? * ?)
                     WHERE id = ?
-                """, (float(stake_huf), float(stake_huf), bet_id))
-            else:
+                """, (final_stake, final_stake, odds, b_id))
+
+                ev_c = target_row["event_code"] or clean_event_code
+                m_id = target_row["match_id"] or clean_match_id or f"SZ_{ev_c}"
+                cursor.execute("""
+                    UPDATE shadow_matches
+                    SET is_placed = 1, stake_huf = ?
+                    WHERE event_code = ? OR match_id = ?
+                """, (final_stake, ev_c, m_id))
+
+                conn.commit()
+                self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Feladott szelvény rögzítve: #{b_id} ({ev_c}).")
+                return True
+
+            # Step B2: If not in virtual_bets, check shadow_matches
+            if clean_event_code or clean_match_id:
+                cursor.execute("""
+                    SELECT * FROM shadow_matches
+                    WHERE event_code = ? OR match_id = ?
+                    LIMIT 1
+                """, (clean_event_code, clean_match_id))
+                shadow_row = cursor.fetchone()
+                if shadow_row:
+                    m = dict(shadow_row)
+                    sel = m.get("recommended_selection") or ("1" if m.get("odds_1", 1.0) <= m.get("odds_2", 99.0) else "2")
+                    odds = float(m.get("recommended_odds") or (m.get("odds_1") if sel == "1" else m.get("odds_2", 1.5)))
+                    final_stake = clamped_stake if clamped_stake is not None else float(m.get("stake_huf") or 1500.0)
+
+                    cursor.execute("""
+                        INSERT INTO virtual_bets (
+                            match_id, event_code, match_desc, sport, league, schedule, bet_market, selection,
+                            odds_taken, model_probability, market_vig_free_prob, ev_percentage,
+                            stake_huf, potential_payout_huf, status, rationale, math_reasoning, risk_mode,
+                            confirmed_by_user, radar_url, betradar_id, is_live
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        m.get("match_id", clean_match_id or f"SZ_{clean_event_code}"),
+                        str(m.get("event_code", clean_event_code)),
+                        m.get("match_desc", ""),
+                        m.get("sport", "football"),
+                        m.get("league", ""),
+                        m.get("schedule", ""),
+                        "1X2",
+                        sel,
+                        odds,
+                        float(m.get("model_p_1", 0.5)),
+                        round(1.0 / (1.0 + m.get("vig_percent", 6.0) / 100.0), 2),
+                        float(m.get("ev_percent", 5.0)),
+                        final_stake,
+                        round(final_stake * odds),
+                        m.get("rejection_summary") or "Valós +EV értékfogadás a Szerencsejáték Zrt. kínálatából.",
+                        "Lottózói terminálon feladott éles szelvény.",
+                        "auto",
+                        1,
+                        m.get("radar_url"),
+                        m.get("betradar_id"),
+                        int(m.get("is_live", 0))
+                    ))
+                    new_id = cursor.lastrowid
+
+                    cursor.execute("""
+                        UPDATE shadow_matches
+                        SET is_placed = 1, stake_huf = ?
+                        WHERE event_code = ? OR match_id = ?
+                    """, (final_stake, clean_event_code, clean_match_id or f"SZ_{clean_event_code}"))
+
+                    conn.commit()
+                    self.record_bankroll_snapshot("BET_PLACED", f"Placed bet #{new_id} on {m.get('match_desc', '')}")
+                    self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Feladott szelvény rögzítve: #{new_id}.")
+                    return True
+
+            return False
+
+    # =========================================================================
+    # TICKET PERSISTENCE & DAILY SLIP OPERATIONS (Milestone M2)
+    # =========================================================================
+    def record_ticket_submission(
+        self,
+        ticket_type: str,
+        ticket_date: str,
+        event_codes: List[str],
+        total_stake_huf: float,
+        strategy_badge: str = ""
+    ) -> int:
+        """
+        Inserts or updates daily_tickets table with SUBMITTED status.
+        Also marks each constituent event_code as confirmed_by_user in virtual_bets.
+        Returns the ticket ID (> 0).
+        """
+        clean_type = str(ticket_type or "daily").strip()
+        clean_date = str(ticket_date or datetime.now().strftime("%Y-%m-%d")).strip()
+        clean_stake = max(0.0, float(total_stake_huf or 0.0))
+        clean_badge = str(strategy_badge or "").strip()
+
+        if isinstance(event_codes, list):
+            clean_codes = [str(c).strip() for c in event_codes if str(c).strip()]
+        elif isinstance(event_codes, str):
+            try:
+                parsed = json.loads(event_codes)
+                clean_codes = [str(c).strip() for c in parsed if str(c).strip()]
+            except Exception:
+                clean_codes = [event_codes.strip()]
+        else:
+            clean_codes = []
+
+        serialized_codes = json.dumps(clean_codes)
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO daily_tickets (
+                    ticket_type, ticket_date, status, event_codes,
+                    total_stake_huf, strategy_badge, submitted_at
+                ) VALUES (?, ?, 'SUBMITTED', ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(ticket_type, ticket_date) DO UPDATE SET
+                    status = 'SUBMITTED',
+                    event_codes = excluded.event_codes,
+                    total_stake_huf = excluded.total_stake_huf,
+                    strategy_badge = excluded.strategy_badge,
+                    submitted_at = CURRENT_TIMESTAMP
+            """, (clean_type, clean_date, serialized_codes, clean_stake, clean_badge))
+
+            row_id = cursor.lastrowid
+            if not row_id or row_id <= 0:
+                cursor.execute("SELECT id FROM daily_tickets WHERE ticket_type = ? AND ticket_date = ?", (clean_type, clean_date))
+                r = cursor.fetchone()
+                row_id = r[0] if r else 1
+
+            # Cascade confirmation to virtual_bets and shadow_matches for all constituent codes
+            for code in clean_codes:
                 cursor.execute("""
                     UPDATE virtual_bets
                     SET confirmed_by_user = 1
-                    WHERE id = ?
-                """, (bet_id,))
-
-            # Also update shadow_matches if event_code is linked
-            cursor.execute("SELECT event_code, match_id, stake_huf FROM virtual_bets WHERE id = ?", (bet_id,))
-            brow = cursor.fetchone()
-            if brow:
-                st = float(stake_huf) if stake_huf else float(brow["stake_huf"] or 1500.0)
-                cursor.execute("""
-                    UPDATE shadow_matches 
-                    SET is_placed = 1, stake_huf = ? 
                     WHERE event_code = ? OR match_id = ?
-                """, (st, brow["event_code"], brow["match_id"]))
+                """, (code, f"SZ_{code}"))
+                cursor.execute("""
+                    UPDATE shadow_matches
+                    SET is_placed = 1
+                    WHERE event_code = ? OR match_id = ?
+                """, (code, f"SZ_{code}"))
 
             conn.commit()
-            self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Feladott szelvény rögzítve a terminálon: #{bet_id}.")
-            return cursor.rowcount > 0
+
+        self.record_bankroll_snapshot(
+            "TICKET_SUBMITTED",
+            f"Szelvény feladás rögzítve ({clean_type}, {clean_date}): {len(clean_codes)} esemény, {clean_stake:,.0f} Ft tét."
+        )
+        return int(row_id)
+
+    def get_ticket_submission_status(self, ticket_type: str, ticket_date: str) -> Optional[Dict[str, Any]]:
+        """
+        Retrieves submission details for a specific ticket type and date.
+        Returns dict or None.
+        """
+        clean_type = str(ticket_type or "daily").strip()
+        clean_date = str(ticket_date or datetime.now().strftime("%Y-%m-%d")).strip()
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT * FROM daily_tickets
+                WHERE ticket_type = ? AND ticket_date = ?
+                ORDER BY id DESC LIMIT 1
+            """, (clean_type, clean_date))
+            row = cursor.fetchone()
+            if not row:
+                return None
+
+            d = dict(row)
+            raw_codes = d.get("event_codes", "[]")
+            if isinstance(raw_codes, str) and (raw_codes.startswith("[") or raw_codes.startswith("{")):
+                try:
+                    d["event_codes"] = json.loads(raw_codes)
+                except Exception:
+                    d["event_codes"] = [raw_codes]
+            elif not isinstance(raw_codes, list):
+                d["event_codes"] = [str(raw_codes)]
+            d["total_stake_huf"] = float(d.get("total_stake_huf") or 0.0)
+            return d
+
+    def get_submitted_tickets(self, limit: int = 10) -> List[Dict[str, Any]]:
+        """
+        Returns the most recently submitted tickets for audit history.
+        """
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT * FROM daily_tickets
+                WHERE status = 'SUBMITTED'
+                ORDER BY submitted_at DESC, id DESC
+                LIMIT ?
+            """, (limit,))
+            rows = [dict(r) for r in cursor.fetchall()]
+            for d in rows:
+                raw_codes = d.get("event_codes", "[]")
+                if isinstance(raw_codes, str) and raw_codes.startswith("["):
+                    try:
+                        d["event_codes"] = json.loads(raw_codes)
+                    except Exception:
+                        d["event_codes"] = [raw_codes]
+                d["total_stake_huf"] = float(d.get("total_stake_huf") or 0.0)
+            return rows
+
+    def get_confirmed_event_codes_today(self) -> set:
+        """
+        Returns set of 5-digit event codes confirmed today across virtual_bets and daily_tickets.
+        """
+        today_str = datetime.now().strftime("%Y-%m-%d")
+        confirmed_codes = set()
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            # 1. From virtual_bets
+            cursor.execute("""
+                SELECT event_code FROM virtual_bets
+                WHERE confirmed_by_user = 1
+                  AND (
+                      (placed_at IS NOT NULL AND placed_at LIKE ?)
+                      OR (schedule IS NOT NULL AND schedule LIKE ?)
+                      OR status = 'PENDING'
+                  )
+            """, (f"{today_str}%", f"{today_str}%"))
+            for r in cursor.fetchall():
+                c = str(r[0] or "").strip()
+                if c:
+                    confirmed_codes.add(c)
+
+            # 2. From daily_tickets
+            cursor.execute("""
+                SELECT event_codes FROM daily_tickets
+                WHERE ticket_date = ? AND status = 'SUBMITTED'
+            """, (today_str,))
+            for r in cursor.fetchall():
+                raw = r[0]
+                if raw:
+                    try:
+                        parsed = json.loads(raw) if isinstance(raw, str) and raw.startswith("[") else [raw]
+                        for c in parsed:
+                            c_str = str(c).strip()
+                            if c_str:
+                                confirmed_codes.add(c_str)
+                    except Exception:
+                        pass
+        return confirmed_codes
 
     def get_pending_bets(self) -> List[Dict[str, Any]]:
         with self.get_connection() as conn:
@@ -898,6 +1319,8 @@ class DatabaseManager:
             cursor = conn.cursor()
             cursor.execute("""
                 SELECT s.*,
+                       COALESCE(s.ev_percent, v.ev_percentage, 0.0) AS ev_percent,
+                       COALESCE(v.ev_percentage, s.ev_percent, 0.0) AS ev_percentage,
                        COALESCE(s.recommended_odds, CASE WHEN s.odds_1 <= s.odds_2 THEN s.odds_1 ELSE s.odds_2 END) AS odds_taken,
                        COALESCE(s.recommended_selection, CASE WHEN s.odds_1 <= s.odds_2 THEN '1' ELSE '2' END) AS selection,
                        '1X2' AS bet_market,
@@ -924,6 +1347,10 @@ class DatabaseManager:
                 if not r.get("potential_payout_huf"):
                     r["potential_payout_huf"] = round(r["stake_huf"] * r["odds_taken"])
                 r["potential_payout_huf"] = round(float(r["potential_payout_huf"]))
+                if r.get("ev_percentage") is None and r.get("ev_percent") is not None:
+                    r["ev_percentage"] = r["ev_percent"]
+                if r.get("ev_percent") is None and r.get("ev_percentage") is not None:
+                    r["ev_percent"] = r["ev_percentage"]
             return rows
 
     def refresh_recommended_matches(self, package_type: str = "daily", limit: int = 4) -> List[Dict[str, Any]]:
@@ -991,72 +1418,22 @@ class DatabaseManager:
 
         return self.get_recommended_matches(package_type=package_type)
 
-    def confirm_bet_by_event_code(self, event_code: str, stake_huf: float = 1500.0) -> Optional[int]:
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            # 1. Update shadow_matches flag
-            cursor.execute("""
-                UPDATE shadow_matches 
-                SET is_placed = 1, stake_huf = ? 
-                WHERE event_code = ? OR match_id = ?
-            """, (stake_huf, str(event_code), f"SZ_{event_code}"))
-            
-            # 2. Check if already exists in virtual_bets
-            cursor.execute("SELECT id FROM virtual_bets WHERE event_code = ? OR match_id = ?", (str(event_code), f"SZ_{event_code}"))
-            existing = cursor.fetchone()
-            if existing:
-                bet_id = existing["id"]
-                cursor.execute("""
-                    UPDATE virtual_bets
-                    SET confirmed_by_user = 1, stake_huf = ?, potential_payout_huf = ? * odds_taken
-                    WHERE id = ?
-                """, (float(stake_huf), float(stake_huf), bet_id))
-                conn.commit()
-                self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Feladott szelvény rögzítve a terminálon: #{bet_id}.")
-                return bet_id
-            
-            # 3. If not in virtual_bets, copy full record from shadow_matches
-            cursor.execute("SELECT * FROM shadow_matches WHERE event_code = ? OR match_id = ? LIMIT 1", (str(event_code), f"SZ_{event_code}"))
-            match_row = cursor.fetchone()
-            if match_row:
-                m = dict(match_row)
-                sel = m.get("recommended_selection") or ("1" if m.get("odds_1", 1.0) <= m.get("odds_2", 99.0) else "2")
-                odds = m.get("recommended_odds") or (m.get("odds_1") if sel == "1" else m.get("odds_2", 1.5))
-                cursor.execute("""
-                    INSERT INTO virtual_bets (
-                        match_id, event_code, match_desc, sport, league, schedule, bet_market, selection,
-                        odds_taken, model_probability, market_vig_free_prob, ev_percentage,
-                        stake_huf, potential_payout_huf, status, rationale, math_reasoning, risk_mode,
-                        confirmed_by_user, radar_url, betradar_id, is_live
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    m.get("match_id", f"SZ_{event_code}"),
-                    str(event_code),
-                    m.get("match_desc", ""),
-                    m.get("sport", "football"),
-                    m.get("league", ""),
-                    m.get("schedule", ""),
-                    "1X2",
-                    sel,
-                    float(odds),
-                    float(m.get("model_p_1", 0.5)),
-                    round(1.0 / (1.0 + m.get("vig_percent", 6.0)/100.0), 2),
-                    float(m.get("ev_percent", 5.0)),
-                    float(stake_huf),
-                    round(float(stake_huf) * float(odds)),
-                    m.get("rejection_summary") or "Valós +EV értékfogadás a Szerencsejáték Zrt. kínálatából.",
-                    "Lottózói terminálon feladott éles szelvény.",
-                    "auto",
-                    1,
-                    m.get("radar_url"),
-                    m.get("betradar_id"),
-                    int(m.get("is_live", 0))
-                ))
-                new_id = cursor.lastrowid
-                conn.commit()
-                self.record_bankroll_snapshot("BET_PLACED", f"Placed bet #{new_id} on {m.get('match_desc', '')}")
-                self.record_bankroll_snapshot("BET_CONFIRMED_BY_USER", f"Feladott szelvény rögzítve a terminálon: #{new_id}.")
-                return new_id
+    def confirm_bet_by_event_code(self, event_code: str, stake_huf: float = 1500.0, confirmed: bool = True) -> Optional[int]:
+        clamped_stake = max(0.0, float(stake_huf)) if stake_huf is not None else 1500.0
+        success = self.confirm_bet(
+            event_code=str(event_code),
+            stake_huf=clamped_stake,
+            confirmed=confirmed
+        )
+        if success:
+            with self.get_connection() as conn:
+                r = conn.execute(
+                    "SELECT id FROM virtual_bets WHERE event_code = ? OR match_id = ? ORDER BY id DESC LIMIT 1",
+                    (str(event_code), f"SZ_{event_code}")
+                ).fetchone()
+                if r:
+                    return int(r[0])
+            return 1
         return None
 
     # =========================================================================
@@ -1289,5 +1666,192 @@ class DatabaseManager:
                 d["learning_features"] = json.loads(d["learning_features"]) if d.get("learning_features") else {}
                 results.append(d)
             return results
+
+    def record_engine_run_diagnostics(self, diagnostics: Dict[str, Any]) -> int:
+        """
+        Persists autonomous engine execution telemetry into engine_run_diagnostics
+        and updates the latest diagnostics snapshot in system_state under 'last_engine_diagnostics'.
+        Returns the inserted row ID.
+        Resilient against None values, non-serializable objects, and uninitialized tables.
+        """
+        if not isinstance(diagnostics, dict):
+            diagnostics = {}
+
+        def _safe_int(val, default: int = 0) -> int:
+            if val is None or val == "":
+                return default
+            try:
+                return int(val)
+            except (ValueError, TypeError):
+                return default
+
+        def _safe_float(val, default: float = 0.0) -> float:
+            if val is None or val == "":
+                return default
+            try:
+                return float(val)
+            except (ValueError, TypeError):
+                return default
+
+        def _safe_str(val, default: str = "") -> str:
+            if val is None:
+                return default
+            s = str(val).strip()
+            return s if s else default
+
+        now_dt = datetime.now()
+        run_date = _safe_str(diagnostics.get("run_date"), default=now_dt.strftime("%Y-%m-%d"))
+        last_updated = _safe_str(diagnostics.get("last_updated"), default=now_dt.strftime("%Y-%m-%d %H:%M"))
+        run_timestamp = _safe_str(diagnostics.get("run_timestamp"), default=now_dt.strftime("%Y-%m-%d %H:%M:%S"))
+        matches_scanned = _safe_int(diagnostics.get("matches_scanned"), default=0)
+        matches_evaluated = _safe_int(diagnostics.get("matches_evaluated"), default=0)
+        plus_ev_count = _safe_int(diagnostics.get("plus_ev_count"), default=0)
+        execution_time_seconds = _safe_float(diagnostics.get("execution_time_seconds"), default=0.0)
+        status_code = _safe_str(diagnostics.get("status_code"), default="PENDING_RUN")
+        status_message = _safe_str(diagnostics.get("status_message"), default="")
+
+        cycle_log = diagnostics.get("cycle_log")
+        if cycle_log is None:
+            cycle_log = []
+        if isinstance(cycle_log, (list, dict)):
+            try:
+                cycle_log_json = json.dumps(cycle_log, ensure_ascii=False, default=str)
+            except Exception:
+                cycle_log_json = str(cycle_log)
+        else:
+            cycle_log_json = str(cycle_log)
+
+        raw_payload = diagnostics.get("raw_payload")
+        if not raw_payload:
+            raw_payload = {
+                "run_date": run_date,
+                "last_updated": last_updated,
+                "run_timestamp": run_timestamp,
+                "matches_scanned": matches_scanned,
+                "matches_evaluated": matches_evaluated,
+                "plus_ev_count": plus_ev_count,
+                "execution_time_seconds": execution_time_seconds,
+                "status_code": status_code,
+                "status_message": status_message
+            }
+        try:
+            raw_payload_str = json.dumps(raw_payload, ensure_ascii=False, default=str) if isinstance(raw_payload, (dict, list)) else str(raw_payload)
+        except Exception:
+            raw_payload_str = str(raw_payload)
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            # Ensure engine_run_diagnostics table exists defensively
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS engine_run_diagnostics (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    run_date TEXT NOT NULL,
+                    last_updated TEXT,
+                    run_timestamp TEXT,
+                    matches_scanned INTEGER NOT NULL DEFAULT 0,
+                    matches_evaluated INTEGER NOT NULL DEFAULT 0,
+                    plus_ev_count INTEGER NOT NULL DEFAULT 0,
+                    execution_time_seconds REAL DEFAULT 0.0,
+                    status_code TEXT NOT NULL DEFAULT 'PENDING_RUN',
+                    status_message TEXT NOT NULL,
+                    raw_payload TEXT,
+                    cycle_log_json TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            cursor.execute("PRAGMA table_info(engine_run_diagnostics)")
+            table_cols = set(r[1] for r in cursor.fetchall())
+
+            insert_cols = ["run_date", "matches_scanned", "matches_evaluated", "plus_ev_count", "status_code", "status_message"]
+            insert_vals = [run_date, matches_scanned, matches_evaluated, plus_ev_count, status_code, status_message]
+
+            if "last_updated" in table_cols:
+                insert_cols.append("last_updated")
+                insert_vals.append(last_updated)
+            if "run_timestamp" in table_cols:
+                insert_cols.append("run_timestamp")
+                insert_vals.append(run_timestamp)
+            if "execution_time_seconds" in table_cols:
+                insert_cols.append("execution_time_seconds")
+                insert_vals.append(execution_time_seconds)
+            if "raw_payload" in table_cols:
+                insert_cols.append("raw_payload")
+                insert_vals.append(raw_payload_str)
+            if "cycle_log_json" in table_cols:
+                insert_cols.append("cycle_log_json")
+                insert_vals.append(cycle_log_json)
+
+            placeholders = ", ".join(["?"] * len(insert_cols))
+            col_str = ", ".join(insert_cols)
+            cursor.execute(f"INSERT INTO engine_run_diagnostics ({col_str}) VALUES ({placeholders})", tuple(insert_vals))
+            row_id = cursor.lastrowid
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS system_state (
+                    key TEXT PRIMARY KEY,
+                    value TEXT,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+
+            cache_payload = {
+                "id": row_id,
+                "run_date": run_date,
+                "last_updated": last_updated,
+                "run_timestamp": run_timestamp,
+                "matches_scanned": matches_scanned,
+                "matches_evaluated": matches_evaluated,
+                "plus_ev_count": plus_ev_count,
+                "execution_time_seconds": execution_time_seconds,
+                "status_code": status_code,
+                "status_message": status_message
+            }
+            cursor.execute("""
+                INSERT OR REPLACE INTO system_state (key, value, updated_at)
+                VALUES ('last_engine_diagnostics', ?, CURRENT_TIMESTAMP)
+            """, (json.dumps(cache_payload, ensure_ascii=False, default=str),))
+            conn.commit()
+            return row_id
+
+
+    def get_latest_engine_diagnostics(self) -> Optional[Dict[str, Any]]:
+        """
+        Retrieves the most recent engine run diagnostics dictionary.
+        Checks system_state 'last_engine_diagnostics' first, then falls back to engine_run_diagnostics table.
+        """
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT value FROM system_state WHERE key = 'last_engine_diagnostics'")
+            row = cursor.fetchone()
+            if row and row[0]:
+                try:
+                    data = json.loads(row[0])
+                    if isinstance(data, dict):
+                        if not data.get("last_updated") and data.get("run_timestamp"):
+                            data["last_updated"] = data["run_timestamp"][:16]
+                        elif not data.get("last_updated"):
+                            data["last_updated"] = data.get("run_date", "")
+                        return data
+                except Exception:
+                    pass
+
+            try:
+                cursor.execute("PRAGMA table_info(engine_run_diagnostics)")
+                cols = [r[1] for r in cursor.fetchall()]
+                if not cols:
+                    return None
+                
+                cursor.execute("SELECT * FROM engine_run_diagnostics ORDER BY id DESC LIMIT 1")
+                row = cursor.fetchone()
+                if row:
+                    d = dict(row)
+                    if not d.get("last_updated") and d.get("run_timestamp"):
+                        d["last_updated"] = d["run_timestamp"][:16]
+                    elif not d.get("last_updated"):
+                        d["last_updated"] = d.get("run_date", "")
+                    return d
+            except Exception:
+                pass
+            return None
 
 db = DatabaseManager()

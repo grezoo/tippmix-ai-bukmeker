@@ -96,6 +96,17 @@
             border-color: rgba(212, 163, 89, 0.9);
         }
 
+        /* Feature 12 (M3.3): Confirmed Match Card Visuals */
+        .match-card-confirmed {
+            background: linear-gradient(180deg, #F0FDF4 0%, #ECFDF5 100%) !important;
+            border: 2px solid #10B981 !important;
+            box-shadow: 0 14px 36px rgba(16, 185, 129, 0.16), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+        }
+        .match-card-confirmed:hover {
+            border-color: #059669 !important;
+            box-shadow: 0 18px 42px rgba(16, 185, 129, 0.24) !important;
+        }
+
         .concierge-gold-banner {
             background: linear-gradient(135deg, #D4A359 0%, #B68636 100%);
             box-shadow: 0 10px 25px rgba(182, 134, 54, 0.28);
@@ -158,7 +169,7 @@
                 <!-- Refresh Slip Button -->
                 <button onclick="refreshPlayerBets()" id="playerRefreshBtn" class="px-3.5 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-md active:scale-95 cursor-pointer" title="Friss meccsek lekérése és elszámolás">
                     <span id="playerRefreshSpinner" class="hidden animate-spin">⏳</span>
-                    <span>🔄</span> <span>Frissítés</span>
+                    <span id="playerRefreshIcon">🔄</span> <span>Frissítés</span>
                 </button>
 
                 <!-- Share with Friends Button -->
@@ -207,6 +218,46 @@
         <!-- ========================================== -->
         <section id="tab-napi" class="space-y-5">
             
+            <!-- ========================================================================= -->
+            <!-- FEATURE 10 (M3.1): KVANTITATÍV DIAGNOSZTIKAI SÁV (STATUS BANNER)           -->
+            <!-- ========================================================================= -->
+            <div id="diagnosticBar" class="champagne-glass-panel rounded-2xl p-3.5 sm:p-4 shadow-sm border border-gold-300 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs transition-all duration-300">
+                
+                <!-- Left: Status Badge, Pulse Indicator & Status Message -->
+                <div class="flex items-center gap-3">
+                    <div id="diagStatusBadge" class="px-2.5 py-1 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm whitespace-nowrap bg-emerald-100 text-emerald-800 border border-emerald-300">
+                        <span id="diagStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="diagStatusText">🟢 SIKERES ELEMZÉS</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <span id="diagStatusMessage" class="text-xs font-bold text-slate-800 leading-tight">
+                            Kvantitatív elemzés folyamatban...
+                        </span>
+                        <span class="text-[10px] text-slate-500 font-medium mt-0.5">
+                            Alíz Kvantitatív Motor • 0.25x Kelly Tőkevédelem & Dixon-Coles Valószínűségszámítás
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right: Telemetry (Matches Scanned/Evaluated & Last Run Timestamp) -->
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap font-mono text-[11px] self-end md:self-center">
+                    <!-- Matches Scanned Count -->
+                    <div class="bg-white/80 px-2.5 py-1.5 rounded-xl border border-gold-200/80 flex items-center gap-1.5 shadow-xs" title="Szerencsejáték Zrt. kínálatából beolvasott és kiértékelt mérkőzések">
+                        <span class="text-slate-400">📊</span>
+                        <span class="text-slate-500 font-sans text-[10px]">Elemzés:</span>
+                        <strong id="diagMatchCounts" data-alias="diagMatchesCount" class="text-slate-900 font-bold">0 / 0</strong>
+                        <span class="text-slate-500 text-[10px]">meccs</span>
+                    </div>
+
+                    <!-- Last Checked Timestamp -->
+                    <div class="bg-white/80 px-2.5 py-1.5 rounded-xl border border-gold-200/80 flex items-center gap-1.5 shadow-xs" title="Utolsó sikeres motorfutás időpontja">
+                        <span class="text-slate-400">🕒</span>
+                        <span class="text-slate-500 font-sans text-[10px]">Utolsó ellenőrzés:</span>
+                        <strong id="diagLastUpdated" data-alias="diagTimestamp" class="text-slate-900 font-bold">Még nem futott le</strong>
+                    </div>
+                </div>
+            </div>
+
             <!-- Section Header Banner -->
             <div class="flex items-center justify-between flex-wrap gap-2 px-1">
                 <div>
@@ -239,7 +290,7 @@
                         <span id="napiInstructionText" class="text-sm font-black text-gold-700">Betöltés...</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-3 text-xs font-mono">
+                <div class="flex items-center gap-3 flex-wrap text-xs font-mono">
                     <div class="p-2 px-3 rounded-xl bg-white border border-gold-300 text-center">
                         <span class="text-[10px] text-slate-500 block" id="napiOddsLabel">Eredő / Szelvény Odds:</span>
                         <strong class="text-sm font-bold text-slate-900" id="napiOddsProduct">-</strong>
@@ -248,6 +299,11 @@
                         <span class="text-[10px] text-slate-500 block" id="napiPayoutLabel">Várható Max Nyeremény:</span>
                         <strong class="text-sm font-bold text-emerald-700" id="napiComboPayout">-</strong>
                     </div>
+                    <!-- Master Slip Action Button (Feature 12 / M3.3) -->
+                    <button id="napiMasterSlipBtn" onclick="confirmAllDailyBets()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 hover:from-emerald-500 hover:to-teal-700 text-white text-xs font-black tracking-wide shadow-lg hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer flex items-center gap-2">
+                        <span id="napiMasterSlipBtnIcon">✅</span>
+                        <span id="napiMasterSlipBtnText">TELJES NAPI SZELVÉNY MEGJÁTSZÁSA</span>
+                    </button>
                 </div>
             </div>
 
@@ -1002,25 +1058,225 @@
             }
         }
 
+        // =========================================================================
+        // FEATURE 10 (M3.1): DIAGNOSTIC BAR RENDERER
+        // =========================================================================
+        function renderDiagnosticBar(diag) {
+            const barEl = document.getElementById('diagnosticBar');
+            if (!barEl) return;
+
+            const safeDiag = diag || {
+                last_updated: 'Még nem futott le',
+                matches_scanned: 0,
+                matches_evaluated: 0,
+                plus_ev_count: 0,
+                status_code: 'PENDING_RUN',
+                status_message: 'A mai napi adatfrissítés még nem futott le.'
+            };
+
+            const badgeEl = document.getElementById('diagStatusBadge');
+            const dotEl = document.getElementById('diagStatusDot');
+            const textEl = document.getElementById('diagStatusText');
+            const msgEl = document.getElementById('diagStatusMessage');
+            const countEl = document.getElementById('diagMatchCounts') || document.getElementById('diagMatchesCount');
+            const timeEl = document.getElementById('diagLastUpdated') || document.getElementById('diagTimestamp');
+
+            const statusCode = safeDiag.status_code || 'PENDING_RUN';
+            const isSuccess = statusCode === 'SUCCESS_WITH_OFFERS';
+            const isCapProt = statusCode === 'CAPITAL_PROTECTION_NO_EV';
+            const isError = statusCode === 'ERROR';
+
+            // 1. Format Hungarian Timestamp (Utolsó ellenőrzés)
+            let formattedTime = 'Még nem futott le';
+            if (safeDiag.last_updated && safeDiag.last_updated !== 'N/A' && safeDiag.last_updated !== 'Még nem futott le') {
+                formattedTime = String(safeDiag.last_updated).replace('T', ' ').slice(0, 16);
+            }
+            if (timeEl) timeEl.innerText = formattedTime;
+
+            // 2. Format Match Counts
+            const scanned = Number(safeDiag.matches_scanned || 0);
+            const evaluated = Number(safeDiag.matches_evaluated ?? scanned);
+            if (countEl) countEl.innerText = `${evaluated.toLocaleString('hu-HU')} / ${scanned.toLocaleString('hu-HU')}`;
+
+            // 3. Status Message
+            if (msgEl) {
+                msgEl.innerText = safeDiag.status_message || (
+                    isSuccess ? `Sikeres elemzés: ${safeDiag.plus_ev_count || 0} db szigorú +EV értékfogadás játékban.` :
+                    isCapProt ? 'A mai napon lefutott az elemzés, de nincs szigorú +EV mérkőzés. A tőke a Széfben marad.' :
+                    isError ? 'Hálózati vagy katalógus hiba történt a lekérdezés során.' :
+                    'A mai napi adatfrissítés még nem futott le. Várakozás a reggeli ütemezésre.'
+                );
+            }
+
+            // 4. Status Indicator Badge & Animated Dot
+            if (badgeEl && dotEl && textEl) {
+                if (isSuccess) {
+                    badgeEl.className = 'px-2.5 py-1 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm whitespace-nowrap bg-emerald-100 text-emerald-800 border border-emerald-300';
+                    dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                    textEl.innerText = `🟢 SIKERES ELEMZÉS (${safeDiag.plus_ev_count || 0} +EV)`;
+                } else if (isCapProt) {
+                    badgeEl.className = 'px-2.5 py-1 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm whitespace-nowrap bg-amber-100 text-amber-800 border border-amber-300';
+                    dotEl.className = 'w-2 h-2 rounded-full bg-amber-500';
+                    textEl.innerText = '🛡️ TŐKE A SZÉFBEN (0 +EV)';
+                } else if (isError) {
+                    badgeEl.className = 'px-2.5 py-1 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm whitespace-nowrap bg-rose-100 text-rose-800 border border-rose-300';
+                    dotEl.className = 'w-2 h-2 rounded-full bg-rose-500 animate-bounce';
+                    textEl.innerText = '⚠️ RENDSZER KONTROLL';
+                } else {
+                    // PENDING_RUN / NOT_RUN_YET
+                    badgeEl.className = 'px-2.5 py-1 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm whitespace-nowrap bg-slate-100 text-slate-800 border border-slate-300';
+                    dotEl.className = 'w-2 h-2 rounded-full bg-slate-400 animate-pulse';
+                    textEl.innerText = '⏳ FRISSÍTÉSRE VÁR';
+                }
+            }
+        }
+
+        // =========================================================================
+        // FEATURE 11 (M3.2): DIFFERENTIATED EMPTY STATE CARDS
+        // =========================================================================
+        function renderDifferentiatedEmptyCard(diag) {
+            const statusCode = (diag && diag.status_code) ? diag.status_code : 'PENDING_RUN';
+            const isError = statusCode === 'ERROR';
+            const isPending = statusCode === 'PENDING_RUN' || statusCode === 'NOT_RUN_YET' || !diag || !diag.last_updated || diag.last_updated === 'N/A' || diag.last_updated === 'Még nem futott le';
+
+            // CASE 1: HÁLÓZATI / LEKÉRDEZÉSI HIBA (ERROR)
+            if (isError) {
+                return `
+                    <div class="col-span-1 sm:col-span-2 lg:col-span-4 p-8 text-center bg-rose-50/80 rounded-3xl border-2 border-rose-300 shadow-sm space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-rose-100 border border-rose-300 flex items-center justify-center text-3xl mx-auto shadow-sm">
+                            ⚠️
+                        </div>
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-200 text-rose-900 border border-rose-300 mb-2">
+                                Hálózati vagy Katalógus Hiba
+                            </span>
+                            <h3 class="font-serif font-black text-slate-900 text-lg sm:text-xl">
+                                A hivatalos kínálat lekérdezése sikertelen
+                            </h3>
+                            <p class="text-xs text-slate-600 mt-2 max-w-lg mx-auto leading-relaxed">
+                                ${(diag && diag.status_message) ? diag.status_message : 'A Szerencsejáték Zrt. szervere nem elérhető vagy az adatbázis-kapcsolat megszakadt.'}
+                                A rendszer biztonsági mechanizmusa ilyenkor automatikusan blokkolja a szelvénykészítést a tőke védelmében.
+                            </p>
+                        </div>
+                        <div>
+                            <button onclick="refreshPlayerBets()" class="px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-black transition shadow-md active:scale-95 cursor-pointer inline-flex items-center gap-2">
+                                <span>🔄</span> <span>Újracsatlakozás és Frissítés</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // CASE 2: MÉG NEM FUTOTT LE (PENDING_RUN / NOT_RUN_YET)
+            if (isPending) {
+                return `
+                    <div class="col-span-1 sm:col-span-2 lg:col-span-4 p-8 text-center bg-slate-50/80 rounded-3xl border-2 border-slate-300 shadow-sm space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-white border border-slate-300 flex items-center justify-center text-3xl mx-auto shadow-sm">
+                            ⏳
+                        </div>
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-slate-200 text-slate-800 border border-slate-300 mb-2">
+                                Elemzési Ciklus Várakozóban
+                            </span>
+                            <h3 class="font-serif font-black text-slate-900 text-lg sm:text-xl">
+                                A mai napi adatfrissítés még nem futott le
+                            </h3>
+                            <p class="text-xs text-slate-600 mt-2 max-w-lg mx-auto leading-relaxed">
+                                ${(diag && diag.status_message) ? diag.status_message : 'A mai napra tervezett kvantitatív elemzés még nem futott le. Várható frissítés: reggel 06:00-kor.'}
+                                Kattintson az alábbi gombra az elemzési pipeline azonnali lefuttatásához!
+                            </p>
+                        </div>
+                        <div>
+                            <button onclick="refreshPlayerBets()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black transition shadow-md active:scale-95 cursor-pointer inline-flex items-center gap-2">
+                                <span>⚡</span> <span>Napi Elemzés Futtatása Most</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // CASE 3: TŐKE A SZÉFBEN (CAPITAL_PROTECTION_NO_EV)
+            const scannedCount = (diag && diag.matches_scanned) ? Number(diag.matches_scanned) : 0;
+            const evaluatedCount = (diag && diag.matches_evaluated) ? Number(diag.matches_evaluated) : scannedCount;
+            return `
+                <div class="col-span-1 sm:col-span-2 lg:col-span-4 p-8 text-center bg-gradient-to-b from-amber-50/90 via-white to-amber-50/50 rounded-3xl border-2 border-amber-300 shadow-sm space-y-4">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-200 via-yellow-100 to-amber-300 p-0.5 mx-auto shadow-sm flex items-center justify-center">
+                        <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-3xl">
+                            🛡️
+                        </div>
+                    </div>
+                    <div>
+                        <span class="inline-block px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 mb-2">
+                            0.25x Kelly Tőkevédelem Aktív • 0 Ft Napi Tét
+                        </span>
+                        <h3 class="font-serif font-black text-slate-900 text-xl sm:text-2xl">
+                            A mai napon a tőke a Széfben védve pihen
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-2 max-w-xl mx-auto leading-relaxed">
+                            A mai hivatalos kínálat ${scannedCount > 0 ? `(<strong>${scannedCount.toLocaleString('hu-HU')}</strong> mérkőzés)` : ''} kvantitatív kiértékelése sikeresen lefutott. 
+                            Egyetlen mérkőzés sem érte el a szigorú matematikai előny (+EV) küszöbét. 
+                            A tőkevédelmi szabályzat szerint ilyenkor a kassza zárva marad: <strong class="text-slate-900">nem erőltetünk negatív várható értékű fogadást</strong>.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-lg mx-auto text-left pt-2 font-mono text-[11px]">
+                        <div class="bg-white p-2.5 rounded-xl border border-amber-200 text-center">
+                            <span class="text-[10px] text-slate-500 block font-sans">Kiértékelt meccs</span>
+                            <strong class="text-slate-900">${evaluatedCount.toLocaleString('hu-HU')}</strong>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-amber-200 text-center">
+                            <span class="text-[10px] text-slate-500 block font-sans">+EV Találat</span>
+                            <strong class="text-amber-700">0 db</strong>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-amber-200 text-center">
+                            <span class="text-[10px] text-slate-500 block font-sans">Javasolt Tét</span>
+                            <strong class="text-emerald-700">0 Ft</strong>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-amber-200 text-center">
+                            <span class="text-[10px] text-slate-500 block font-sans">Tőkeállapot</span>
+                            <strong class="text-slate-900">100% Széfben</strong>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // FEATURE 12 (M3.3): VERTICAL MATCH CARD RENDERER
+        // =========================================================================
         function renderVerticalMatchCard(b, idx = 0, isWeekly = false) {
-            const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
+            const eventCode = String(b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A')).trim();
             const schedule = getMatchSchedule(b);
             const sportIcon = getSportIcon(b);
             const rankingBadge = getRankingBadge(b, idx);
             const selHu = formatSelectionHu(b.bet_market, b.selection);
+            const isConfirmed = Boolean(b.confirmed_by_user);
+            const stake = Number(b.stake_huf || (isWeekly ? 300 : 1500));
+
             let marketLabel = b.bet_market;
             if (marketLabel === '1X2') marketLabel = '1X2 Győztes';
             else if (marketLabel === 'OverUnder_2.5') marketLabel = 'Gólszám 2.5';
             else if (marketLabel === 'BTTS') marketLabel = 'Mindkét csapat gólt lő';
 
+            // Dynamic Card Container Styling: Emerald Highlight when confirmed
+            const cardContainerClasses = isConfirmed
+                ? 'match-card-white match-card-confirmed border-2 border-emerald-500 bg-emerald-50/70 shadow-lg shadow-emerald-500/10 p-5 rounded-3xl flex flex-col justify-between text-center space-y-3.5 transition-all duration-200'
+                : 'match-card-white p-5 rounded-3xl flex flex-col justify-between text-center space-y-3.5 transition-all duration-200';
+
             return `
-                <div class="match-card-white p-5 rounded-3xl flex flex-col justify-between text-center space-y-3.5">
+                <div class="${cardContainerClasses}">
                     
-                    <!-- Top Ranking Badge & Sport Icon -->
+                    <!-- Top Ranking Badge & Sport Icon + FELADVA Badge -->
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between">
                             <span class="text-2xl">${sportIcon}</span>
-                            ${rankingBadge}
+                            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                                ${isConfirmed ? `
+                                    <span class="px-2.5 py-1 rounded-full bg-emerald-600 border border-emerald-400 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm">
+                                        <span>✅</span> <span>FELADVA</span>
+                                    </span>
+                                ` : ''}
+                                ${rankingBadge}
+                            </div>
                         </div>
                         <h4 class="font-serif font-bold text-base text-slate-900 leading-tight pt-1">${b.match_desc}</h4>
                         <div class="text-[11px] text-slate-500 font-medium">
@@ -1041,23 +1297,28 @@
                     <div class="p-3 rounded-2xl bg-champagne-50 border border-gold-300/60 text-xs shadow-inner">
                         <div class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Hivatalos AI Tipp:</div>
                         <div class="text-base font-black text-emerald-800 mt-0.5">${selHu}</div>
-                        <div class="text-xs text-slate-600 font-bold mt-1">Szerencsejáték Odds: <strong class="text-slate-900 text-base font-serif font-black">${b.odds_taken.toFixed(2)}</strong></div>
+                        <div class="text-xs text-slate-600 font-bold mt-1">Szerencsejáték Odds: <strong class="text-slate-900 text-base font-serif font-black">${Number(b.odds_taken || 1.5).toFixed(2)}</strong></div>
                     </div>
 
                     <!-- Quick Friend Share Button -->
-                    <button onclick="shareSingleBetToFriend('${eventCode}', '${b.match_desc.replace(/'/g, "\\'")}', '${selHu}', ${b.odds_taken.toFixed(2)})" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-900 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
+                    <button onclick="shareSingleBetToFriend('${eventCode}', '${String(b.match_desc || '').replace(/'/g, "\\'")}', '${selHu}', ${Number(b.odds_taken || 1.5).toFixed(2)})" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-900 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
                         <span>📤</span> <span>Tipp Megosztása</span>
                     </button>
 
-                    <!-- Action: Megjátszottam a lottózóban gomb -->
+                    <!-- Action: Interactive Bidirectional Toggle Button -->
                     <div class="space-y-1.5 pt-1">
-                        ${b.confirmed_by_user ? `
-                            <div class="w-full py-2.5 px-3 rounded-2xl bg-emerald-100 border-2 border-emerald-600 text-emerald-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm">
-                                <span>✅</span> <span>FELADVA A LOTTÓZÓBAN (${(b.stake_huf || (isWeekly ? 300 : 1500)).toLocaleString('hu-HU')} Ft)</span>
-                            </div>
+                        ${isConfirmed ? `
+                            <button onclick="toggleBetConfirmation('${eventCode}', ${Boolean(isWeekly)})" class="w-full py-2.5 px-3 rounded-2xl bg-emerald-100 hover:bg-rose-50 border-2 border-emerald-600 hover:border-rose-400 text-emerald-950 hover:text-rose-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm hover:scale-[1.01] active:scale-[0.98] transition cursor-pointer group" title="Kattints a jelölés visszavonásához">
+                                <span class="group-hover:hidden flex items-center gap-1">
+                                    <span>✅</span> <span>FELADVA (${stake.toLocaleString('hu-HU')} Ft)</span>
+                                </span>
+                                <span class="hidden group-hover:inline flex items-center gap-1 text-rose-800">
+                                    <span>↩️</span> <span>Kijelölés visszavonása</span>
+                                </span>
+                            </button>
                         ` : `
-                            <button onclick="confirmSingleBetByIndex(${idx}, ${isWeekly})" class="w-full py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 hover:from-emerald-500 hover:to-teal-700 text-white text-xs font-black tracking-wide flex items-center justify-center gap-2 shadow-lg hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer">
-                                <span>✅</span> <span>MEGJÁTSZOTTAM (${(b.stake_huf || (isWeekly ? 300 : 1500)).toLocaleString('hu-HU')} Ft)</span>
+                            <button onclick="toggleBetConfirmation('${eventCode}', ${Boolean(isWeekly)})" class="w-full py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 hover:from-emerald-500 hover:to-teal-700 text-white text-xs font-black tracking-wide flex items-center justify-center gap-2 shadow-lg hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer">
+                                <span>✅</span> <span>MEGJÁTSZOTTAM (${stake.toLocaleString('hu-HU')} Ft)</span>
                             </button>
                         `}
                         <button onclick="openCashierModal()" class="w-full py-2 rounded-xl border border-gold-300 bg-white hover:bg-champagne-50 text-gold-900 text-[11px] font-bold tracking-wider transition cursor-pointer">
@@ -1072,31 +1333,27 @@
 
         async function loadAllBets() {
             try {
-                // Load Daily Bets
+                // 1. Load Daily Bets & Diagnostics
                 const resDaily = await fetch('/api/player-bets?package_type=daily');
                 const dataDaily = await resDaily.json();
                 dailyBetsData = dataDaily.bets || [];
                 dailyStrategyData = dataDaily.strategy_decision || {};
+                const dailyDiagnostics = dataDaily.diagnostics || {};
 
+                // Feature 10 (M3.1): Render Frontend Diagnostic Bar
+                renderDiagnosticBar(dailyDiagnostics);
+
+                // Feature 11 (M3.2): Render Daily Matches or Differentiated Empty State
                 const dailyGrid = document.getElementById('napiMatchesGrid');
                 if (dailyGrid) {
                     if (dailyBetsData.length === 0) {
-                        dailyGrid.innerHTML = `
-                            <div class="col-span-1 sm:col-span-2 lg:col-span-4 p-8 text-center bg-white/70 rounded-3xl border border-amber-300">
-                                <span class="text-3xl block mb-2">🛡️</span>
-                                <h3 class="font-serif font-black text-slate-900 text-lg">A mai napon a tőke a Széfben védve pihen</h3>
-                                <p class="text-xs text-slate-600 mt-1 max-w-md mx-auto leading-relaxed">
-                                    A mai lottózói kínálatban nem találtunk szigorú 3.50 alatti szorzójú matematikai előnnyel (+EV) bíró mérkőzést. 
-                                    A tőkevédelmi szabályzat szerint ilyenkor a kassza zárva marad!
-                                </p>
-                            </div>
-                        `;
+                        dailyGrid.innerHTML = renderDifferentiatedEmptyCard(dailyDiagnostics);
                     } else {
                         dailyGrid.innerHTML = dailyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx)).join('');
                     }
                 }
 
-                // Update Daily Header and Instruction Cards Dynamically
+                // 2. Synchronize Header and Instruction Subtitles Dynamically
                 const subtitleEl = document.getElementById('napiSubtitle');
                 const instructionEl = document.getElementById('napiInstructionText');
                 const oddsProdEl = document.getElementById('napiOddsProduct');
@@ -1105,8 +1362,18 @@
                 const oddsLabelEl = document.getElementById('napiOddsLabel');
 
                 if (dailyBetsData.length === 0) {
-                    if (subtitleEl) subtitleEl.innerText = '🛡️ Tőkevédelem • Ma nincs kockáztatott tőke';
-                    if (instructionEl) instructionEl.innerText = 'Ma nincs feladandó szelvény (Tőke a Széfben)';
+                    const statusCode = dailyDiagnostics.status_code || 'PENDING_RUN';
+                    if (statusCode === 'PENDING_RUN' || statusCode === 'NOT_RUN_YET') {
+                        if (subtitleEl) subtitleEl.innerText = '⏳ Elemzési Ciklusra Vár • Frissítés szükséges';
+                        if (instructionEl) instructionEl.innerText = 'A mai napi adatfrissítés még nem futott le (Várakozás)';
+                    } else if (statusCode === 'ERROR') {
+                        if (subtitleEl) subtitleEl.innerText = '⚠️ Rendszerellenőrzés • Kassza zárva';
+                        if (instructionEl) instructionEl.innerText = 'Hálózati/adatbázis hiba történt a lekérdezés során';
+                    } else {
+                        // CAPITAL_PROTECTION_NO_EV
+                        if (subtitleEl) subtitleEl.innerText = '🛡️ Tőkevédelem • 0 db +EV találat (Tőke a Széfben)';
+                        if (instructionEl) instructionEl.innerText = 'Ma nincs feladandó szelvény — 0 Ft tét (Tőke a Széfben)';
+                    }
                     if (oddsProdEl) oddsProdEl.innerText = '-';
                     if (comboPayoutEl) comboPayoutEl.innerText = '0 Ft';
                 } else if (dailyBetsData.length === 1) {
@@ -1132,7 +1399,7 @@
                     if (comboPayoutEl) comboPayoutEl.innerText = `${maxPayout.toLocaleString()} Ft`;
                 }
 
-                // Load Weekly Bets
+                // 3. Load Weekly Bets
                 const resWeekly = await fetch('/api/player-bets?package_type=weekly');
                 const dataWeekly = await resWeekly.json();
                 weeklyBetsData = dataWeekly.bets || [];
@@ -1141,10 +1408,100 @@
                 if (hetiGrid) {
                     hetiGrid.innerHTML = weeklyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx, true)).join('');
                 }
+
+                // Synchronize Master Slip Status if defined
+                if (typeof updateMasterSlipStatus === 'function') {
+                    updateMasterSlipStatus();
+                }
             } catch (e) {
-                console.error(e);
+                console.error('Hiba a fogadási adatok betöltésekor:', e);
+                renderDiagnosticBar({
+                    status_code: 'ERROR',
+                    status_message: 'Hálózati hiba: A szerver nem elérhető.',
+                    last_updated: 'Kapcsolati hiba',
+                    matches_scanned: 0,
+                    matches_evaluated: 0,
+                    plus_ev_count: 0
+                });
+                const dailyGrid = document.getElementById('napiMatchesGrid');
+                if (dailyGrid && (!dailyBetsData || dailyBetsData.length === 0)) {
+                    dailyGrid.innerHTML = renderDifferentiatedEmptyCard({
+                        status_code: 'ERROR',
+                        status_message: 'Hálózati hiba történt a szerverrel való kommunikáció során.'
+                    });
+                }
             }
         }
+
+        // =========================================================================
+        // FEATURE 13 (M3.4): HEADER REFRESH BUTTON IMPLEMENTATION
+        // =========================================================================
+        async function refreshPlayerBets() {
+            const btn = document.getElementById('playerRefreshBtn');
+            const spinner = document.getElementById('playerRefreshSpinner');
+            const icon = document.getElementById('playerRefreshIcon');
+
+            // Debounce guard: suppress rapid duplicate clicks while request is in flight
+            if (btn && btn.disabled) return;
+
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-wait');
+            }
+            if (spinner) {
+                spinner.classList.remove('hidden');
+            }
+            if (icon) {
+                icon.classList.add('animate-spin');
+            }
+
+            try {
+                if (typeof showToast === 'function') {
+                    showToast('🔄 Friss meccsek és diagnosztika lekérése...');
+                }
+
+                // Re-fetch daily, weekly bets, and diagnostics
+                if (typeof loadAllBets === 'function') {
+                    await loadAllBets();
+                } else {
+                    const resDaily = await fetch('/api/player-bets?package_type=daily');
+                    const dataDaily = await resDaily.json();
+                    dailyBetsData = dataDaily.bets || [];
+                    dailyStrategyData = dataDaily.strategy_decision || {};
+                    const dailyGrid = document.getElementById('napiMatchesGrid');
+                    if (dailyGrid && typeof renderVerticalMatchCard === 'function') {
+                        dailyGrid.innerHTML = dailyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx)).join('');
+                    }
+                }
+
+                // Re-fetch history and settlement data if available
+                if (typeof loadHistoryData === 'function') {
+                    try { await loadHistoryData(); } catch (_) {}
+                }
+
+                if (typeof showToast === 'function') {
+                    showToast('✅ Ajánlatok és diagnosztika sikeresen frissítve!');
+                }
+            } catch (err) {
+                console.error('Hiba a fogadási adatok frissítésekor:', err);
+                if (typeof showToast === 'function') {
+                    showToast('❌ Hiba történt a frissítés során!');
+                }
+            } finally {
+                const playerRefreshSpinner = document.getElementById('playerRefreshSpinner') || spinner;
+                if (playerRefreshSpinner) {
+                    playerRefreshSpinner.classList.add('hidden');
+                }
+                if (icon) {
+                    icon.classList.remove('animate-spin');
+                }
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-75', 'cursor-wait');
+                }
+            }
+        }
+        window.refreshPlayerBets = refreshPlayerBets;
 
         let currentVsportArena = 'v_football';
 
@@ -1383,90 +1740,260 @@
 
             const confirmBtn = document.getElementById('modalConfirmAllBtn');
             const confirmBtnText = document.getElementById('modalConfirmAllBtnText');
-            const allConfirmed = dataToUse.length > 0 && dataToUse.every(b => b.confirmed_by_user);
+            const allConfirmed = dataToUse.length > 0 && dataToUse.every(b => Boolean(b.confirmed_by_user));
             if (confirmBtn && confirmBtnText) {
                 if (allConfirmed) {
-                    confirmBtn.className = "w-full py-3.5 px-4 rounded-2xl bg-emerald-950 border-2 border-emerald-500 text-emerald-300 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-default";
-                    confirmBtnText.innerText = "✅ A SZELVÉNY FELADVA A TERMINÁLON (Játékban)";
-                    confirmBtn.disabled = true;
+                    confirmBtn.className = "w-full py-3.5 px-4 rounded-2xl bg-emerald-950 hover:bg-rose-950 border-2 border-emerald-500 hover:border-rose-500 text-emerald-300 hover:text-rose-300 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition group";
+                    confirmBtnText.innerHTML = '<span class="group-hover:hidden">✅ A SZELVÉNY FELADVA A TERMINÁLON (Játékban)</span><span class="hidden group-hover:inline">↩️ Szelvény visszavonása</span>';
+                    confirmBtn.disabled = false;
+                    confirmBtn.onclick = () => confirmAllDailyBets(false);
                 } else {
                     const totalStake = dailyStrategyData.suggested_total_stake_huf || dataToUse.reduce((acc, b) => acc + (b.stake_huf || 1500), 0);
                     confirmBtn.className = "w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm uppercase tracking-wider transition shadow-2xl flex items-center justify-center gap-2 active:scale-95 border-2 border-emerald-400 cursor-pointer";
                     confirmBtnText.innerText = `✅ MEGJÁTSZOTTAM A TERMINÁLON (${totalStake.toLocaleString('hu-HU')} Ft)`;
                     confirmBtn.disabled = false;
+                    confirmBtn.onclick = () => confirmAllDailyBets(true);
                 }
             }
         }
 
-        async function confirmSingleBetByIndex(idx, isWeekly = false) {
-            const arr = isWeekly ? weeklyBetsData : dailyBetsData;
-            const b = arr[idx];
-            if (!b) return;
+        // =========================================================================
+        // INTERACTIVE TICKET CONFIRMATION & BIDIRECTIONAL TOGGLE (Feature 12 / M3.3)
+        // =========================================================================
 
-            showToast("⏳ Szelvény rögzítése az éles kalapba...");
+        function reRenderActiveGrids() {
+            const dailyGrid = document.getElementById('napiMatchesGrid');
+            if (dailyGrid && dailyBetsData && dailyBetsData.length > 0) {
+                dailyGrid.innerHTML = dailyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx, false)).join('');
+            }
+            const hetiGrid = document.getElementById('hetiMatchesGrid');
+            if (hetiGrid && weeklyBetsData && weeklyBetsData.length > 0) {
+                hetiGrid.innerHTML = weeklyBetsData.map((b, idx) => renderVerticalMatchCard(b, idx, true)).join('');
+            }
+            updateMasterSlipStatus();
+        }
+
+        function updateMasterSlipStatus() {
+            const napiBtn = document.getElementById('napiMasterSlipBtn');
+            const napiBtnIcon = document.getElementById('napiMasterSlipBtnIcon');
+            const napiBtnText = document.getElementById('napiMasterSlipBtnText');
+
+            if (napiBtn && dailyBetsData && dailyBetsData.length > 0) {
+                const allConfirmed = dailyBetsData.every(b => Boolean(b.confirmed_by_user));
+                const totalStake = dailyStrategyData.suggested_total_stake_huf || dailyBetsData.reduce((acc, b) => acc + (b.stake_huf || 1500), 0);
+
+                if (allConfirmed) {
+                    napiBtn.className = "px-4 py-2.5 rounded-2xl bg-emerald-100 hover:bg-rose-50 border-2 border-emerald-600 hover:border-rose-400 text-emerald-950 hover:text-rose-900 text-xs font-black flex items-center gap-2 shadow-sm transition cursor-pointer group";
+                    if (napiBtnIcon) napiBtnIcon.innerText = "✅";
+                    if (napiBtnText) napiBtnText.innerHTML = '<span class="group-hover:hidden">SZELVÉNY JÁTÉKBAN (FELADVA)</span><span class="hidden group-hover:inline">↩️ Összes visszavonása</span>';
+                    napiBtn.onclick = () => confirmAllDailyBets(false);
+                } else {
+                    napiBtn.className = "px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 hover:from-emerald-500 hover:to-teal-700 text-white text-xs font-black tracking-wide shadow-lg hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer flex items-center gap-2";
+                    if (napiBtnIcon) napiBtnIcon.innerText = "✅";
+                    if (napiBtnText) napiBtnText.innerText = `TELJES NAPI SZELVÉNY MEGJÁTSZÁSA (${totalStake.toLocaleString('hu-HU')} Ft)`;
+                    napiBtn.onclick = () => confirmAllDailyBets(true);
+                }
+            }
+
+            // Synchronize modal master button if modal open
+            const modalBtn = document.getElementById('modalConfirmAllBtn');
+            const modalBtnText = document.getElementById('modalConfirmAllBtnText');
+            const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
+            if (modalBtn && modalBtnText && dataToUse.length > 0) {
+                const allConfirmed = dataToUse.every(b => Boolean(b.confirmed_by_user));
+                const totalStake = dailyStrategyData.suggested_total_stake_huf || dataToUse.reduce((acc, b) => acc + (b.stake_huf || 1500), 0);
+                if (allConfirmed) {
+                    modalBtn.className = "w-full py-3.5 px-4 rounded-2xl bg-emerald-950 hover:bg-rose-950 border-2 border-emerald-500 hover:border-rose-500 text-emerald-300 hover:text-rose-300 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition group";
+                    modalBtnText.innerHTML = '<span class="group-hover:hidden">✅ A SZELVÉNY FELADVA A TERMINÁLON (Játékban)</span><span class="hidden group-hover:inline">↩️ Szelvény visszavonása</span>';
+                    modalBtn.disabled = false;
+                    modalBtn.onclick = () => confirmAllDailyBets(false);
+                } else {
+                    modalBtn.className = "w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm uppercase tracking-wider transition shadow-2xl flex items-center justify-center gap-2 active:scale-95 border-2 border-emerald-400 cursor-pointer";
+                    modalBtnText.innerText = `✅ MEGJÁTSZOTTAM A TERMINÁLON (${totalStake.toLocaleString('hu-HU')} Ft)`;
+                    modalBtn.disabled = false;
+                    modalBtn.onclick = () => confirmAllDailyBets(true);
+                }
+            }
+        }
+
+        async function toggleBetConfirmation(eventCode, isWeekly = false) {
+            const cleanCode = String(eventCode || '').trim();
+            const arr = isWeekly ? weeklyBetsData : dailyBetsData;
+            const b = arr.find(item => {
+                const c = String(item.event_code || item.match_id || '').replace('SZ_', '').trim();
+                return c === cleanCode || String(item.event_code || '').trim() === cleanCode;
+            });
+
+            if (!b) {
+                showToast("Hiba: A keresett mérkőzés nem található az ajánlatban.");
+                return;
+            }
+
+            const previousConfirmed = Boolean(b.confirmed_by_user);
+            const targetConfirmed = !previousConfirmed;
+            const stake = Number(b.stake_huf || (isWeekly ? 300 : 1500));
+
+            // Optimistic UI Update: toggles confirmed: true or confirmed: false
+            b.confirmed_by_user = targetConfirmed;
+            reRenderActiveGrids();
+
             try {
                 const res = await fetch('/api/confirm-bet', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        bet_id: b.id,
-                        stake_huf: b.stake_huf || (isWeekly ? 300 : 1500),
+                        event_code: cleanCode,
                         match_id: b.match_id,
-                        event_code: b.event_code,
-                        match_desc: b.match_desc,
-                        odds_taken: b.odds_taken,
-                        selection: b.selection,
-                        sport: b.sport,
-                        league: b.league,
-                        bet_market: b.bet_market
+                        bet_id: b.id,
+                        confirmed: targetConfirmed,
+                        stake_huf: stake,
+                        package_type: isWeekly ? 'weekly' : 'daily'
                     })
                 });
+
                 const data = await res.json();
                 if (res.ok && data.status === 'SUCCESS') {
-                    showToast("🎉 Szelvény sikeresen a kalapba került!");
-                    b.confirmed_by_user = true;
-                    await loadAllBets();
-                    await loadHistoryData();
+                    showToast(targetConfirmed
+                        ? "🎉 Szelvény sikeresen rögzítve az éles portfólióba!"
+                        : "↩️ Szelvény jelölése visszavonva (visszavonás kész).");
+                    updateMasterSlipStatus();
+                    if (typeof loadHistoryData === 'function') loadHistoryData();
                 } else {
+                    // Rollback optimistic update
+                    b.confirmed_by_user = previousConfirmed;
+                    reRenderActiveGrids();
                     showToast(data.message || "Hiba történt a rögzítéskor.");
                 }
             } catch (e) {
                 console.error(e);
+                // Rollback on network error
+                b.confirmed_by_user = previousConfirmed;
+                reRenderActiveGrids();
                 showToast("Kommunikációs hiba a szerverrel.");
             }
         }
 
-        async function confirmAllWeeklyBets() {
-            if (!weeklyBetsData || weeklyBetsData.length === 0) {
-                showToast("Nincs aktív heti mérkőzés.");
+        // Backwards-compatible alias for any legacy callers
+        async function confirmSingleBetByIndex(idx, isWeekly = false) {
+            const arr = isWeekly ? weeklyBetsData : dailyBetsData;
+            const b = arr[idx];
+            if (b) {
+                const code = String(b.event_code || b.match_id || '').replace('SZ_', '').trim();
+                await toggleBetConfirmation(code, isWeekly);
+            }
+        }
+
+        async function confirmAllDailyBets(targetConfirmed = true) {
+            const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
+            if (dataToUse.length === 0) {
+                showToast("Nincs aktív szelvény mára.");
                 return;
             }
-            showToast("⏳ Mind a 7 heti mérkőzés rögzítése a kalapba...");
+
+            // Determine target if called without explicit boolean
+            const allCurrentlyConfirmed = dataToUse.every(b => Boolean(b.confirmed_by_user));
+            const effectiveTarget = typeof targetConfirmed === 'boolean' ? targetConfirmed : !allCurrentlyConfirmed;
+
+            const previousStates = dataToUse.map(b => Boolean(b.confirmed_by_user));
+
+            // Optimistic UI Update: sets confirmed: effectiveTarget
+            dataToUse.forEach(b => { b.confirmed_by_user = effectiveTarget; });
+            reRenderActiveGrids();
+
+            showToast(effectiveTarget ? "⏳ Szelvény feladás rögzítése..." : "⏳ Szelvény feladás visszavonása...");
+
             try {
-                for (const b of weeklyBetsData) {
-                    await fetch('/api/confirm-bet', {
+                let allSuccess = true;
+                for (const b of dataToUse) {
+                    const cleanCode = String(b.event_code || b.match_id || '').replace('SZ_', '').trim();
+                    const res = await fetch('/api/confirm-bet', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             bet_id: b.id,
-                            stake_huf: b.stake_huf || 300,
+                            stake_huf: Number(b.stake_huf || 1500),
                             match_id: b.match_id,
-                            event_code: b.event_code,
-                            match_desc: b.match_desc,
-                            odds_taken: b.odds_taken,
-                            selection: b.selection,
-                            sport: b.sport,
-                            league: b.league,
-                            bet_market: b.bet_market
+                            event_code: cleanCode,
+                            confirmed: effectiveTarget,
+                            package_type: 'daily'
                         })
                     });
-                    b.confirmed_by_user = true;
+                    const data = await res.json();
+                    if (!res.ok || data.status !== 'SUCCESS') {
+                        allSuccess = false;
+                    }
                 }
-                showToast("🎉 Mind a 7 heti meccs sikeresen rögzítve a kalapba!");
-                await loadAllBets();
-                await loadHistoryData();
+
+                if (allSuccess) {
+                    showToast(effectiveTarget
+                        ? "🎉 Minden meccs sikeresen rögzítve az éles játékba!"
+                        : "↩️ Minden meccs jelölése visszavonva (visszavonás sikeres).");
+                    updateMasterSlipStatus();
+                    if (typeof loadHistoryData === 'function') loadHistoryData();
+                } else {
+                    await loadAllBets();
+                    showToast("Néhány mérkőzés rögzítése meghiúsult.");
+                }
             } catch (e) {
                 console.error(e);
+                // Rollback
+                dataToUse.forEach((b, i) => { b.confirmed_by_user = previousStates[i]; });
+                reRenderActiveGrids();
+                showToast("Hiba történt a szelvény rögzítésekor.");
+            }
+        }
+
+        async function confirmAllWeeklyBets(targetConfirmed = true) {
+            if (!weeklyBetsData || weeklyBetsData.length === 0) {
+                showToast("Nincs aktív heti mérkőzés.");
+                return;
+            }
+
+            const allCurrentlyConfirmed = weeklyBetsData.every(b => Boolean(b.confirmed_by_user));
+            const effectiveTarget = typeof targetConfirmed === 'boolean' ? targetConfirmed : !allCurrentlyConfirmed;
+
+            const previousStates = weeklyBetsData.map(b => Boolean(b.confirmed_by_user));
+            weeklyBetsData.forEach(b => { b.confirmed_by_user = effectiveTarget; });
+            reRenderActiveGrids();
+
+            showToast(effectiveTarget ? "⏳ Heti mérkőzések rögzítése..." : "⏳ Heti mérkőzések visszavonása...");
+
+            try {
+                let allSuccess = true;
+                for (const b of weeklyBetsData) {
+                    const cleanCode = String(b.event_code || b.match_id || '').replace('SZ_', '').trim();
+                    const res = await fetch('/api/confirm-bet', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            bet_id: b.id,
+                            stake_huf: Number(b.stake_huf || 300),
+                            match_id: b.match_id,
+                            event_code: cleanCode,
+                            confirmed: effectiveTarget,
+                            package_type: 'weekly'
+                        })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || data.status !== 'SUCCESS') {
+                        allSuccess = false;
+                    }
+                }
+
+                if (allSuccess) {
+                    showToast(effectiveTarget
+                        ? "🎉 Mind a 7 heti meccs sikeresen rögzítve a kalapba!"
+                        : "↩️ Heti szelvény jelölése visszavonva (visszavonás).");
+                    updateMasterSlipStatus();
+                    if (typeof loadHistoryData === 'function') loadHistoryData();
+                } else {
+                    await loadAllBets();
+                    showToast("Hiba történt a heti meccsek rögzítésekor.");
+                }
+            } catch (e) {
+                console.error(e);
+                weeklyBetsData.forEach((b, i) => { b.confirmed_by_user = previousStates[i]; });
+                reRenderActiveGrids();
                 showToast("Hiba történt a heti szelvény rögzítésekor.");
             }
         }
@@ -1481,7 +2008,8 @@
                         bet_id: betId,
                         stake_huf: stakeHuf,
                         match_id: matchId,
-                        event_code: eventCode
+                        event_code: eventCode,
+                        confirmed: true
                     })
                 });
                 const data = await res.json();
@@ -1495,41 +2023,6 @@
             } catch (e) {
                 console.error(e);
                 showToast("Kommunikációs hiba a szerverrel.");
-            }
-        }
-
-        async function confirmAllDailyBets() {
-            const dataToUse = dailyBetsData.length > 0 ? dailyBetsData : weeklyBetsData;
-            if (dataToUse.length === 0) {
-                showToast("Nincs aktív szelvény mára.");
-                return;
-            }
-            showToast("⏳ Szelvény feladás rögzítése...");
-            try {
-                for (const b of dataToUse) {
-                    await fetch('/api/confirm-bet', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            bet_id: b.id,
-                            stake_huf: b.stake_huf,
-                            match_id: b.match_id,
-                            event_code: b.event_code,
-                            match_desc: b.match_desc,
-                            odds_taken: b.odds_taken,
-                            selection: b.selection,
-                            sport: b.sport,
-                            league: b.league
-                        })
-                    });
-                }
-                showToast("🎉 Minden meccs sikeresen rögzítve az éles játékba!");
-                await loadAllBets();
-                await loadHistoryData();
-                openCashierModal();
-            } catch (e) {
-                console.error(e);
-                showToast("Hiba történt a rögzítéskor.");
             }
         }
 

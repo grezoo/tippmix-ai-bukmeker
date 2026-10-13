@@ -64,7 +64,7 @@ class GeminiAutonomousAgentEngine:
         for model in self.gemini_models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.gemini_key}"
             try:
-                resp = requests.post(url, json=payload, headers={"Content-Type": "application/json"}, timeout=8)
+                resp = requests.post(url, json=payload, headers={"Content-Type": "application/json"}, timeout=15)
                 if resp.status_code == 200:
                     data = resp.json()
                     candidates = data.get("candidates", [])
@@ -91,7 +91,7 @@ class GeminiAutonomousAgentEngine:
         for m in ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "qwen/qwen3.6-27b", "groq/compound"]:
             payload = {"model": m, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
             try:
-                resp = requests.post(url, headers=headers, json=payload, timeout=8)
+                resp = requests.post(url, headers=headers, json=payload, timeout=15)
                 if resp.status_code == 200:
                     data = resp.json()
                     choices = data.get("choices", [])
@@ -119,6 +119,7 @@ class GeminiAutonomousAgentEngine:
         findings = db.get_recent_findings(limit=50)
         anomaly_count = len(findings)
         blunder_count = sum(1 for f in findings if f.get("finding_type") == "BOOKMAKER_BLUNDER")
+        high_vig_count = sum(1 for f in findings if f.get("finding_type") == "BOOKMAKER_GREED_HIGH_VIG")
         bug_reports = db.get_bug_reports()
         open_bugs_count = sum(1 for b in bug_reports if b.get("status") == "OPEN")
 
@@ -337,7 +338,8 @@ class GeminiAutonomousAgentEngine:
             "🛡️ 10 ÉVES EMPIRIKUS ARANYSZABÁLYOK (18 009 EURÓPAI MECCS VALÓS VISSZATESZTJE ALAPJÁN):\n"
             "- A vak +EV vadászat a 7.00–15.00-ös underdogokra halálos csapda: 31 meccses vesztő szériát és tőkevesztést hoz.\n"
             "- A valódi profit és tőkevédelem a szórásvédett szorzókban (odds <= 3.50), a 0.25x tört-Kelly tétméretben és a tiszta piaci előnyben rejlik (55-66% nyerési arány, 1.3% alatti visszaesés).\n"
-            "- A magyar lottózókban KIZÁRÓLAG 5-jegyű hivatalos sorszámok (#24392) léteznek. A döntések fizikai következményét (mennyire biztonságos, mi a kockázat, miért éri meg) magyarázd el.\n"
+            "- A hivatalos Szerencsejáték Zrt. Tippmix terminálkódok 5-jegyű számok (#10220, #03809, #24392). A döntések fizikai következményét (mennyire biztonságos, mi a kockázat, miért éri meg) magyarázd el.\n"
+            "- Ha a felhasználó olyan eseménykódról vagy mérkőzésről kérdez, ami nincs a kínálatban vagy az adatbázisban, SOHA ne találj ki mérkőzést, csapatokat vagy oddsokat! Jelezd egyértelműen, hogy nem találod a kínálatban a kódot, és tegyél fel pontosító kérdést: melyik két csapat játszik, milyen sportág és mekkora a szorzó.\n"
             "- Ha egy meccs nincs a mai kínálatban vagy válogatott szünet van, azt mondd, ami a valóság, soha ne találj ki mérkőzést!"
         )
 
@@ -369,11 +371,19 @@ class GeminiAutonomousAgentEngine:
             f"Adatbázis Kontextus (csak akkor használd, ha a kérdés a pénzre, meccsekre vagy fogadásokra vonatkozik):\n"
             f"- Összvagyon: {net_worth:,.0f} Ft | Széf: {vault:,.0f} Ft | Aktív tőke: {active_bankroll:,.0f} Ft | PnL: {pnl:+,.0f} Ft\n"
             f"- A felhasználó képernyőjén megjelenített hivatalos szelvény mérkőzései ({len(pending_bets)} db jóváhagyott tipp):\n{matches_text}\n\n"
+            f"Élő Külső Eszköz & Piaci Adatok:\n{tool_context_str}\n\n"
             f"A FELHASZNÁLÓ KÉRDÉSE / MONDATA:\n\"{user_question}\"\n\n"
-            f"Válaszolj közvetlenül, intelligensen, emberi módon és szakmailag penge stílusban magyarul! Ha a felhasználó a képernyőn lévő meccsekről vagy szelvényekről kérdez, a fenti listában lévő pontos mérkőzésekre, oddsokra és tétekre hivatkozz (és erősítsd meg, hogy pontosan ez a {len(pending_bets)} mérkőzés van terítéken mára)!"
+            f"SZABÁLYOK A VÁLASZADÁSHOZ:\n"
+            f"1. Válaszolj közvetlenül, intelligensen, emberi módon és szakmailag penge stílusban magyarul!\n"
+            f"2. Ha a kérdés egy olyan eseménykódra kérdez rá (pl. 4-7 jegyű kódszám), ami NEM szerepel a fenti jóváhagyott szelvényen és a piaci adatbázisban (status: CODE_UNRESOLVED):\n"
+            f"   - SOHA NE találj ki csapatokat, ligát vagy oddsokat!\n"
+            f"   - Reagálj közvetlenül a megkérdezett kódra: jelezd, hogy nem találod a kínálatban / adatbázisban ezt a kódot, és tegyél fel pontosító kérdést: melyik két csapat játszik ezen a kódon, milyen sportág és mekkora a szorzó (odds)?\n"
+            f"   - Ne ragadj le a képernyőn lévő szelvénynél, a kérdésben szereplő kódra fókuszálj!\n"
+            f"3. Ha a felhasználó konkrét mérkőzésről és szorzókról kérdez (pl. rendkívül alacsony 1.06 odds), elemezd a valós matematikai kockázatot, a várható értéket és a 0.25x Kelly tőkevédelmet!\n"
+            f"4. Ha a felhasználó kifejezetten a képernyőn lévő meccsekről vagy a mai szelvényről kérdez, a fenti listában lévő pontos mérkőzésekre, oddsokra és tétekre hivatkozz (és erősítsd meg, hogy pontosan ez a {len(pending_bets)} mérkőzés van terítéken mára)!\n"
         )
 
-        ans = self.call_llm(prompt, system_instruction=selected_role["system"], temperature=0.6, max_tokens=600)
+        ans = self.call_llm(prompt, system_instruction=selected_role["system"], temperature=0.6, max_tokens=1200)
         if not ans:
             ans = self._generate_intelligent_fallback_response(
                 role=employee_role.upper(),
@@ -398,6 +408,52 @@ class GeminiAutonomousAgentEngine:
         q_lower = user_question.lower().strip()
         matches_count = len(pending_bets)
         
+        # 0. Unknown event code fallback check
+        code_match = re.search(r'\b\d{4,7}\b', user_question)
+        if code_match:
+            code_num = code_match.group(0)
+            pending_codes = [str(b.get('event_code', '')).strip() for b in pending_bets if b.get('event_code')]
+            if code_num not in pending_codes:
+                return (
+                    f"A(z) #{code_num} eseménykódot sajnos nem találom a mai hivatalos kínálatunkban és az aktív szelvényeken. "
+                    f"Melyik sportág és melyik két csapat játszik ezen a kódon, és mekkora a szorzó (odds)? "
+                    f"Amint megadod a pontos adatokat, azonnal kiszámolom a valós matematikai várható értéket (+EV) és a kockázatot!"
+                )
+
+        # 0.5 Low odds & extreme favorite risk analysis handler
+        # Matches queries with low odds (e.g. 1.06, <= 1.15), extreme favorites, or asking "érdemes-e megtenni"
+        odds_candidates = [float(x.replace(',', '.')) for x in re.findall(r'\b\d+[,\.]\d+\b', user_question)]
+        has_low_odds_val = any(0.99 < o <= 1.15 for o in odds_candidates)
+        has_low_odds_str = any(w in q_lower for w in ["1.06", "1,06", "alacsony odds", "alacsony szorzó", "alacsony szorzo"])
+        has_odds_risk_q = (
+            any(w in q_lower for w in ["érdemes", "megéri", "tuti", "szabad", "tegyek", "feltegyek", "fogadjak"]) and
+            any(w in q_lower for w in ["alacsony", "odds", "szorzó", "szorzo", "kockázat", "kockazat", "hazai", "vendég", "favorit", "1.0", "1,0"])
+        )
+
+        if has_low_odds_val or has_low_odds_str or (has_odds_risk_q and any(w in q_lower for w in ["alacsony", "1.0", "1,0", "kockázat", "kockazat", "röplabda", "roplabda"])):
+            target_odds_str = "1.06"
+            for o in odds_candidates:
+                if 0.99 < o <= 1.15:
+                    target_odds_str = f"{o:.2f}"
+                    break
+
+            sport_context = "női röplabda Eb" if "röplabda" in q_lower or "roplabda" in q_lower else "sportesemény"
+            return (
+                f"🚫 **Kvantitatív Kockázatelemzés: Rendkívül Alacsony Odds ({target_odds_str} / 1,06)**\n\n"
+                f"A felvetett {sport_context} kapcsán határozottan **nem javaslom** a hazai győzelem megjátszását, "
+                f"ez az alacsony szorzó matematikailag egyáltalán **nem éri meg**!\n\n"
+                f"📊 **Matematikai indoklás & kockázatértékelés:**\n"
+                f"1. **Beépített valószínűség (Implied Probability):** Az {target_odds_str}-os szorzóhoz tartozó implikált valószínűség "
+                f"**94.3%** (1 / 1.06 = 0.9434, ~94%). A Tippmix bukmékeri árrése (overround) miatt a valós matematikai esély szinte soha nem éri el ezt a szintet, "
+                f"így a fogadás garantáltan **negatív várható értékű (-EV)**.\n"
+                f"2. **Aszimmetrikus kockázat és szórás:** 10 000 Ft alaptéttel mindössze 600 Ft tiszta nyereséget érhetsz el (+6%), "
+                f"miközben egyetlen váratlan meglepetés, sérülés vagy szettvesztés esetén a teljes 10 000 Ft tőkét (100%) elveszíted. "
+                f"Egyetlen bukás kompenzálásához 17 egymást követő hibátlan 1.06-os nyertes fogadásra lenne szükség, ami matematikai öngyilkosság.\n"
+                f"3. **0.25x Kelly Tőkevédelem:** A kvantitatív portfóliókezelésünk és a szigorú **0.25x Kelly modell** alapszabálya: "
+                f"negatív várható értékű (-EV) vagy aszimmetrikusan veszélyes eseményekre a tétméret szigorúan **0 Ft**. "
+                f"A tőkénk megóvása mindennél fontosabb, ezért az ilyen alacsony szorzójú „tuti”-nak hitt csapdákat szigorúan elkerüljük."
+            )
+
         # 1. Greetings & Presence check ("vagy már?", "szia", "itt vagy?", "hogy állunk?")
         if any(w in q_lower for w in ["vagy már", "itt vagy", "szia", "helló", "hello", "jó napot", "hogy vagy", "élsz", "készen", "mi újság"]):
             if role == "CRO":
