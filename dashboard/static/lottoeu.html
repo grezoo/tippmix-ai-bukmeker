@@ -560,7 +560,7 @@
                             <tr class="bg-amber-500/10 border-amber-500/30">
                                 <td class="p-3 font-bold text-amber-300">4 hét (1 hónap) tartás</td>
                                 <td class="p-3 text-amber-300 font-mono">8 húzás</td>
-                                <td class="p-3 text-emerald-400 font-black">95.0% (szinte garantált megtérülés!)</td>
+                                <td class="p-3 text-emerald-400 font-black">95.0% (valószínű kisebb nyeremény a szórás tompítására)</td>
                                 <td class="p-3 text-amber-300 font-bold">24.5% (minden 4. hónapban!)</td>
                                 <td class="p-3 text-amber-400 font-bold">8.3% (1 a 12-höz!)</td>
                             </tr>
@@ -881,6 +881,25 @@
             }
         }
 
+        async function fetchDynamicPackages() {
+            try {
+                const res = await fetch('/api/eurojackpot/packages');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.status === "SUCCESS") {
+                        if (data.start && data.start.tickets) packageData.start = data.start;
+                        if (data.optimum && data.optimum.tickets) packageData.optimum = data.optimum;
+                        if (data.pro && data.pro.tickets) packageData.pro = data.pro;
+                        if (typeof selectPackage === 'function' && typeof currentActivePkg !== 'undefined') {
+                            selectPackage(currentActivePkg);
+                        }
+                    }
+                }
+            } catch (e) {
+                console.log("Dinamikus csomagok betöltési tartalék:", e);
+            }
+        }
+
         const packageData = {
             start: {
                 title: "START CSOMAG (2 Mező = 2 400 Ft)",
@@ -903,7 +922,7 @@
             },
             pro: {
                 title: "PRO MESTER CSOMAG (10 Mező = 12 000 Ft)",
-                desc: "2 teljes segédszelvény kitöltve. 10 bázisszám (a mező 20%-a!), 10 dedikált Euro-pár, alvó rugók aktiválva. Találati arány: 31.3% (szinte minden 3. héten fizet!), 1 db 4+2 és 1 db 4+1 csúcsnyereménnyel a teszten!",
+                desc: "2 teljes segédszelvény kitöltve. Dinamikus szomszéd-lefedés (Neighbor Banding) a valós sorsolási statisztikák alapján, 10 dedikált Euro-pár a gyakori kifizetésekért és a szórás tompításáért.",
                 tickets: [
                     { id: 1, main: [7, 9, 26, 37, 42], euro: [7, 8], sum: 121 },
                     { id: 2, main: [7, 11, 16, 27, 42], euro: [6, 12], sum: 103 },
@@ -1318,6 +1337,7 @@
             updateDrawAuditUI();
             fetchLiveEuroDraw();
             fetchEuroWinners();
+            fetchDynamicPackages();
             const ctx = document.getElementById('reductionChart').getContext('2d');
             new Chart(ctx, {
                 type: 'bar',

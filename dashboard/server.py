@@ -458,6 +458,13 @@ async def get_eurojackpot_winners(request: Request):
         "total_payout_formatted": f"{int(total_payout):,} Ft".replace(",", " ") if total_payout > 0 else "0 Ft"
     }
 
+@app.get("/api/eurojackpot/packages")
+@app.get("/api/lottoeu/packages")
+async def get_eurojackpot_packages(request: Request):
+    from core.eurojackpot_engine import eurojackpot_engine as core_eu_engine
+    return core_eu_engine.get_all_packages()
+
+
 # --- Bug Reports & Feedback Endpoints ---
 @app.get("/api/bug-reports")
 async def get_bug_reports_api(request: Request, status: str = None):

@@ -62,7 +62,24 @@ class EurojackpotAuditEngine:
             draw_week = draw.get("week", "")
             draw_text = draw.get("draw_text", "")
 
-            for pkg_name, tickets in OFFICIAL_EURO_PACKAGES.items():
+            # Use dynamic packages from core.eurojackpot_engine, fallback to static if needed
+            packages_to_eval = {}
+            try:
+                from core.eurojackpot_engine import eurojackpot_engine as dynamic_engine
+                dyn = dynamic_engine.get_all_packages()
+                if dyn and dyn.get("status") == "SUCCESS":
+                    packages_to_eval = {
+                        "Start": dyn["start"]["tickets"],
+                        "Optimum": dyn["optimum"]["tickets"],
+                        "Pro": dyn["pro"]["tickets"]
+                    }
+            except Exception as ex:
+                pass
+
+            if not packages_to_eval:
+                packages_to_eval = OFFICIAL_EURO_PACKAGES
+
+            for pkg_name, tickets in packages_to_eval.items():
                 for t in tickets:
                     hit_m = sorted([n for n in t["main"] if n in main_nums])
                     hit_e = sorted([e for e in t["euro"] if e in euro_nums])
