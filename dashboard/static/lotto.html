@@ -245,12 +245,7 @@
                 <div class="flex items-center gap-2">
                     <span class="text-xs text-slate-600 font-bold uppercase font-mono">Sorsolás Választó:</span>
                     <select id="otosDrawHistorySelect" onchange="onOtosDrawHistoryChange(this.value)" class="p-2.5 rounded-xl bg-white border border-gold-300 text-slate-900 font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-gold-400 shadow-sm">
-                        <option value="0">2026. 37. hét (2026.09.12.) — [Legfrissebb Éles Mai Húzás]</option>
-                        <option value="1">2026. 36. hét (2026.09.05.)</option>
-                        <option value="2">2026. 35. hét (2026.08.29.)</option>
-                        <option value="3">2026. 34. hét (2026.08.22.)</option>
-                        <option value="4">2026. 33. hét (2026.08.15.)</option>
-                        <option value="5">2026. 32. hét (2026.08.08.)</option>
+                        <option value="0">Élő sorsolások betöltése...</option>
                     </select>
                 </div>
             </div>
@@ -805,34 +800,17 @@
             { id: 10, name: "#10", note: "Dupla mágneses pár", numbers: [18, 24, 55, 59, 89] }
         ];
 
-        const otosDrawHistoryDB = [
+        let otosDrawHistoryDB = [
             {
-                dateText: "2026. 37. hét • 2026.09.12.",
-                numbers: [9, 11, 67, 76, 79]
-            },
-            {
-                dateText: "2026. 36. hét • 2026.09.05.",
-                numbers: [3, 14, 22, 57, 76]
-            },
-            {
-                dateText: "2026. 35. hét • 2026.08.29.",
-                numbers: [17, 24, 56, 70, 85]
-            },
-            {
-                dateText: "2026. 34. hét • 2026.08.22.",
-                numbers: [8, 14, 45, 62, 79]
-            },
-            {
-                dateText: "2026. 33. hét • 2026.08.15.",
-                numbers: [2, 23, 41, 55, 88]
-            },
-            {
-                dateText: "2026. 32. hét • 2026.08.08.",
-                numbers: [1, 15, 38, 59, 74]
+                year: "2026",
+                week: "44",
+                date: "2026.10.31.",
+                dateText: "2026. 44. hét • 2026.10.31.",
+                numbers: [49, 50, 61, 75, 89]
             }
         ];
 
-        let currentWinningNumbers = [9, 11, 67, 76, 79];
+        let currentWinningNumbers = [49, 50, 61, 75, 89];
         let currentOtosDrawIndex = 0;
 
         function switchTab(tab) {
@@ -876,12 +854,37 @@
             }).join('');
         }
 
+        function renderOtosDrawHistoryOptions() {
+            const selectEl = document.getElementById('otosDrawHistorySelect');
+            if (!selectEl || !otosDrawHistoryDB || otosDrawHistoryDB.length === 0) return;
+            selectEl.innerHTML = otosDrawHistoryDB.map((dh, idx) => {
+                const isTop = idx === 0 ? ' – [Legfrissebb Húzás]' : '';
+                const hit5 = parseInt(dh.hit_5_count || 0) > 0 ? ` 🏆 [${dh.hit_5_count} db 5-ös: ${dh.payout_5}]` : '';
+                const label = dh.dateText || `${dh.year}. ${dh.week}. hét (${dh.date})`;
+                return `<option value="${idx}">${label}${isTop}${hit5}</option>`;
+            }).join('');
+            selectEl.value = currentOtosDrawIndex.toString();
+        }
+
+        function renderOtosDrawHistoryOptions() {
+            const selectEl = document.getElementById('otosDrawHistorySelect');
+            if (!selectEl || !otosDrawHistoryDB || otosDrawHistoryDB.length === 0) return;
+            selectEl.innerHTML = otosDrawHistoryDB.map((dh, idx) => {
+                const isTop = idx === 0 ? ' – [Legfrissebb Húzás]' : '';
+                const hit5 = parseInt(dh.hit_5_count || 0) > 0 ? ` 🏆 [${dh.hit_5_count} db 5-ös: ${dh.payout_5}]` : '';
+                const label = dh.dateText || `${dh.year}. ${dh.week}. hét (${dh.date})`;
+                return `<option value="${idx}">${label}${isTop}${hit5}</option>`;
+            }).join('');
+            selectEl.value = currentOtosDrawIndex.toString();
+        }
+
         function onOtosDrawHistoryChange(index) {
             currentOtosDrawIndex = parseInt(index);
+            if (!otosDrawHistoryDB || !otosDrawHistoryDB[currentOtosDrawIndex]) return;
             const draw = otosDrawHistoryDB[currentOtosDrawIndex];
             currentWinningNumbers = draw.numbers;
 
-            document.getElementById('liveDrawWeek').innerText = draw.dateText;
+            document.getElementById('liveDrawWeek').innerText = draw.dateText || `${draw.year}. ${draw.week}. hét • ${draw.date}`;
             
             const container = document.getElementById('liveWinningBallsContainer');
             if (container) {
@@ -894,6 +897,19 @@
                     return `<span class="ball ball-yellow text-lg font-bold">${num}</span>`;
                 }).join('');
             }
+
+            const sum = draw.numbers.reduce((a, b) => a + b, 0);
+            const evens = draw.numbers.filter(n => n % 2 === 0).length;
+            const odds = 5 - evens;
+            const lows = draw.numbers.filter(n => n <= 45).length;
+            const highs = 5 - lows;
+
+            const statSumEl = document.getElementById('statSum');
+            if (statSumEl) statSumEl.innerText = `${sum} (${sum >= 170 && sum <= 260 ? '✅ Arany Zóna' : '⚠️ Zónán kívül'})`;
+            const statParEl = document.getElementById('statParity');
+            if (statParEl) statParEl.innerText = `${evens} Páros / ${odds} Páratlan`;
+            const statLHEl = document.getElementById('statLowHigh');
+            if (statLHEl) statLHEl.innerText = `${lows} Kicsi / ${highs} Nagy`;
 
             renderMasterTickets(currentWinningNumbers);
             updateAllStrategyCardsHits(currentWinningNumbers);
@@ -968,7 +984,15 @@
                     const data = await res.json();
                     const d = data.draw;
                     const c = data.compliance;
-                    currentWinningNumbers = d.numbers || [9, 11, 67, 76, 79];
+                    currentWinningNumbers = d.numbers || [49, 50, 61, 75, 89];
+
+                    if (data.draw_history && data.draw_history.length > 0) {
+                        otosDrawHistoryDB = data.draw_history;
+                    } else if (d) {
+                        otosDrawHistoryDB = [d];
+                    }
+                    currentOtosDrawIndex = 0;
+                    renderOtosDrawHistoryOptions();
 
                     document.getElementById('liveDrawWeek').innerText = `${d.year}. ${d.week}. hét • ${d.date}`;
                     document.getElementById('headerDrawDate').innerText = `Adatbázis: Frissítve a ${d.year}. ${d.week}. heti hivatalos sorsolással`;
