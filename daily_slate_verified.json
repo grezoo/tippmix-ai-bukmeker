@@ -1,15 +1,46 @@
 {
   "engine": "GitHub Actions Serverless Runner (Ubuntu 2 vCPU / 7 GB RAM)",
-  "generated_at": "2026-11-10 13:28:42",
-  "date": "2026-11-10",
-  "execution_time_seconds": 17.014,
-  "matches_synced_count": 873,
+  "generated_at": "2026-11-11 13:17:58",
+  "date": "2026-11-11",
+  "execution_time_seconds": 20.036,
+  "matches_synced_count": 976,
   "bankroll_status": {
     "current_bankroll_huf": 100369.0,
-    "free_capital_huf": 88414.0,
+    "free_capital_huf": 99268.0,
     "vault_profit_huf": 0.0
   },
   "cycle_status": "SUCCESS",
-  "pending_bets_count": 0,
-  "pending_bets": []
+  "pending_bets_count": 1,
+  "pending_bets": [
+    {
+      "id": 177,
+      "match_id": "SZ_5647635",
+      "match_desc": "Chan P / Liao P-C vs Hsieh C Y / Lee Y-H",
+      "sport": "football",
+      "league": "Kaohsiung Masters, női páros",
+      "bet_market": "1X2",
+      "selection": "1",
+      "odds_taken": 2.99,
+      "model_probability": 0.3597,
+      "market_vig_free_prob": 0.3597,
+      "ev_percentage": 7.55,
+      "stake_huf": 1101.0,
+      "potential_payout_huf": 3291.9900000000002,
+      "status": "PENDING",
+      "profit_loss_huf": 0.0,
+      "rationale": "Szilárd matematikai előny: A számított fair odds lényegesen alacsonyabb a bukmékeri ajánlatnál.",
+      "math_reasoning": "🥇 ARANY (ERŐS MODELL ÉRTÉK) | +7.5% EV",
+      "risk_mode": "balanced",
+      "placed_at": "2026-11-11 11:18:18",
+      "settled_at": null,
+      "event_code": "28307",
+      "final_score": null,
+      "confirmed_by_user": 0,
+      "radar_url": "https://s5.sir.sportradar.com/tippmix/hu/match/76674140",
+      "betradar_id": "76674140",
+      "is_live": 0,
+      "schedule": "2026-11-11 12:30",
+      "start_time": "2026-11-11 12:30"
+    }
+  ]
 }
