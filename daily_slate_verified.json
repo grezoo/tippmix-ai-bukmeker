@@ -1,46 +1,15 @@
 {
   "engine": "GitHub Actions Serverless Runner (Ubuntu 2 vCPU / 7 GB RAM)",
-  "generated_at": "2026-11-16 13:51:05",
-  "date": "2026-11-16",
-  "execution_time_seconds": 23.281,
-  "matches_synced_count": 981,
+  "generated_at": "2026-11-17 14:12:57",
+  "date": "2026-11-17",
+  "execution_time_seconds": 19.54,
+  "matches_synced_count": 983,
   "bankroll_status": {
     "current_bankroll_huf": 100369.0,
-    "free_capital_huf": 98573.0,
+    "free_capital_huf": 88414.0,
     "vault_profit_huf": 0.0
   },
   "cycle_status": "SUCCESS",
-  "pending_bets_count": 1,
-  "pending_bets": [
-    {
-      "id": 177,
-      "match_id": "SZ_5663695",
-      "match_desc": "R. Catry vs J. Forejtek",
-      "sport": "tennis",
-      "league": "Metz-selejtező, férfi egyes",
-      "bet_market": "1X2",
-      "selection": "1",
-      "odds_taken": 3.2,
-      "model_probability": 0.3565,
-      "market_vig_free_prob": 0.3565,
-      "ev_percentage": 14.08,
-      "stake_huf": 1796.0,
-      "potential_payout_huf": 5747.200000000001,
-      "status": "PENDING",
-      "profit_loss_huf": 0.0,
-      "rationale": "Szilárd matematikai előny: A számított fair odds lényegesen alacsonyabb a bukmékeri ajánlatnál.",
-      "math_reasoning": "💎 GYÉMÁNT (PIACI ARBITRÁZS / ROLEX) | +14.1% EV",
-      "risk_mode": "balanced",
-      "placed_at": "2026-11-16 11:51:28",
-      "settled_at": null,
-      "event_code": "02446",
-      "final_score": null,
-      "confirmed_by_user": 0,
-      "radar_url": "https://s5.sir.sportradar.com/tippmix/hu/match/76841208",
-      "betradar_id": "76841208",
-      "is_live": 0,
-      "schedule": "2026-11-16 13:10",
-      "start_time": "2026-11-16 13:10"
-    }
-  ]
+  "pending_bets_count": 0,
+  "pending_bets": []
 }
