@@ -71,7 +71,8 @@ RNG_SIGNIFICANCE_ALPHA = 0.05
 RNG_ANOMALY_WINDOW = 50
 
 # Database and Storage
-DB_PATH = BASE_DIR / "database" / "betting_auditor.db"
+DB_PATH = Path(os.getenv("DB_PATH", str(BASE_DIR / "database" / "betting_auditor.db")))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 EXPORTS_DIR = BASE_DIR / "exports"
 EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
 LOCAL_TIPPMIX_JSON = BASE_DIR / "tippmix_events.json"
