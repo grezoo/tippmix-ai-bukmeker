@@ -3,212 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kvantitatív Tippmix Műhely • Matematikai Döntéstámogató Rendszer</title>
+    <title>Sport &amp; Kassza • Tippmix Pro | Szerencsejáték Zrt. Analitika</title>
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#059669">
+    <meta name="theme-color" content="#0B1F3A">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Tippmix AI">
+    <meta name="apple-mobile-web-app-title" content="Tippmix Pro">
     <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/53/53283.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-                        serif: ['"Cinzel"', 'Georgia', 'serif'],
-                        mono: ['"JetBrains Mono"', 'monospace']
-                    },
-                    colors: {
-                        champagne: {
-                            50: '#FCFAF6',
-                            100: '#F9F5EC',
-                            200: '#F3EDE0',
-                            300: '#EADFCB',
-                            400: '#DFCFB2',
-                            500: '#D4BF98',
-                            600: '#B89F70',
-                            700: '#947D50',
-                            800: '#5C4B2E',
-                            900: '#332918'
-                        },
-                        gold: {
-                            100: '#FDF6E2',
-                            200: '#FCEBC1',
-                            300: '#F9DD96',
-                            400: '#E8C16A',
-                            500: '#D4A359',
-                            600: '#BE8E3D',
-                            700: '#9C7026'
-                        },
-                        emerald: {
-                            600: '#167a53',
-                            700: '#105e40',
-                            800: '#0b452f',
-                            900: '#072e20'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <link rel="stylesheet" href="/static/assets/szrt-design.css">
+    <script src="/static/assets/szrt-shell.js" defer></script>
     <style>
-        body {
-            background: linear-gradient(135deg, #FAF7F2 0%, #F5EDE1 40%, #FAF6EE 70%, #F3EAE0 100%);
-            color: #2D251A;
-            min-height: 100vh;
-        }
-
-        .champagne-glass-panel {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(24px);
-            border: 1.5px solid rgba(212, 163, 89, 0.35);
-            box-shadow: 0 16px 40px -10px rgba(180, 130, 60, 0.12), 0 4px 12px rgba(0, 0, 0, 0.02);
-        }
-
-        .gold-pill-btn {
-            background: linear-gradient(135deg, #E2B96D 0%, #C89544 100%);
-            color: #FFFFFF;
-            box-shadow: 0 4px 14px rgba(190, 142, 61, 0.35);
-            text-shadow: 0 1px 2px rgba(0,0,0,0.15);
-        }
-
-        .gold-pill-btn:hover {
-            background: linear-gradient(135deg, #E8C178 0%, #D4A359 100%);
-            box-shadow: 0 6px 18px rgba(190, 142, 61, 0.45);
-        }
-
+        .champagne-glass-panel,
         .match-card-white {
-            background: #FFFFFF;
-            border: 1.5px solid rgba(223, 207, 178, 0.75);
-            box-shadow: 0 10px 30px rgba(180, 130, 60, 0.08), 0 2px 6px rgba(0, 0, 0, 0.02);
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            background-color: var(--szrt-surface);
+            border: 1px solid var(--szrt-border);
+            box-shadow: var(--szrt-shadow-sm);
+            transition: box-shadow var(--szrt-duration) var(--szrt-ease), border-color var(--szrt-duration) var(--szrt-ease);
         }
-
         .match-card-white:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 18px 40px rgba(180, 130, 60, 0.16);
-            border-color: rgba(212, 163, 89, 0.9);
+            box-shadow: var(--szrt-shadow-md);
+            border-color: var(--szrt-border-strong);
         }
-
-        /* Feature 12 (M3.3): Confirmed Match Card Visuals */
         .match-card-confirmed {
-            background: linear-gradient(180deg, #F0FDF4 0%, #ECFDF5 100%) !important;
-            border: 2px solid #10B981 !important;
-            box-shadow: 0 14px 36px rgba(16, 185, 129, 0.16), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+            background-color: var(--szrt-emerald-tint) !important;
+            border: 2px solid var(--szrt-emerald) !important;
+            box-shadow: var(--szrt-shadow-md) !important;
         }
-        .match-card-confirmed:hover {
-            border-color: #059669 !important;
-            box-shadow: 0 18px 42px rgba(16, 185, 129, 0.24) !important;
+        .gold-pill-btn {
+            background-color: var(--szrt-navy);
+            color: #FFFFFF;
+            box-shadow: var(--szrt-shadow-sm);
         }
-
+        .gold-pill-btn:hover {
+            background-color: var(--szrt-navy-light);
+        }
         .concierge-gold-banner {
-            background: linear-gradient(135deg, #D4A359 0%, #B68636 100%);
-            box-shadow: 0 10px 25px rgba(182, 134, 54, 0.28);
-        }
-
-        .gold-text-gradient {
-            background: linear-gradient(135deg, #A87627 0%, #CF9E4F 50%, #8C5F1A 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .clover-spin {
-            transition: transform 0.4s ease;
-        }
-        .clover-spin:hover {
-            transform: rotate(25deg) scale(1.15);
+            background: linear-gradient(135deg, var(--szrt-navy) 0%, var(--szrt-navy-light) 100%);
+            border-top: 3px solid var(--szrt-emerald);
         }
     </style>
 </head>
-<body class="pb-28 font-sans antialiased selection:bg-gold-400 selection:text-white relative overflow-x-hidden">
+<body class="szrt-app" data-szrt-page="player">
 
-    <!-- Decorative Soft Gold Clover Backdrop Swirls -->
-    <div class="fixed -right-20 -top-20 w-96 h-96 bg-gold-300/15 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="fixed -left-20 top-1/3 w-80 h-80 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="fixed right-10 bottom-10 w-96 h-96 bg-gold-400/15 rounded-full blur-3xl pointer-events-none"></div>
+    <main class="szrt-container szrt-stack">
 
-    <!-- Main Container styled like the Luxury Tablet Mockup -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 space-y-6">
-
-        <!-- Top Header: ALÍZ TIPPMIX MŰHELYE -->
-        <header class="champagne-glass-panel rounded-3xl p-3.5 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-md">
-            
-            <!-- Left: Brand & Title -->
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-300 via-yellow-200 to-emerald-300 p-0.5 shadow-md flex items-center justify-center shrink-0">
-                    <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-2xl">
-                        🍀
-                    </div>
+        <!-- Page Title & Quick Actions -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="szrt-badge szrt-badge--emerald">+EV Sportfogadás • 0.25x Kelly</span>
+                    <span class="szrt-badge szrt-badge--indigo">5-jegyű SZRT Terminálkódok</span>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="font-serif font-black text-lg sm:text-2xl tracking-wide text-slate-900 leading-tight">
-                            ALÍZ <span class="text-emerald-700 font-light">TIPPJEI</span>
-                        </h1>
-                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1">
-                            <span>✨</span> <span>AI TIPPEK</span>
-                        </span>
-                    </div>
-                    <p class="text-[11px] sm:text-xs text-slate-600 font-medium">Matematikai Értékfogadások &bull; Hivatalos 5-jegyű Terminálkódok</p>
-                </div>
+                <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 mt-1 mb-0">
+                    Sport &amp; Kassza — Napi Szelvények
+                </h1>
             </div>
-
-            <!-- Right: Action Buttons -->
             <div class="flex items-center gap-2 flex-wrap">
-                <!-- Main Menu Hub Button -->
-                <a href="/" class="px-3.5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black transition flex items-center gap-1.5 shadow-md border border-amber-500/40 active:scale-95" title="Vissza a Főmenübe">
-                    <span>🏠</span> <span>Főmenü</span>
-                </a>
-
-                <!-- Refresh Slip Button -->
-                <button onclick="refreshPlayerBets()" id="playerRefreshBtn" class="px-3.5 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-md active:scale-95 cursor-pointer" title="Friss meccsek lekérése és elszámolás">
+                <button onclick="openCashierModal()" class="szrt-btn szrt-btn--navy">
+                    <span>💳</span> <span>Kasszás HUD</span>
+                </button>
+                <button onclick="refreshPlayerBets()" id="playerRefreshBtn" class="szrt-btn szrt-btn--primary" title="Friss meccsek lekérése és elszámolás">
                     <span id="playerRefreshSpinner" class="hidden animate-spin">⏳</span>
                     <span id="playerRefreshIcon">🔄</span> <span>Frissítés</span>
                 </button>
-
-                <!-- Share with Friends Button -->
-                <button onclick="shareLinkWithFriends()" class="px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-amber-500/25 active:scale-95 cursor-pointer">
+                <button onclick="shareLinkWithFriends()" class="szrt-btn szrt-btn--ghost" title="Link megosztása">
                     <span>📤</span> <span class="hidden sm:inline">Megosztás</span>
                 </button>
-
-                <!-- Private Cockpit Link (Password Protected) -->
-                <a href="/" target="_blank" class="px-3 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700" title="Belső Mérnöki Irányítópult (Jelszavas Belépés)">
-                    <span>🔒</span> <span class="hidden sm:inline">Vezérlőpult</span>
-                </a>
             </div>
-        </header>
+        </section>
 
-        <!-- UNIVERSAL LIVE SEARCH BAR (Matches, Event Codes, Teams) -->
-        <div class="champagne-glass-panel p-2.5 sm:p-3 rounded-2xl flex items-center gap-2.5 shadow-sm border border-gold-300">
-            <span class="text-amber-700 text-base pl-1">🔍</span>
-            <input type="text" id="universalBetsSearchInput" oninput="filterUniversalBets(this.value)" placeholder="Gyorskereső: Csapatnév (pl. Coventry, Metz, Sparta) vagy 5-jegyű kód (#38457)..." class="w-full bg-transparent border-none text-xs sm:text-sm font-bold text-slate-900 placeholder:text-slate-500 focus:outline-none">
-            <button onclick="clearUniversalBetsSearch()" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-black/5" title="Keresés törlése">✕</button>
+        <!-- Universal Live Search Bar -->
+        <div class="szrt-card !p-2.5 !px-3.5 flex items-center gap-2.5">
+            <span class="text-slate-500 text-base">🔍</span>
+            <input type="text" id="universalBetsSearchInput" oninput="filterUniversalBets(this.value)" placeholder="Gyorskereső: Csapatnév (pl. Coventry, Metz, Sparta) vagy 5-jegyű kód (#38457)..." class="w-full bg-transparent border-none text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none">
+            <button onclick="clearUniversalBetsSearch()" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-100" title="Keresés törlése">✕</button>
         </div>
 
-        <!-- Navigation Tabs: Tippmix specifikus nézetek -->
-        <div class="grid grid-cols-2 sm:grid-cols-6 p-1.5 rounded-2xl champagne-glass-panel gap-1 text-xs font-bold">
-            <button onclick="switchTab('tab-napi')" id="btnTabNapi" class="py-2 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-800 to-teal-900 text-white shadow-md flex items-center justify-center gap-1 transition">
+        <!-- Navigation Tabs -->
+        <div class="szrt-tabs" role="tablist">
+            <button onclick="switchTab('tab-napi')" id="btnTabNapi" class="szrt-tab is-active">
                 <span>🌞</span> <span>Napi Szelvény</span>
             </button>
-            <button onclick="switchTab('tab-heti')" id="btnTabHeti" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
+            <button onclick="switchTab('tab-heti')" id="btnTabHeti" class="szrt-tab">
                 <span>🗓️</span> <span>Heti Portfólió</span>
             </button>
-            <button onclick="switchTab('tab-catalog')" id="btnTabCatalog" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition bg-amber-50/60 border border-amber-200">
+            <button onclick="switchTab('tab-catalog')" id="btnTabCatalog" class="szrt-tab">
                 <span>📚</span> <span>Teljes Kínálat</span>
             </button>
-            <button onclick="switchTab('tab-vsport')" id="btnTabVsport" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
+            <button onclick="switchTab('tab-vsport')" id="btnTabVsport" class="szrt-tab">
                 <span>⚡</span> <span>V-Sport</span>
             </button>
-            <button onclick="switchTab('tab-history')" id="btnTabHistory" class="py-2 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
+            <button onclick="switchTab('tab-history')" id="btnTabHistory" class="szrt-tab">
                 <span>📜</span> <span>Napló</span>
             </button>
-            <a href="/stat" class="py-2 rounded-xl text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 flex items-center justify-center gap-1 transition text-center">
+            <a href="/stat" class="szrt-tab">
                 <span>📊</span> <span>10 Éves Stat</span>
             </a>
         </div>
@@ -638,6 +531,8 @@
                         <p class="text-xs text-slate-600">
                             A lezárt és nyitott szelvények hivatalos elszámolása és eredményei
                         </p>
+                    </div>
+                </div>
                 <div class="flex items-center gap-2">
                     <button onclick="settleAndRefreshHistory()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs shadow transition flex items-center gap-1.5" title="Befejezett meccsek lezárása és nyeremények jóváírása">
                         <span>⚡</span> <span>Eredmények Elszámolása</span>
@@ -709,31 +604,7 @@
             </div>
         </footer>
 
-    </div>
-
-    <!-- ========================================== -->
-    <!-- UNIVERZÁLIS 4-GOMBOS MOBIL NAVIGÁCIÓS DOCK -->
-    <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-2 py-1.5 shadow-2xl" aria-label="Fő mobil navigáció">
-        <div class="max-w-xl mx-auto flex items-center justify-around gap-1 text-center text-xs">
-            <a href="/" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
-                <span class="text-lg leading-none">🏠</span>
-                <span class="text-[11px] leading-tight">Főoldal</span>
-            </a>
-            <a href="/player" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-amber-400 font-black bg-amber-500/15 border border-amber-500/30 transition" aria-current="page">
-                <span class="text-lg leading-none">⚽</span>
-                <span class="text-[11px] leading-tight">Sport &amp; Kassza</span>
-            </a>
-            <a href="/lotto" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
-                <span class="text-lg leading-none">🎱</span>
-                <span class="text-[11px] leading-tight">Lottó Mester</span>
-            </a>
-            <a href="/portfolio" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
-                <span class="text-lg leading-none">⚖️</span>
-                <span class="text-[11px] leading-tight">Portfólió</span>
-            </a>
-        </div>
-    </nav>
+    </main>
 
     <!-- ========================================== -->
     <!-- LOTTÓZÓI KASSZÁS HUD MODAL (TERMINAL VIEW) -->
@@ -892,8 +763,8 @@
                 'tab-vsport': 'btnTabVsport',
                 'tab-history': 'btnTabHistory'
             };
-            const activeClass = 'py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-800 to-teal-900 text-white shadow-md flex items-center justify-center gap-1.5 transition';
-            const inactiveClass = 'py-2.5 rounded-xl text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+            const activeClass = 'szrt-tab is-active';
+            const inactiveClass = 'szrt-tab';
 
             Object.keys(btnMap).forEach(k => {
                 const btn = document.getElementById(btnMap[k]);
@@ -1282,20 +1153,23 @@
                         </div>
                     </div>
 
-                    <!-- Gold Pill Code Badge + Copy Button + Radar Button -->
+                    <!-- Official 5-Digit SZRT Event Code + Copy Button + Radar Button -->
                     <div class="flex items-center justify-center gap-2 flex-wrap">
-                        <button onclick="copySingleEventCode('${eventCode}', this)" class="gold-pill-btn py-2 px-3.5 rounded-2xl text-xs font-black tracking-wider font-mono flex items-center gap-1.5 shadow-sm active:scale-95 transition cursor-pointer" title="Terminálkód másolása egy érintéssel">
-                            <span>🔢 #${eventCode}</span>
-                            <span class="text-[10px] bg-white/25 px-1.5 py-0.5 rounded font-bold">📋 Másolás</span>
+                        <button onclick="copySingleEventCode('${eventCode}', this)" class="szrt-event-code szrt-event-code--lg flex items-center gap-2 hover:opacity-90 active:scale-95 transition cursor-pointer" title="Terminálkód másolása egy érintéssel">
+                            <span>#${eventCode}</span>
+                            <span class="text-[10px] bg-white/15 px-1.5 py-0.5 rounded font-bold">📋</span>
                         </button>
                         ${getRadarButtonHtml(b, 'normal')}
                     </div>
 
-                    <!-- 3 Odds Boxes: Highlight the AI selection -->
-                    <div class="p-3 rounded-2xl bg-champagne-50 border border-gold-300/60 text-xs shadow-inner">
-                        <div class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Hivatalos AI Tipp:</div>
-                        <div class="text-base font-black text-emerald-800 mt-0.5">${selHu}</div>
-                        <div class="text-xs text-slate-600 font-bold mt-1">Szerencsejáték Odds: <strong class="text-slate-900 text-base font-serif font-black">${Number(b.odds_taken || 1.5).toFixed(2)}</strong></div>
+                    <!-- Official Outcome Chip & Odds Pill -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+                        <div class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Hivatalos AI Tipp (${marketLabel}):</div>
+                        <div class="flex items-center justify-center gap-2 flex-wrap">
+                            <span class="szrt-outcome-chip is-selected">${formatCashierOutcomeCode(b.bet_market, b.selection)}</span>
+                            <span class="szrt-odds-pill">@ ${Number(b.odds_taken || 1.5).toFixed(2)}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-700 font-semibold">${selHu}</div>
                     </div>
 
                     <!-- Quick Friend Share Button -->
@@ -1721,18 +1595,18 @@
                             </div>
                             <strong class="text-base font-black text-white block leading-snug">${b.match_desc}</strong>
                             <div class="flex items-center gap-2 text-xs flex-wrap">
-                                <span class="px-2 py-0.5 rounded-lg bg-emerald-950 border border-emerald-500/60 text-emerald-300 font-black">
+                                <span class="szrt-odds-pill">
                                     TIPP: ${selHu} @ ${b.odds_taken.toFixed(2)}
                                 </span>
-                                <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-mono font-black border border-amber-300 shadow-sm">
-                                    KIMENETEL: ${outcomeCode}
+                                <span class="szrt-outcome-chip is-selected">
+                                    ${outcomeCode}
                                 </span>
-                                <span class="text-gray-400 font-mono text-[11px]">Tét: ${stake.toLocaleString('hu-HU')} Ft</span>
+                                <span class="text-gray-400 szrt-mono text-[11px]">Tét: ${stake.toLocaleString('hu-HU')} Ft</span>
                             </div>
                         </div>
                         <div class="text-right shrink-0">
                             <span class="text-[9px] text-gray-400 block uppercase font-bold tracking-widest">TERMINÁL KÓD</span>
-                            <div class="bg-gradient-to-r from-amber-400 to-yellow-500 text-black px-3.5 py-1.5 rounded-xl font-mono font-black text-2xl tracking-wider shadow-lg">
+                            <div class="szrt-event-code szrt-event-code--lg mt-1 border border-emerald-400/50">
                                 #${eventCode}
                             </div>
                         </div>

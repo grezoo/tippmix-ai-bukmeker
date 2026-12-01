@@ -1,1359 +1,358 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>⚖️ TALEB SÚLYZÓ PORTFÓLIÓ • KVANTITATÍV DÖNTÉSTÁMOGATÓ</title>
-    <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#FAF7F2">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-                        serif: ['"Cinzel"', 'Georgia', 'serif'],
-                        mono: ['"JetBrains Mono"', 'monospace']
-                    },
-                    colors: {
-                        champagne: {
-                            50: '#FCFAF6',
-                            100: '#F9F5EC',
-                            200: '#F3EDE0',
-                            300: '#EADFCB',
-                            400: '#DFCFB2',
-                            500: '#D4BF98',
-                            600: '#B89F70',
-                            700: '#947D50',
-                            800: '#5C4B2E',
-                            900: '#332918'
-                        },
-                        gold: {
-                            100: '#FDF6E2',
-                            200: '#FCEBC1',
-                            300: '#F9DD96',
-                            400: '#E8C16A',
-                            500: '#D4A359',
-                            600: '#BE8E3D',
-                            700: '#9C7026'
-                        },
-                        emerald: {
-                            600: '#167a53',
-                            700: '#105e40',
-                            800: '#0b452f',
-                            900: '#072e20'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background: linear-gradient(135deg, #FAF7F2 0%, #F5EDE1 40%, #FAF6EE 70%, #F3EAE0 100%);
-            color: #2D251A;
-            font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-            min-height: 100vh;
-        }
-        .champagne-glass-panel {
-            background: rgba(255, 255, 255, 0.90);
-            backdrop-filter: blur(24px);
-            border: 1.5px solid rgba(212, 163, 89, 0.35);
-            box-shadow: 0 16px 40px -10px rgba(180, 130, 60, 0.12), 0 4px 12px rgba(0, 0, 0, 0.02);
-        }
-        .card {
-            background: rgba(255, 255, 255, 0.90);
-            border: 1.5px solid rgba(212, 163, 89, 0.35);
-            backdrop-filter: blur(20px);
-            box-shadow: 0 10px 25px -5px rgba(180, 130, 60, 0.08);
-        }
-        .glow { box-shadow: 0 0 25px -5px rgba(212, 163, 89, 0.35); }
-        .glow-emerald { box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.35); }
-        .badge-gold { background: linear-gradient(135deg, #E2B96D, #C89544); color: #FFFFFF; font-weight: 800; }
-        .badge-emerald { background: linear-gradient(135deg, #10B981, #047857); color: #FFFFFF; font-weight: 800; }
-        .ball {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 12px;
-            margin: 1.5px;
-            font-family: 'JetBrains Mono', monospace;
-            transition: transform 0.2s;
-        }
-        .ball-yellow {
-            background: radial-gradient(circle at 30% 30%, #FDE68A, #D97706);
-            color: #1e1b18;
-            box-shadow: 0 2px 4px rgba(180,130,50,0.35);
-            border: 1px solid #F59E0B;
-        }
-        .ball-euro {
-            background: radial-gradient(circle at 30% 30%, #D8B4FE, #7E22CE);
-            color: #fff;
-            box-shadow: 0 2px 5px rgba(126, 34, 206, 0.35);
-            border: 1px solid #C084FC;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfólió &amp; 0.25x Kelly Kalkulátor • SZRT Quant</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0B1F3A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/assets/szrt-design.css">
+  <script defer src="/static/assets/szrt-shell.js"></script>
 </head>
-<body class="p-4 md:p-8 max-w-7xl mx-auto space-y-8 pb-28">
+<body class="szrt-app">
+  <main class="szrt-container szrt-stack">
 
-    <!-- Top Navigation Bar -->
-    <div class="flex items-center justify-between bg-white/90 p-3.5 rounded-2xl border border-gold-300 shadow-sm flex-wrap gap-2">
-        <div class="flex items-center gap-2">
-            <span class="text-xl">⚖️</span>
-            <span class="text-xs font-black tracking-wider uppercase font-mono text-gold-700">NASSIM TALEB SÚLYZÓ (BARBELL) MESTERSTRATÉGIA</span>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-            <a href="/" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black transition flex items-center gap-1 shadow-sm border border-amber-500/40" title="Vissza a Főmenü Hubba">
-                <span>🏠</span> <span>Főmenü</span>
-            </a>
-            <a href="/player" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1 shadow-sm">
-                <span>⚽</span> <span>Tippmix Szelvények</span>
-            </a>
-            <a href="/lovi" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-champagne-100 text-slate-800 text-xs font-bold transition flex items-center gap-1 border border-gold-300 shadow-sm">
-                <span>🏇</span> <span>Lovi</span>
-            </a>
-            <a href="/lotto" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-champagne-100 text-amber-900 text-xs font-bold transition flex items-center gap-1 border border-gold-300 shadow-sm">
-                <span>🎱</span> <span>Ötöslottó</span>
-            </a>
-            <a href="/lottoeu" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-champagne-100 text-purple-900 text-xs font-bold transition flex items-center gap-1 border border-gold-300 shadow-sm">
-                <span>⭐</span> <span>Eurojackpot</span>
-            </a>
-            <a href="/about" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-champagne-100 text-slate-700 text-xs font-bold transition flex items-center gap-1 border border-gold-300 shadow-sm" title="Matematikai Specifikáció">
-                <span>📐</span> <span>Whitepaper</span>
-            </a>
-        </div>
-    </div>
+    <!-- Hero Summary -->
+    <section class="szrt-hero-bar" aria-label="Élő portfólió egyenleg">
+      <div>
+        <div class="szrt-kpi__label">Aktív Tippmix Tőke</div>
+        <div class="szrt-kpi__value szrt-kpi__value--emerald" id="liveBankrollDisplay">Betöltés...</div>
+      </div>
+      <div>
+        <div class="szrt-kpi__label">Heti Javasolt Tét</div>
+        <div class="szrt-kpi__value" id="liveTippmixStake">— Ft</div>
+      </div>
+      <div>
+        <div class="szrt-kpi__label">Heti Kiemelt Meccsek</div>
+        <div class="szrt-kpi__value" id="liveTippmixLegs">—</div>
+      </div>
+      <div>
+        <div class="szrt-kpi__label">Max. Heti Kifizetés</div>
+        <div class="szrt-kpi__value szrt-kpi__value--gold" id="liveTippmixPayout">— Ft</div>
+      </div>
+    </section>
 
-    <!-- Header -->
-    <header class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-gold-300/40 pb-6 gap-4">
+    <!-- 80/20 Barbell Visual Bar -->
+    <section class="szrt-card szrt-card--emerald">
+      <div class="szrt-card__header">
         <div>
-            <div class="flex items-center gap-3">
-                <span class="px-3 py-1 text-xs rounded-full badge-gold uppercase tracking-wider font-mono">Hedge Fund Szemlélet</span>
-                <span class="text-xs text-slate-500 font-mono font-bold">Korlátos Kockázat • Korlátlan Felfelé Aszimmetria</span>
-            </div>
-            <h1 class="text-3xl md:text-4xl font-serif font-black mt-2 tracking-tight text-slate-900">
-                A Háromlábú Kvantitatív Súlyzó (Barbell) Portfólió
-            </h1>
-            <p class="text-slate-600 text-sm mt-1 font-medium">Összesített Költségvetési & Kockázatkezelési Portfólió Monitor</p>
+          <h1 class="szrt-card__title">80/20 Barbell Portfólió Allokáció</h1>
+          <p class="szrt-card__subtitle">Tőkevédett +EV sportfogadás és fegyelmezett -EV aszimmetrikus szórakozás</p>
         </div>
-        <div class="flex gap-3">
-            <div class="card p-3.5 rounded-2xl text-center px-5 border-gold-300 shadow-sm">
-                <div class="text-xs text-slate-500 uppercase font-bold font-mono">Aktív Tippmix Tőke</div>
-                <div class="text-2xl font-black text-emerald-700 font-mono" id="liveBankrollDisplay">100 000 Ft</div>
-            </div>
-            <div class="card p-3.5 rounded-2xl text-center px-5 border-gold-300 shadow-sm glow">
-                <div class="text-xs text-slate-500 uppercase font-bold font-mono">Célpont Nyeremény</div>
-                <div class="text-2xl font-black text-amber-800 font-mono">2 – 50 Mrd Ft</div>
-            </div>
-        </div>
-    </header>
+        <span class="szrt-badge szrt-badge--emerald">0.25x Kelly Védelem</span>
+      </div>
 
-    <!-- 0. ADATFOLYAM & RENDSZERÁLLAPOT, KVANTITATÍV HIPOTÉZIS AUDIT -->
-    <section class="space-y-4" id="telemetrySection">
-        <div class="flex items-center justify-between flex-wrap gap-2">
+      <div class="szrt-barbell" role="img" aria-label="80 százalék Tippmix Core, 20 százalék Lottó és PMU">
+        <div class="szrt-barbell__core" style="width:80%;">80% Tippmix (+EV Core)</div>
+        <div class="szrt-barbell__lotto" style="width:20%;">20% Lottó / PMU</div>
+      </div>
+
+      <div class="szrt-grid-2" style="margin-top:14px;">
+        <div style="padding:12px;border-radius:var(--szrt-radius-md);background:var(--szrt-emerald-tint);border:1px solid var(--szrt-emerald-border);">
+          <div style="font-weight:700;color:var(--szrt-emerald-hover);font-size:13px;">1. Láb: 80% Tippmix (+EV Core)</div>
+          <div class="szrt-muted" style="font-size:13px;margin-top:4px;">
+            Dixon-Coles + éles piaci árazás. Reális célhozam: <strong>5–8% yield</strong>, szórás elleni <strong>0.25x tört-Kelly</strong> tétméretezéssel.
+          </div>
+        </div>
+        <div style="padding:12px;border-radius:var(--szrt-radius-md);background:var(--szrt-gold-tint);border:1px solid var(--szrt-gold-border);">
+          <div style="font-weight:700;color:var(--szrt-gold-text);font-size:13px;">2. Láb: 20% Lottó / PMU (-EV Szórakozás)</div>
+          <div class="szrt-muted" style="font-size:13px;margin-top:4px;">
+            Ötöslottó, Eurojackpot és Kincsem+. Őszintén <strong>-EV játék</strong>: fix költségkeret, nulla önáltatás.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 0.25x Kelly Calculator + Honest Yield Table -->
+    <section class="szrt-grid-2">
+
+      <!-- Real 0.25x Kelly Calculator -->
+      <article class="szrt-card">
+        <div class="szrt-card__header">
+          <div>
+            <h2 class="szrt-card__title">Valós 0.25x Kelly Tétkalkulátor</h2>
+            <p class="szrt-card__subtitle">f* = (b·p − q) / b &bull; 500 Ft minimum küszöb</p>
+          </div>
+          <span class="szrt-badge szrt-badge--indigo">Interaktív</span>
+        </div>
+
+        <div class="szrt-stack" style="gap:12px;">
+          <div>
+            <label for="kellyBankroll" style="display:block;font-size:12px;font-weight:700;color:var(--szrt-text-muted);margin-bottom:4px;">
+              Aktív Bankroll (Ft)
+            </label>
+            <input id="kellyBankroll" type="number" class="szrt-input szrt-mono" value="100000" min="1000" step="1000">
+          </div>
+
+          <div class="szrt-grid-2">
             <div>
-                <h2 class="text-xl font-serif font-black text-slate-900 flex items-center gap-2">
-                    <span>📡</span> <span>0. Valós Idejű Adatfolyam-Monitor & Hipotézis Audit</span>
-                </h2>
-                <p class="text-xs text-slate-600 mt-0.5">Zéró bullshit • Élő API, scraping és adatfolyam-diagnosztika • Matematikai modellek & Brier kalibráció</p>
+              <label for="kellyOdds" style="display:block;font-size:12px;font-weight:700;color:var(--szrt-text-muted);margin-bottom:4px;">
+                Tippmix Odds (b + 1)
+              </label>
+              <input id="kellyOdds" type="number" class="szrt-input szrt-mono" value="2.10" min="1.01" max="50" step="0.01">
             </div>
-            <div class="flex items-center gap-3">
-                <span id="telemetryOverallBadge" class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-300 px-3 py-1 rounded-full font-mono font-bold flex items-center gap-1.5 shadow-sm">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span id="telemetryOverallText">RENDSZER EGÉSZSÉGES (6/6 MOTOR AKTÍV)</span>
-                </span>
-                <button onclick="fetchTelemetryData(true)" class="btn-ghost text-xs px-3.5 py-1.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-mono font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95">
-                    <span id="refreshSpin">🔄</span> Frissítés
-                </button>
-            </div>
-        </div>
-
-        <!-- 6 Data Feed Health Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5" id="telemetryFeedCards">
-            <!-- Feed 1: Tippmix -->
-            <div class="card p-4 rounded-2xl border-slate-200 bg-white shadow-sm flex flex-col justify-between hover:border-slate-300 transition" id="feedCard_tippmix">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold text-slate-500 uppercase flex items-center gap-1.5">
-                        <span>⚽</span> SZRT Tippmix Kínálat
-                    </span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="feedStatus_tippmix">ONLINE</span>
-                </div>
-                <div class="my-2.5">
-                    <div class="text-lg font-black font-mono text-slate-900" id="feedVal_tippmix">2 845 meccs</div>
-                    <div class="text-xs text-slate-500 line-clamp-1" id="feedMsg_tippmix">Hivatalos 5-jegyű kódok & szorzók szinkronban</div>
-                </div>
-                <div class="text-[10px] font-mono text-slate-400 flex justify-between border-t border-slate-100 pt-1.5">
-                    <span>Forrás: Tippmix API v2</span>
-                    <span class="text-emerald-600 font-bold">Latencia: OK</span>
-                </div>
-            </div>
-
-            <!-- Feed 2: Understat xG -->
-            <div class="card p-4 rounded-2xl border-slate-200 bg-white shadow-sm flex flex-col justify-between hover:border-slate-300 transition" id="feedCard_understat">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold text-slate-500 uppercase flex items-center gap-1.5">
-                        <span>📊</span> Understat xG Bázis
-                    </span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="feedStatus_understat">ONLINE</span>
-                </div>
-                <div class="my-2.5">
-                    <div class="text-lg font-black font-mono text-slate-900" id="feedVal_understat">611 elemzett meccs</div>
-                    <div class="text-xs text-slate-500 line-clamp-1" id="feedMsg_understat">Top 5 liga empirikus xG baselines (EPL 3.08)</div>
-                </div>
-                <div class="text-[10px] font-mono text-slate-400 flex justify-between border-t border-slate-100 pt-1.5">
-                    <span>Forrás: Understat AJAX</span>
-                    <span class="text-emerald-600 font-bold">Referer+XHR</span>
-                </div>
-            </div>
-
-            <!-- Feed 3: Sportradar Widget -->
-            <div class="card p-4 rounded-2xl border-slate-200 bg-white shadow-sm flex flex-col justify-between hover:border-slate-300 transition" id="feedCard_sportradar">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold text-slate-500 uppercase flex items-center gap-1.5">
-                        <span>🎯</span> Sportradar SIR Widget
-                    </span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="feedStatus_sportradar">ONLINE</span>
-                </div>
-                <div class="my-2.5">
-                    <div class="text-lg font-black font-mono text-slate-900" id="feedVal_sportradar">Turbo-Stream Aktív</div>
-                    <div class="text-xs text-slate-500 line-clamp-1" id="feedMsg_sportradar">Kezdőcsapatok, hiányzók és taktikai felállás</div>
-                </div>
-                <div class="text-[10px] font-mono text-slate-400 flex justify-between border-t border-slate-100 pt-1.5">
-                    <span>s5.sir.sportradar.com</span>
-                    <span class="text-emerald-600 font-bold">0 Ft (Ingyenes)</span>
-                </div>
-            </div>
-
-            <!-- Feed 4: The-Odds-API -->
-            <div class="card p-4 rounded-2xl border-slate-200 bg-white shadow-sm flex flex-col justify-between hover:border-slate-300 transition" id="feedCard_oddsapi">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold text-slate-500 uppercase flex items-center gap-1.5">
-                        <span>⚡</span> The-Odds-API (Pinnacle)
-                    </span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="feedStatus_oddsapi">ONLINE</span>
-                </div>
-                <div class="my-2.5">
-                    <div class="text-lg font-black font-mono text-slate-900" id="feedVal_oddsapi">912 / 1500 kvóta</div>
-                    <div class="text-xs text-slate-500 line-clamp-1" id="feedMsg_oddsapi">3 kulcsos rotátor • 202 meccs cache-ben</div>
-                </div>
-                <div class="text-[10px] font-mono text-slate-400 flex justify-between border-t border-slate-100 pt-1.5">
-                    <span id="feedKey_oddsapi">Aktív kulcs: #1/3</span>
-                    <span class="text-emerald-600 font-bold">3 órás TTL Cache</span>
-                </div>
-            </div>
-
-            <!-- Feed 5: PMU French Quinté+ -->
-            <div class="card p-4 rounded-2xl border-slate-200 bg-white shadow-sm flex flex-col justify-between hover:border-slate-300 transition" id="feedCard_pmu">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold text-slate-500 uppercase flex items-center gap-1.5">
-                        <span>🏇</span> PMU Francia Lovi
-                    </span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="feedStatus_pmu">ONLINE</span>
-                </div>
-                <div class="my-2.5">
-                    <div class="text-lg font-black font-mono text-slate-900" id="feedVal_pmu">Quinté+ & Open-PMU</div>
-                    <div class="text-xs text-slate-500 line-clamp-1" id="feedMsg_pmu">Longchamp, Vincennes futamok & osztalékok</div>
-                </div>
-                <div class="text-[10px] font-mono text-slate-400 flex justify-between border-t border-slate-100 pt-1.5">
-                    <span>CloudFront REST API</span>
-                    <span class="text-emerald-600 font-bold">SZRT kompatibilis</span>
-                </div>
-            </div>
-
-            <!-- Feed 6: SZRT CSV -->
-            <div class="card p-4 rounded-2xl border-slate-200 bg-white shadow-sm flex flex-col justify-between hover:border-slate-300 transition" id="feedCard_szrtcsv">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold text-slate-500 uppercase flex items-center gap-1.5">
-                        <span>🎱</span> SZRT Lottó & Euro CSV
-                    </span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="feedStatus_szrtcsv">ONLINE</span>
-                </div>
-                <div class="my-2.5">
-                    <div class="text-lg font-black font-mono text-slate-900" id="feedVal_szrtcsv">37. hét validálva</div>
-                    <div class="text-xs text-slate-500 line-clamp-1" id="feedMsg_szrtcsv">Ötös: [9,11,67,76,79] • Euro: [14..49]+[1,12]</div>
-                </div>
-                <div class="text-[10px] font-mono text-slate-400 flex justify-between border-t border-slate-100 pt-1.5">
-                    <span>szrt.hu hivatalos CSV</span>
-                    <span class="text-emerald-600 font-bold">Anti-Crowd szűrő</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Alkalmazott Eszközök & Szűrési Mátrix -->
-        <div class="card p-5 rounded-3xl border-gold-300 bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 text-white shadow-xl space-y-4">
-            <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-800">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-2xl">🔬</span>
-                    <div>
-                        <h3 class="font-serif font-black text-white text-base flex items-center gap-2">
-                            <span>Alkalmazott Eszközök &amp; Szűrési Mátrix</span>
-                            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-mono font-bold">ONLINE &amp; KALIBRÁLVA</span>
-                        </h3>
-                        <p class="text-xs text-slate-400">Nyers piaci adatok ➔ Matematikai szűrők ➔ Szelvény összeállítás ➔ Fogadás ➔ Visszacsatolás &amp; újrakalibrálás</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3 Verticals Filter Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
-                <!-- Vertical 1: Tippmix -->
-                <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-emerald-500/30 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-emerald-400 font-mono flex items-center gap-1.5">
-                            <span>⚽</span> TIPPMIX (+EV MOTOR)
-                        </span>
-                        <span class="text-[9px] px-2 py-0.5 rounded font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">ÉLES MOTOR</span>
-                    </div>
-                    <div class="text-[11px] text-slate-300">
-                        <strong>Objektív:</strong> Dixon-Coles & Poisson xG Mátrix
-                    </div>
-                    <ul class="space-y-1 text-[10px] text-slate-300 font-mono">
-                        <li class="flex items-start gap-1"><span>🌧️</span> <span><strong>Időjárás szűrő:</strong> Szél/eső esetén -10% xG</span></li>
-                        <li class="flex items-start gap-1"><span>🤝</span> <span><strong>Döntetlen klaszter:</strong> Ligue 2/Segunda rho=-0.165</span></li>
-                        <li class="flex items-start gap-1"><span>🚑</span> <span><strong>Sérülés/hírszál:</strong> Kapus/Gólkirály hiányzó delta</span></li>
-                        <li class="flex items-start gap-1"><span>🛡️</span> <span><strong>Kereszt-sport:</strong> Kézilabda horgony + foci</span></li>
-                    </ul>
-                    <div class="pt-1.5 border-t border-slate-800 text-[10px] text-slate-400 flex justify-between">
-                        <span>Tőkevédelem: 0.25x Kelly</span>
-                        <span class="text-emerald-400 font-bold">Odds: 1.25 – 3.50</span>
-                    </div>
-                </div>
-
-                <!-- Vertical 2: Lovi PMU -->
-                <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-blue-500/30 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-blue-400 font-mono flex items-center gap-1.5">
-                            <span>🏇</span> LOVI PMU QUINTÉ+
-                        </span>
-                        <span class="text-[9px] px-2 py-0.5 rounded font-mono font-bold bg-blue-950 text-blue-300 border border-blue-800">ÉLES MOTOR</span>
-                    </div>
-                    <div class="text-[11px] text-slate-300">
-                        <strong>Objektív:</strong> Speed Rating & Zsoké-Ló Szinergia
-                    </div>
-                    <ul class="space-y-1 text-[10px] text-slate-300 font-mono">
-                        <li class="flex items-start gap-1"><span>🌱</span> <span><strong>Pályaminőség:</strong> Talajindex (sár/homok/gyors)</span></li>
-                        <li class="flex items-start gap-1"><span>🎖️</span> <span><strong>Cashing Rate:</strong> Helyezési arány a távon</span></li>
-                        <li class="flex items-start gap-1"><span>🔒</span> <span><strong>Plafon:</strong> 800 Ft tőkevédelmi alaptét</span></li>
-                        <li class="flex items-start gap-1"><span>🎯</span> <span><strong>Kombináció:</strong> 1 Bázisló + 4 Kísérő</span></li>
-                    </ul>
-                    <div class="pt-1.5 border-t border-slate-800 text-[10px] text-slate-400 flex justify-between">
-                        <span>Forrás: PMU Nyílt API</span>
-                        <span class="text-blue-400 font-bold">Főnyeremény: Kincsem+</span>
-                    </div>
-                </div>
-
-                <!-- Vertical 3: Lotto Eurojackpot -->
-                <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-purple-500/30 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-purple-400 font-mono flex items-center gap-1.5">
-                            <span>🍀</span> EUROJACKPOT & ÖTÖS
-                        </span>
-                        <span class="text-[9px] px-2 py-0.5 rounded font-mono font-bold bg-purple-950 text-purple-300 border border-purple-800">TÉRCSÖKKENTŐ</span>
-                    </div>
-                    <div class="text-[11px] text-slate-300">
-                        <strong>Objektív:</strong> Kombinatorikai Tércsökkentő (-EV)
-                    </div>
-                    <ul class="space-y-1 text-[10px] text-slate-300 font-mono">
-                        <li class="flex items-start gap-1"><span>📐</span> <span><strong>Gauss-összeg:</strong> 95 és 160 közötti összegtartomány</span></li>
-                        <li class="flex items-start gap-1"><span>⚖️</span> <span><strong>Paritás:</strong> 3:2 vagy 2:3 páros/páratlan arány</span></li>
-                        <li class="flex items-start gap-1"><span>🚫</span> <span><strong>Zajszűrés:</strong> Konzekutív sorozatok kizárása</span></li>
-                        <li class="flex items-start gap-1"><span>🎟️</span> <span><strong>Mestercsomag:</strong> 10 mezős minimális fedésháló</span></li>
-                    </ul>
-                    <div class="pt-1.5 border-t border-slate-800 text-[10px] text-slate-400 flex justify-between">
-                        <span>Matematika: Fegyelmezett fedés</span>
-                        <span class="text-purple-400 font-bold">Halott tér vágva</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quantitative Hypothesis & Calibration Audit Log -->
-        <div class="card p-5 rounded-3xl border-gold-300 bg-white shadow-sm space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                    <h3 class="font-serif font-black text-slate-900 text-base flex items-center gap-2">
-                        <span>🧪</span> <span>Kvantitatív Hipotézis & Képlet Kalibrációs Napló (Zárt Visszacsatolási Kör)</span>
-                    </h3>
-                    <p class="text-xs text-slate-500">Minden fogadási döntés egy előzetesen rögzített matematikai hipotézis, aminek pontosságát utólag Brier-pontszámmal ellenőrizzük.</p>
-                </div>
-                <span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200" id="hypothesisCountBadge">
-                    Betöltés...
-                </span>
-            </div>
-
-            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 font-mono text-slate-600 border-b border-slate-200">
-                        <tr>
-                            <th class="p-3">Kód & Esemény</th>
-                            <th class="p-3">Hipotézis Típusa</th>
-                            <th class="p-3">Alkalmazott Képlet / Modell</th>
-                            <th class="p-3 text-center">Odds & Modell P(E)</th>
-                            <th class="p-3 text-center">Él (+EV)</th>
-                            <th class="p-3 text-center">Állapot</th>
-                            <th class="p-3">Valós Eredmény & Kalibráció</th>
-                        </tr>
-                    </thead>
-                    <tbody id="hypothesisTableBody" class="divide-y divide-slate-100 font-sans">
-                        <tr>
-                            <td colspan="7" class="p-4 text-center text-slate-400 font-mono text-xs">
-                                Hipotézisek és kalibrációs adatok betöltése folyamatban...
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-
-    <!-- 1. HÁROMLÁBÚ PORTFÓLIÓ MÁTRIX -->
-    <section class="space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-            <h2 class="text-xl font-serif font-black text-slate-900 flex items-center gap-2">
-                <span>🏛️</span> <span>1. A Háromlábú Kvantitatív Portfólió Mátrix</span>
-            </h2>
-            <span class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-300 px-3 py-1 rounded-full font-mono font-bold">
-                Élő Rendszer-Integráció Csatlakoztatva
-            </span>
-        </div>
-        <p class="text-sm text-slate-600">A portfólió 3 elkülönített rekeszből áll: a +EV sportfogadási motorból és két fegyelmezett, fix keretes -EV lottójátékból (érintsd meg a kártyákat a feladandó szelvényekhez!):</p>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            
-            <!-- Leg 1: TIPPMIX AI (CLICKABLE) -->
-            <a href="/player" class="card p-6 rounded-3xl border-emerald-500/30 bg-gradient-to-b from-emerald-50/50 to-white relative overflow-hidden flex flex-col justify-between cursor-pointer group hover:scale-[1.02] hover:border-emerald-500 hover:shadow-xl transition-all duration-300">
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black uppercase font-mono group-hover:bg-emerald-600 group-hover:text-white transition">1. LÁB: A PÉNZTERMELŐ MOTOR</span>
-                        <span class="text-2xl group-hover:scale-110 transition">⚽</span>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-black text-slate-900 group-hover:text-emerald-800 transition flex items-center justify-between">
-                            <span>TIPPMIX-AI ÉRTÉKFOGADÁS</span>
-                            <span class="text-xs text-emerald-700 font-bold opacity-80 group-hover:translate-x-1 transition">➔</span>
-                        </h3>
-                        <p class="text-xs text-emerald-700 font-bold">Pozitív Várható Érték (+EV) & 0.25x Kelly</p>
-                    </div>
-                    
-                    <!-- Live Tippmix Stats Box -->
-                    <div class="p-3 rounded-2xl bg-white/90 border border-emerald-200 text-xs space-y-1.5 font-mono shadow-sm">
-                        <div class="flex justify-between text-slate-600">
-                            <span>Heti Aktív Tét:</span>
-                            <strong class="text-emerald-700 font-bold" id="liveTippmixStake">2 100 Ft</strong>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>Kiemelt Tippek:</span>
-                            <span class="text-slate-900 font-bold" id="liveTippmixLegs">1-7 mérkőzés</span>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>Várható Max Nyeremény:</span>
-                            <strong class="text-amber-800 font-bold" id="liveTippmixPayout">~14 500 Ft</strong>
-                        </div>
-                    </div>
-
-                    <ul class="text-xs text-slate-700 space-y-1.5 pt-1">
-                        <li class="flex items-start gap-1.5"><span>✅</span> <span><strong>Odds plafon:</strong> Szigorúan 1.25 – 3.50 (10 éves szórásvédelem).</span></li>
-                        <li class="flex items-start gap-1.5"><span>✅</span> <span><strong>EZ TERMELI A TŐKÉT:</strong> Folyamatos heti profitot hoz.</span></li>
-                    </ul>
-                </div>
-                <div class="mt-4 p-2.5 bg-emerald-100 rounded-2xl border border-emerald-300 text-center text-xs font-bold text-emerald-800 group-hover:bg-emerald-600 group-hover:text-white transition shadow-sm">
-                    Megnyitás: Tippmix Szelvények ➔
-                </div>
-            </a>
-
-            <!-- Leg 2: EUROJACKPOT (CLICKABLE) -->
-            <a href="/lottoeu" class="card p-6 rounded-3xl border-purple-400/40 bg-gradient-to-b from-purple-50/50 to-white relative overflow-hidden flex flex-col justify-between cursor-pointer group hover:scale-[1.02] hover:border-purple-500 hover:shadow-xl transition-all duration-300">
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-black uppercase font-mono group-hover:bg-purple-600 group-hover:text-white transition">2. LÁB: A KÉSZPÉNZ-PUFFER</span>
-                        <span class="text-2xl group-hover:scale-110 transition">⭐</span>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-black text-slate-900 group-hover:text-purple-800 transition flex items-center justify-between">
-                            <span>EUROJACKPOT (5/50 + 2/12)</span>
-                            <span class="text-xs text-purple-700 font-bold opacity-80 group-hover:translate-x-1 transition">➔</span>
-                        </h3>
-                        <p class="text-xs text-purple-700 font-bold">12 Nyerőosztály & Heti 2 Húzás (Kedd/Péntek)</p>
-                    </div>
-                    
-                    <!-- Selected Eurojackpot Package Info -->
-                    <div class="p-3 rounded-2xl bg-white/90 border border-purple-200 text-xs space-y-1.5 font-mono shadow-sm">
-                        <div class="flex justify-between text-slate-600">
-                            <span>Kiválasztott Csomag:</span>
-                            <strong class="text-purple-800 font-bold" id="matrixEuroPkgTitle">OPTIMUM (5 mező)</strong>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>Heti Bruttó Költség:</span>
-                            <strong class="text-slate-900 font-bold" id="matrixEuroCost">6 000 Ft</strong>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>Fizető Húzási Ráta:</span>
-                            <strong class="text-emerald-700 font-bold" id="matrixEuroRate">22.0% (minden 4. fizet)</strong>
-                        </div>
-                    </div>
-
-                    <ul class="text-xs text-slate-700 space-y-1.5 pt-1">
-                        <li class="flex items-start gap-1.5"><span>🔄</span> <span><strong>Kis találatok visszaforgatása:</strong> 3 900 – 10 300 Ft.</span></li>
-                        <li class="flex items-start gap-1.5"><span>🔄</span> <span><strong>Visszahozza a tétet:</strong> Önfenntartóvá teszi a játékot.</span></li>
-                    </ul>
-                </div>
-                <div class="mt-4 p-2.5 bg-purple-100 rounded-2xl border border-purple-300 text-center text-xs font-bold text-purple-800 group-hover:bg-purple-600 group-hover:text-white transition shadow-sm">
-                    Megnyitás: Eurojackpot Szelvények ➔
-                </div>
-            </a>
-
-            <!-- Leg 3: ÖTÖSLOTTÓ (CLICKABLE) -->
-            <a href="/lotto" class="card p-6 rounded-3xl border-amber-400/40 bg-gradient-to-b from-amber-50/50 to-white relative overflow-hidden flex flex-col justify-between cursor-pointer group hover:scale-[1.02] hover:border-amber-500 hover:shadow-xl transition-all duration-300">
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black uppercase font-mono group-hover:bg-amber-500 group-hover:text-slate-950 transition">3. LÁB: A MILLIÁRDOS VADÁSZ</span>
-                        <span class="text-2xl group-hover:scale-110 transition">🎱</span>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-black text-slate-900 group-hover:text-amber-800 transition flex items-center justify-between">
-                            <span>ÖTÖSLOTTÓ (5/90 MESTER)</span>
-                            <span class="text-xs text-amber-700 font-bold opacity-80 group-hover:translate-x-1 transition">➔</span>
-                        </h3>
-                        <p class="text-xs text-amber-800 font-bold">8.09× Sűrűség & 87.6% Levágott Halott Tér</p>
-                    </div>
-                    
-                    <!-- Selected Otoslotto Info -->
-                    <div class="p-3 rounded-2xl bg-white/90 border border-amber-200 text-xs space-y-1.5 font-mono shadow-sm">
-                        <div class="flex justify-between text-slate-600">
-                            <span>Szelvények Száma:</span>
-                            <strong class="text-amber-900 font-bold">10 mező (2 fizikai szelvény)</strong>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>Heti Költség:</span>
-                            <strong class="text-slate-900 font-bold">5 000 Ft</strong>
-                        </div>
-                        <div class="flex justify-between text-slate-600">
-                            <span>Célzott Főnyeremény:</span>
-                            <strong class="text-amber-800 font-bold">2 – 6 Mrd Ft</strong>
-                        </div>
-                    </div>
-
-                    <ul class="text-xs text-slate-700 space-y-1.5 pt-1">
-                        <li class="flex items-start gap-1.5"><span>🎯</span> <span><strong>Patyolattiszta szuper-elit mag:</strong> Halott minták kizárva.</span></li>
-                        <li class="flex items-start gap-1.5"><span>🎯</span> <span><strong>Tökéletes aszimmetria:</strong> Korlátlan milliárdos kimenetel.</span></li>
-                    </ul>
-                </div>
-                <div class="mt-4 p-2.5 bg-amber-100 rounded-2xl border border-amber-300 text-center text-xs font-bold text-amber-900 group-hover:bg-amber-500 group-hover:text-slate-950 transition shadow-sm">
-                    Megnyitás: Ötöslottó 10 Mező ➔
-                </div>
-            </a>
-
-        </div>
-    </section>
-
-    <!-- 3-REKESZES TŐKEKEZELÉSI STRATÉGIAI VIZUALIZÁCIÓ (TALEB BARBELL) -->
-    <section class="card p-6 rounded-3xl border-gold-300 space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="text-base font-serif font-black text-slate-900 flex items-center gap-2">
-                <span>🛡️</span> <span>A Nassim Taleb-féle 3-Rekeszes Aszimmetrikus Tőkekezelés</span>
-            </h3>
-            <span class="text-xs text-gold-700 font-mono font-bold">Matematikai Kvantitatív Egyensúly</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <!-- Compartment 1: Zöld Termelő Motor -->
-            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-300/80 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="px-2 py-0.5 rounded-md bg-emerald-200 text-emerald-900 font-black uppercase text-[10px] font-mono">1. REKESZ</span>
-                    <span class="text-lg">⚙️</span>
-                </div>
-                <strong class="text-sm font-bold text-emerald-900 block">Zöld: A Termelő Motor (+EV)</strong>
-                <p class="text-slate-700 leading-relaxed">
-                    Dixon-Coles & Kelly modell. Pozitív várható értékű sportfogadás, amely hétről hétre folyamatos profitot termel a tőkealapba.
-                </p>
-            </div>
-
-            <!-- Compartment 2: Kék Készpénz Puffer -->
-            <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-300/80 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="px-2 py-0.5 rounded-md bg-blue-200 text-blue-900 font-black uppercase text-[10px] font-mono">2. REKESZ</span>
-                    <span class="text-lg">🏦</span>
-                </div>
-                <strong class="text-sm font-bold text-blue-900 block">Kék: A Készpénz Puffer (Széf)</strong>
-                <p class="text-slate-700 leading-relaxed">
-                    A nyereményekből és kis lottótalálatokból (3.9k–10.3k Ft) képzett likvid tartalék. Ez biztosítja az önfenntartó működést és a volatilitásvédelmet.
-                </p>
-            </div>
-
-            <!-- Compartment 3: Arany Fekete Hattyú -->
-            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-300/80 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="px-2 py-0.5 rounded-md bg-amber-200 text-amber-900 font-black uppercase text-[10px] font-mono">3. REKESZ</span>
-                    <span class="text-lg">🦅</span>
-                </div>
-                <strong class="text-sm font-bold text-amber-900 block">Arany: A Pozitív Fekete Hattyú</strong>
-                <p class="text-slate-700 leading-relaxed">
-                    A sportprofit töredékéből finanszírozott 10 számos és Eurojackpot mezők. Aszimmetrikus esély a milliárdos főnyereményre nulla tőkekockázat mellett!
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- 2. SMART RECOMMENDED MIXES (3 ELŐRE BEÁLLÍTOTT AJÁNLAT) -->
-    <section class="card p-6 rounded-3xl border-gold-300 space-y-6">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-                <h2 class="text-xl font-serif font-black text-slate-900 flex items-center gap-2">
-                    <span>💡</span> <span>2. Intelligens Csomag & Portfólió Mix Ajánlatok</span>
-                </h2>
-                <p class="text-xs text-slate-600 font-medium">Válassz a 3 optimalizált előfizetés-szerű mix közül (a feladandó szelvények azonnal átállnak alatta):</p>
+              <label for="kellyProb" style="display:block;font-size:12px;font-weight:700;color:var(--szrt-text-muted);margin-bottom:4px;">
+                Becsült Valós Esély (%)
+              </label>
+              <input id="kellyProb" type="number" class="szrt-input szrt-mono" value="53.0" min="1" max="99" step="0.1">
             </div>
-            <div class="flex gap-2 bg-champagne-100 p-1.5 rounded-xl border border-gold-300 flex-wrap">
-                <button onclick="applyPredefinedMix('A')" id="btnMixA" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-950 transition">
-                    1. Takarékos Mix (~9.5k Ft)
-                </button>
-                <button onclick="applyPredefinedMix('B')" id="btnMixB" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md transition font-black">
-                    2. Kiegyensúlyozott Mix (~13.1k Ft) ⭐
-                </button>
-                <button onclick="applyPredefinedMix('C')" id="btnMixC" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-950 transition">
-                    3. Csúcsragadozó Mix (~20.0k Ft)
-                </button>
+          </div>
+
+          <div style="padding:14px;border-radius:var(--szrt-radius-md);background:var(--szrt-surface-muted);border:1px solid var(--szrt-border);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;">
+            <div>
+              <div class="szrt-subtle" style="font-size:11px;font-weight:700;text-transform:uppercase;">Várható Érték (EV)</div>
+              <div id="kellyEdgeOut" class="szrt-num" style="font-size:16px;font-weight:800;color:var(--szrt-emerald);">+11.3%</div>
             </div>
+            <div>
+              <div class="szrt-subtle" style="font-size:11px;font-weight:700;text-transform:uppercase;">0.25x Kelly %</div>
+              <div id="kellyPctOut" class="szrt-num" style="font-size:16px;font-weight:800;color:var(--szrt-navy);">2.57%</div>
+            </div>
+            <div>
+              <div class="szrt-subtle" style="font-size:11px;font-weight:700;text-transform:uppercase;">Javasolt Tét</div>
+              <div id="kellyStakeOut" class="szrt-num" style="font-size:16px;font-weight:800;color:var(--szrt-emerald);">2 570 Ft</div>
+            </div>
+          </div>
+
+          <div id="kellyRuleNote" class="szrt-muted" style="font-size:12px;">
+            Pozitív matematikai előny (+EV). A 0.25x Kelly csökkenti a tőkeingadozást.
+          </div>
+        </div>
+      </article>
+
+      <!-- Honest Yield & Risk Table -->
+      <article class="szrt-card">
+        <div class="szrt-card__header">
+          <div>
+            <h2 class="szrt-card__title">Őszinte Várható Érték &amp; Hozam Táblázat</h2>
+            <p class="szrt-card__subtitle">Matematikai realitás eszközosztályonként</p>
+          </div>
+          <span class="szrt-badge szrt-badge--gold">Nincs pénzverde</span>
         </div>
 
-        <!-- CONSOLIDATED BUDGET DISPLAY & REALISTIC EXPECTATION CALCULATION -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            <!-- Left: Component Breakdown -->
-            <div class="space-y-3 lg:col-span-2">
-                <div class="p-4 rounded-2xl bg-white/90 border border-gold-300 space-y-3 shadow-sm">
-                    <h3 class="text-xs font-bold text-amber-900 uppercase tracking-wider flex items-center justify-between font-mono">
-                        <span>A Kiválasztott Mix Heti Költségkerete:</span>
-                        <span id="currentMixName" class="text-slate-950 font-bold font-mono">Kiegyensúlyozott Barbell Mix</span>
-                    </h3>
-
-                    <div class="space-y-2 text-xs">
-                        <div class="p-3 rounded-xl bg-champagne-50 border border-gold-200 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="text-base">⚽</span>
-                                <div>
-                                    <strong class="text-slate-900 block">Tippmix-AI Heti Tét (+EV)</strong>
-                                    <span class="text-slate-500 text-[11px]" id="mixTippmixDesc">5/7-es heti nagyszelvény vagy napi szóló</span>
-                                </div>
-                            </div>
-                            <span class="font-mono font-bold text-emerald-700" id="mixTippmixCost">2 100 Ft</span>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-champagne-50 border border-gold-200 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="text-base">⭐</span>
-                                <div>
-                                    <strong class="text-slate-900 block">Eurojackpot Készpénz-Puffer</strong>
-                                    <span class="text-slate-500 text-[11px]" id="mixEuroDesc">OPTIMUM Csomag (5 mező, 22% fizetési arány)</span>
-                                </div>
-                            </div>
-                            <span class="font-mono font-bold text-purple-800" id="mixEuroCost">6 000 Ft</span>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-champagne-50 border border-gold-200 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="text-base">🎱</span>
-                                <div>
-                                    <strong class="text-slate-900 block">Ötöslottó Milliárdos Vadász</strong>
-                                    <span class="text-slate-500 text-[11px]">10 számos mesterháló (10 mező / 87.6% szűrt tér)</span>
-                                </div>
-                            </div>
-                            <span class="font-mono font-bold text-amber-800">5 000 Ft</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right: Real Net Cost & Honest EV Breakdown -->
-            <div class="card p-5 rounded-2xl border-emerald-300 bg-gradient-to-b from-emerald-50/60 to-white flex flex-col justify-between space-y-4 shadow-sm">
-                <div class="space-y-2.5 text-xs">
-                    <div class="flex items-center justify-between border-b border-gold-200 pb-2">
-                        <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider font-mono">HETI PÉNZFORGALOM</span>
-                        <span class="text-[10px] text-slate-500 font-mono">Havi x4 ciklus</span>
-                    </div>
-
-                    <div class="flex justify-between text-slate-700">
-                        <span>Összes Heti Bruttó Tét:</span>
-                        <strong class="text-slate-950 font-mono" id="budgetGrossWeekly">13 100 Ft</strong>
-                    </div>
-
-                    <div class="flex justify-between text-rose-800">
-                        <span>Lottó &amp; Eurojackpot (-EV Szórakozás):</span>
-                        <strong class="text-rose-700 font-mono" id="budgetRecirculation">0 Ft garantált</strong>
-                    </div>
-
-                    <div class="flex justify-between text-blue-800">
-                        <span>Tippmix-AI Reális +EV Yield (5–8%):</span>
-                        <strong class="text-blue-700 font-mono" id="budgetTippmixProfit">+~140 Ft / hét</strong>
-                    </div>
-
-                    <div class="pt-2 border-t border-gold-200 flex justify-between items-center">
-                        <span class="text-amber-900 font-bold">Valós Nettó Heti Kockázat:</span>
-                        <strong class="text-amber-800 font-mono font-black text-base" id="budgetNetWeekly">~12 960 Ft / hét</strong>
-                    </div>
-                    <div class="text-[11px] text-slate-500 text-right font-mono" id="budgetNetMonthly">
-                        (Havi nettó szórakozási keret: ~51 840 Ft)
-                    </div>
-                </div>
-
-                <div class="p-2.5 rounded-xl bg-white/90 border border-gold-300 text-[11px] text-slate-700 italic shadow-sm">
-                    💡 <span id="mixExplanation">Matematikai őszinteség: a lottójátékok negatív várható értékűek (-EV), a Tippmix reális hosszú távú hozama pedig 5–8% Yield (0.25x Kelly védelemmel).</span>
-                </div>
-            </div>
-
+        <div class="szrt-table-wrap">
+          <table class="szrt-table">
+            <thead>
+              <tr>
+                <th>Modul</th>
+                <th>Várható Érték</th>
+                <th>Reális Célhozam</th>
+                <th>Kockázati Szabály</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Tippmix (+EV)</strong></td>
+                <td><span class="szrt-badge szrt-badge--emerald">+EV (2–12%)</span></td>
+                <td class="szrt-num"><strong>5–8% yield</strong></td>
+                <td>0.25x Kelly (&ge; 500 Ft)</td>
+              </tr>
+              <tr>
+                <td><strong>Ötöslottó (5/90)</strong></td>
+                <td><span class="szrt-badge szrt-badge--gold">-EV (~−50%)</span></td>
+                <td class="szrt-num">Szórakozás</td>
+                <td>Fix keret, 10 mező</td>
+              </tr>
+              <tr>
+                <td><strong>Eurojackpot</strong></td>
+                <td><span class="szrt-badge szrt-badge--gold">-EV (~−50%)</span></td>
+                <td class="szrt-num">Szórakozás</td>
+                <td>Fix keret, aszimmetria</td>
+              </tr>
+              <tr>
+                <td><strong>PMU Lovi (Kincsem+)</strong></td>
+                <td><span class="szrt-badge szrt-badge--danger">Magas szórás</span></td>
+                <td class="szrt-num">Információs előny</td>
+                <td>Fix 800 Ft alaptét</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-
-        <!-- 3. DYNAMIC TICKETS & SLIPS TO PLAY FOR THIS SPECIFIC CHOSEN MIX -->
-        <div class="border-t border-gold-300/60 pt-6 space-y-4">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                    <h3 class="text-lg font-serif font-black text-slate-900 flex items-center gap-2">
-                        <span>🎟️</span> <span>A Kiválasztott Mixhez Tartozó Feladandó Szelvények (Amit a Lottózóban meg kell tenned)</span>
-                    </h3>
-                    <p class="text-xs text-slate-600">A fenti gombokkal váltva a feladandó szelvények, mezők és kódok pontosan igazodnak a csomagodhoz:</p>
-                </div>
-                <button onclick="copyFullPortfolioTipsheet()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md">
-                    <span>📋</span> <span>Teljes Szelvénycsomag Másolása</span>
-                </button>
-            </div>
-
-            <!-- Dynamic Tickets Container -->
-            <div id="mixSlipsDisplayContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Rendered dynamically by JS -->
-            </div>
-        </div>
+      </article>
 
     </section>
 
-    <!-- 4. A FEGYELMEZETT PORTFÓLIÓ-KEZELÉS 4 SZABÁLYA -->
-    <section class="card p-6 rounded-3xl border-gold-300 space-y-4">
-        <h2 class="text-xl font-serif font-black text-slate-900 flex items-center gap-2">
-            <span>🔄</span> <span>4. A Fegyelmezett „Tőkevédelem &amp; -EV Keret” 4 Aranyszabálya</span>
-        </h2>
-        <p class="text-xs text-slate-600 font-medium">Hogyan marad kontrollált a heti kiadás és fegyelmezett a szórakozás?</p>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
-            <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-300 space-y-2">
-                <div class="text-rose-800 font-bold uppercase text-[11px] font-mono">1. NYEREMÉNYEK ELKÜLÖNÍTÉSE</div>
-                <p class="text-slate-700 leading-relaxed">
-                    Ha egy-egy kisebb lottónyeremény beérkezik, érdemes azt külön széfben tartani a következő hetek keretéhez — de soha nem szabad garantált bevételként számolni vele!
-                </p>
-            </div>
-            <div class="p-4 rounded-2xl bg-purple-50/60 border border-purple-300 space-y-2">
-                <div class="text-purple-800 font-bold uppercase text-[11px] font-mono">2. FIX -EV SZÓRAKOZÁSI KERET</div>
-                <p class="text-slate-700 leading-relaxed">
-                    A lottó és az Eurojackpot matematikailag negatív várható értékű (-EV). A tércsökkentés csak a kombinációkat rendezi fegyelmezett keretbe, nem jelent pénzverdét.
-                </p>
-            </div>
-            <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-300 space-y-2">
-                <div class="text-emerald-800 font-bold uppercase text-[11px] font-mono">3. TIPPMIX-AI PUFFER (20%)</div>
-                <p class="text-slate-700 leading-relaxed">
-                    A sportfogadási modulban megtermelt tiszta havi haszon 20%-a beforog a lottóalapba, miközben a haszon <strong>80%-a tiszta zsebbe vándorló nyereség marad</strong>.
-                </p>
-            </div>
-            <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-300 space-y-2">
-                <div class="text-amber-900 font-bold uppercase text-[11px] font-mono">4. TALEB ASZIMMETRIA</div>
-                <p class="text-slate-700 leading-relaxed">
-                    A lefelé mutató maximális kockázatod egy kényelmes, apró fix összeg, miközben a felfelé mutató kimeneteled (milliárdos telitalálat) elméletileg végtelen.
-                </p>
-            </div>
+    <!-- Live Weekly Portfolio Picks -->
+    <section class="szrt-card">
+      <div class="szrt-card__header">
+        <div>
+          <h2 class="szrt-card__title">Aktív Heti Tippmix Portfólió</h2>
+          <p class="szrt-card__subtitle">Élő adat az <span class="szrt-mono">/api/player-bets?package_type=weekly</span> végpontról</p>
         </div>
+        <a href="/player" class="szrt-btn szrt-btn--ghost" style="min-height:36px;padding:6px 12px;font-size:13px;">Szelvények &rarr;</a>
+      </div>
+
+      <div class="szrt-table-wrap">
+        <table class="szrt-table">
+          <thead>
+            <tr>
+              <th>Kód</th>
+              <th>Mérkőzés</th>
+              <th>Kimenet</th>
+              <th>Szorzó</th>
+              <th>0.25x Kelly Tét</th>
+            </tr>
+          </thead>
+          <tbody id="weeklyBetsBody">
+            <tr>
+              <td colspan="5" class="szrt-muted" style="text-align:center;">Heti portfólió betöltése...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <!-- FELELŐS JÁTÉKSZERVEZÉS, JOGI NYILATKOZAT & COPYRIGHT -->
-    <footer class="pt-6 pb-20 text-center text-slate-500 text-[11px] space-y-2 border-t border-gold-300/40 max-w-4xl mx-auto px-4">
-        <div class="flex items-center justify-center gap-2 font-bold text-slate-600 flex-wrap">
-            <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300 font-mono text-xs">🔞 18+</span>
-            <span>FELELŐS JÁTÉKSZERVEZÉS & KOCKÁZATI TÁJÉKOZTATÓ</span>
-            <span class="text-gold-400">•</span>
-            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-gold-300 font-mono text-[10px]">v2.5.4 (2026.09)</span>
-        </div>
-        <p class="leading-relaxed max-w-2xl mx-auto text-slate-600">
-            A szerencsejátékban 18 éven aluli személyek nem vehetnek részt. A túlzásba vitt szerencsejáték mentális függőséget és súlyos anyagi károkat okozhat! Mindig csak akkora összeget kockáztass, amelynek elvesztése nem befolyásolja a megélhetésedet. Ingyenesen hívható szerencsejáték segélyvonal: <strong>06-80-205-399</strong>.
+    <!-- Collapsible Theory -->
+    <details class="szrt-accordion">
+      <summary class="szrt-accordion__summary">
+        Elméleti Háttér: A 0.25x Kelly Kritérium és a Taleb Barbell Stratégia
+      </summary>
+      <div class="szrt-accordion__body">
+        <p style="margin-top:0;">
+          <strong>Teljes Kelly képlet:</strong> <span class="szrt-mono">f* = (b·p − q) / b</span>, ahol <span class="szrt-mono">b = Odds − 1</span>, <span class="szrt-mono">p</span> a valószínűség, <span class="szrt-mono">q = 1 − p</span>. A teljes Kelly túl agresszív modellhiba esetén, ezért intézményi gyakorlatban a <strong>0.25x tört-Kelly</strong>-t alkalmazzuk, amely a növekedési ütem ~44%-a mellett drasztikusan (75%-kal) csökkenti a visszaesési (drawdown) kockázatot.
         </p>
-        <p class="text-[10px] text-slate-500 leading-normal max-w-2xl mx-auto">
-            Jogi nyilatkozat: Ez az alkalmazás egy privát matematikai valószínűségszámítási és döntéstámogató kvantitatív portfólió-modell. Nem szervez szerencsejátékot, nem fogad el téteket és nem minősül pénzügyi befektetési tanácsadásnak. A Tippmix®, Ötöslottó® és Eurojackpot® elnevezések a Szerencsejáték Zrt. bejegyzett védjegyei.
+        <p style="margin-bottom:0;">
+          <strong>500 Ft minimális tétküszöb:</strong> Ha a 0.25x Kelly szerinti ajánlott tét nem éri el az 500 Ft-ot (vagy az EV &le; 0%), a javasolt tét automatikusan <strong>0 Ft</strong>.
         </p>
-        <div class="pt-2 text-xs font-mono font-bold text-gold-700 tracking-wider">
-            © 2026 Kvantitatív Bukméker & Döntéstámogató Műhely • Release: v2.5.4-Quant
-        </div>
-    </footer>
+      </div>
+    </details>
 
-    <!-- ========================================== -->
-    <!-- UNIVERZÁLIS 4-GOMBOS MOBIL NAVIGÁCIÓS DOCK -->
-    <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-2 py-1.5 shadow-2xl" aria-label="Fő mobil navigáció">
-        <div class="max-w-xl mx-auto flex items-center justify-around gap-1 text-center text-xs">
-            <a href="/" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
-                <span class="text-lg leading-none">🏠</span>
-                <span class="text-[11px] leading-tight">Főoldal</span>
-            </a>
-            <a href="/player" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
-                <span class="text-lg leading-none">⚽</span>
-                <span class="text-[11px] leading-tight">Sport &amp; Kassza</span>
-            </a>
-            <a href="/lotto" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
-                <span class="text-lg leading-none">🎱</span>
-                <span class="text-[11px] leading-tight">Lottó Mester</span>
-            </a>
-            <a href="/portfolio" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-amber-400 font-black bg-amber-500/15 border border-amber-500/30 transition" aria-current="page">
-                <span class="text-lg leading-none">⚖️</span>
-                <span class="text-[11px] leading-tight">Portfólió</span>
-            </a>
-        </div>
-    </nav>
+  </main>
 
-    <!-- Floating Toast -->
-    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl text-xs font-bold hidden z-50 transition border border-gold-400">
-        Sikeresen kimásolva a vágólapra!
-    </div>
+  <script>
+    (function () {
+      function formatHuf(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return '— Ft';
+        return Math.round(n).toLocaleString('hu-HU') + ' Ft';
+      }
 
-    <script>
-        const euroTicketsDB = {
-            start: [
-                { id: 1, main: [7, 11, 16, 27, 42], euro: [7, 8], sum: 103 },
-                { id: 2, main: [9, 16, 27, 32, 45], euro: [6, 12], sum: 129 }
-            ],
-            optimum: [
-                { id: "A", main: [7, 11, 16, 27, 42], euro: [7, 8], sum: 103 },
-                { id: "B", main: [7, 11, 26, 32, 45], euro: [6, 12], sum: 121 },
-                { id: "C", main: [7, 16, 26, 42, 45], euro: [3, 5], sum: 136 },
-                { id: "D", main: [11, 16, 27, 32, 42], euro: [1, 5], sum: 128 },
-                { id: "E", main: [7, 26, 27, 32, 45], euro: [3, 9], sum: 137 }
-            ],
-            pro: [
-                { id: 1, main: [7, 9, 26, 37, 42], euro: [7, 8], sum: 121 },
-                { id: 2, main: [7, 11, 16, 27, 42], euro: [6, 12], sum: 103 },
-                { id: 3, main: [7, 11, 16, 32, 45], euro: [3, 5], sum: 111 },
-                { id: 4, main: [7, 11, 26, 27, 32], euro: [1, 5], sum: 103 },
-                { id: 5, main: [7, 16, 26, 42, 45], euro: [3, 9], sum: 136 },
-                { id: 6, main: [7, 16, 32, 37, 42], euro: [2, 11], sum: 134 },
-                { id: 7, main: [9, 11, 26, 32, 37], euro: [3, 7], sum: 115 },
-                { id: 8, main: [9, 11, 32, 42, 45], euro: [5, 10], sum: 139 },
-                { id: 9, main: [9, 16, 27, 32, 37], euro: [7, 12], sum: 121 },
-                { id: 10, main: [9, 16, 27, 42, 45], euro: [2, 3], sum: 139 }
-            ]
-        };
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
 
-        const otosTicketsDB = [
-            { id: 1, nums: [7, 17, 24, 56, 85], sum: 189 },
-            { id: 2, nums: [11, 17, 34, 70, 85], sum: 217 },
-            { id: 3, nums: [11, 24, 45, 56, 70], sum: 206 },
-            { id: 4, nums: [7, 34, 45, 70, 85], sum: 241 },
-            { id: 5, nums: [17, 24, 34, 45, 56], sum: 176 },
-            { id: 6, nums: [7, 11, 24, 34, 85], sum: 161 },
-            { id: 7, nums: [7, 17, 45, 56, 70], sum: 195 },
-            { id: 8, nums: [11, 34, 56, 70, 85], sum: 256 },
-            { id: 9, nums: [7, 11, 17, 24, 45], sum: 104 },
-            { id: 10, nums: [24, 34, 45, 56, 85], sum: 244 }
-        ];
+      function recalcKelly() {
+        const bankroll = Math.max(0, Number(document.getElementById('kellyBankroll').value) || 0);
+        const odds = Number(document.getElementById('kellyOdds').value) || 0;
+        const probPct = Number(document.getElementById('kellyProb').value) || 0;
 
-        let liveWeeklyTippmixData = null;
+        const edgeEl = document.getElementById('kellyEdgeOut');
+        const pctEl = document.getElementById('kellyPctOut');
+        const stakeEl = document.getElementById('kellyStakeOut');
+        const noteEl = document.getElementById('kellyRuleNote');
 
-        const mixConfigs = {
-            A: {
-                name: "Takarékos / Fegyelmezett Mix",
-                tippmixStake: 2100,
-                tippmixDesc: "Heti 1 db tőkevédett szelvény (Szóló / 5/7)",
-                euroKey: "start",
-                euroPkg: "START",
-                euroDesc: "START Csomag (2 mező, -EV szórakozási keret)",
-                euroCost: 2400,
-                otosCost: 5000,
-                recirculation: 0,
-                tippmixProfit: 100,
-                explanation: "Minimális heti kiadás mellett jelen vagy a húzásokon. A lottó -EV szórakozási költség (nincs garantált visszafolyás), a Tippmix reális várható hozama 5–8% Yield (~+100 Ft/hét)."
-            },
-            B: {
-                name: "Kiegyensúlyozott Barbell Mix ⭐ (Ajánlott)",
-                tippmixStake: 2100,
-                tippmixDesc: "Heti 5/7-es rendszerkötés (0.25x Kelly tőkevédelem)",
-                euroKey: "optimum",
-                euroPkg: "OPTIMUM",
-                euroDesc: "OPTIMUM Csomag (1 teljes szelvény: A-E mező, -EV keret)",
-                euroCost: 6000,
-                otosCost: 5000,
-                recirculation: 0,
-                tippmixProfit: 140,
-                explanation: "Fegyelmezett keretkezelés: a lottójátékok negatív várható értékűek (-EV, nem önfinanszírozók), a Tippmix 2 100 Ft-os tétre számított reális hosszú távú hozama 5–8% Yield (~+140 Ft/hét)."
-            },
-            C: {
-                name: "Csúcsragadozó / Maximális Aszimmetria Mix",
-                tippmixStake: 3000,
-                tippmixDesc: "Heti 5/7-es rendszerkötés + Napi kiemelt szólók",
-                euroKey: "pro",
-                euroPkg: "PRO MESTER",
-                euroDesc: "PRO MESTER Csomag (2 teljes szelvény: 10 mező, -EV keret)",
-                euroCost: 12000,
-                otosCost: 5000,
-                recirculation: 0,
-                tippmixProfit: 200,
-                explanation: "Nagyobb szórakozási keret a főnyeremény-vadászathoz: a lottó teljes tétje -EV költség, a Tippmix +EV modul reális várható hozama 5–8% Yield (~+200 Ft/hét)."
-            }
-        };
-
-        let currentActiveMix = 'B';
-
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.innerText = msg;
-            t.classList.remove('hidden');
-            setTimeout(() => { t.classList.add('hidden'); }, 3000);
+        if (odds <= 1.0 || probPct <= 0 || probPct >= 100) {
+          edgeEl.textContent = '—';
+          pctEl.textContent = '0.00%';
+          stakeEl.textContent = '0 Ft';
+          noteEl.textContent = 'Adj meg érvényes szorzót (> 1.00) és esélyt (1–99%).';
+          return;
         }
 
-        function applyPredefinedMix(mixKey) {
-            currentActiveMix = mixKey;
-            ['A', 'B', 'C'].forEach(k => {
-                const btn = document.getElementById('btnMix' + k);
-                if (btn) {
-                    btn.className = (k === mixKey) 
-                        ? 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-md transition' 
-                        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-950 transition';
-                }
-            });
+        const p = probPct / 100;
+        const q = 1 - p;
+        const b = odds - 1;
+        const ev = p * odds - 1;
+        const fullKelly = (b * p - q) / b;
+        const quarterKelly = Math.max(0, fullKelly * 0.25);
+        const rawStake = bankroll * quarterKelly;
+        const finalStake = rawStake < 500 ? 0 : Math.round(rawStake);
 
-            const cfg = mixConfigs[mixKey];
-            const grossWeekly = cfg.tippmixStake + cfg.euroCost + cfg.otosCost;
-            const netWeekly = Math.max(0, grossWeekly - cfg.tippmixProfit);
-            const netMonthly = netWeekly * 4;
+        edgeEl.textContent = `${ev >= 0 ? '+' : ''}${(ev * 100).toFixed(1)}%`;
+        edgeEl.style.color = ev > 0 ? 'var(--szrt-emerald)' : 'var(--szrt-danger)';
 
-            document.getElementById('currentMixName').innerText = cfg.name;
-            document.getElementById('mixTippmixCost').innerText = `${cfg.tippmixStake.toLocaleString('hu-HU')} Ft`;
-            document.getElementById('mixTippmixDesc').innerText = cfg.tippmixDesc;
-            document.getElementById('mixEuroCost').innerText = `${cfg.euroCost.toLocaleString('hu-HU')} Ft`;
-            document.getElementById('mixEuroDesc').innerText = cfg.euroDesc;
-            
-            document.getElementById('matrixEuroPkgTitle').innerText = `${cfg.euroPkg} (${cfg.euroCost === 2400 ? '2 mező' : cfg.euroCost === 6000 ? '5 mező' : '10 mező'})`;
-            document.getElementById('matrixEuroCost').innerText = `${cfg.euroCost.toLocaleString('hu-HU')} Ft`;
-            document.getElementById('matrixEuroRate').innerText = (cfg.euroCost === 2400 ? '15.5%' : cfg.euroCost === 6000 ? '22.0%' : '31.3%') + ' fizető húzási ráta (-EV)';
+        pctEl.textContent = `${(quarterKelly * 100).toFixed(2)}%`;
+        stakeEl.textContent = formatHuf(finalStake);
+        stakeEl.style.color = finalStake >= 500 ? 'var(--szrt-emerald)' : 'var(--szrt-text-muted)';
 
-            document.getElementById('budgetGrossWeekly').innerText = `${grossWeekly.toLocaleString('hu-HU')} Ft`;
-            document.getElementById('budgetRecirculation').innerText = `0 Ft garantált (-EV)`;
-            document.getElementById('budgetTippmixProfit').innerText = `+~${cfg.tippmixProfit.toLocaleString('hu-HU')} Ft / hét`;
-            document.getElementById('budgetNetWeekly').innerText = `~${netWeekly.toLocaleString('hu-HU')} Ft / hét`;
-            document.getElementById('budgetNetMonthly').innerText = `(Havi nettó saját kiadás: ~${netMonthly.toLocaleString('hu-HU')} Ft)`;
-            document.getElementById('mixExplanation').innerText = cfg.explanation;
+        if (ev <= 0) {
+          noteEl.textContent = 'Negatív vagy nulla várható érték (-EV): a fogadás tilos (0 Ft tét).';
+        } else if (rawStake < 500) {
+          noteEl.textContent = `A számított 0.25x Kelly tét (${Math.round(rawStake)} Ft) az 500 Ft minimum alatt van, így 0 Ft.`;
+        } else {
+          noteEl.textContent = 'Pozitív várható érték (+EV). A 0.25x Kelly védi a tőkét a szórástól.';
+        }
+      }
 
-            renderActionableSlipsForMix(mixKey);
+      async function loadLivePortfolioData() {
+        // 1. Bankroll summary
+        try {
+          const res = await fetch('/api/bankroll/summary', { credentials: 'same-origin' });
+          if (res.ok) {
+            const d = await res.json();
+            const br = d.current_bankroll_huf ?? d.bankroll_huf;
+            if (br !== undefined && br !== null) {
+              document.getElementById('liveBankrollDisplay').textContent = formatHuf(br);
+              const inputBr = document.getElementById('kellyBankroll');
+              if (inputBr) {
+                inputBr.value = Math.round(Number(br));
+                recalcKelly();
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Bankroll summary hiba:', e);
         }
 
-        function renderActionableSlipsForMix(mixKey) {
-            const cfg = mixConfigs[mixKey];
-            const container = document.getElementById('mixSlipsDisplayContainer');
-            if (!container) return;
+        // 2. Weekly bets
+        const tbody = document.getElementById('weeklyBetsBody');
+        try {
+          const res = await fetch('/api/player-bets?package_type=weekly', { credentials: 'same-origin' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const bets = data.bets || [];
+          const strat = data.strategy_decision || {};
 
-            const euroTickets = euroTicketsDB[cfg.euroKey] || [];
-            
-            let tippmixHtml = '';
-            if (liveWeeklyTippmixData && liveWeeklyTippmixData.bets && liveWeeklyTippmixData.bets.length > 0) {
-                tippmixHtml = liveWeeklyTippmixData.bets.map((b, idx) => {
-                    const url = b.radar_url || (b.betradar_id ? ('https://s5.sir.sportradar.com/tippmix/hu/match/' + b.betradar_id) : '');
-                    let radarBadge = '';
-                    if (url) {
-                        let isLive = Boolean(b.is_live);
-                        if (!isLive && b.start_time) {
-                            try {
-                                const matchTime = new Date(b.start_time.replace(' ', 'T')).getTime();
-                                const now = Date.now();
-                                if (matchTime <= now && (now - matchTime) < 130 * 60 * 1000) isLive = true;
-                            } catch(e) {}
-                        }
-                        if (isLive) {
-                            radarBadge = `
-                                <a href="${url}" target="_blank" rel="noopener noreferrer" class="p-0.5 px-1.5 rounded bg-emerald-500/20 border border-emerald-500 text-emerald-800 text-[9px] font-black inline-flex items-center gap-0.5 hover:bg-emerald-500/30 transition shadow-sm animate-pulse ml-1" title="ÉLŐ MECCS KÖZVETÍTÉS (Sportradar 2D)">
-                                    <span>📡</span> <span>ÉLŐ 2D</span>
-                                </a>
-                            `;
-                        } else {
-                            radarBadge = `
-                                <a href="${url}" target="_blank" rel="noopener noreferrer" class="p-0.5 px-1.5 rounded bg-amber-50 border border-amber-300 text-amber-800 text-[9px] font-bold inline-flex items-center gap-0.5 hover:bg-amber-100 transition shadow-sm ml-1" title="Meccsközpont & H2H Statisztikák (Sportradar)">
-                                    <span>📊</span> <span>2D</span>
-                                </a>
-                            `;
-                        }
-                    }
+          if (bets.length > 0) {
+            const stake = strat.suggested_total_stake_huf || 2100;
+            const payout = strat.max_potential_payout_huf || 0;
+            document.getElementById('liveTippmixStake').textContent = formatHuf(stake);
+            document.getElementById('liveTippmixLegs').textContent = `${bets.length} db`;
+            document.getElementById('liveTippmixPayout').textContent = payout > 0 ? `~${formatHuf(payout)}` : '— Ft';
 
-                    return `
-                    <div class="p-2.5 rounded-xl bg-white/90 border border-emerald-200 flex items-center justify-between text-xs shadow-sm">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-mono text-amber-800 font-bold">#${b.event_code || 'SZ'}</span>
-                                ${radarBadge}
-                            </div>
-                            <strong class="text-slate-900 block mt-0.5">${b.match_desc}</strong>
-                        </div>
-                        <div class="text-right font-mono">
-                            <span class="text-emerald-700 font-bold block">Tipp: ${b.selection}</span>
-                            <span class="text-slate-500 text-[10px]">@ ${Number(b.odds_taken || 1).toFixed(2)}</span>
-                        </div>
-                    </div>
-                `;
-                }).join('');
-            } else {
-                tippmixHtml = `
-                    <div class="p-3 rounded-xl bg-champagne-50 border border-gold-200 text-xs text-slate-700 font-medium">
-                        1 db Szóló Értékfogadás (#05545 | 3.20x odds) vagy 5/7-es heti kombináció (${cfg.tippmixStake.toLocaleString('hu-HU')} Ft).
-                    </div>
-                `;
-            }
-
-            container.innerHTML = `
-                <!-- 1. TIPPMIX FELADANDÓ SZELVÉNY -->
-                <div class="card p-5 rounded-2xl border-emerald-300 bg-gradient-to-b from-emerald-50/50 to-white space-y-3 shadow-sm">
-                    <div class="flex items-center justify-between border-b border-gold-200 pb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl">⚽</span>
-                            <strong class="text-slate-900 text-sm font-bold">1. TIPPMIX SZELVÉNY (ÖSSZTÉT: ${cfg.tippmixStake.toLocaleString('hu-HU')} FT)</strong>
-                        </div>
-                        <a href="/player" class="text-xs text-emerald-700 hover:text-emerald-800 font-bold">Megnyitás ➔</a>
-                    </div>
-                    <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
-                        ${tippmixHtml}
-                    </div>
-                </div>
-
-                <!-- 2. EUROJACKPOT FELADANDÓ SZELVÉNYEK -->
-                <div class="card p-5 rounded-2xl border-purple-300 bg-gradient-to-b from-purple-50/50 to-white space-y-3 shadow-sm">
-                    <div class="flex items-center justify-between border-b border-gold-200 pb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl">⭐</span>
-                            <strong class="text-slate-900 text-sm font-bold">2. EUROJACKPOT: ${cfg.euroPkg} (${cfg.euroCost.toLocaleString('hu-HU')} FT)</strong>
-                        </div>
-                        <a href="/lottoeu" class="text-xs text-purple-700 hover:text-purple-800 font-bold">Megnyitás ➔</a>
-                    </div>
-                    <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
-                        ${euroTickets.map(t => `
-                            <div class="p-2.5 rounded-xl bg-white/90 border border-purple-200 flex items-center justify-between shadow-sm">
-                                <span class="text-xs font-bold text-purple-800 font-mono">#${t.id}</span>
-                                <div class="flex items-center">
-                                    ${t.main.map(n => `<span class="ball ball-yellow font-bold">${n}</span>`).join('')}
-                                    <span class="mx-1 text-slate-400 font-bold">|</span>
-                                    ${t.euro.map(e => `<span class="ball ball-euro font-bold">${e}</span>`).join('')}
-                                </div>
-                                <span class="text-[10px] text-slate-500 font-mono font-bold">Ö:${t.sum}</span>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <!-- 3. ÖTÖSLOTTÓ FELADANDÓ SZELVÉNYEK -->
-                <div class="card p-5 rounded-2xl border-gold-300 bg-gradient-to-b from-amber-50/50 to-white space-y-3 md:col-span-2 shadow-sm">
-                    <div class="flex items-center justify-between border-b border-gold-200 pb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl">🎱</span>
-                            <strong class="text-slate-900 text-sm font-bold">3. ÖTÖSLOTTÓ: 10 MEZŐS MESTERHÁLÓ (5 000 FT)</strong>
-                        </div>
-                        <a href="/lotto" class="text-xs text-amber-800 hover:text-amber-900 font-bold">Megnyitás ➔</a>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
-                        ${otosTicketsDB.map(t => `
-                            <div class="p-2 rounded-xl bg-white/90 border border-gold-200 flex items-center justify-between shadow-sm">
-                                <span class="text-xs font-bold text-amber-800 font-mono">#${t.id}</span>
-                                <div class="flex items-center">
-                                    ${t.nums.map(n => `<span class="ball ball-yellow font-bold">${n}</span>`).join('')}
-                                </div>
-                                <span class="text-[10px] text-slate-500 font-mono font-bold">Ö:${t.sum}</span>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
+            tbody.innerHTML = bets.map((b) => {
+              const code = escapeHtml(b.event_code || (b.match_id ? String(b.match_id).replace('SZ_', '') : '—'));
+              const match = escapeHtml(b.match_name || `${b.home_team || ''} – ${b.away_team || ''}`.trim() || 'Mérkőzés');
+              const sel = escapeHtml(b.selection || '—');
+              const odds = Number(b.odds_taken || b.odds || 0).toFixed(2);
+              const betStake = formatHuf(b.stake_huf || 300);
+              return `
+                <tr>
+                  <td><span class="szrt-event-code">${code}</span></td>
+                  <td><strong>${match}</strong><div class="szrt-subtle" style="font-size:12px;">${escapeHtml(b.league || '')}</div></td>
+                  <td><span class="szrt-outcome-chip is-selected">${sel}</span></td>
+                  <td><span class="szrt-odds-pill">${odds}x</span></td>
+                  <td class="szrt-num"><strong>${betStake}</strong></td>
+                </tr>
+              `;
+            }).join('');
+          } else {
+            document.getElementById('liveTippmixStake').textContent = '0 Ft';
+            document.getElementById('liveTippmixLegs').textContent = '0 db';
+            tbody.innerHTML = '<tr><td colspan="5" class="szrt-muted" style="text-align:center;">Jelenleg nincs aktív heti ajánlat.</td></tr>';
+          }
+        } catch (e) {
+          console.warn('Weekly bets hiba:', e);
+          tbody.innerHTML = '<tr><td colspan="5" class="szrt-muted" style="text-align:center;">A heti portfólió adatai jelenleg nem elérhetők.</td></tr>';
         }
+      }
 
-        function copyFullPortfolioTipsheet() {
-            const cfg = mixConfigs[currentActiveMix];
-            const euroTickets = euroTicketsDB[cfg.euroKey] || [];
-            
-            let text = `🏛️ KVANTITATÍV HETI SÚLYZÓ (BARBELL) SZELVÉNYCSOMAG (${cfg.name.toUpperCase()})
-`;
-            text += `Összes heti költségkeret: ${ (cfg.tippmixStake + cfg.euroCost + cfg.otosCost).toLocaleString('hu-HU') } Ft
-
-`;
-            
-            text += `1. ⚽ TIPPMIX SPORTFOGADÁS (Tét: ${cfg.tippmixStake.toLocaleString('hu-HU')} Ft):
-`;
-            text += `   • ${cfg.tippmixDesc}
-
-`;
-
-            text += `2. ⭐ EUROJACKPOT ${cfg.euroPkg} (${euroTickets.length} mező = ${cfg.euroCost.toLocaleString('hu-HU')} Ft):
-`;
-            euroTickets.forEach(t => {
-                text += `   Mező #${t.id}: [${t.main.join(', ')}] | Euro: [${t.euro.join(', ')}]
-`;
-            });
-            text += `
-`;
-
-            text += `3. 🎱 ÖTÖSLOTTÓ MESTERHÁLÓ (10 mező = 5 000 Ft):
-`;
-            otosTicketsDB.forEach(t => {
-                text += `   Mező #${t.id}: [${t.nums.join(', ')}]
-`;
-            });
-            text += `
-Fegyelmezett tőkekezelést és felelős döntéshozatalt kíván a kvantitatív döntéstámogató motor!`;
-
-            navigator.clipboard.writeText(text);
-            showToast("📋 A teljes heti szelvénycsomag kimásolva a vágólapra!");
-        }
-
-        function showToast(message) {
-            let toast = document.getElementById('portfolioToast');
-            if (!toast) {
-                toast = document.createElement('div');
-                toast.id = 'portfolioToast';
-                toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-slate-900 text-white font-mono text-xs shadow-2xl backdrop-blur border border-slate-700 transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-none';
-                document.body.appendChild(toast);
-            }
-            toast.innerText = message;
-            toast.classList.remove('translate-y-2', 'opacity-0', 'pointer-events-none');
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0', 'pointer-events-none');
-            }, 3000);
-        }
-
-        async function fetchTelemetryData(manual = false) {
-            const spin = document.getElementById('refreshSpin');
-            if (spin) spin.classList.add('animate-spin');
-
-            try {
-                // Fetch health telemetry
-                const resHealth = await fetch('/api/system/health-telemetry');
-                if (resHealth.ok) {
-                    const healthData = await resHealth.json();
-                    renderTelemetryUI(healthData);
-                }
-
-                // Fetch hypothesis log
-                const resHypo = await fetch('/api/system/hypothesis-log?limit=25');
-                if (resHypo.ok) {
-                    const hypoData = await resHypo.json();
-                    renderHypothesesUI(hypoData.hypotheses || []);
-                }
-
-                if (manual) {
-                    showToast("📡 Adatfolyam-állapot és hipotézisek frissítve!");
-                }
-            } catch (err) {
-                console.error("Hiba az adatfolyam-állapot lekérésekor:", err);
-                if (manual) {
-                    showToast("⚠️ Nem sikerült az adatfolyam-állapot frissítése!");
-                }
-            } finally {
-                if (spin) {
-                    setTimeout(() => spin.classList.remove('animate-spin'), 600);
-                }
-            }
-        }
-
-        function renderTelemetryUI(data) {
-            if (!data || !data.feeds) return;
-
-            const feeds = data.feeds;
-            const overallBadge = document.getElementById('telemetryOverallBadge');
-            const overallText = document.getElementById('telemetryOverallText');
-
-            if (data.overall_status === 'HEALTHY') {
-                if (overallBadge) overallBadge.className = "text-xs text-emerald-800 bg-emerald-50 border border-emerald-300 px-3 py-1 rounded-full font-mono font-bold flex items-center gap-1.5 shadow-sm";
-                if (overallText) overallText.innerText = "RENDSZER EGÉSZSÉGES (6/6 MOTOR AKTÍV)";
-            } else {
-                if (overallBadge) overallBadge.className = "text-xs text-amber-800 bg-amber-50 border border-amber-300 px-3 py-1 rounded-full font-mono font-bold flex items-center gap-1.5 shadow-sm";
-                if (overallText) overallText.innerText = "FIGYELMEZTETÉS: NÉHÁNY CSATORNA KORLÁTOZOTT";
-            }
-
-            // 1. Tippmix
-            if (feeds.tippmix_catalog) {
-                const f = feeds.tippmix_catalog;
-                const statusEl = document.getElementById('feedStatus_tippmix');
-                const valEl = document.getElementById('feedVal_tippmix');
-                const msgEl = document.getElementById('feedMsg_tippmix');
-                if (statusEl) statusEl.innerText = f.status;
-                if (valEl && f.records_count) valEl.innerText = `${Number(f.records_count).toLocaleString('hu-HU')} meccs`;
-                if (msgEl && f.message) msgEl.innerText = f.message;
-            }
-
-            // 2. Understat xG
-            if (feeds.understat_xg) {
-                const f = feeds.understat_xg;
-                const statusEl = document.getElementById('feedStatus_understat');
-                const valEl = document.getElementById('feedVal_understat');
-                const msgEl = document.getElementById('feedMsg_understat');
-                if (statusEl) statusEl.innerText = f.status;
-                if (valEl && f.records_count) valEl.innerText = `${f.records_count} elemzett meccs`;
-                if (msgEl && f.message) msgEl.innerText = f.message;
-            }
-
-            // 3. Sportradar
-            if (feeds.sportradar_widget) {
-                const f = feeds.sportradar_widget;
-                const statusEl = document.getElementById('feedStatus_sportradar');
-                const msgEl = document.getElementById('feedMsg_sportradar');
-                if (statusEl) statusEl.innerText = f.status;
-                if (msgEl && f.message) msgEl.innerText = f.message;
-            }
-
-            // 4. The-Odds-API
-            if (feeds.sharp_market_odds) {
-                const f = feeds.sharp_market_odds;
-                const statusEl = document.getElementById('feedStatus_oddsapi');
-                const valEl = document.getElementById('feedVal_oddsapi');
-                const keyEl = document.getElementById('feedKey_oddsapi');
-                const msgEl = document.getElementById('feedMsg_oddsapi');
-                if (statusEl) statusEl.innerText = f.status;
-                if (valEl) valEl.innerText = `${f.quota_remaining !== undefined ? f.quota_remaining : 912} / 1500 kvóta`;
-                if (keyEl && f.active_key) keyEl.innerText = `Aktív kulcs: ${f.active_key}`;
-                if (msgEl) msgEl.innerText = `${f.cached_matches || 202} meccs cache-ben • 3 kulcsos rotátor`;
-            }
-
-            // 5. PMU
-            if (feeds.pmu_lovi) {
-                const f = feeds.pmu_lovi;
-                const statusEl = document.getElementById('feedStatus_pmu');
-                const msgEl = document.getElementById('feedMsg_pmu');
-                if (statusEl) statusEl.innerText = f.status;
-                if (msgEl && f.message) msgEl.innerText = f.message;
-            }
-
-            // 6. SZRT CSV
-            if (feeds.szrt_lottery_csv) {
-                const f = feeds.szrt_lottery_csv;
-                const statusEl = document.getElementById('feedStatus_szrtcsv');
-                const valEl = document.getElementById('feedVal_szrtcsv');
-                const msgEl = document.getElementById('feedMsg_szrtcsv');
-                if (statusEl) statusEl.innerText = f.status;
-                if (valEl && f.latest_lotto) valEl.innerText = `Ötös: [${f.latest_lotto.join(', ')}]`;
-                if (msgEl && f.latest_euro) msgEl.innerText = `Euro: ${f.latest_euro}`;
-            }
-        }
-
-        function renderHypothesesUI(hypotheses) {
-            const tbody = document.getElementById('hypothesisTableBody');
-            const badge = document.getElementById('hypothesisCountBadge');
-            if (!tbody) return;
-
-            if (!hypotheses || hypotheses.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="7" class="p-4 text-center text-slate-400 font-mono text-xs">
-                            Jelenleg nincs aktív hipotézis rögzítve az adatbázisban.
-                        </td>
-                    </tr>
-                `;
-                if (badge) badge.innerText = "0 aktív hipotézis";
-                return;
-            }
-
-            if (badge) badge.innerText = `${hypotheses.length} db rögzített hipotézis`;
-
-            let html = '';
-            hypotheses.forEach(h => {
-                let verdictBadge = '';
-                if (h.outcome_verdict === 'PENDING') {
-                    verdictBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-100 text-amber-800 border border-amber-200">FOLYAMATBAN</span>`;
-                } else if (h.outcome_verdict === 'VALIDATED') {
-                    verdictBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">IGAZOLVA (+EV)</span>`;
-                } else if (h.outcome_verdict === 'VARIANCE_LOSS') {
-                    verdictBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-100 text-blue-800 border border-blue-200">SZÓRÁS (JÓ PROCESZ)</span>`;
-                } else {
-                    verdictBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-100 text-rose-800 border border-rose-200">KALIBRÁCIÓ SZÜKSÉGES</span>`;
-                }
-
-                const evFormatted = Number(h.calculated_ev || 0).toFixed(1);
-                const probFormatted = (Number(h.model_probability || 0) * 100).toFixed(1);
-                const oddsFormatted = Number(h.market_odds || 0).toFixed(2);
-                const actualResult = h.actual_result ? `<strong class="text-slate-900">${h.actual_result}</strong>` : '<span class="text-slate-400 italic">Még nem zárult</span>';
-                const calNotes = h.calibration_notes || (h.outcome_verdict === 'PENDING' ? 'Mérkőzés lefújása után az xG és végeredmény automatikusan bekerül a Brier kalibrációba.' : '-');
-
-                html += `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="p-3 font-mono">
-                            <div class="flex items-center gap-2">
-                                <span class="px-1.5 py-0.5 bg-slate-900 text-amber-300 font-black rounded text-[10px]">${h.event_code || 'SZRT'}</span>
-                                <span class="font-bold text-slate-800 text-xs">${h.event_desc}</span>
-                            </div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">${h.created_at || ''}</div>
-                        </td>
-                        <td class="p-3">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                                ${h.hypothesis_type}
-                            </span>
-                        </td>
-                        <td class="p-3 font-mono text-[11px] text-slate-700 max-w-xs break-words">
-                            ${h.formula_applied}
-                        </td>
-                        <td class="p-3 text-center font-mono">
-                            <div class="font-bold text-slate-900">${oddsFormatted}</div>
-                            <div class="text-[10px] text-slate-500">P(E): ${probFormatted}%</div>
-                        </td>
-                        <td class="p-3 text-center font-mono">
-                            <span class="font-black text-emerald-700">+${evFormatted}%</span>
-                        </td>
-                        <td class="p-3 text-center">
-                            ${verdictBadge}
-                        </td>
-                        <td class="p-3 text-[11px] text-slate-600">
-                            <div>${actualResult}</div>
-                            <div class="text-[10px] text-slate-500 line-clamp-2 mt-0.5">${calNotes}</div>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            tbody.innerHTML = html;
-        }
-
-        async function loadLiveSystemData() {
-            try {
-                // Fetch live weekly slip data
-                const resWeekly = await fetch('/api/player-bets?package_type=weekly');
-                if (resWeekly.ok) {
-                    const dataWeekly = await resWeekly.json();
-                    liveWeeklyTippmixData = dataWeekly;
-                    const weeklyBets = dataWeekly.bets || [];
-                    const strat = dataWeekly.strategy_decision || {};
-
-                    if (weeklyBets.length > 0) {
-                        const stake = strat.suggested_total_stake_huf || 2100;
-                        const payout = strat.max_potential_payout_huf || 14500;
-                        document.getElementById('liveTippmixStake').innerText = `${stake.toLocaleString('hu-HU')} Ft`;
-                        document.getElementById('liveTippmixLegs').innerText = `${weeklyBets.length} db kiemelt meccs`;
-                        document.getElementById('liveTippmixPayout').innerText = `~${payout.toLocaleString('hu-HU')} Ft`;
-                    }
-                }
-
-                // Fetch live bankroll
-                const resBankroll = await fetch('/api/bankroll/summary');
-                if (resBankroll.ok) {
-                    const dataBankroll = await resBankroll.json();
-                    if (dataBankroll && dataBankroll.bankroll_huf !== undefined && dataBankroll.bankroll_huf !== null) {
-                        const brEl = document.getElementById('liveBankrollDisplay');
-                        if (brEl) {
-                            brEl.innerText = `${Number(dataBankroll.bankroll_huf).toLocaleString('hu-HU')} Ft`;
-                        }
-                    }
-                }
-
-                renderActionableSlipsForMix(currentActiveMix);
-            } catch (e) {
-                console.log("Live stats loaded with defaults.");
-                renderActionableSlipsForMix(currentActiveMix);
-            }
-        }
-
-        window.addEventListener('load', () => {
-            applyPredefinedMix('B');
-            loadLiveSystemData();
-            fetchTelemetryData();
+      document.addEventListener('DOMContentLoaded', function () {
+        ['kellyBankroll', 'kellyOdds', 'kellyProb'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', recalcKelly);
         });
-    </script>
+        recalcKelly();
+        loadLivePortfolioData();
+      });
+    })();
+  </script>
 </body>
 </html>
