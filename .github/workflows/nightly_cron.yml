@@ -41,9 +41,9 @@ jobs:
 
       - name: Run Automated Dealmaker & Ticket Generator
         env:
-          APP_PASSWORD: ${{ secrets.APP_PASSWORD || 'szelveny2026' }}
-          ODDS_API_KEYS: ${{ secrets.ODDS_API_KEYS || '***REDACTED_ODDS_KEY_1***,***REDACTED_ODDS_KEY_2***,***REDACTED_ODDS_KEY_3***' }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || '***REDACTED_GEMINI_KEY***' }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          ODDS_API_KEYS: ${{ secrets.ODDS_API_KEYS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python scripts/github_nightly_engine.py
 
