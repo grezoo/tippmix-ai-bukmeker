@@ -71,8 +71,10 @@ class ExportService:
             strat = bankroll_manager.determine_slip_strategy(fresh_state, pending)
             total_stake = strat.get("suggested_total_stake_huf", sum(p["stake_huf"] for p in pending))
         else:
-            from dashboard.server import WEEKLY_DISTINCT_FIXTURES
-            pending = WEEKLY_DISTINCT_FIXTURES
+            from database.db import db as _db
+            pending = _db.get_recommended_matches(package_type="weekly") or []
+            if len(pending) < 5:
+                pending = _db.refresh_recommended_matches(package_type="weekly", limit=7) or pending
             title_str = f"🗓️ *HETI TIPPMIX NAGYSZELVÉNY ({now_str})* 🗓️"
             subtitle_str = "📅 _Hétvégi és heti csúcsrangadók (Péntek-Hétfő) kombinációja_"
             strat = {
@@ -99,26 +101,34 @@ class ExportService:
 
         for idx, p in enumerate(pending, 1):
             code = p.get("event_code") or str(p.get("match_id", "")).replace("SZ_", "")
-            market_hu = p['bet_market']
+            market_hu = p.get("bet_market", "1X2")
+            sel = p.get("selection", "")
             if market_hu == "1X2":
-                if p['selection'] == '1': sel_text = "1 (Hazai győzelem)"
-                elif p['selection'] == 'X': sel_text = "X (Döntetlen)"
-                elif p['selection'] == '2': sel_text = "2 (Vendég győzelem)"
-                else: sel_text = p['selection']
+                if sel == '1': sel_text = "1 (Hazai győzelem)"
+                elif sel == 'X': sel_text = "X (Döntetlen)"
+                elif sel == '2': sel_text = "2 (Vendég győzelem)"
+                else: sel_text = sel
             elif market_hu == "OverUnder_2.5":
-                sel_text = f"Gólszám 2.5: {'Több (Over)' if p['selection'] == 'Over' else 'Kevesebb (Under)'}"
+                sel_text = f"Gólszám 2.5: {'Több (Over)' if sel == 'Over' else 'Kevesebb (Under)'}"
             elif market_hu == "BTTS":
-                sel_text = f"Mindkét csapat szerez gólt: {'Igen' if p['selection'] == 'Yes' else 'Nem'}"
+                sel_text = f"Mindkét csapat szerez gólt: {'Igen' if sel == 'Yes' else 'Nem'}"
             else:
-                sel_text = f"{p['bet_market']} -> {p['selection']}"
+                sel_text = f"{market_hu} -> {sel}"
+
+            match_desc = p.get("match_desc") or f"{p.get('home_team', '?')} - {p.get('away_team', '?')}"
+            league = p.get("league", "Sport")
+            odds_val = float(p.get("odds_taken") or p.get("odds") or 1.0)
+            prob_val = float(p.get("model_probability") or p.get("model_prob") or 0.0)
+            stake_val = float(p.get("stake_huf") or 500.0)
+            payout_val = float(p.get("potential_payout_huf") or (stake_val * odds_val))
 
             lines.append(
-                f"*{idx}. {p['match_desc']}*\n"
+                f"*{idx}. {match_desc}*\n"
                 f"   🔢 *Eseménykód (Gépbe írandó sorszám): #{code}*\n"
-                f"   🏆 Liga: {p['league']}\n"
+                f"   🏆 Liga: {league}\n"
                 f"   👉 *TIPP: {sel_text}*\n"
-                f"   📊 Szerencsejáték Odds: *{p['odds_taken']:.2f}* (Saját esély: {p['model_probability']*100:.0f}%)\n"
-                f"   💵 Javasolt tét: *{p['stake_huf']:,.0f} Ft* ➔ Nyeremény: *{p['potential_payout_huf']:,.0f} Ft*\n"
+                f"   📊 Szerencsejáték Odds: *{odds_val:.2f}* (Saját esély: {prob_val*100:.0f}%)\n"
+                f"   💵 Javasolt tét: *{stake_val:,.0f} Ft* ➔ Nyeremény: *{payout_val:,.0f} Ft*\n"
                 f"   💡 _\"{p.get('rationale', '')}\"_\n"
             )
 

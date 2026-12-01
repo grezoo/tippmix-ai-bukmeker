@@ -13,7 +13,7 @@ STARTING_BANKROLL = float(os.getenv("STARTING_BANKROLL", "100000.0"))  # 100,000
 CURRENCY = os.getenv("CURRENCY", "HUF")
 
 # Risk and Kelly Management Modes: "auto", "aggressive", "balanced", "conservative"
-APP_PASSWORD = os.getenv("APP_PASSWORD", "szelveny2026")  # Jelszavas felhős védelem
+APP_PASSWORD = os.getenv("APP_PASSWORD", "change-me")  # Jelszavas felhős védelem
 DEFAULT_RISK_MODE = os.getenv("RISK_MODE", "auto")
 
 KELLY_FRACTION_MAP = {
@@ -44,19 +44,19 @@ MAX_TOTAL_OPEN_EXPOSURE_PERCENT = 0.35  # Max 35% of total bankroll locked in ac
 BOOKMAKER_BLUNDER_THRESHOLD_PERCENT = 0.08  # 8%+ deviation from sharp Pinnacle consensus
 ODDS_DELAY_DISCREPANCY_THRESHOLD = 0.12     # 12%+ discrepancy indicating stale line / delayed update
 
-# External API Keys (loaded from .env with fallback)
-ODDS_API_KEYS_RAW = os.getenv("ODDS_API_KEYS", os.getenv("ODDS_API_KEY", "***REDACTED_ODDS_KEY_1***,***REDACTED_ODDS_KEY_2***,***REDACTED_ODDS_KEY_3***"))
+# External API Keys (loaded strictly from .env / environment variables)
+ODDS_API_KEYS_RAW = os.getenv("ODDS_API_KEYS", os.getenv("ODDS_API_KEY", ""))
 ODDS_API_KEYS = [k.strip() for k in ODDS_API_KEYS_RAW.split(",") if k.strip()]
 ODDS_API_KEY = ODDS_API_KEYS[0] if ODDS_API_KEYS else ""
 FOOTBALL_DATA_API_KEY = os.getenv("FOOTBALL_DATA_API_KEY", "")
 RAPID_API_KEY = os.getenv("RAPID_API_KEY", "")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "***REDACTED_GEMINI_KEY***")
-GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "***REDACTED_GITHUB_TOKEN***")
-NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "***REDACTED_NVIDIA_KEY***")
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "***REDACTED_GROQ_KEY***")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
+NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
 # Autonomous Google Gemini Neural Agent Configuration
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 MODEL_CEO_STRATEGIST = GEMINI_MODEL
 MODEL_RISK_ANALYST = GEMINI_MODEL
 MODEL_COMMUNICATOR = GEMINI_MODEL

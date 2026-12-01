@@ -15,7 +15,16 @@ class GeminiAutonomousAgentEngine:
     def __init__(self):
         self.gemini_key = config.GEMINI_API_KEY
         self.groq_key = getattr(config, "GROQ_API_KEY", "")
-        self.gemini_models = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-pro-latest"]
+        primary_model = getattr(config, "GEMINI_MODEL", "gemini-3.8-flash") or "gemini-3.8-flash"
+        self.gemini_models = list(dict.fromkeys([
+            primary_model,
+            "gemini-3.8-flash",
+            "gemini-3.5-flash-lite",
+            "gemini-flash-lite-latest",
+            "gemini-2.5-flash-lite",
+            "gemini-flash-latest",
+            "gemini-pro-latest",
+        ]))
 
     def _sanitize_response(self, text: str) -> str:
         if not text:

@@ -65,14 +65,14 @@ class CrossSportHedger:
         # Combined odds & potential payout
         total_odds = 1.0
         combined_prob = 1.0
-        total_ev = 0.0
 
         for leg in combined_legs:
             total_odds *= float(leg.get("odds_taken", 1.0))
             combined_prob *= float(leg.get("model_probability", 0.5))
-            total_ev += float(leg.get("ev_percentage", 0.0))
 
-        avg_ev = round(total_ev / len(combined_legs), 2)
+        parlay_ev = (combined_prob * total_odds) - 1.0
+        parlay_ev_pct = round(parlay_ev * 100.0, 2)
+        avg_ev = parlay_ev_pct
         total_odds = round(total_odds, 2)
 
         return {
@@ -83,6 +83,7 @@ class CrossSportHedger:
             "combined_legs": combined_legs,
             "combined_odds": total_odds,
             "combined_win_probability": round(combined_prob, 4),
+            "expected_value_pct": parlay_ev_pct,
             "portfolio_avg_ev": avg_ev,
             "strategy_title": "🛡️ Kereszt-Sport Szinergia Horgony Szelvény",
             "rationale": (

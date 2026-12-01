@@ -124,7 +124,9 @@ class QuantitativeFormulaLibrary:
         # Szigorú Abszolút Tétplafon (Hard Stake Ceiling) a tőke védelmében
         # 1 millió Ft alatt max 5 000 Ft / szelvény, felette max 10 000 Ft!
         max_stake_cap = 5000.0 if active_bankroll < 1000000.0 else 10000.0
-        stake_huf = min(max_stake_cap, max(500.0, float(stake_huf)))
+        stake_huf = min(max_stake_cap, float(stake_huf))
+        if stake_huf < 500.0:
+            stake_huf = 0.0
 
         return {
             "stake_huf": float(stake_huf),

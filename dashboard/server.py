@@ -8,7 +8,7 @@ import asyncio
 import logging
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Union
 from fastapi import FastAPI, Request, Response, BackgroundTasks, Body, Depends, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -514,7 +514,15 @@ async def debug_gemini_api(request: Request):
     diagnostics["key_length"] = len(key)
     diagnostics["key_preview"] = key[:10] + "..." if key else "EMPTY"
     
-    for m in ["gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.1-flash-lite-preview"]:
+    primary_model = getattr(config, "GEMINI_MODEL", "gemini-3.8-flash") or "gemini-3.8-flash"
+    models_to_try = list(dict.fromkeys([
+        primary_model,
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite-preview",
+    ]))
+    for m in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={key}"
         payload = {"contents": [{"parts": [{"text": "Hello"}]}]}
         try:
@@ -886,16 +894,6 @@ async def get_player_fresh_bets(request: Request, package_type: str = "daily"):
             }
         }
 
-@app.post("/api/settle-bets")
-async def settle_bets_api(request: Request, force: bool = False):
-    from auditor.settlement import settlement_engine
-    settled_reports = await asyncio.to_thread(settlement_engine.settle_pending_bets)
-    return {
-        "status": "SUCCESS",
-        "settled_count": len(settled_reports),
-        "reports": settled_reports
-    }
-
 @app.post("/api/confirm-bet")
 async def confirm_bet_api(request: Request, payload: dict = Body(...)):
     """
@@ -1236,6 +1234,50 @@ Fogalmazd meg a matematikai elvetés indokát pontosan 2-3 tömör mondatban:
         "ev_percent": ev_percent,
         "evaluated_pick": evaluated_pick,
         "evaluated_odds": evaluated_odds
+    }
+
+@app.get("/api/bankroll/summary")
+async def get_bankroll_summary():
+    try:
+        summary = db.get_current_bankroll_summary() or {}
+    except Exception:
+        summary = {}
+    try:
+        audit = performance_auditor.compute_full_audit() or {}
+    except Exception:
+        audit = {}
+
+    starting = float(getattr(config, "STARTING_BANKROLL", 100000.0))
+    current = float(summary.get("active_bankroll_huf", summary.get("bankroll_huf", audit.get("current_bankroll_huf", starting))))
+    free_cap = float(summary.get("free_capital_huf", audit.get("free_capital_huf", current)))
+    locked_cap = float(summary.get("locked_capital_huf", audit.get("locked_capital_huf", max(0.0, current - free_cap))))
+    total_pnl = float(summary.get("total_pnl_huf", audit.get("total_pnl_huf", current - starting)))
+    roi_pct = float(audit.get("roi_percentage", (total_pnl / starting * 100.0) if starting > 0 else 0.0))
+
+    return {
+        "status": "SUCCESS",
+        "current_bankroll_huf": round(current, 2),
+        "starting_bankroll_huf": round(starting, 2),
+        "free_capital_huf": round(free_cap, 2),
+        "locked_capital_huf": round(locked_cap, 2),
+        "total_pnl_huf": round(total_pnl, 2),
+        "roi_percentage": round(roi_pct, 2),
+    }
+
+@app.post("/api/upload-events-json")
+async def upload_events_json_api(payload: Union[dict, list] = Body(...)):
+    events = payload if isinstance(payload, list) else payload.get("events", payload.get("matches", [payload]))
+    if not isinstance(events, list):
+        events = [events]
+    try:
+        with open(config.LOCAL_TIPPMIX_JSON, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"status": "ERROR", "message": str(e)})
+    return {
+        "status": "SUCCESS",
+        "events_received": len(events),
+        "saved_to": str(config.LOCAL_TIPPMIX_JSON.name),
     }
 
 @app.get("/api/summary")

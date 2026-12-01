@@ -118,7 +118,16 @@
     <!-- Header -->
     <header class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-gold-300/40 pb-6 gap-4">
         <div>
-            <div class="flex items-center gap-3">
+            <!-- 2-Tab Lottó Mester Switcher Pill -->
+            <div class="inline-flex items-center p-1 rounded-2xl bg-white/90 border border-gold-300 shadow-sm mb-3">
+                <a href="/lotto" class="px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 shadow-md flex items-center gap-1.5 min-h-[44px]" aria-current="page">
+                    <span>🎱</span> <span>Ötöslottó</span>
+                </a>
+                <a href="/lottoeu" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-950 hover:bg-champagne-100 transition flex items-center gap-1.5 min-h-[44px]">
+                    <span>⭐</span> <span>Eurojackpot</span>
+                </a>
+            </div>
+            <div class="flex items-center gap-3 flex-wrap">
                 <span class="px-3 py-1 text-xs rounded-full badge-gold uppercase tracking-wider font-mono">Verzió "A" + "B" Szűrő Rögzítve</span>
                 <span class="text-xs text-slate-500 font-mono font-bold" id="headerDrawDate">Adatbázis: Élő SZRT Húzás Audit</span>
             </div>
@@ -691,26 +700,26 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gold-200">
-                            <tr class="bg-amber-500/10 border-amber-500/30 font-semibold">
-                                <td class="p-3 text-amber-400">🥇 1. Helyezett</td>
-                                <td class="p-3 text-white font-bold">„A” Verzió (Arany Mag + Pozíciók)</td>
-                                <td class="p-3 text-amber-400 font-bold">203 húzás</td>
-                                <td class="p-3 text-amber-300 font-bold">14.6%</td>
-                                <td class="p-3 text-emerald-400">⭐ A LEGHATÉKONYABB! Úgy fed le 14.6%-ot, hogy a tér 87.6%-át kukázta! (8.09× sűrűség)</td>
+                            <tr class="bg-amber-100/80 border-b border-amber-300 font-semibold">
+                                <td class="p-3 text-amber-900 font-bold">🥇 1. Helyezett</td>
+                                <td class="p-3 text-slate-950 font-black">„A” Verzió (Arany Mag + Pozíciók)</td>
+                                <td class="p-3 text-amber-900 font-bold">203 húzás</td>
+                                <td class="p-3 text-amber-900 font-bold">14.6%</td>
+                                <td class="p-3 text-emerald-800 font-bold">⭐ A LEGHATÉKONYABB! Úgy fed le 14.6%-ot, hogy a tér 87.6%-át kukázta! (8.09× sűrűség)</td>
                             </tr>
                             <tr>
-                                <td class="p-3 text-purple-400 font-medium">🥈 2. Helyezett</td>
+                                <td class="p-3 text-purple-800 font-medium">🥈 2. Helyezett</td>
                                 <td class="p-3 text-slate-900 font-bold">„C” Verzió (Hálózati Mágneses Párok)</td>
-                                <td class="p-3 text-purple-400 font-bold">397 húzás</td>
-                                <td class="p-3 text-purple-300 font-bold">28.5%</td>
-                                <td class="p-3 text-gray-300">🔥 A LEGGYAKORIBB! Minden 3. héten kint volt legalább 1 mágneses pár. Kettesekre/hármasokra csúcs.</td>
+                                <td class="p-3 text-purple-800 font-bold">397 húzás</td>
+                                <td class="p-3 text-purple-800 font-bold">28.5%</td>
+                                <td class="p-3 text-slate-700">🔥 A LEGGYAKORIBB! Minden 3. héten kint volt legalább 1 mágneses pár. Kettesekre/hármasokra csúcs.</td>
                             </tr>
                             <tr>
-                                <td class="p-3 text-blue-400 font-medium">🥉 3. Helyezett</td>
+                                <td class="p-3 text-blue-800 font-medium">🥉 3. Helyezett</td>
                                 <td class="p-3 text-slate-900 font-bold">„B” Verzió (Megfeszített Rugók)</td>
-                                <td class="p-3 text-blue-400 font-bold">345 húzás</td>
-                                <td class="p-3 text-blue-300 font-bold">24.8%</td>
-                                <td class="p-3 text-gray-300">⚠️ Csak akkor működött, ha 1-2 alvót tettek fel. Csupa alvó számmal a sikeresség 0.9%-ra zuhant!</td>
+                                <td class="p-3 text-blue-800 font-bold">345 húzás</td>
+                                <td class="p-3 text-blue-800 font-bold">24.8%</td>
+                                <td class="p-3 text-slate-700">⚠️ Csak akkor működött, ha 1-2 alvót tettek fel. Csupa alvó számmal a sikeresség 0.9%-ra zuhant!</td>
                             </tr>
                             <tr>
                                 <td class="p-3 text-slate-600 font-medium">4. Helyezett</td>
@@ -1297,44 +1306,25 @@
         });
     </script>
     <!-- ========================================== -->
-    <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ -->
+    <!-- UNIVERZÁLIS 4-GOMBOS MOBIL NAVIGÁCIÓS DOCK -->
     <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-2 py-2 shadow-2xl">
-        <div class="max-w-xl mx-auto flex items-center justify-around text-center text-xs">
-            <a href="/" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition" title="Főmenü Hub">
-                <span class="text-xl">🏠</span>
-                <span class="text-[10px]">Főmenü</span>
+    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-2 py-1.5 shadow-2xl" aria-label="Fő mobil navigáció">
+        <div class="max-w-xl mx-auto flex items-center justify-around gap-1 text-center text-xs">
+            <a href="/" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
+                <span class="text-lg leading-none">🏠</span>
+                <span class="text-[11px] leading-tight">Főoldal</span>
             </a>
-            <a href="/player" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
-                <span class="text-xl">⚽</span>
-                <span class="text-[10px]">Tippmix</span>
+            <a href="/player" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
+                <span class="text-lg leading-none">⚽</span>
+                <span class="text-[11px] leading-tight">Sport &amp; Kassza</span>
             </a>
-            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
-                <span class="text-xl">🏇</span>
-                <span class="text-[10px]">Lovi</span>
+            <a href="/lotto" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-amber-400 font-black bg-amber-500/15 border border-amber-500/30 transition" aria-current="page">
+                <span class="text-lg leading-none">🎱</span>
+                <span class="text-[11px] leading-tight">Lottó Mester</span>
             </a>
-            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-purple-300 transition">
-                <span class="text-xl">⭐</span>
-                <span class="text-[10px]">Euro</span>
-            </a>
-            
-            <!-- Floating Center Round Cashier HUD Button -->
-            <a href="/player?cashier=1" class="w-13 h-13 -mt-5 px-2 py-1.5 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 border-2 border-white text-black flex flex-col items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition shrink-0" title="Lottózói Kasszás HUD">
-                <span class="text-xl leading-none">🎰</span>
-                <span class="text-[8px] font-black uppercase tracking-tighter mt-0.5">Kassza HUD</span>
-            </a>
-
-            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-amber-400 font-bold">
-                <span class="text-xl">🎱</span>
-                <span class="text-[10px]">Ötös</span>
-            </a>
-            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-300 transition">
-                <span class="text-xl">⚖️</span>
-                <span class="text-[10px]">Súlyzó</span>
-            </a>
-            <a href="/about" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
-                <span class="text-xl">📐</span>
-                <span class="text-[10px]">Kódex</span>
+            <a href="/portfolio" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
+                <span class="text-lg leading-none">⚖️</span>
+                <span class="text-[11px] leading-tight">Portfólió</span>
             </a>
         </div>
     </nav>

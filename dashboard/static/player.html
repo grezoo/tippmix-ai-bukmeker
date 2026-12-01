@@ -712,44 +712,25 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- UNIVERZÁLIS STICKY MOBIL NAVIGÁCIÓ -->
+    <!-- UNIVERZÁLIS 4-GOMBOS MOBIL NAVIGÁCIÓS DOCK -->
     <!-- ========================================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-2 py-2 shadow-2xl">
-        <div class="max-w-xl mx-auto flex items-center justify-around text-center text-xs">
-            <a href="/" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition" title="Főmenü Hub">
-                <span class="text-xl">🏠</span>
-                <span class="text-[10px]">Főmenü</span>
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-amber-500/30 px-2 py-1.5 shadow-2xl" aria-label="Fő mobil navigáció">
+        <div class="max-w-xl mx-auto flex items-center justify-around gap-1 text-center text-xs">
+            <a href="/" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
+                <span class="text-lg leading-none">🏠</span>
+                <span class="text-[11px] leading-tight">Főoldal</span>
             </a>
-            <a href="/player" class="flex flex-col items-center gap-0.5 text-amber-400 font-bold">
-                <span class="text-xl">⚽</span>
-                <span class="text-[10px]">Tippmix</span>
+            <a href="/player" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-amber-400 font-black bg-amber-500/15 border border-amber-500/30 transition" aria-current="page">
+                <span class="text-lg leading-none">⚽</span>
+                <span class="text-[11px] leading-tight">Sport &amp; Kassza</span>
             </a>
-            <a href="/lovi" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-white transition">
-                <span class="text-xl">🏇</span>
-                <span class="text-[10px]">Lovi</span>
+            <a href="/lotto" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
+                <span class="text-lg leading-none">🎱</span>
+                <span class="text-[11px] leading-tight">Lottó Mester</span>
             </a>
-            <a href="/lottoeu" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-purple-300 transition">
-                <span class="text-xl">⭐</span>
-                <span class="text-[10px]">Euro</span>
-            </a>
-            
-            <!-- Floating Center Round Cashier HUD Button -->
-            <button onclick="openCashierModal()" class="w-13 h-13 -mt-5 px-2 py-1.5 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 border-2 border-white text-black flex flex-col items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition shrink-0" title="Lottózói Kasszás HUD">
-                <span class="text-xl leading-none">🎰</span>
-                <span class="text-[8px] font-black uppercase tracking-tighter mt-0.5">Kassza HUD</span>
-            </button>
-
-            <a href="/lotto" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
-                <span class="text-xl">🎱</span>
-                <span class="text-[10px]">Ötös</span>
-            </a>
-            <a href="/portfolio" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-emerald-300 transition">
-                <span class="text-xl">⚖️</span>
-                <span class="text-[10px]">Súlyzó</span>
-            </a>
-            <a href="/about" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-300 transition">
-                <span class="text-xl">📐</span>
-                <span class="text-[10px]">Kódex</span>
+            <a href="/portfolio" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold transition">
+                <span class="text-lg leading-none">⚖️</span>
+                <span class="text-[11px] leading-tight">Portfólió</span>
             </a>
         </div>
     </nav>
@@ -1006,6 +987,23 @@
                 if (s === '1') return '1 (Hazai)';
                 if (s === 'X') return 'X (Döntetlen)';
                 if (s === '2') return '2 (Vendég)';
+            }
+            return s;
+        }
+
+        function formatCashierOutcomeCode(market, sel) {
+            const s = String(sel).trim().toUpperCase();
+            const m = String(market).trim().toUpperCase();
+            if (m === '1X2' || m === 'H-D-V' || m === 'HDV') {
+                if (s === '1' || s === 'H' || s === 'HAZAI') return '01 (H)';
+                if (s === 'X' || s === 'D' || s === 'DÖNTETLEN') return '02 (D)';
+                if (s === '2' || s === 'V' || s === 'VENDÉG') return '03 (V)';
+            }
+            if (m === 'BTTS') {
+                return (s === 'YES' || s === 'IGEN') ? '01 (Igen)' : '02 (Nem)';
+            }
+            if (m.includes('OVERUNDER') || m.includes('2.5')) {
+                return (s === 'OVER' || s === 'TÖBB') ? '02 (Több)' : '01 (Kevesebb)';
             }
             return s;
         }
@@ -1711,6 +1709,7 @@
                 const eventCode = b.event_code || (b.match_id ? b.match_id.replace('SZ_', '') : 'N/A');
                 const schedule = getMatchSchedule(b);
                 const selHu = formatSelectionHu(b.bet_market, b.selection);
+                const outcomeCode = formatCashierOutcomeCode(b.bet_market, b.selection);
                 const stake = b.stake_huf || 1500;
                 return `
                     <div class="p-4 rounded-2xl bg-black border-2 ${b.confirmed_by_user ? 'border-emerald-500/80 bg-emerald-950/20' : 'border-gray-800 hover:border-amber-400/80'} flex items-center justify-between gap-3 transition">
@@ -1721,9 +1720,12 @@
                                 ${b.confirmed_by_user ? '<span class="px-2 py-0.5 rounded-full bg-emerald-900 border border-emerald-500 text-emerald-300 font-bold text-[10px]">✅ JÁTÉKBAN (FELADVA)</span>' : ''}
                             </div>
                             <strong class="text-base font-black text-white block leading-snug">${b.match_desc}</strong>
-                            <div class="flex items-center gap-2 text-xs">
+                            <div class="flex items-center gap-2 text-xs flex-wrap">
                                 <span class="px-2 py-0.5 rounded-lg bg-emerald-950 border border-emerald-500/60 text-emerald-300 font-black">
                                     TIPP: ${selHu} @ ${b.odds_taken.toFixed(2)}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-mono font-black border border-amber-300 shadow-sm">
+                                    KIMENETEL: ${outcomeCode}
                                 </span>
                                 <span class="text-gray-400 font-mono text-[11px]">Tét: ${stake.toLocaleString('hu-HU')} Ft</span>
                             </div>

@@ -178,7 +178,18 @@ class BankrollManager:
 
         # Lépcsős Szintrendszer Korlátai (Tier Constraints)
         tier = self.determine_portfolio_tier(active_bankroll)
-        calculated_huf = max(tier["min_stake"], min(calculated_huf, tier["max_stake"]))
+        calculated_huf = min(calculated_huf, tier["max_stake"])
+
+        if calculated_huf < tier["min_stake"]:
+            return {
+                "stake_huf": 0.0,
+                "raw_kelly_pct": round(raw_kelly * 100.0, 2),
+                "fractional_kelly_pct": round(final_stake_fraction * 100.0, 2),
+                "effective_mode": effective_mode,
+                "tier_name": tier["tier_name"],
+                "calibration_multiplier": calib_mult,
+                "reason": f"Calculated stake ({calculated_huf:.0f} HUF) below tier minimum ({tier['min_stake']:.0f} HUF)"
+            }
 
         # Ensure it does not exceed available free capital
         stake_huf = min(calculated_huf, free_capital * 0.85)
@@ -198,7 +209,8 @@ class BankrollManager:
             "fractional_kelly_pct": round(final_stake_fraction * 100.0, 2),
             "effective_mode": effective_mode,
             "tier_name": tier["tier_name"],
-            "calibration_multiplier": calib_mult
+            "calibration_multiplier": calib_mult,
+            "reason": "OK" if stake_huf > 0 else "Stake below 500 HUF minimum"
         }
 
     def determine_slip_strategy(self, bankroll_state: Dict[str, Any], candidate_bets: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -292,15 +304,6 @@ class BankrollManager:
             "min_kotes": k,
             "reasoning": f"Kvantitatív Értékmaximalizálás: Az átlagos +{avg_ev:.1f}% EV és a szórásvédelem miatt az AI a {k}/{n} rendszerkötést választotta, ahol 1 hiba esetén is nyerő a szelvény.",
             "cashier_instruction": f"A pénztárosnak: 'Kérem {k}/{n}-es kombinációban, {base_combo_stake:,.0f} Ft alaptéttel (összesen {total_combo_stake:,.0f} Ft)!'"
-        }
-        total_stake = sum(b.get("stake_huf", 1000.0) for b in candidate_bets)
-        return {
-            "strategy_type": "SINGLES",
-            "badge": "📊 EGYES KÖTÉSEK",
-            "action_title": "Minden meccset külön sorban adj fel!",
-            "suggested_total_stake_huf": total_stake,
-            "reasoning": "Az AI az egyedi tétek megjátszását optimalizálta az aktuális odds-eloszlás alapján.",
-            "cashier_instruction": "A pénztárosnak: 'Kérem a meccseket külön-külön!'"
         }
 
 bankroll_manager = BankrollManager()
