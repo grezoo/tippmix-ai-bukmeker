@@ -27,6 +27,9 @@ class ValueFinder:
         league = match["league"]
         sport = match.get("sport", "football")
         has_sharp_benchmark = bool(bench_markets and any(bench_markets.values()))
+        if not has_sharp_benchmark:
+            # Strict market control: never emit +EV bets without an external sharp benchmark
+            return []
 
         for m_type, sz_odds_dict in sz_markets.items():
             fair_m = fair_probabilities.get(m_type)
@@ -34,6 +37,8 @@ class ValueFinder:
                 continue
 
             bench_m = (bench_markets or {}).get(m_type, {})
+            if not bench_m:
+                continue
 
             for sel, sz_odds in sz_odds_dict.items():
                 p_model = fair_m.get(sel)

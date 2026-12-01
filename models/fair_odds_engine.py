@@ -40,6 +40,18 @@ class FairOddsEngine:
                 "EvenOdd": {"Even": 0.50, "Odd": 0.50}
             }
 
+        sport = str(match.get("sport", "football")).lower()
+        if sport not in ("football", "soccer", "labdarúgás", "labdarugas"):
+            # Non-football sports (tennis, NFL, basketball, handball, etc.) must NEVER use
+            # the football Dixon-Coles goal model. Use sharp vig-free market consensus only.
+            sharp_only_probs = {}
+            for m_type, bench_m in market_benchmark.items():
+                if bench_m:
+                    vf = market_odds_collector.remove_vig_multiplicative(bench_m)
+                    if vf:
+                        sharp_only_probs[m_type] = {k: round(v, 4) for k, v in vf.items()}
+            return sharp_only_probs
+
         # 1. Elo expected goals
         lambda_h, mu_a = elo_engine.predict_expected_goals(home, away)
 
