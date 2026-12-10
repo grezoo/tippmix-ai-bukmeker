@@ -1,9 +1,9 @@
 {
   "engine": "GitHub Actions Serverless Runner (Ubuntu 2 vCPU / 7 GB RAM)",
-  "generated_at": "2026-12-09 19:08:37",
-  "date": "2026-12-09",
-  "execution_time_seconds": 18.474,
-  "matches_synced_count": 977,
+  "generated_at": "2026-12-10 20:40:39",
+  "date": "2026-12-10",
+  "execution_time_seconds": 15.002,
+  "matches_synced_count": 992,
   "bankroll_status": {
     "current_bankroll_huf": 100369.0,
     "free_capital_huf": 99111.0,
