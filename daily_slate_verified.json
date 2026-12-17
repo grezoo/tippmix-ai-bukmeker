@@ -1,46 +1,15 @@
 {
   "engine": "GitHub Actions Serverless Runner (Ubuntu 2 vCPU / 7 GB RAM)",
-  "generated_at": "2026-12-16 16:41:50",
-  "date": "2026-12-16",
-  "execution_time_seconds": 18.978,
-  "matches_synced_count": 954,
+  "generated_at": "2026-12-17 12:15:30",
+  "date": "2026-12-17",
+  "execution_time_seconds": 13.337,
+  "matches_synced_count": 848,
   "bankroll_status": {
     "current_bankroll_huf": 100369.0,
-    "free_capital_huf": 98437.0,
+    "free_capital_huf": 99111.0,
     "vault_profit_huf": 0.0
   },
   "cycle_status": "SUCCESS",
-  "pending_bets_count": 1,
-  "pending_bets": [
-    {
-      "id": 178,
-      "match_id": "SZ_5659161",
-      "match_desc": "Univ. Cluj vs CSM Bukarest",
-      "sport": "football",
-      "league": "Román bajnokság",
-      "bet_market": "1X2",
-      "selection": "1",
-      "odds_taken": 3.5,
-      "model_probability": 0.3824,
-      "market_vig_free_prob": 0.3824,
-      "ev_percentage": 33.84,
-      "stake_huf": 1932.0,
-      "potential_payout_huf": 6762.0,
-      "status": "PENDING",
-      "profit_loss_huf": 0.0,
-      "rationale": "Értékes magas szorzójú (underdog) opció: A Szerencsejáték szorzója (3.50) jelentősen meghaladja a valós kockázati árat.",
-      "math_reasoning": "💎 GYÉMÁNT (PIACI ARBITRÁZS / ROLEX) | +33.8% EV",
-      "risk_mode": "balanced",
-      "placed_at": "2026-12-16 14:42:09",
-      "settled_at": null,
-      "event_code": "17166",
-      "final_score": null,
-      "confirmed_by_user": 0,
-      "radar_url": "https://s5.sir.sportradar.com/tippmix/hu/match/73756200",
-      "betradar_id": "73756200",
-      "is_live": 0,
-      "schedule": "2026-12-16 16:00",
-      "start_time": "2026-12-16 16:00"
-    }
-  ]
+  "pending_bets_count": 0,
+  "pending_bets": []
 }
