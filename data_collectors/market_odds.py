@@ -12,7 +12,14 @@ from typing import Dict, Any, List, Optional
 import config
 from data_collectors.sport_synonyms import normalize_sport_name, match_sports
 
-CACHE_FILE = config.BASE_DIR / "database" / "the_odds_api_cache.json"
+CACHE_FILE = config.ODDS_API_CACHE_FILE
+_LEGACY_CACHE_FILE = config.BASE_DIR / "database" / "the_odds_api_cache.json"
+if not CACHE_FILE.exists() and _LEGACY_CACHE_FILE.exists() and _LEGACY_CACHE_FILE.resolve() != CACHE_FILE.resolve():
+    try:
+        import shutil
+        shutil.copy2(_LEGACY_CACHE_FILE, CACHE_FILE)
+    except Exception:
+        pass
 CACHE_TTL_HOURS = 4  # Strict 4-hour cache to protect free tier quota (500 req/month)
 
 class MarketOddsCollector:

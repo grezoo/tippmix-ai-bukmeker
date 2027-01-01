@@ -18,11 +18,12 @@ import numpy as np
 from pathlib import Path
 from typing import Dict, Any, List, Tuple
 from datetime import datetime
+import config
 
 class EurojackpotEngine:
     def __init__(self, data_path: str = None):
         self.base_dir = Path(__file__).resolve().parent.parent
-        self.data_path = Path(data_path) if data_path else self.base_dir / "docs" / "datasheets" / "eurojackpot.csv"
+        self.data_path = Path(data_path) if data_path else (config.DATA_DIR / "eurojackpot.csv")
         self.csv_url = "https://bet.szerencsejatek.hu/cmsfiles/eurojackpot.csv"
         
         # A bevált 10 Euro-pár (paritás és deltatávolság alapján optimális)
@@ -57,9 +58,9 @@ class EurojackpotEngine:
         except Exception as e:
             print(f"[WARN] Eurojackpot online letöltési hiba: {e}")
             
-        # Fallback ha a letöltések mappában vagy a projektben már létezik
+        # Fallback ha a projektben már létezik seed CSV
         alt_paths = [
-            Path(r"C:\Users\grezo\Downloads\eurojackpot.csv"),
+            self.base_dir / "docs" / "datasheets" / "eurojackpot.csv",
             self.base_dir / "eurojackpot.csv"
         ]
         for p in alt_paths:

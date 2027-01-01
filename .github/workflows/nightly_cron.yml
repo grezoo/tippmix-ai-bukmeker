@@ -34,10 +34,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Wake up and Trigger Render API Nightly Sync
+      - name: Wake up and Trigger Railway API Nightly Sync
         run: |
-          echo "Pinging Render /api/nightly-sync endpoint..."
-          curl -s -f -X POST https://tippmix-ai-bukmeker.onrender.com/api/nightly-sync || true
+          echo "Pinging Railway /api/nightly-sync endpoint..."
+          curl -s -f -X POST https://tippmix-ai-bukmeker-production.up.railway.app/api/nightly-sync || true
 
       - name: Run Automated Dealmaker & Ticket Generator
         env:

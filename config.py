@@ -70,12 +70,42 @@ SZERENCSEJATEK_AUTH_HEADER = os.getenv("SZERENCSEJATEK_AUTH_HEADER", "")
 RNG_SIGNIFICANCE_ALPHA = 0.05
 RNG_ANOMALY_WINDOW = 50
 
-# Database and Storage
-DB_PATH = Path(os.getenv("DB_PATH", str(BASE_DIR / "database" / "betting_auditor.db")))
+# Database and Persistent Volume Storage
+_env_db_path = os.getenv("DB_PATH", "").strip()
+_env_data_dir = os.getenv("DATA_DIR", "").strip() or os.getenv("RAILWAY_VOLUME_MOUNT_PATH", "").strip()
+
+if _env_data_dir:
+    DATA_DIR = Path(_env_data_dir)
+elif _env_db_path:
+    DATA_DIR = Path(_env_db_path).parent
+else:
+    DATA_DIR = BASE_DIR / "database"
+
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+DB_PATH = Path(_env_db_path) if _env_db_path else (DATA_DIR / "betting_auditor.db")
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-EXPORTS_DIR = BASE_DIR / "exports"
+
+# One-time safe seed: if DB_PATH does not exist yet on persistent volume, copy bundled seed DB
+_seed_db_path = BASE_DIR / "database" / "betting_auditor.db"
+if (
+    not DB_PATH.exists()
+    and _seed_db_path.exists()
+    and _seed_db_path.resolve() != DB_PATH.resolve()
+    and _seed_db_path.stat().st_size > 0
+):
+    import shutil
+    shutil.copy2(_seed_db_path, DB_PATH)
+
+EXPORTS_DIR = DATA_DIR / "exports"
 EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
-LOCAL_TIPPMIX_JSON = BASE_DIR / "tippmix_events.json"
+LOCAL_TIPPMIX_JSON = DATA_DIR / "tippmix_events.json"
+SPORTRADAR_CACHE_DIR = DATA_DIR / "sportradar_cache"
+SPORTRADAR_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+ODDS_API_CACHE_FILE = DATA_DIR / "the_odds_api_cache.json"
+UNDERSTAT_XG_CACHE_FILE = DATA_DIR / "understat_xg_cache.json"
+LOVI_LEDGER_FILE = DATA_DIR / "lovi_bets_ledger.json"
+BUG_REPORTS_JSON_FILE = DATA_DIR / "bug_reports_persistent.json"
+BUG_REPORTS_LOG_FILE = DATA_DIR / "bug_reports_log.txt"
 
 # Dashboard Server
 HOST = os.getenv("HOST", "0.0.0.0")

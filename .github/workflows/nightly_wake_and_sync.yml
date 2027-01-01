@@ -12,10 +12,10 @@ jobs:
   wake_and_sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Wake up Render & Execute Nightly +EV Calculation
+      - name: Wake up Railway & Execute Nightly +EV Calculation
         run: |
-          echo "Sending automated wake-up ping to Render server at $(date)..."
-          HTTP_STATUS=$(curl -s -o /tmp/response.json -w "%{http_code}" -m 30 https://tippmix-ai-bukmeker.onrender.com/api/nightly-sync)
+          echo "Sending automated wake-up ping to Railway server at $(date)..."
+          HTTP_STATUS=$(curl -s -o /tmp/response.json -w "%{http_code}" -m 30 https://tippmix-ai-bukmeker-production.up.railway.app/api/nightly-sync)
           echo "HTTP Response Status: $HTTP_STATUS"
           echo "Server Response:"
           cat /tmp/response.json || true

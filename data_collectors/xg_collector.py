@@ -10,7 +10,14 @@ from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 import config
 
-CACHE_FILE = config.BASE_DIR / "database" / "understat_xg_cache.json"
+CACHE_FILE = config.UNDERSTAT_XG_CACHE_FILE
+_LEGACY_CACHE_FILE = config.BASE_DIR / "database" / "understat_xg_cache.json"
+if not CACHE_FILE.exists() and _LEGACY_CACHE_FILE.exists() and _LEGACY_CACHE_FILE.resolve() != CACHE_FILE.resolve():
+    try:
+        import shutil
+        shutil.copy2(_LEGACY_CACHE_FILE, CACHE_FILE)
+    except Exception:
+        pass
 CACHE_TTL_HOURS = 24
 
 class UnderstatXGCollector:

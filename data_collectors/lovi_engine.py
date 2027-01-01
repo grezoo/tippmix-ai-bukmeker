@@ -10,10 +10,18 @@ import json
 import logging
 import os
 import time
+import shutil
+import config
 
 logger = logging.getLogger(__name__)
 
-LEDGER_PATH = os.path.join(os.path.dirname(__file__), "lovi_bets_ledger.json")
+_LEGACY_LEDGER_PATH = os.path.join(os.path.dirname(__file__), "lovi_bets_ledger.json")
+LEDGER_PATH = str(config.LOVI_LEDGER_FILE)
+if not os.path.exists(LEDGER_PATH) and os.path.exists(_LEGACY_LEDGER_PATH):
+    try:
+        shutil.copy2(_LEGACY_LEDGER_PATH, LEDGER_PATH)
+    except Exception:
+        pass
 
 class LoviEngine:
     def __init__(self):

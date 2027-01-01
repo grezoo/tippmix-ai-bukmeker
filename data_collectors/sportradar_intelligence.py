@@ -13,7 +13,7 @@ from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, Optional
 import config
 
-CACHE_DIR = config.BASE_DIR / "database" / "sportradar_cache"
+CACHE_DIR = config.SPORTRADAR_CACHE_DIR
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 CACHE_TTL_HOURS = 6
 

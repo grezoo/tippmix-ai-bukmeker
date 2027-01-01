@@ -292,7 +292,17 @@ class DatabaseManager:
     # --- Bug Reports & User Feedback ---
     def _get_persistent_bugs_path(self):
         from pathlib import Path
-        return Path(__file__).resolve().parent.parent / "bug_reports_persistent.json"
+        if self.db_path.resolve() == config.DB_PATH.resolve():
+            target = config.BUG_REPORTS_JSON_FILE
+            legacy = Path(__file__).resolve().parent.parent / "bug_reports_persistent.json"
+            if not target.exists() and legacy.exists() and legacy.resolve() != target.resolve():
+                try:
+                    import shutil
+                    shutil.copy2(legacy, target)
+                except Exception:
+                    pass
+            return target
+        return self.db_path.parent / "bug_reports_persistent.json"
 
     def add_bug_report(self, description: str, title: str = "", category: str = "Általános") -> int:
         now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
